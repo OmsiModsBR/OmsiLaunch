@@ -393,6 +393,42 @@ try
         Check(ModuleEligibility.Evaluate(ModuleCatalog.Discover(requiredInstall), new[] { "needs-package" }, requiredInstall, map, Available).Single().IsEligible, "the plan accepts it once the map has its package");
     });
 
+    Gate("content.pausemenu-package", () =>
+    {
+        var install = NewInstallation(); var map = @"maps\Grundorf\global.cfg";
+        var folder = Path.Combine(install, "maps", "Grundorf"); Directory.CreateDirectory(folder); File.WriteAllText(Path.Combine(folder, "global.cfg"), "x");
+        var (directory, sha, _) = InstallModule(install, "menu", manifest: ManifestV3("menu", "", contentInputs: "{ \"kind\": \"pausemenu-package\", \"required\": true }"));
+        var environment = new FakeEnvironment(_ => { }) { InstallationRoot = install }; IRuntimeModuleContext? context = null;
+        var host = new ModuleHost(environment);
+        host.Load(new[] { new ModuleLoadRequest(directory, sha) }); environment.Module.Arming = captured => context = captured; host.Arm();
+        Check(context!.Content.LocatePausemenuPackage(map) is { Found: false, ErrorCode: null }, "a map without a pause menu package is not an error");
+        ModuleCapabilityState Available(string _) => ModuleCapabilityState.Available;
+        Check(ModuleEligibility.Evaluate(ModuleCatalog.Discover(install), new[] { "menu" }, install, map, Available).Single().Code == PublicErrorCodes.MODULE_CONTENT_BINDING, "a required pause menu package missing for the map refuses the plan");
+        var package = Path.Combine(folder, RealmapPackage.PausemenuFolderName); Directory.CreateDirectory(package); File.WriteAllText(Path.Combine(package, "manifest.cfg"), "[format]\n1\n");
+        Check(context.Content.LocatePausemenuPackage(map) is { Found: true } found && found.Package!.Directory == package && found.Package.FileCount == 1, "the pause menu package is located");
+        Check(context.Content.LocateRealmapPackage(map).ErrorCode == PublicErrorCodes.MODULE_CONTENT_INPUT_UNDECLARED, "one declared kind does not open the other");
+        Check(ModuleEligibility.Evaluate(ModuleCatalog.Discover(install), new[] { "menu" }, install, map, Available).Single().IsEligible, "the plan accepts it once the map has its package");
+    });
+
+    Gate("plugins.shared-hooks", () =>
+    {
+        var install = NewInstallation(); var plugins = Path.Combine(install, "plugins"); Directory.CreateDirectory(plugins);
+        InstallModule(install, "textures", manifest: ManifestV2("textures", "").Replace("[\"bridge.events\"]", "[\"bridge.events\", \"bridge.hooks.iat\"]"));
+        InstallModule(install, "overlay", manifest: ManifestV2("overlay", "").Replace("[\"bridge.events\"]", "[\"bridge.events\", \"bridge.hooks.d3d9\"]"));
+        InstallModule(install, "quiet", manifest: ManifestV2("quiet", ""));
+        var found = ModuleCatalog.Discover(install);
+        // The sample component of the fixture names no function: give the texture module one that does.
+        File.WriteAllText(Path.Combine(found.Single(x => x.Manifest!.Id == "textures").Directory, "sample.dll"), "..D3DXCreateTextureFromFileExA..");
+        File.WriteAllText(Path.Combine(plugins, "Helper.dll"), "MZ\0D3DXCreateTextureFromFileExA\0"); File.WriteAllText(Path.Combine(plugins, "Overlay.dll"), "MZ\0Direct3DCreate9\0", Encoding.Unicode);
+        File.WriteAllText(Path.Combine(plugins, "Plain.dll"), "MZ\0D3DXCreateTextureFromFileExAndMore\0");
+        var active = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) { ["Helper.dll"] = "a.opl", ["Overlay.dll"] = "b.opl", ["Plain.dll"] = "c.opl", ["Missing.dll"] = "d.opl" };
+        var planned = ModuleEligibility.Evaluate(found, new[] { "textures", "overlay", "quiet" }, install, null, _ => ModuleCapabilityState.Available);
+        var conflicts = ModuleHookConflicts.Find(install, found, planned, active).Select(x => x.ModuleId + "|" + x.Library + "|" + x.Function).ToArray();
+        Check(conflicts.SequenceEqual(new[] { @"textures|plugins\Helper.dll|D3DXCreateTextureFromFileExA", @"overlay|plugins\Overlay.dll|Direct3DCreate9" }), "only plugins that name a module's function are reported: " + string.Join("; ", conflicts));
+        File.WriteAllText(Path.Combine(install, "d3d9.dll"), "proxy");
+        Check(ModuleHookConflicts.Find(install, found, planned, new Dictionary<string, string>()).Single() == new ModuleHookConflict("overlay", "d3d9.dll", "Direct3DCreate9"), "a d3d9.dll next to Omsi.exe is reported for a module that hooks the device");
+    });
+
     Gate("lifecycle.input-capture", () =>
     {
         var manifest = ManifestV3("input-a", "").Replace("\"bridge.tick\"", "\"bridge.tick\", \"bridge.input\"");

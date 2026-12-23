@@ -20,7 +20,15 @@ internal static class WindowsHost
     public static void ShowFailure(IReadOnlyList<LaunchDiagnostic> diagnostics, string fallback)
     {
         var diagnostic = diagnostics.LastOrDefault(x => x.Code.StartsWith("OL_E_", StringComparison.Ordinal));
-        ShowFailure(diagnostic?.Code ?? "OL_E_SESSION_START_FAILED", diagnostic?.Message ?? fallback);
+        ShowFailure(diagnostic?.Code ?? "OL_E_SESSION_START_FAILED", diagnostic is null ? fallback : Describe(diagnostic.Code, diagnostic.Message));
+    }
+
+    // The dialog prints the code on its own line: a message that starts with
+    // it, or is nothing else, does not repeat it.
+    internal static string Describe(string code, string message)
+    {
+        var text = message.StartsWith(code, StringComparison.Ordinal) ? message[code.Length..].TrimStart(':', ' ') : message;
+        return text.Length == 0 ? "OmsiLaunch could not continue." : text;
     }
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]

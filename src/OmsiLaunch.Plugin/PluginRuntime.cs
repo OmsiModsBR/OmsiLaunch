@@ -21,6 +21,11 @@ public interface IPluginNativeServices
     // unavailable; 2 OMSI has no ICAO configured; 3 invalid request.
     bool StartWeatherAvailable() => false;
     int ApplyStartWeather(StartWeather weather) => 1;
+    // The player's vehicle, created after the world started: 0 created; 1
+    // unavailable; 2 invalid request; 3 world not ready; 9 OMSI created no
+    // vehicle; 12 unknown repaint; 13 unknown HOF.
+    bool PlayerVehicleAvailable() => false;
+    int CreatePlayerVehicle(StartPlayerVehicle vehicle, out int parts) { parts = 0; return 1; }
     bool TryGetLastEntrypointSelection(out NativeEntrypointSelection selection);
     void InstallMainThreadGateway();
 }
@@ -68,9 +73,10 @@ public sealed class PluginRuntime
         PluginDiagnostics.Configure(handoff.PluginTrace, handoff.NativeTrace);
         // A start date/time is resolved by the controller and applies to NEW_MAP only.
         var startTimeOk = handoff.WorldMode == WorldMode.NewMap ? handoff.Start is not null || (handoff.DateMode == DateTimeMode.Unset && handoff.TimeMode == DateTimeMode.Unset) : handoff.Start is null && handoff.DateMode == DateTimeMode.Unset && handoff.TimeMode == DateTimeMode.Unset;
-        if ((handoff.WorldMode is not WorldMode.NewMap and not WorldMode.SavedSituation and not WorldMode.LastMapState) || (handoff.WorldMode == WorldMode.LastMapState && string.IsNullOrWhiteSpace(handoff.MapIdentity)) || !handoff.HeadlessStart || handoff.PlayerVehicleEnabled || !startTimeOk || (handoff.WorldMode == WorldMode.SavedSituation && string.IsNullOrWhiteSpace(handoff.SituationIdentity))) { Emit("plugin.request.unsupported"); Volatile.Write(ref startupAccepted, 0); return false; }
+        if ((handoff.WorldMode is not WorldMode.NewMap and not WorldMode.SavedSituation and not WorldMode.LastMapState) || (handoff.WorldMode == WorldMode.LastMapState && string.IsNullOrWhiteSpace(handoff.MapIdentity)) || !handoff.HeadlessStart || handoff.PlayerVehicleEnabled != (handoff.PlayerVehicle is not null) || (handoff.PlayerVehicleEnabled && handoff.WorldMode != WorldMode.NewMap) || !startTimeOk || (handoff.WorldMode == WorldMode.SavedSituation && string.IsNullOrWhiteSpace(handoff.SituationIdentity))) { Emit("plugin.request.unsupported"); Volatile.Write(ref startupAccepted, 0); return false; }
         if (handoff.Start is { } start && !native.SetStartDateTime(start)) { Emit("plugin.capability.unresolved", ("capabilities", "world.start-date-time")); Volatile.Write(ref startupAccepted, 0); return false; }
         if (handoff.Weather is not null && !native.StartWeatherAvailable()) { Emit("plugin.capability.unresolved", ("capabilities", "world.start-weather")); Volatile.Write(ref startupAccepted, 0); return false; }
+        if (handoff.PlayerVehicle is not null && !native.PlayerVehicleAvailable()) { Emit("plugin.capability.unresolved", ("capabilities", "player-vehicle.create")); Volatile.Write(ref startupAccepted, 0); return false; }
         if (!native.ValidateStart(handoff.WorldMode, out var missing)) { Emit("plugin.capability.unresolved", ("capabilities", missing)); Volatile.Write(ref startupAccepted, 0); return false; }
         if (!native.CheckLiveStartForm()) { Emit("plugin.build.invalid"); Volatile.Write(ref startupAccepted, 0); return false; }
         Emit("plugin.build.validated");
@@ -123,7 +129,7 @@ public sealed class PluginRuntime
     public void Shutdown()
     {
         mailbox = null;
-        pending = null;
+        pending = null; playerVehicleCountdown = 0;
         modules?.Stop(); modules = null;
         runtimeControl?.Shutdown();
         Volatile.Write(ref startupAccepted, 0);
@@ -142,12 +148,58 @@ public sealed class PluginRuntime
         return false;
     }
 
+    // OMSI's own dialog adds a vehicle to a world that is already running, so the
+    // player's vehicle waits for a few UI ticks after the world started: OMSI
+    // draws its first frames in between. 0: no vehicle is waited for.
+    private const int PlayerVehicleTicks = 5;
+    private int playerVehicleCountdown;
+
+    private void CreatePlayerVehicle(StartPlayerVehicle vehicle)
+    {
+        Emit("world.player-vehicle.creating", ("model", vehicle.Model));
+        var status = native.CreatePlayerVehicle(vehicle, out var parts);
+        if (status == 0)
+        {
+            Emit("world.player-vehicle.created", ("model", vehicle.Model), ("repaint", vehicle.Repaint), ("hof", vehicle.Hof), ("parts", parts.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+            EnterGameplay();
+            return;
+        }
+        Emit("world.failed", ("native_status", status.ToString(System.Globalization.CultureInfo.InvariantCulture)), ("code", PublicErrorCodes.PLAYER_VEHICLE_APPLY_FAILED), ("detail", status switch
+        {
+            2 => "the player vehicle request is invalid",
+            3 => "OMSI's world is not ready for a player vehicle",
+            9 => "OMSI did not create the vehicle " + vehicle.Model,
+            12 => "the vehicle has no repaint named '" + vehicle.Repaint + "'",
+            13 => "the vehicle has no HOF named '" + vehicle.Hof + "'",
+            _ => "the player vehicle targets are unavailable",
+        }));
+        pending = null;
+    }
+
+    private void EnterGameplay()
+    {
+        if (native.TryGetLastEntrypointSelection(out var selection))
+        {
+            // The readiness event repeats the selected identity so a
+            // reader that only looks at gameplay.entered has it.
+            Emit("gameplay.entered", ("presented_index", selection.PresentedIndex.ToString()), ("raw_index", selection.RawIndex.ToString()), ("presented_label", selection.PresentedLabel), ("raw_label", selection.RawLabel));
+        }
+        else Emit("gameplay.entered", ("entrypoint_diagnostics", "unavailable"));
+        ModulesGameplayReady();
+        pending = null;
+    }
+
     private void ConsumePendingWorld()
     {
         if (pending is null || executing) return;
         executing = true;
         try
         {
+            if (playerVehicleCountdown > 0)
+            {
+                if (--playerVehicleCountdown == 0) CreatePlayerVehicle(pending.PlayerVehicle!);
+                return;
+            }
             if (pending.WorldMode == WorldMode.LastMapState)
             {
                 Emit("world.last-state.starting", ("map", pending.MapIdentity));
@@ -168,15 +220,9 @@ public sealed class PluginRuntime
                 Emit("world.loaded");
                 if (!ApplyStartWeather()) return;
                 if (native.TryGetLastEntrypointSelection(out var selection))
-                {
                     Emit("world.entrypoint.selected", ("presented_index", selection.PresentedIndex.ToString()), ("raw_index", selection.RawIndex.ToString()), ("presented_label", selection.PresentedLabel), ("raw_label", selection.RawLabel));
-                    // The readiness event repeats the selected identity so a
-                    // reader that only looks at gameplay.entered has it.
-                    Emit("gameplay.entered", ("presented_index", selection.PresentedIndex.ToString()), ("raw_index", selection.RawIndex.ToString()), ("presented_label", selection.PresentedLabel), ("raw_label", selection.RawLabel));
-                }
-                else Emit("gameplay.entered", ("entrypoint_diagnostics", "unavailable"));
-                ModulesGameplayReady();
-                pending = null;
+                if (pending.PlayerVehicle is not null) playerVehicleCountdown = PlayerVehicleTicks;
+                else EnterGameplay();
             }
             else if (result is 3 or 4) { Emit("world.waiting-native-ready", ("native_status", result.ToString())); }
             else if (result is 6 or 7) { Emit("world.failed", ("native_status", result.ToString()), ("code", PublicErrorCodes.DATE_TIME_APPLY_FAILED), ("detail", result == 6 ? "OMSI uses a fixed start time in this mode" : "the running clock does not hold the requested start time")); pending = null; }

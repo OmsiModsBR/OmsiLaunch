@@ -7,9 +7,10 @@ internal sealed class HostTrace
     // Session diagnostics are retained for the most recent sessions only. Older
     // session-scoped files are removed when a new session trace is created.
     internal const int RetainedSessions = 50;
-    private readonly string path; private readonly Stopwatch clock = Stopwatch.StartNew(); private readonly Guid sessionId; private readonly object gate = new();
-    public HostTrace(string installationRoot, Guid sessionId) { this.sessionId = sessionId; var directory = System.IO.Path.Combine(installationRoot, ".omsilaunch", "diagnostics"); Directory.CreateDirectory(directory); Prune(directory, RetainedSessions); path = System.IO.Path.Combine(directory, sessionId.ToString("N") + "-host.log"); Write("TRACE_CREATED"); }
-    public void Write(string boundary, string? data = null) { lock (gate) File.AppendAllText(path, $"{DateTimeOffset.UtcNow:O}\t{clock.ElapsedMilliseconds}\t{sessionId:D}\t{Environment.CurrentManagedThreadId}\t{boundary}\t{data ?? ""}{Environment.NewLine}"); }
+    private readonly string path; private readonly bool enabled; private readonly Stopwatch clock = Stopwatch.StartNew(); private readonly Guid sessionId; private readonly object gate = new();
+    // DiagnosticsSpec.Log false keeps the session from writing a trace file.
+    public HostTrace(string installationRoot, Guid sessionId, bool enabled = true) { this.sessionId = sessionId; this.enabled = enabled; var directory = System.IO.Path.Combine(installationRoot, ".omsilaunch", "diagnostics"); path = System.IO.Path.Combine(directory, sessionId.ToString("N") + "-host.log"); if (!enabled) return; Directory.CreateDirectory(directory); Prune(directory, RetainedSessions); Write("TRACE_CREATED"); }
+    public void Write(string boundary, string? data = null) { if (enabled) lock (gate) File.AppendAllText(path, $"{DateTimeOffset.UtcNow:O}\t{clock.ElapsedMilliseconds}\t{sessionId:D}\t{Environment.CurrentManagedThreadId}\t{boundary}\t{data ?? ""}{Environment.NewLine}"); }
     public string Path => path;
 
     // Only files that carry a session prefix ("<32 hex>-*") are candidates;

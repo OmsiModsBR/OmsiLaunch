@@ -96,27 +96,12 @@ public sealed class SessionPlanner
         }
         if (spec.PlayerVehicle.IsSet)
         {
-            var player = spec.PlayerVehicle.Value!;
-            if (player.Model.IsSet)
-            {
-                try { var vehicle = catalog.ResolveVehicle(player.Model.Value!); resolved.Add(new(vehicle.Identity, "vehicle", vehicle.DisplayName)); }
-                catch (FileNotFoundException) { Require("content.vehicle", false, "requested player vehicle identity", required, diagnostics, "OL_E_VEHICLE_NOT_FOUND"); }
-            }
-            if (player.Repaint.IsSet && player.Model.IsSet)
-            {
-                try { var repaint = catalog.EnumerateRepaints(player.Model.Value!).SingleOrDefault(x => string.Equals(x.Identity, player.Repaint.Value, StringComparison.OrdinalIgnoreCase)) ?? throw new FileNotFoundException(); resolved.Add(new(repaint.Identity, "repaint", repaint.DisplayName)); }
-                catch (FileNotFoundException) { Require("content.repaint", false, "requested repaint identity", required, diagnostics, "OL_E_REPAINT_NOT_FOUND"); }
-            }
-            if (player.Hof.IsSet)
-            {
-                try { var hof = catalog.ResolveHof(player.Hof.Value!); resolved.Add(new(hof.Identity, "hof")); }
-                catch (FileNotFoundException) { Require("content.hof", false, "requested HOF identity", required, diagnostics, "OL_E_HOF_NOT_FOUND"); }
-            }
-            RequireOptional("player-vehicle.model", player.Model.IsSet, false, "Player vehicle model creation is not implemented in the Current plugin runtime.", unsupported, diagnostics);
-            RequireOptional("player-vehicle.repaint", player.Repaint.IsSet, false, "Player vehicle repaint selection is not implemented in the Current plugin runtime.", unsupported, diagnostics);
-            RequireOptional("player-vehicle.hof", player.Hof.IsSet, false, "Player vehicle HOF assignment is not implemented in the Current plugin runtime.", unsupported, diagnostics);
-            RequireOptional("player-vehicle.fleet-number", player.FleetNumber.IsSet, false, "Player vehicle fleet number assignment is not implemented in the Current plugin runtime.", unsupported, diagnostics);
-            RequireOptional("player-vehicle.registration", player.Registration.IsSet, false, "Player vehicle registration assignment is not implemented in the Current plugin runtime.", unsupported, diagnostics);
+            var player = PlayerVehicleResolver.Resolve(spec, catalog);
+            resolved.AddRange(player.Resolved);
+            foreach (var problem in player.Problems) diagnostics.Add(problem);
+            foreach (var capability in player.Capabilities)
+                if (player.Unsupported is not null) RequireOptional(capability, true, false, player.Unsupported, unsupported, diagnostics);
+                else RequireNative(capability, "the player's vehicle created after the world starts", build, required, diagnostics);
         }
         // Input documents replace OMSI's keyboard or controller file for the session.
         var inputDocuments = InputDocuments.Load(spec, out var inputError);
@@ -162,6 +147,7 @@ public sealed class SessionPlanner
     // the plan not runnable; a module that joined by itself (settings file,
     // content, default) and cannot be loaded is OL_W_MODULE_NOT_LOADED, and a
     // settings-file entry that cannot be used is OL_W_MODULE_SETTING_IGNORED.
+    // OL_W_MODULE_HOOK_SHARED names a plugin that may hook what a module hooks.
     private static IReadOnlyList<PlannedModule> PlanModules(LaunchSpec spec, OmsiBuildReport build, string? sessionMap, List<LaunchDiagnostic> diagnostics)
     {
         var root = spec.Installation.RootPath;
@@ -170,8 +156,10 @@ public sealed class SessionPlanner
         foreach (var problem in file.Problems) diagnostics.Add(new(PublicErrorCodes.MODULE_SETTING_IGNORED, problem));
         var modulesRoot = Path.Combine(root, RuntimeModuleProtocol.ModulesDirectory);
         if (request.Enable.Count == 0 && request.EffectiveDisable.Count == 0 && request.EffectiveSettings.Count == 0 && !file.ModuleIds.Any() && !Directory.Exists(modulesRoot)) return Array.Empty<PlannedModule>();
-        var selection = new ModuleSelection(request.Enable, request.EffectiveDisable, request.EffectiveSettings, file, PluginInventory.ActiveLibraries(root));
-        var plan = ModuleEligibility.Plan(ModuleCatalog.Discover(root), selection, root, sessionMap, name => ModuleCapability(name, build));
+        var activePlugins = PluginInventory.ActiveLibraries(root);
+        var selection = new ModuleSelection(request.Enable, request.EffectiveDisable, request.EffectiveSettings, file, activePlugins);
+        var discovered = ModuleCatalog.Discover(root);
+        var plan = ModuleEligibility.Plan(discovered, selection, root, sessionMap, name => ModuleCapability(name, build));
         foreach (var problem in plan.Problems)
             diagnostics.Add(new(problem.Error ? PublicErrorCodes.MODULE_SETTING_INVALID : PublicErrorCodes.MODULE_SETTING_IGNORED, "Runtime module " + problem.ModuleId + ": " + problem.Message, new Dictionary<string, string> { ["module"] = problem.ModuleId }));
         foreach (var id in plan.Disabled) diagnostics.Add(new("module.disabled", id, new Dictionary<string, string> { ["module"] = id }));
@@ -182,6 +170,9 @@ public sealed class SessionPlanner
             else if (module.Requested) diagnostics.Add(new(module.Code ?? PublicErrorCodes.MODULE_NOT_FOUND, "Runtime module " + module.Id + " cannot be loaded: " + module.Reason, data));
             else diagnostics.Add(new(PublicErrorCodes.MODULE_NOT_LOADED_WARNING, "Runtime module " + module.Id + " (" + module.Activation + ") is not loaded: " + module.Reason, data));
         }
+        foreach (var conflict in ModuleHookConflicts.Find(root, discovered, plan.Modules.Where(module => module.IsEligible).ToArray(), activePlugins))
+            diagnostics.Add(new(PublicErrorCodes.MODULE_HOOK_SHARED, "Runtime module " + conflict.ModuleId + " and " + conflict.Library + " may both hook " + conflict.Function + "; if either misbehaves, run the session without one of them.",
+                new Dictionary<string, string> { ["module"] = conflict.ModuleId, ["library"] = conflict.Library, ["function"] = conflict.Function }));
         // The startup handoff carries at most StartupHandoffWire.MaxModules modules; more would
         // make the plugin reject the handoff after the plan was accepted.
         if (plan.Modules.Count(module => module.IsEligible) > StartupHandoffWire.MaxModules)

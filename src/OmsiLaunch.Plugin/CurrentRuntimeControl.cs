@@ -28,7 +28,11 @@ internal sealed class CurrentRuntimeControl : IPluginRuntimeControl
     private readonly OmsiWeatherWriter weather;
     private readonly OmsiCameraWriter camera;
     private readonly OmsiCameraLockWriter cameraLock;
+    private readonly OmsiDriverCamera driverCamera;
     private readonly string sessionTag;
+    // As OMSI read it when it started: a change in its options applies to the next start.
+    private readonly string language = OmsiLanguage.Read(Environment.ProcessPath is { } executable ? Path.GetDirectoryName(executable)! : Environment.CurrentDirectory);
+    private long nextEntityPoll;
     private CameraLockPolicy? activeCameraLock;
     private long nextCameraLockPoll;
     private string? lastCameraLockError;
@@ -55,6 +59,7 @@ internal sealed class CurrentRuntimeControl : IPluginRuntimeControl
         weather = layouts.ContainsKey("Weather") ? new OmsiWeatherWriter(memory, globals, layouts) : null!;
         camera = layouts.ContainsKey("Camera") ? new OmsiCameraWriter(memory, globals, layouts) : null!;
         cameraLock = new OmsiCameraLockWriter(memory, globals, layouts);
+        driverCamera = new OmsiDriverCamera(memory, globals, layouts);
     }
 
     public RuntimeCommandResult Execute(RuntimeCommand command)
@@ -145,7 +150,7 @@ internal sealed class CurrentRuntimeControl : IPluginRuntimeControl
     {
         // Per-capability gate: an operation whose native targets were not
         // resolved and verified on this build never touches OMSI memory.
-        if (PublicCapabilityRegistry.NativeCapabilityOf(command.Operation) is { } capability && !PluginNativeTargets.IsAvailable(capability))
+        if (PublicCapabilityRegistry.NativeCapabilityOf(command.Operation) is { Length: > 0 } capability && !PluginNativeTargets.IsAvailable(capability))
             return new RuntimeCommandResult(command.SessionId, command.RequestId, false, PublicErrorCodes.CAPABILITY_UNRESOLVED,
                 new Dictionary<string, string> { ["detail"] = "The native capability '" + capability + "' is not resolved on this OMSI build.", ["capability"] = capability });
         try
@@ -164,6 +169,9 @@ internal sealed class CurrentRuntimeControl : IPluginRuntimeControl
                 "weather.actual.read" => readers.ReadActualWeatherAsync().AsTask().GetAwaiter().GetResult(),
                 "camera.read" => readers.ReadCameraAsync().AsTask().GetAwaiter().GetResult(),
                 "camera.set" => SetCamera(command.Arguments),
+                "camera.driver.read" => driverCamera.ReadAsync(command.Arguments).AsTask().GetAwaiter().GetResult(),
+                "camera.driver.set" => driverCamera.WriteAsync(command.Arguments).AsTask().GetAwaiter().GetResult(),
+                "language.read" => new Dictionary<string, string>(StringComparer.Ordinal) { ["language"] = language },
                 "ui.pause.state" => ReadPauseState(),
                 "ui.pause.take-over" => PauseTakeOver(),
                 "ui.pause.restore-native" => PauseRestoreNative(),
@@ -265,6 +273,18 @@ internal sealed class CurrentRuntimeControl : IPluginRuntimeControl
                 }
             }
         }
+        // Objects a client holds a handle of and that left the world since the last poll.
+        if (readers.HasHandles && now >= nextEntityPoll)
+        {
+            nextEntityPoll = now + 1000;
+            foreach (var (kind, handles) in ReadRemoved())
+                events.Add(new PluginRuntimeEvent("entity.removed", new Dictionary<string, string>(StringComparer.Ordinal)
+                {
+                    ["kind"] = kind,
+                    ["count"] = handles.Count.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                    ["handles"] = string.Join(",", handles)
+                }));
+        }
         if (!d3DActivated) return events;
         if (pendingD3DEvent is { } pending)
         {
@@ -314,6 +334,13 @@ internal sealed class CurrentRuntimeControl : IPluginRuntimeControl
             nextDeviceHookReport = now + 10_000;
         }
         return events;
+    }
+
+    // OMSI rebuilds its lists while it loads; a list that cannot be read now is read on the next poll.
+    private IReadOnlyList<(string Kind, IReadOnlyList<string> Handles)> ReadRemoved()
+    {
+        try { return readers.TakeRemovedAsync().AsTask().GetAwaiter().GetResult(); }
+        catch (Exception exception) when (exception is InvalidOperationException or IOException or ArgumentException or OverflowException) { return Array.Empty<(string, IReadOnlyList<string>)>(); }
     }
 
     public void ActivateDirect3D() => ActivateD3D();
@@ -525,7 +552,20 @@ internal sealed class CurrentRuntimeControl : IPluginRuntimeControl
             14 => "OL_E_D3D_INVALID_ARGUMENT",
             _ => "OL_E_D3D_NATIVE_CALL_FAILED"
         };
-        throw new D3DOperationException(code, status, $"{operation} failed with HRESULT 0x{unchecked((uint)result.OperationResult):X8}.");
+        throw new D3DOperationException(code, status, result.OperationResult != 0
+            ? $"{operation} failed with HRESULT 0x{unchecked((uint)result.OperationResult):X8}."
+            // Refused by the bridge: Direct3D was never called, so there is no HRESULT.
+            : operation + " was refused before Direct3D was called: " + status switch
+            {
+                6 => "the texture format is not supported",
+                7 => "the device is not ready",
+                8 => "the device is lost",
+                9 => "the device is being reset",
+                12 => "the handle belongs to an earlier device",
+                13 => "the texture was already released",
+                14 => "an argument is invalid",
+                _ => "bridge status " + status.ToString(System.Globalization.CultureInfo.InvariantCulture)
+            } + ".");
     }
 
     private static string ReadRequired(IReadOnlyDictionary<string, string>? arguments, string name) =>

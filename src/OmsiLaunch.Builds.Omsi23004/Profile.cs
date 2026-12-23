@@ -65,7 +65,7 @@ public static class Omsi23004
             ["ActualWeather"] = 0x00861278, ["Humans"] = 0x0086172C, ["TimeTableManager"] = 0x008614E8,
             ["Drivers"] = 0x008614F8, ["SelectedDriver"] = 0x008614FC, ["TicketPack"] = 0x008611FC,
             ["TimeTableLogs"] = 0x00861750,
-            ["Camera"] = 0x008616E0, ["CameraFamily"] = 0x008616A4,
+            ["Camera"] = 0x008616E0, ["CameraFamily"] = 0x008616A4, ["ActiveCameraFamily"] = 0x008616A8,
             // Exact-build runtime validation 4378899d-6e99-4a18-a554-b70eb933fe3e:
             // the slot yields an IUnknown whose IDirect3DDevice9 QI and
             // TestCooperativeLevel both return S_OK. Ownership is acquired
@@ -105,7 +105,9 @@ public static class Omsi23004
                 ["ActiveFogDensity"] = 0x10, ["ActiveLightness"] = 0x14, ["ActiveCloudType"] = 0x3C, ["ActiveCloudHeight"] = 0x40,
                 ["ActiveGroundMoisture"] = 0x48, ["ActiveGroundMoistureCover"] = 0x4C, ["ActiveGroundWetness"] = 0x50, ["ActiveSnow"] = 0x54, ["ActiveSnowOnRoads"] = 0x55 },
             ["ActualWeather"] = new Dictionary<string,uint>(StringComparer.Ordinal) { ["Active"] = 0x8, ["Icao"] = 0xC, ["LastDownloaded"] = 0x10, ["InvalidIcao"] = 0x18, ["Counter"] = 0x1C, ["Process"] = 0x20 },
-            ["Camera"] = new Dictionary<string,uint>(StringComparer.Ordinal) { ["Name"] = 0x4, ["Ratio"] = 0x8, ["FieldOfView"] = 0x38, ["NormalFieldOfView"] = 0x31C, ["Distance"] = 0x24 },
+            // Heading and pitch in degrees; Position is a vector in vehicle space. The
+            // Normal fields are the values OMSI's "reset view" returns to.
+            ["Camera"] = new Dictionary<string,uint>(StringComparer.Ordinal) { ["Name"] = 0x4, ["Ratio"] = 0x8, ["Heading"] = 0x1C, ["Pitch"] = 0x20, ["Distance"] = 0x24, ["FieldOfView"] = 0x38, ["Position"] = 0x2E9, ["NormalHeading"] = 0x304, ["NormalPitch"] = 0x308, ["NormalPosition"] = 0x30C, ["NormalFieldOfView"] = 0x31C },
             // TMyOmsiList owns a MemArrayList at +0x28. The latter is a
             // three-field wrapper (data pointer at +0x4, length at +0x8),
             // rather than a Delphi dynamic array directly at this offset.
@@ -116,7 +118,7 @@ public static class Omsi23004
             // remain deliberately outside the profiled public surface.
             // IdCode (+0x1E4): process-unique, never reused instance number of every map object
             // (research report beta4-static runtime-map-data-shutdown.md section 1.2).
-            ["RoadVehicle"] = new Dictionary<string,uint>(StringComparer.Ordinal) { ["IdCode"] = 0x1E4, ["Position"] = 0x4, ["Rotation"] = 0x50, ["Tile"] = 0x74, ["RuntimeIndex"] = 0x258, ["MarkedForKilling"] = 0x25C, ["Steering"] = 0x268, ["TrafficType"] = 0x3F4, ["Tacho"] = 0x424, ["GroundSpeed"] = 0x428, ["Kilometres"] = 0x430, ["Throttle"] = 0x5DC, ["Brake"] = 0x5E0, ["Clutch"] = 0x5E4, ["ActiveDriverCamera"] = 0x5C0, ["ActivePassengerCamera"] = 0x5C4, ["AiEnabled"] = 0x624, ["AiMode"] = 0x625, ["AiLight"] = 0x634, ["AiInteriorLight"] = 0x638, ["AiIndicatorLeft"] = 0x63C, ["AiIndicatorRight"] = 0x640, ["AiBrakeLight"] = 0x644 },
+            ["RoadVehicle"] = new Dictionary<string,uint>(StringComparer.Ordinal) { ["IdCode"] = 0x1E4, ["Position"] = 0x4, ["Rotation"] = 0x50, ["Tile"] = 0x74, ["RuntimeIndex"] = 0x258, ["MarkedForKilling"] = 0x25C, ["Steering"] = 0x268, ["TrafficType"] = 0x3F4, ["Tacho"] = 0x424, ["GroundSpeed"] = 0x428, ["PaintIndex"] = 0x20C, ["TextTexturesChanged"] = 0x26C, ["HofIndex"] = 0x7C8, ["Kilometres"] = 0x430, ["Throttle"] = 0x5DC, ["Brake"] = 0x5E0, ["Clutch"] = 0x5E4, ["DriverCameras"] = 0x5B0, ["ActiveDriverCamera"] = 0x5C0, ["ActivePassengerCamera"] = 0x5C4, ["AiEnabled"] = 0x624, ["AiMode"] = 0x625, ["AiLight"] = 0x634, ["AiInteriorLight"] = 0x638, ["AiIndicatorLeft"] = 0x63C, ["AiIndicatorRight"] = 0x640, ["AiBrakeLight"] = 0x644 },
             // The timetable assignment of a scheduled vehicle, the player's included
             // (AI_Scheduled_* of the same object). Indices point into the timetable
             // manager's records; times are seconds since midnight of the tour's start
@@ -128,8 +130,10 @@ public static class Omsi23004
             // OmsiComplMapObj -> TConstBlock -> dynamic arrays. These are
             // read-only Wave A records reconciled directly from the pinned
             // OmsiHook wrappers for this exact executable profile.
+            // The object instance's model and the names of its repaint sets.
+            ["VehicleModel"] = new Dictionary<string,uint>(StringComparer.Ordinal) { ["Model"] = 0x20, ["PaintSets"] = 0x54, ["PaintSetNames"] = 0x8 },
             ["ScriptConstants"] = new Dictionary<string,uint>(StringComparer.Ordinal) { ["ConstBlock"] = 0x220, ["Values"] = 0x4, ["Names"] = 0x8, ["Functions"] = 0xC, ["FunctionNames"] = 0x10, ["FunctionPoints"] = 0x4, ["MaximumElements"] = 16_384 },
-            ["RoadVehicleDefinition"] = new Dictionary<string,uint>(StringComparer.Ordinal) { ["Definition"] = 0x710, ["Hofs"] = 0x5E4, ["HofName"] = 0x4, ["HofServiceTrip"] = 0xC },
+            ["RoadVehicleDefinition"] = new Dictionary<string,uint>(StringComparer.Ordinal) { ["Definition"] = 0x710, ["DefaultPaint"] = 0x1A0, ["OwnInitScript"] = 0x200, ["PaintSet"] = 0x244, ["Hofs"] = 0x5E4, ["HofName"] = 0x4, ["HofServiceTrip"] = 0xC },
             ["Driver"] = new Dictionary<string,uint>(StringComparer.Ordinal) { ["Size"] = 0x68, ["Filename"] = 0x0, ["Name"] = 0x4, ["Gender"] = 0x8, ["Birthday"] = 0x10, ["DateOfHire"] = 0x18, ["BusStops"] = 0x20, ["Crashes"] = 0x30, ["Passengers"] = 0x54, ["Tickets"] = 0x58, ["Cash"] = 0x5C },
             ["TicketPack"] = new Dictionary<string,uint>(StringComparer.Ordinal) { ["Filename"] = 0x0, ["VoicePath"] = 0x4, ["Tickets"] = 0x8, ["Stamper"] = 0xC, ["Buy"] = 0x10, ["Chattiness"] = 0x14, ["Whinge"] = 0x18, ["TicketSize"] = 0x2C },
             ["Ticket"] = new Dictionary<string,uint>(StringComparer.Ordinal) { ["Name"] = 0x0, ["EnglishName"] = 0x4, ["DisplayName"] = 0x8, ["MaximumStations"] = 0xC, ["MinimumAge"] = 0x10, ["MaximumAge"] = 0x14, ["Value"] = 0x18, ["DayTicket"] = 0x1C, ["Probability"] = 0x20 },

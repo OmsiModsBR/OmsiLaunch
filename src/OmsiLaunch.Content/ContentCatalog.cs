@@ -102,6 +102,19 @@ public sealed class FileSystemContentCatalog : IOmsiContentCatalog
         .Select(file => new HofContent(Canonical(file), Relative(file), file, false))
         .OrderBy(x => x.Identity, StringComparer.OrdinalIgnoreCase).ToArray();
 
+    // The name a HOF declares ([name]): what OMSI lists and compares.
+    public static string? ReadHofName(byte[] content)
+    {
+        using var reader = new StreamReader(new MemoryStream(content), Ansi);
+        while (reader.ReadLine() is { } line)
+        {
+            if (!line.Trim().Equals("[name]", StringComparison.OrdinalIgnoreCase)) continue;
+            var name = reader.ReadLine()?.Trim();
+            return string.IsNullOrEmpty(name) ? null : name;
+        }
+        return null;
+    }
+
     public IReadOnlyList<FleetNumberSource> EnumerateFleetNumbers(string vehicleIdentity)
     {
         var vehicle = ResolveVehicle(vehicleIdentity); var source = ReadTaggedValue(vehicle.AbsolutePath, "number");

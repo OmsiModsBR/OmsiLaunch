@@ -212,6 +212,7 @@ internal static class CliProgram
         if (existingOwner is not null)
         {
             CliInput.WriteError("session", "OL_E_SESSION_ALREADY_ACTIVE", "An OmsiLaunch owner is already managing this installation. Use session status, session stop, events, or runtime commands as a client.", input.JsonOutput);
+            WindowsHost.ShowFailure("OL_E_SESSION_ALREADY_ACTIVE", "An OmsiLaunch session is already running for this OMSI installation. End it from its icon in the notification area before starting another.");
             return (int)PublicExitCode.OperationRejected;
         }
         return await OwnerSession.RunAsync(launch, input, spec, plan);
@@ -231,6 +232,7 @@ internal static class CliProgram
     {
         var (code, category, exit) = Classify(exception);
         CliInput.WriteError("cli", code, exception.Message, json, category);
+        WindowsHost.ShowFailure(code, WindowsHost.Describe(code, exception.Message));
         return (int)exit;
     }
 

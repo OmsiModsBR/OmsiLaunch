@@ -37,6 +37,34 @@ if (savedNative.Situation != savedHandoff.SituationIdentity || !savedEvents.Any(
 Environment.SetEnvironmentVariable("OMSILAUNCH_HANDOFF_NAME", name);
 Console.WriteLine("PASS handoff.saved-situation-v4");
 
+// The player's vehicle is created some ticks after the world started, and the
+// session reaches gameplay only with it; a failure fails the start.
+{
+    var vehicle = new StartPlayerVehicle("Vehicles\\Citaro\\Citaro.bus", "Rot", "Grundorf", "4711", "B-V 4711");
+    var vehicleHandoff = handoff with { SessionId = Guid.NewGuid(), PlayerVehicleEnabled = true, PlayerVehicle = vehicle };
+    var vehicleBytes = StartupHandoffWire.Serialize(vehicleHandoff); var vehicleName = "OmsiLaunch.PluginTest." + vehicleHandoff.SessionId.ToString("N");
+    using var vehicleMapping = MemoryMappedFile.CreateNew(vehicleName, vehicleBytes.Length, MemoryMappedFileAccess.ReadWrite);
+    using (var view = vehicleMapping.CreateViewAccessor(0, vehicleBytes.Length, MemoryMappedFileAccess.Write)) view.WriteArray(0, vehicleBytes, 0, vehicleBytes.Length);
+    Environment.SetEnvironmentVariable("OMSILAUNCH_HANDOFF_NAME", vehicleName);
+    foreach (var status in new[] { 0, 12 })
+    {
+        var vehicleNative = new FakeNative { VehicleStatus = status }; var vehicleEvents = new List<(string Name, IReadOnlyDictionary<string, string> Data)>(); Action? tick = null;
+        var vehicleRuntime = new PluginRuntime(vehicleNative, (eventName, data) => vehicleEvents.Add((eventName, data)));
+        if (!vehicleRuntime.Start(action => tick = action) || tick is null) throw new InvalidOperationException("PluginRuntime did not accept a player vehicle.");
+        tick();
+        if (vehicleNative.Vehicle is not null || vehicleEvents.Any(x => x.Name == "gameplay.entered") || !vehicleRuntime.HasPendingWorld) throw new InvalidOperationException("The player vehicle was created in the tick that started the world.");
+        for (var count = 0; count < 20 && vehicleRuntime.HasPendingWorld; count++) tick();
+        if (vehicleNative.Vehicle != vehicle || vehicleRuntime.HasPendingWorld || vehicleEvents.Count(x => x.Name == "world.starting") != 1) throw new InvalidOperationException("The player vehicle was not created once after the world start.");
+        var entered = vehicleEvents.Any(x => x.Name == "gameplay.entered");
+        if (status == 0 ? !entered || !vehicleEvents.Any(x => x.Name == "world.player-vehicle.created" && x.Data["parts"] == "2") : entered || !vehicleEvents.Any(x => x.Name == "world.failed" && x.Data["code"] == "OL_E_PLAYER_VEHICLE_APPLY_FAILED"))
+            throw new InvalidOperationException("The player vehicle outcome " + status + " was reported wrongly.");
+    }
+    if (new PluginRuntime(new FakeNative { VehicleTargets = false }, (_, _) => { }).Start(_ => throw new InvalidOperationException("An unresolved player vehicle must not schedule a start.")))
+        throw new InvalidOperationException("PluginRuntime accepted a player vehicle it cannot create.");
+    Environment.SetEnvironmentVariable("OMSILAUNCH_HANDOFF_NAME", name);
+    Console.WriteLine("PASS plugin-runtime.player-vehicle");
+}
+
 // Beta 4: a start whose world-mode capability is not resolved on this build
 // is rejected before any hook is armed, and names the missing capability.
 var blockedEvents = new List<(string Name, IReadOnlyDictionary<string, string> Data)>();
@@ -489,6 +517,9 @@ sealed class FakeNative : IPluginNativeServices
     public int StartSavedSituation(string situationIdentity) { Situation = situationIdentity; return 0; }
     public bool TryGetLastEntrypointSelection(out NativeEntrypointSelection selection) { selection = new(1, 0, "", "Nordspitze Bauernhof"); return true; }
     public void InstallMainThreadGateway() { }
+    public StartPlayerVehicle? Vehicle { get; private set; } public int VehicleStatus { get; init; } public bool VehicleTargets { get; init; } = true;
+    public bool PlayerVehicleAvailable() => VehicleTargets;
+    public int CreatePlayerVehicle(StartPlayerVehicle vehicle, out int parts) { Vehicle = vehicle; parts = VehicleStatus == 0 ? 2 : 0; return VehicleStatus; }
 }
 
 sealed class FakeRuntimeControl : IPluginRuntimeControl

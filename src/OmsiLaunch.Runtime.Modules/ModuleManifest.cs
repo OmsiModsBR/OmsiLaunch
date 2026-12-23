@@ -286,7 +286,8 @@ public static class ModuleManifestParser
             var kind = Text(element, "kind") switch
             {
                 "realmap-package" => ModuleContentInputKind.RealmapPackage,
-                var other => throw Invalid("content input kind '" + other + "' is not realmap-package")
+                "pausemenu-package" => ModuleContentInputKind.PausemenuPackage,
+                var other => throw Invalid("content input kind '" + other + "' is neither realmap-package nor pausemenu-package")
             };
             var required = element.TryGetProperty("required", out var requiredElement) && (requiredElement.ValueKind == JsonValueKind.True || (requiredElement.ValueKind == JsonValueKind.False ? false : throw Invalid("content_inputs.required is not a boolean")));
             list.Add(new(kind, required));

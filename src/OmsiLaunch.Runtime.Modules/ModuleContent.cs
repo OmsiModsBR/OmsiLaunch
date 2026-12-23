@@ -8,7 +8,7 @@ namespace OmsiLaunch.Runtime.Modules;
 // (bridge protocol 3, manifest content_inputs). Unlike assets there is no
 // SHA-256 to pin: the content is made by the community, for a map, after the
 // module. The bridge only locates it and checks that reading it is safe.
-public enum ModuleContentInputKind : byte { RealmapPackage }
+public enum ModuleContentInputKind : byte { RealmapPackage, PausemenuPackage }
 
 public sealed record ModuleContentInput(ModuleContentInputKind Kind, bool Required);
 
@@ -17,7 +17,7 @@ public sealed record ModuleContentInput(ModuleContentInputKind Kind, bool Requir
 // rewritten); it is never an integrity check or a trust decision.
 public sealed record RealmapPackageLocation(string MapIdentity, string Directory, string Fingerprint, int FileCount, long TotalBytes);
 
-// The answer of IModuleContent.LocateRealmapPackage: Found false with no code
+// The answer of IModuleContent: Found false with no code
 // means the map has no package (not an error); a code means the package exists
 // but cannot be read safely.
 public sealed record ModuleContentResult(bool Found, RealmapPackageLocation? Package, string? ErrorCode, string? Detail);
@@ -30,31 +30,36 @@ public interface IModuleContent
     // the map's own folder. The package is data made by the community: read it
     // in managed code, treat every value as untrusted, and degrade by resource.
     ModuleContentResult LocateRealmapPackage(string mapIdentity);
+    // The openomsi-pausemenu package of a map: what a pause menu shows for it
+    // (names, symbols, colours, texts). Same rules as the realmap package.
+    ModuleContentResult LocatePausemenuPackage(string mapIdentity);
 }
 
-// The folder the openOMSI map package tooling writes next to a map.
+// The packages a map can carry next to its own files: openomsi-realmap, which
+// the openOMSI map package tooling writes, and openomsi-pausemenu.
 public static class RealmapPackage
 {
     public const string FolderName = "openomsi-realmap";
+    public const string PausemenuFolderName = "openomsi-pausemenu";
     // A package is cartography, regions, markers and lines: bounded, so a
     // hostile or broken folder cannot stall the UI thread that locates it.
     public const int MaxFiles = 50_000;
     public const long MaxTotalBytes = 4L * 1024 * 1024 * 1024;
 
-    // maps\<folder>\global.cfg -> <root>\maps\<folder>\openomsi-realmap, or null
+    // maps\<folder>\global.cfg -> <root>\maps\<folder>\<package folder>, or null
     // when the identity is not a map identity.
-    public static string? Directory(string installationRoot, string mapIdentity)
+    public static string? Directory(string installationRoot, string mapIdentity, string packageFolder = FolderName)
     {
         var normalized = mapIdentity.Replace('/', '\\');
         if (!normalized.StartsWith(@"maps\", StringComparison.OrdinalIgnoreCase) || !normalized.EndsWith(@"\global.cfg", StringComparison.OrdinalIgnoreCase) || !ModuleManifestParser.IsRelative(normalized)) return null;
         var folder = normalized[..normalized.LastIndexOf('\\')];
         if (folder.Split('\\').Length != 2) return null;
-        return Path.Combine(installationRoot, folder, FolderName);
+        return Path.Combine(installationRoot, folder, packageFolder);
     }
 
-    public static ModuleContentResult Locate(string installationRoot, string mapIdentity)
+    public static ModuleContentResult Locate(string installationRoot, string mapIdentity, string packageFolder = FolderName)
     {
-        var directory = Directory(installationRoot, mapIdentity);
+        var directory = Directory(installationRoot, mapIdentity, packageFolder);
         if (directory is null) return new(false, null, PublicErrorCodes.INVALID_ARGUMENT, @"the map identity must be maps\<folder>\global.cfg");
         var root = Path.GetFullPath(installationRoot).TrimEnd('\\') + "\\";
         var full = Path.GetFullPath(directory);

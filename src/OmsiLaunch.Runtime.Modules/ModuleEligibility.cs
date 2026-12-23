@@ -119,8 +119,10 @@ public static class ModuleEligibility
             if (failure is not null) return Rejected(manifest.Id, manifest, requested, activation, PublicErrorCodes.MODULE_CONTENT_BINDING, failure);
         }
         // A required content input must exist for the session's map (when known).
-        if (sessionMapIdentity is not null && manifest.EffectiveContentInputs.Any(x => x.Required && x.Kind == ModuleContentInputKind.RealmapPackage) && !RealmapPackage.Locate(installationRoot, sessionMapIdentity).Found)
-            return Rejected(manifest.Id, manifest, requested, activation, PublicErrorCodes.MODULE_CONTENT_BINDING, "the module requires the " + RealmapPackage.FolderName + " package of " + sessionMapIdentity + ", which the map does not have");
+        if (sessionMapIdentity is not null)
+            foreach (var (kind, folder) in new[] { (ModuleContentInputKind.RealmapPackage, RealmapPackage.FolderName), (ModuleContentInputKind.PausemenuPackage, RealmapPackage.PausemenuFolderName) })
+                if (manifest.EffectiveContentInputs.Any(x => x.Required && x.Kind == kind) && !RealmapPackage.Locate(installationRoot, sessionMapIdentity, folder).Found)
+                    return Rejected(manifest.Id, manifest, requested, activation, PublicErrorCodes.MODULE_CONTENT_BINDING, "the module requires the " + folder + " package of " + sessionMapIdentity + ", which the map does not have");
         foreach (var plugin in manifest.EffectiveConflictingPlugins)
             if (activePlugins.TryGetValue(plugin, out var opl))
                 return Rejected(manifest.Id, manifest, requested, activation, PublicErrorCodes.MODULE_CONFLICT, opl + " loads " + plugin + ", which must not run next to this module; remove or switch off that plugin");

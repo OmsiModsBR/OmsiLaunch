@@ -111,6 +111,27 @@ public static class CurrentDnneAdapter
         public bool StartWeatherAvailable() => PluginNativeTargets.IsAvailable("world.start-weather");
         public int ApplyStartWeather(StartWeather weather) => NativeApplyStartWeather((int)weather.Mode, weather.Preset, weather.Icao);
         [DllImport("OmsiLaunch.Native.x86.dll", CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Unicode)] private static extern int NativeApplyStartWeather(int mode, string preset, string icao);
+        public bool PlayerVehicleAvailable() => PluginNativeTargets.IsAvailable("player-vehicle.create");
+        public int CreatePlayerVehicle(StartPlayerVehicle vehicle, out int parts)
+        {
+            var request = new NativePlayerVehicleRequest { Bus = vehicle.Model, Repaint = vehicle.Repaint, Hof = vehicle.Hof, FleetNumber = vehicle.FleetNumber, Registration = vehicle.Registration };
+            var status = NativeCreatePlayerVehicle(ref request, out var result);
+            parts = result.Parts;
+            return status;
+        }
+        // Must match struct NativePlayerVehicleRequest and NativePlayerVehicleResult in NativeBoundary.cpp.
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        private struct NativePlayerVehicleRequest
+        {
+            [MarshalAs(UnmanagedType.LPWStr)] public string Bus;
+            [MarshalAs(UnmanagedType.LPWStr)] public string Repaint;
+            [MarshalAs(UnmanagedType.LPWStr)] public string Hof;
+            [MarshalAs(UnmanagedType.LPWStr)] public string FleetNumber;
+            [MarshalAs(UnmanagedType.LPWStr)] public string Registration;
+        }
+        [StructLayout(LayoutKind.Sequential)]
+        private struct NativePlayerVehicleResult { public int Status, Parts, PlayerIndex, Entrypoint; }
+        [DllImport("OmsiLaunch.Native.x86.dll", CallingConvention = CallingConvention.Cdecl)] private static extern int NativeCreatePlayerVehicle(ref NativePlayerVehicleRequest request, out NativePlayerVehicleResult result);
         public bool TryGetLastEntrypointSelection(out NativeEntrypointSelection selection)
         {
             var presented = new StringBuilder(512); var raw = new StringBuilder(512);
