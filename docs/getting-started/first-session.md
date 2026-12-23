@@ -45,7 +45,7 @@ Optional additions for the first run:
 - `/observe-seconds:30` to stop automatically 30 s after `Running` (useful for a smoke test);
 - `--json` for structured output.
 
-Flags that request a date, time, year, weather or a player vehicle (`/date`, `/time`, `/year`, `/weather*`, `/vehicle`, ...) are accepted but cannot be applied by this build: the plan becomes `NOT RUNNABLE` with `OL_E_CAPABILITY_UNAVAILABLE`. Leave them out.
+`/date`, `/time`, `/year` and the player vehicle (`/vehicle` and its companions) apply to `/new` sessions only; with `/saved` or `/last` the plan becomes `NOT RUNNABLE` with `OL_E_CAPABILITY_UNAVAILABLE`. `/weather*` works with every start. None of them has been validated in a real OMSI session yet.
 
 ## 3. Start with a predefined session profile
 

@@ -192,11 +192,9 @@ disagree, the English page is authoritative.
 These are the most important limitations. The complete list is in
 [Known limitations](docs/reference/known-limitations.md).
 
-- **Experimental in this beta:** starting from the last map state (`/last`)
-  and explicit date, time, year or weather at start are closed statically and
-  await runtime validation. **Not available:** player-vehicle assignment at
-  start; requesting it makes the plan not runnable instead of being silently
-  ignored.
+- **Experimental in this beta:** starting from the last map state (`/last`) and
+  an explicit date, time, year, weather or player vehicle at start are closed
+  statically and await runtime validation.
 - **Runtime writes are limited.** `weather.set`, `weather.metar.set`,
   string-variable writes and script triggers are experimental until runtime
   validated; calendar writes and vehicle relocation are unavailable. Runtime

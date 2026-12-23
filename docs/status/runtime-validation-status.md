@@ -32,7 +32,7 @@ Evidence states:
 | Re-planning at `StartSessionAsync`, `OL_E_PLAN_NOT_RUNNABLE` on a stale plan (S-15) | RUNTIME_VALIDATED | Runtime closure round (`research/reports/runtime-closure/FINAL-RUNTIME-VALIDATION-REPORT.md`) `R02`: with a manifest-listed plugin parked after planning, `StartSessionAsync` threw `OL_E_PLAN_NOT_RUNNABLE: OL_E_PERMANENT_PLUGIN_MISSING` before any session existed (plan `4797c9ce-6eb3-47b1-b09d-03562dd3bd44`, candidate 2, after fix BUG-01) |
 | Owner lifecycle: pipe stop, Ctrl+C, tray stop, OMSI exiting, owner killed, `/observe-seconds` | RUNTIME_VALIDATED | Runtime closure round (`research/reports/runtime-closure/FINAL-RUNTIME-VALIDATION-REPORT.md`): pipe stop during `/observe-seconds` `L06` session `300a563e-7b0e-4f01-afbd-9e15df32c7e6`; Ctrl+C `L03` session `5e2aca54-bae2-4fc6-a106-93699e755bfc` (owner ended 577 ms after the signal); OMSI killed `L05a` session `d69658f9-16f6-43e9-8e36-682114b97e14`; OMSI main window closed `L05b` session `76b11ba4-8ddb-4611-9a1c-8be317cd0337` (OMSI ignores `WM_CLOSE`; ended by kill); tray stop `T01`/`T03` sessions `6d827c13-caf8-4221-832a-c91d26f130e0`, `7e6e805d-69c2-47a3-9fa3-4cdccbe3ccb8`; owner killed `S05`. Every path ended with an exact restore. With the owner killed outright, `Omsi.exe` keeps running (by design); recovery is refused until it exits (`S04`). |
 | ProcessExit 4 s budget on console close or logoff | RUNTIME_VALIDATED (console close) | Runtime closure round (`research/reports/runtime-closure/FINAL-RUNTIME-VALIDATION-REPORT.md`) `L04` session `559d0f1d-7d5b-4b6b-b70c-0acb272d53db`: console window closed; restore completed within the budget, the session reached `Completed` with no journal; Windows ended the owner about 5 s after the close (exit `0xC000013A`). Logoff was not exercised. |
-| Cooperative WM_CLOSE shutdown | UNAVAILABLE | Not implemented (product decision, S-11). Runtime closure `L05b`: OMSI did not close within 30 s of `WM_CLOSE` to its main window. `ShutdownTimeoutSeconds` is not consumed. |
+| Cooperative shutdown (`/cooperative-shutdown`, S-11) | RUNTIME_VALIDATION_REQUIRED | Runs OMSI's own exit routine and terminates OMSI after `ShutdownTimeoutSeconds`; offline gates only. `WM_CLOSE` is not used: OMSI did not close within 30 s of it (runtime closure `L05b`). |
 | Installation lease semantics (`Local\` semaphore) | STATICALLY_VALIDATED | `lease.cross-thread-release`; limits documented as accepted risk (S-18) |
 | CP1252 preservation when patching OMSI files (S-07) | RUNTIME_VALIDATED | Runtime closure round (`research/reports/runtime-closure/FINAL-RUNTIME-VALIDATION-REPORT.md`) `C01` session `84a71235-d618-4917-9af4-c2a6025742f4`: `options.cfg` with an accented CP1252 value (including 0x80 and 0x96) patched by `/set`; the live file kept the CP1252 bytes with no `EF BF BD`, and the file was byte-identical after the session |
 | Content discovery skipping reparse points (S-23) | STATICALLY_VALIDATED | `discovery.*` tests |
@@ -48,7 +48,7 @@ Evidence states:
 | Release package coherence: clean staging, `Native.x86` build receipt (content, not timestamp), BOM-less manifest, integrity of the staged closure and of the re-extracted archive, installer copies the manifest (correction pass CP-01, Round A RA-007, addendum F/G/H) | STATICALLY_VALIDATED; installation observed | `Test-PackagingPipeline.ps1` (candidate coherent plus 16 negative cases), `runtime.release-manifest-bom`, `runtime.release-manifest-strict-parser`. Runtime closure: packages installed into the authorized installation were coherent with their manifests, and every session planned with `plugin.integrity.reference = manifest` (candidate ledger `research/reports/runtime-closure/CANDIDATES.md`). |
 | Plugin closure integrity against `release-manifest.json` (S-09) | RUNTIME_VALIDATED | Round A session `47efd323-4ce1-400a-ac83-74893cf82f26`; runtime closure sessions on installed release packages (for example `R01` session `878b5e3c-2f9d-46bf-a918-11bb2e227e55`, candidate 3) planned with `plugin.integrity.reference = manifest`; `R02` showed a missing listed plugin blocks the start. |
 | In-process build validation (`plugin.build.invalid` -> `OL_E_BUILD_VALIDATION_FAILED`) | RUNTIME_VALIDATED | Matrix sessions; two earlier `plugin.build.invalid` sessions on a stale plugin |
-| Handoff v4 with SHA-256 | RUNTIME_VALIDATED | Integration tests `handoff.*`; every session |
+| Startup handoff with SHA-256 | RUNTIME_VALIDATED | Integration tests `handoff.*`; every session; the fields that versions 7 to 9 add are validated offline only |
 | Plugin inert without OmsiLaunch (no handoff) | RUNTIME_VALIDATED | Runtime closure round (`research/reports/runtime-closure/FINAL-RUNTIME-VALIDATION-REPORT.md`) `P01` (plain OMSI start, no OmsiLaunch session; OMSI pid 35564): the plugin closure and .NET host loaded, `OmsiLaunch.Native.x86.dll` was not loaded, the three native patch sites held the unpatched `Omsi.exe` bytes, and no control pipe, journal or diagnostics appeared |
 | DLL search policy (`AssemblyDirectory | System32`) (S-24) | STATICALLY_VALIDATED | Assembly attributes |
 | Windows 10+ x64 detection and rejection of other platforms | STATICALLY_VALIDATED | `CurrentWindowsX64Platform.Detect` |
@@ -74,10 +74,11 @@ Evidence states:
 | --- | --- | --- |
 | `time.read`, `time.set` | RUNTIME_VALIDATED | Session `e5454061` (write, `SetTime`, read-back, restore) |
 | `weather.read`, `weather.actual.read` | RUNTIME_VALIDATED | Session `e5454061` |
-| `weather.set` | UNAVAILABLE | Rejected with `OL_E_RUNTIME_SETTING_NOT_PERSISTENT`; persistence FAIL in sessions `e5454061` and `5f641c8d`; rejection PASS in `50a1f1ec` |
+| `weather.set`, `weather.metar.set` | RUNTIME_VALIDATION_REQUIRED | Write OMSI's source weather record; offline gates only. An earlier implementation did not persist (sessions `e5454061`, `5f641c8d`). |
 | `map.read` | RUNTIME_VALIDATED | Revalidated after the Map global-slot correction in session `9dd62626-94c6-4cd7-bb6f-0288327696f4`: `loaded=true`, 19 tiles, Grundorf identity, filename, description and year range coherent. |
 | `camera.read`, `camera.set` | RUNTIME_VALIDATED | Session `e5454061` (FOV write, read-back, restore) |
 | `camera.lock`, `camera.unlock` | RUNTIME_VALIDATED | Runtime closure round (`research/reports/runtime-closure/FINAL-RUNTIME-VALIDATION-REPORT.md`) `CAM01` session `5dfd9b96-fa94-4060-85af-0c9d19823a73`: saved situation `Linie 5` provided a PlayerVehicle (`rv-000001`); locks on families 0, 2 and 1 were confirmed by camera read-back; unlock released the policy |
+| `camera.driver.read`, `camera.driver.set` | RUNTIME_VALIDATION_REQUIRED | Closed by static analysis; offline gates only. |
 | `road-vehicles.read`, `road-vehicles.list`, `road-vehicle.read` | RUNTIME_VALIDATED | Sessions `e5454061`, `5f641c8d` |
 | RoadVehicle handle lifetime and stale detection (RV-002) | PARTIAL | No safe removal producer: in three runtime closure windows (`H01`, `H01b`, `H01c`, up to 180 s, with a clock jump) Grundorf's RoadVehicle and Human populations only grew; no public operation removes an object. Stale detection stays offline (S-19). The generation/ABA rule is runtime-validated for D3D textures (`H02`). |
 | `road-vehicles.spawn` (RV-003) | RUNTIME_VALIDATED | Session `5f641c8d`: `2 -> 3`, `rv-000003` resolved |
@@ -89,11 +90,13 @@ Evidence states:
 | Bounded list truncation instead of `OL_E_RUNTIME_RESPONSE_TOO_LARGE` (documentation audit BUG-05) | RUNTIME_VALIDATED | Documentation audit retest on package `9F8CC87B...`, saved situation `situations\Linie 5.osn` (Berlin-Spandau): `timetable.track-entries.list` returned 137 of 825 entries and `timetable.tour-entries.list` 224 of 4747 with `truncated=true` (sessions `08df97b8-06cc-4faa-be8b-f49ca1538dce` and the doc-capture retest); before the fix both failed with `OL_E_RUNTIME_RESPONSE_TOO_LARGE` (session `f51dcb59-a723-4570-b6c5-b61e628a7993`). Evidence: `research/reports/documentation-audit/runtime/`. |
 | `drivers.read`, `tickets.read` | RUNTIME_VALIDATED | Session `e5454061` |
 | `vehicle.variables.list`, `vehicle.variable.get`, `vehicle.variable.set` | RUNTIME_VALIDATED | `Refresh_Strings` 0 -> 1 -> 0 in the runtime session recorded as Runtime-Proven in `research/reports/OmsiHook-Parity-Wave-A-Closure-001.md` (1,025 names enumerated, per `OMSILAUNCH-AUTONOMOUS-BUILD-001.md`); the report does not record the session id |
-| `vehicle.string-variables.list`, `vehicle.string-variable.get` | RUNTIME_VALIDATED (read only) | Session `e5454061`; writes BI-004 UNAVAILABLE |
+| `vehicle.string-variables.list`, `vehicle.string-variable.get` | RUNTIME_VALIDATED (read only) | Session `e5454061` |
+| `vehicle.string-variable.set`, `vehicle.trigger`, `vehicle.sound-trigger` | RUNTIME_VALIDATION_REQUIRED | Closed by static analysis; offline gates only. |
 | `vehicle.constants.list`, `vehicle.constant.get`, `vehicle.curves.list`, `vehicle.curve.evaluate`, `vehicle.hofs.read` | RUNTIME_VALIDATED | Session `e5454061` |
 | `d3d.status`, `d3d.texture.create`, `d3d.texture.describe`, `d3d.texture.update`, `d3d.texture.release`, released-handle rejection | RUNTIME_VALIDATED | Matrix "basic D3D texture lifecycle"; `runtime.d3d.*` capability notes (session `4378899d` for the device slot) |
 | D3D device loss / reset / restored events, generation invalidation (RV-007) | RUNTIME_VALIDATED (resetting/restored) | Runtime closure round (`research/reports/runtime-closure/FINAL-RUNTIME-VALIDATION-REPORT.md`) `D01` session `fc07946e-58dd-4ddc-af7e-10c7e61a899a`: a temporary display-mode change (test producer, never public, no synthetic reset call) made OMSI reset its device twice. `d3d.resetting`/`d3d.restored` were emitted, the generation advanced on each cycle, a request during the reset got `OL_E_D3D_RESET_IN_PROGRESS`, the pre-loss texture was rejected with `OL_E_D3D_STALE_RESOURCE_HANDLE` and new textures worked. OMSI went straight to `DEVICENOTRESET`, so a distinct `lost` transition was not produced. One attempt crashed OMSI in `DSound.dll` (display-audio endpoint change; the owner restored exactly). |
 | `events.read` / `events watch` | RUNTIME_VALIDATED | Every session (telemetry-driven lifecycle) |
+| `ui.pause.*`, `language.read`, `entity.removed` | RUNTIME_VALIDATION_REQUIRED | Closed by static analysis; offline gates only. |
 | `internal.road-vehicles.make-basic` | INTERNAL | Unreachable through public surfaces |
 
 ## Launch features
@@ -104,17 +107,15 @@ Evidence states:
 | Session profiles (strict compiler, conflicts, path confinement incl. reparse points S-17) | RUNTIME_VALIDATED (profile start scope) | Round A RA-009, `Test-Beta3SessionProfile.ps1`, 2026-09-22: managed splash, disabled Internet Textures and `graphics.maxFPS=30` preset; `options.cfg` restored, fixture intact, no journal/lease/process. |
 | `/spec` loading (1 MiB limit, unknown properties rejected, timeouts honoured) (S-20) | STATICALLY_VALIDATED | `cli.*` tests |
 | Managed splash `PTB`/`ENG`/`DEU`/`FRA` | RUNTIME_VALIDATED | RV-006 |
-| Internet textures `Disabled` (in-process downloader suppression) | STATICALLY_VALIDATED | `internet-textures.suppressed` telemetry path; not cited in the matrix |
+| Internet textures `Disabled` (in-process downloader suppression) | RUNTIME_VALIDATED | `0c5ae237-c587-47b4-a409-a55989e7e38b` (B03) |
 | Internet textures `.itx` target guard (Round A RA-011/RA-012, correction pass CP-05, addendum E): canonical root, canonical target, relative path, segment rules; only a directory segment named `texture` below the root qualifies (`mytexture`, `texture_backup`, `texture2` and `texture` in the absolute root do not); traversal, absolute, root-relative and junction targets rejected; spellings collapse to one canonical transaction path | STATICALLY_VALIDATED | `presentation.itx-target-root-normalization`, `presentation.itx-target-guard-rejections` |
 | Internet textures `Override` | RUNTIME_VALIDATED | Runtime closure round (`research/reports/runtime-closure/FINAL-RUNTIME-VALIDATION-REPORT.md`): `I01` session `6eac2dac-c7e9-49a1-acbf-2a5d59c1c0d3`: OMSI's downloader sent `HEAD` and `GET` to a loopback server for an existing and an originally absent target, wrote both, and after the canonical stop the absent target was removed and the existing one restored byte-exact; `I02` session `a8f2b720-e41a-4e34-86bf-125bf519a5bd`: the same after owner and OMSI were killed, via `/recover`. |
-| `/date`, `/time`, `/year`, weather flags, player-vehicle flags | UNAVAILABLE | Planner marks the plan not runnable (`OL_E_CAPABILITY_UNAVAILABLE`); the plugin rejects non-`Unset` date/time modes |
-| `/entrypoint:<identity>` (BI-001) | PARTIAL | Plan not runnable (plan evidence `PARTIAL`) |
-| `/last` (`LastMapState`, BI-006) | UNAVAILABLE | Plan not runnable; no `.osn` fallback |
-| `InputSpec` keyboard/controller overlays (BI-005) | UNAVAILABLE | Parsers exist; not applied |
-| Headless PlayerVehicle assignment (BI-007), `SetActualDateTime` (BI-002), ICAO weather control (BI-003), string-variable writes (BI-004), cross-tile relocation (BI-008) | UNAVAILABLE | Blocked until implementation closes |
+| `/date`, `/time`, `/year`, the weather flags, the player-vehicle flags, `/entrypoint:<identity>`, `/last` | RUNTIME_VALIDATION_REQUIRED | Closed by static analysis; offline gates only. |
+| `InputSpec` keyboard/controller overlays (BI-005) | STATICALLY_VALIDATED | The whole file is replaced for the session and restored (`input-documents.planned-as-overlays`) |
+| Vehicle relocation across tiles (BI-008), taking over a vehicle already on the map (BI-007) | UNAVAILABLE | No safe native sequence is known |
 | `/list` discovery (`content.*`) | STATICALLY_VALIDATED; runtime observed | `discovery.fixture`; runtime closure used `/list:situations` against the authorized installation (identities including non-ASCII `situations\Nur für Fortgeschrittene.osn`) |
-| `/quiet`, `/serve` | UNAVAILABLE | ACCEPTED_FOR_COMPATIBILITY / CURRENTLY_NO_EFFECT |
-| Diagnostics flags (`/log`, `/logall`, `/omsi-logall`, `/verbose`, `/trace*`) | PARTIAL | Carried in `DiagnosticsSpec`; effect limited to the host trace |
+| Diagnostics flags (`/log`, `/logall`, `/omsi-logall`, `/verbose`, `/trace*`) | STATICALLY_VALIDATED | `session.diagnostics-switches` |
+| Runtime modules, protocols 2 and 3 | RUNTIME_VALIDATION_REQUIRED | Closed by static analysis; offline gates only. |
 
 ## Windows host and tray
 
@@ -170,7 +171,7 @@ The runtime closure round of 2026-09-23 closed the previous queue. It remains em
 
 1. RV-002 RoadVehicle and Human removal: no safe removal producer (row above is `PARTIAL`).
 
-Added since that round and not run in a real session yet: `trip.read` and `trip.stops.list` (row above), and the re-application of Direct3D device hooks (`d3d.hooks.restored`, round B table).
+Added since that round and not run in a real session yet: `trip.read`, `trip.stops.list`, `d3d.hooks.restored`, `weather.set`, `weather.metar.set`, `vehicle.string-variable.set`, `vehicle.trigger`, `vehicle.sound-trigger`, `ui.pause.*`, `camera.driver.*`, `language.read`, `entity.removed`, `/date`, `/time`, `/year`, `/weather*`, `/last`, `/entrypoint:<identity>`, `/vehicle`, `/cooperative-shutdown`; and module protocols 2 and 3.
 
 Items that stay offline because they cannot be produced from outside the product are marked in their rows and are not part of the queue: mailbox response corruption, oversized replies, event-history truncation, the `lost` D3D transition, logoff, shim exit codes 100-106, and the deferred pre-fingerprint recovery branch.
 

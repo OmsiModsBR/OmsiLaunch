@@ -1,13 +1,13 @@
 # Gerenciamento de HOF
 
-<!-- l10n: source=reference/hof-management.md source-sha256=3127b5f644162d8ac6258531f4b9dd03f4a2985d047eca1609b10fade5432462 -->
+<!-- l10n: source=reference/hof-management.md source-sha256=d787d539ed85ec7d506b28d8f57ff36208380c1d0a8558fd73b28eb7575c33a4 -->
 > Tradução da [página original em inglês](../../../reference/hof-management.md) do OmsiLaunch 0.1.0-beta5. A página em inglês é a referência normativa: se as duas divergirem, valem a página em inglês e o código.
 
 O OMSI lê os arquivos HOF (`*.hof`: destinos, números de linha e listas de paradas exibidos pelo IBIS/letreiro de destino do veículo) da pasta de cada veículo. O gerenciamento de HOF copia arquivos HOF para pastas de veículos **durante uma sessão**: um mapa ou add-on pode distribuir os HOFs de que suas linhas precisam, e um usuário pode reutilizar os HOFs de um veículo em outros, sem alterar permanentemente nenhum veículo. Esta página é a referência normativa, conforme implementado por `HofPlanner` em `src/OmsiLaunch.Core/HofPlanner.cs`, pelo campo `HofManagement` do [LaunchSpec](launchspec.md), pelas flags `/hof-source`, `/hof-target`, `/hof-file` e `/hof-mode` da [CLI](cli.md) e pelo bloco `hofs` dos [perfis de sessão](session-profiles.md).
 
 Estabilidade: `STABLE_BETA` para planejamento, regras de conflito, confinamento e restauração transacional (gates offline `hof.plan-sources-and-modes`, `hof.plan-rejects-unsafe-input`, `hof.transaction-exact-restore`, `hof.recovery-after-crash`, `session-profiles.hofs`). Validado em runtime: uma sessão com mirror, com restauração exata e recuperação após crash por meio de `/recover` (ver [status da validação em runtime](../status/runtime-validation-status.md)).
 
-O gerenciamento de HOF não é o mesmo que `PlayerVehicle.Hof` / `/hof:<id>`, que seleciona o HOF do veículo do jogador no início e é `UNAVAILABLE` neste build.
+O gerenciamento de HOF não é o mesmo que `PlayerVehicle.Hof` / `/hof:<id>`, que seleciona, entre os HOFs da pasta do próprio veículo, aquele com que o veículo do jogador começa. Um HOF que o gerenciamento de HOF instala para a sessão também pode ser selecionado.
 
 <a id="model"></a>
 ## Modelo

@@ -1,6 +1,6 @@
 # Windows Tray Indicator
 
-<!-- l10n: source=reference/windows-tray.md source-sha256=d38220bd1069b7c27c4e384abad4bd439883255437821375a4118a1750d01b4a -->
+<!-- l10n: source=reference/windows-tray.md source-sha256=9c19d71d3afec58210bd68eef7f6d46ba9498d1900b3775e2865e46f1092142f -->
 > British English edition of the [canonical page](../../../reference/windows-tray.md) for OmsiLaunch 0.1.0-beta5. The US English page is normative: where the two differ, it and the code take precedence.
 
 Every standalone owner session (started with `OmsiLaunch.exe` or `OmsiLaunchW.exe`) shows a notification-area icon that reports the session and lets the user end it. This page specifies the indicator as implemented by `SessionTrayIndicator`, `StatusWindow` and `StopConfirmationWindow` in `tools\OmsiLaunch.Cli\WindowsHost.cs`, the read-only presenter `SessionStatusPresenter` (`tools\OmsiLaunch.Cli\SessionStatusPresenter.cs`) and the string registry `WindowsUiStrings` (`tools\OmsiLaunch.Cli\WindowsUiStrings.cs`), together with the `OmsiLaunchW.exe` failure dialogues of `WindowsHost`. The tray is a presentation adapter only: it owns neither OMSI nor recovery, and its stop action signals the same canonical owner stop path as `session stop` (see [CLI reference](cli.md) and [local control](local-control.md)).
@@ -122,7 +122,7 @@ Observed in real sessions on the authorised installation in the runtime closure 
 - "End session" with confirmation drives the canonical stop and exact restore; `Cancel` keeps the session running (`T01`, `T03`).
 - The icon is re-created after an Explorer restart (`TaskbarCreated`, `T01`).
 - The status and confirmation windows are closed by the owner when a stop arrives while they are open (`T02`).
-- `OmsiLaunchW.exe` failure dialogues for an argument error (`OL_E_INVALID_ARGUMENT`), no active session (`OL_E_NO_ACTIVE_SESSION`) and a session that fails before gameplay (`OL_E_WORLD_START_FAILED`) (`T04`). For the last one the dialogue shows the plugin's failure payload as its message.
+- `OmsiLaunchW.exe` failure dialogues for an argument error (`OL_E_INVALID_ARGUMENT`), no active session (`OL_E_NO_ACTIVE_SESSION`) and a session that fails before gameplay (`OL_E_WORLD_START_FAILED`) (`T04`).
 - `/silent` detaches: the launcher returns while the Windows host keeps the session (`T04`).
 - The 4 s `ProcessExit` budget on console close (`L04`, console owner).
 

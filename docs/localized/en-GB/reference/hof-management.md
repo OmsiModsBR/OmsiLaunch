@@ -1,13 +1,13 @@
 # HOF Management
 
-<!-- l10n: source=reference/hof-management.md source-sha256=3127b5f644162d8ac6258531f4b9dd03f4a2985d047eca1609b10fade5432462 -->
+<!-- l10n: source=reference/hof-management.md source-sha256=d787d539ed85ec7d506b28d8f57ff36208380c1d0a8558fd73b28eb7575c33a4 -->
 > British English edition of the [canonical page](../../../reference/hof-management.md) for OmsiLaunch 0.1.0-beta5. The US English page is normative: where the two differ, it and the code take precedence.
 
 OMSI reads the HOF files (`*.hof`: destinations, route numbers and stop lists shown by the vehicle's IBIS/destination display) from each vehicle's folder. HOF management copies HOF files into vehicle folders **for the duration of one session**: a map or add-on can ship the HOFs its routes need, and a user can reuse the HOFs of one vehicle on others, without permanently changing any vehicle. This page is the normative reference, as implemented by `HofPlanner` in `src/OmsiLaunch.Core/HofPlanner.cs`, the `HofManagement` field of the [LaunchSpec](launchspec.md), the `/hof-source`, `/hof-target`, `/hof-file` and `/hof-mode` [CLI](cli.md) flags and the `hofs` block of [session profiles](session-profiles.md).
 
 Stability: `STABLE_BETA` for planning, conflict rules, confinement and transactional restore (offline gates `hof.plan-sources-and-modes`, `hof.plan-rejects-unsafe-input`, `hof.transaction-exact-restore`, `hof.recovery-after-crash`, `session-profiles.hofs`). Runtime validated: a mirror session with exact restore and crash recovery through `/recover` (see [runtime validation status](../status/runtime-validation-status.md)).
 
-HOF management is not the same as `PlayerVehicle.Hof` / `/hof:<id>`, which selects the HOF of the player vehicle at start and is `UNAVAILABLE` in this build.
+HOF management is not the same as `PlayerVehicle.Hof` / `/hof:<id>`, which selects the HOF the player vehicle starts with among those in the vehicle's own folder. A HOF that HOF management installs for the session can be selected too.
 
 ## Model
 

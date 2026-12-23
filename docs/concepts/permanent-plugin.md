@@ -60,9 +60,9 @@ The three mappings are created by the host before the process starts (`CurrentSt
 
 ## The startup handoff
 
-A memory-mapped, read-only, fixed-layout record (`StartupHandoffWire`, magic `OLSH`, version 4; version 3 is still accepted by the reader). The 64-byte header holds the magic, version, header size, total size, session GUID, payload size and the SHA-256 of the payload. The payload holds `BuildProfileId`, `MapIdentity`, `EntrypointIdentity`, `SituationIdentity` (length-prefixed UTF-8), `PresentedEntrypointIndex`, `WorldMode`, flags (`HeadlessStart`, `PlayerVehicleEnabled`), `DateMode` and `TimeMode`. The plugin re-hashes the payload and rejects any mismatch (`plugin.handoff.invalid`, host error `OL_E_PLUGIN_PROTOCOL_MISMATCH`). A mapping larger than 1 MiB or with an inconsistent size is rejected the same way.
+A memory-mapped, read-only record (`StartupHandoffWire`, magic `OLSH`, version 9; the reader accepts versions 3 to 9). The 64-byte header holds the magic, version, header size, total size, session GUID, payload size and the SHA-256 of the payload. The payload holds the build profile, the world to start (mode, map, entrypoint, situation), the flags, the start date, time, weather and player vehicle, and the planned modules with their settings and file snapshots. The plugin re-hashes the payload and rejects any mismatch (`plugin.handoff.invalid`, host error `OL_E_PLUGIN_PROTOCOL_MISMATCH`). A mapping larger than 1 MiB or with an inconsistent size is rejected the same way.
 
-The plugin accepts a handoff only when `WorldMode` is `NewMap` or `SavedSituation`, `HeadlessStart` is set, `PlayerVehicleEnabled` is clear, both date and time modes are `Unset`, and a saved situation names its `.osn`. Anything else is `plugin.request.unsupported` (host error `OL_E_CAPABILITY_UNAVAILABLE`). The host always sets `HeadlessStart`.
+The plugin accepts a handoff only when `WorldMode` is `NewMap`, `SavedSituation` or `LastMapState`, `HeadlessStart` is set, a saved situation names its `.osn` and a last state names its map; a start date, time or player vehicle is accepted with `NewMap` only. Anything else is `plugin.request.unsupported` (host error `OL_E_CAPABILITY_UNAVAILABLE`). The host always sets `HeadlessStart`.
 
 ## Telemetry slot
 

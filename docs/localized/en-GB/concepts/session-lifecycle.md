@@ -1,6 +1,6 @@
 # Session lifecycle
 
-<!-- l10n: source=concepts/session-lifecycle.md source-sha256=194e5c6b6e898198afc88c5a22d907ae619dcef4d88ed7f5b658adb2cdd11093 -->
+<!-- l10n: source=concepts/session-lifecycle.md source-sha256=af3d4b6762e6c0935759de01c23842ee5ce90727d4683a4fb8868df114503c65 -->
 > British English edition of the [canonical page](../../../concepts/session-lifecycle.md) for OmsiLaunch 0.1.0-beta5. The US English page is normative: where the two differ, it and the code take precedence.
 
 This page describes how an OmsiLaunch session moves through `SessionState` from `Created` to `Completed` or `Failed`: which component sets each state, which plugin telemetry events drive the transitions, how the startup timeout works, what stopping means (forced termination), what `WaitForAsync` returns, which states are terminal, which states are never or barely observable, and which guarantees the CLI owner gives. Everything here is taken from `OmsiLaunchService.StartAsync`, `SuperviseAsync` and `ApplyTelemetry` (`src/OmsiLaunch.Core/OmsiLaunchService.cs`), `PluginRuntime` (`src/OmsiLaunch.Plugin/PluginRuntime.cs`) and `OwnerSession` (`tools/OmsiLaunch.Cli/Program.cs`).
@@ -92,7 +92,7 @@ The plugin publishes JSON `{ "name": ..., "data": {...} }` samples into the tele
 | --- | --- | --- |
 | `plugin.started` (`session_id`) | `PluginRuntime.Start` after reading a valid handoff | `Move(PluginBootstrap)`; `PluginStarted = true` |
 | `plugin.handoff.invalid` | `PluginRuntime.Start`: no `OMSILAUNCH_HANDOFF_NAME`, unreadable or unverifiable handoff | `Fail(OL_E_PLUGIN_PROTOCOL_MISMATCH)` |
-| `plugin.request.unsupported` | `PluginRuntime.Start`: handoff asks for a world mode other than NEW_MAP/SAVED_SITUATION, non-headless start, player vehicle, date/time modes, or an empty situation identity | `Fail(OL_E_CAPABILITY_UNAVAILABLE)` |
+| `plugin.request.unsupported` | `PluginRuntime.Start`: the handoff asks for an unknown world mode, a non-headless start, a start date, time or player vehicle outside NEW_MAP, or a world without its map or situation | `Fail(OL_E_CAPABILITY_UNAVAILABLE)` |
 | `plugin.build.invalid` | `PluginRuntime.Start`: in-process build validation failed | `Fail(OL_E_BUILD_VALIDATION_FAILED)` |
 | `plugin.build.validated` | `PluginRuntime.Start` | recorded only |
 | `headless.arm.failed` | `PluginRuntime.Start`: the native headless start hook could not be armed | `Fail(OL_E_HEADLESS_ARM_FAILED)` |
@@ -101,16 +101,18 @@ The plugin publishes JSON `{ "name": ..., "data": {...} }` samples into the tele
 | `world.starting` (`map`, `presented_index`, `entrypoint_identity`) | `PluginRuntime.ConsumePendingWorld` (NEW_MAP) | `Move(StartingWorld)` |
 | `world.waiting-native-ready` (`native_status` 3 or 4) | NEW_MAP: OMSI is not ready yet; the start is retried on the next UI-timer tick | recorded only |
 | `world.loaded`, `world.entrypoint.selected` (`presented_index`, `raw_index`, `presented_label`, `raw_label`) | NEW_MAP success path | recorded only |
-| `world.failed` (`native_status`) | NEW_MAP: native start returned a failure | `Fail(OL_E_WORLD_START_FAILED)` |
+| `world.player-vehicle.creating`, `world.player-vehicle.created` (`model`, `repaint`, `hof`, `parts`) | NEW_MAP with a player vehicle, between `world.loaded` and `gameplay.entered` | recorded only |
+| `world.failed` (`code`, `native_status`) | The world start, the start weather or the player vehicle failed | `Fail(<code> ?? OL_E_WORLD_START_FAILED)` |
 | `world.situation.starting`, `world.situation.loaded` (`situation`) | SAVED_SITUATION path | recorded only (no state change) |
 | `world.situation.failed` (`native_status`, `situation`) | SAVED_SITUATION: native start returned a failure | `Fail(OL_E_SITUATION_LOAD_FAILED)` |
 | `gameplay.entered` (NEW_MAP: entrypoint selection fields or `entrypoint_diagnostics = unavailable`; SAVED_SITUATION: `situation`) | end of the world start | `Move(Running)` |
 | `d3d.ready`, `d3d.lost`, `d3d.resetting`, `d3d.restored`, `d3d.stopped` (`state`, `generation`, `execution_thread_id`, `live_textures`) | `CurrentRuntimeControl.PollLifecycle` once any `d3d.*` operation activated the probe | recorded only |
 | `d3d.hooks.restored` (`hooks`, `total`) | `CurrentRuntimeControl.PollLifecycle` when the bridge wrote hooks on Direct3D device methods again, after the device's method table got its original methods back (reported at once the first five times, then at most every ten seconds) | recorded only |
 | `camera.lock.degraded` (`code`) | `CurrentRuntimeControl.PollLifecycle` when re-applying an active `camera.lock` throws (reported once per distinct error) | recorded only |
+| `entity.removed` (`kind`, `count`, `handles`) | `CurrentRuntimeControl.PollLifecycle`, once a second: objects whose handle the client holds left the world | recorded only |
 | Invalid JSON | any | `Fail(OL_E_PLUGIN_PROTOCOL_MISMATCH)` |
 
-Caveats: the slot holds one sample, so events emitted within one 100 ms host poll can be lost (the plugin suppresses lifecycle events for 2 s after `gameplay.entered` and never publishes a D3D event in the tick that publishes `gameplay.entered`, so the `Running` boundary is not missed). `RuntimeEvents` keeps the 256 most recent events; older ones are dropped. It is not a lossless log. Read events through `GetStatusAsync`, `session.events` on the control plane, or `events read|watch` on the CLI.
+Caveats: events reach the host in order, and a host that falls behind gets `telemetry.lost` with the number of lost events. `RuntimeEvents` keeps the 256 most recent events; older ones are dropped. It is not a lossless log. Read events through `GetStatusAsync`, `session.events` on the control plane, or `events read|watch` on the CLI.
 
 ## Startup timeout
 
@@ -123,7 +125,7 @@ Caveats: the slot holds one sample, so events emitted within one 100 ms host pol
 | After `Running` | No timeout applies; the session lasts until OMSI exits or a stop is requested. |
 | CLI owner | Waits `StartupTimeoutSeconds + 5` seconds for `Running`; on failure prints the status, under `OmsiLaunchW.exe` shows a dialogue with the last `OL_E_` diagnostic (`OL_E_SESSION_START_FAILED` fallback code), and exits 1 after `CloseAsync`. |
 
-`ShutdownTimeoutSeconds` is carried in the spec but not consumed: there is no shutdown wait.
+`ShutdownTimeoutSeconds` applies only with `Behavior.CooperativeShutdown` (see below).
 
 ## Stop semantics
 
@@ -135,7 +137,7 @@ Every stop request is the same canonical request: `StopAsync(handle)` from the A
 | 2 | Within 100 ms the supervisor leaves its loop and calls `TerminateProcess(Omsi.exe, 1)`. This is a forced termination: OMSI's shutdown routine does not run, OMSI does not rewrite `options.cfg`, no save dialogue appears. This is deliberate so OMSI cannot write over files the transaction is about to restore. |
 | 3 | The supervisor waits for the process to exit, records `ProcessExited`, restores every session-owned file exactly (including the `closecheck` marker OMSI wrote during the session, which becomes a `restore.session-artifact-removed` note), removes the journal and backups, disposes the runtime stores (later `ExecuteRuntimeAsync` calls throw `OL_E_RUNTIME_CHANNEL_CLOSED` or `OL_E_SESSION_NOT_RUNNING`), releases the lease, and moves to `Completed`. |
 | Natural exit | If OMSI exits on its own after `Running` (user closes OMSI), the same path runs without termination and the session completes normally. Before `Running` it is `OL_E_PROCESS_EXITED_EARLY`. |
-| Cooperative shutdown | Not implemented. Sending `WM_CLOSE` and waiting `ShutdownTimeoutSeconds` is not implemented (product decision; OMSI ignored `WM_CLOSE` to its main window in the runtime closure round, `L05b`) ([runtime validation status](../status/runtime-validation-status.md)). |
+| Cooperative shutdown | Opt-in and experimental (`Behavior.CooperativeShutdown`, `/cooperative-shutdown`): step 2 first asks OMSI to quit through its own exit routine and terminates it only if it is still running after `ShutdownTimeoutSeconds`. |
 | Runtime-side state | Anything changed through runtime operations (clock, camera, spawned vehicles, script variables, D3D textures) is in-process state and disappears with the process; it is never restored or persisted. |
 
 ## `WaitForAsync` semantics
