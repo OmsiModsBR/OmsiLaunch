@@ -211,8 +211,7 @@ internal static class CliProgram
         // Any reply, including a typed error, proves an owner holds the endpoint.
         if (existingOwner is not null)
         {
-            CliInput.WriteError("session", "OL_E_SESSION_ALREADY_ACTIVE", "An OmsiLaunch owner is already managing this installation. Use session status, session stop, events, or runtime commands as a client.", input.JsonOutput);
-            WindowsHost.ShowFailure("OL_E_SESSION_ALREADY_ACTIVE", "An OmsiLaunch session is already running for this OMSI installation. End it from its icon in the notification area before starting another.");
+            CliInput.WriteError("session", "OL_E_SESSION_ALREADY_ACTIVE", "An OmsiLaunch owner is already managing this installation. Use session status, session stop, events, or runtime commands as a client.", input.JsonOutput, dialog: "An OmsiLaunch session is already running for this OMSI installation. End it from its icon in the notification area before starting another.");
             return (int)PublicExitCode.OperationRejected;
         }
         return await OwnerSession.RunAsync(launch, input, spec, plan);
@@ -599,7 +598,8 @@ internal sealed class CliInput
         Console.WriteLine(JsonSerializer.Serialize(result, Json));
         if (metadata is not null && metadata.TryGetValue("events_dropped_count", out var dropped)) Console.WriteLine("Note: " + dropped + " older events were omitted to fit the control frame.");
     }
-    public static void WriteError(string command, string code, string message, bool json, string category = PublicErrorCategory.Runtime) { if (!WindowsHost.SuppressConsole || json) Console.WriteLine(json ? JsonSerializer.Serialize(new { ok = false, command, protocol_version = PublicCapabilityRegistry.ProtocolVersion, error = new { code, category, message } }, Json) : $"{code}: {message}"); WindowsHost.ShowFailure(code, WindowsHost.Describe(code, message)); }
+    // Shows the one failure dialog of OmsiLaunchW.exe too; `dialog` replaces its text.
+    public static void WriteError(string command, string code, string message, bool json, string category = PublicErrorCategory.Runtime, string? dialog = null) { if (!WindowsHost.SuppressConsole || json) Console.WriteLine(json ? JsonSerializer.Serialize(new { ok = false, command, protocol_version = PublicCapabilityRegistry.ProtocolVersion, error = new { code, category, message } }, Json) : $"{code}: {message}"); WindowsHost.ShowFailure(code, dialog ?? WindowsHost.Describe(code, message)); }
     public static object HelpFor(string? family) => new
     {
         usage = Usage,
