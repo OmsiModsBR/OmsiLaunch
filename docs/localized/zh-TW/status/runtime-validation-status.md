@@ -1,6 +1,6 @@
 # 執行階段驗證狀態
 
-<!-- l10n: source=status/runtime-validation-status.md source-sha256=f9f500a155c5f73e8290f5027f725107edb7d3440d30ade68409dc4822145961 -->
+<!-- l10n: source=status/runtime-validation-status.md source-sha256=364859b3a355b8b8ef69b37d48496eb9c0b08a66eb00b35c2e6a63201a5c4411 -->
 > 本頁為 OmsiLaunch 0.1.0-beta5 [英文原始頁面](../../../status/runtime-validation-status.md) 的翻譯。英文頁面為規範版本：若有出入，以英文頁面與程式碼為準。
 
 本頁是 OmsiLaunch 0.1.0-beta5 唯一的證據總表。每一列列出一項功能（capability）或特性及其證據狀態。`RUNTIME_VALIDATED` 可引用 `research/reports/OMSILAUNCH-RUNTIME-VALIDATION-MATRIX.md`（矩陣 id RV-nnn、阻礙項 BI-nnn，以及其 2026-09-20 執行表中的工作階段 id），或引用 post-Fable Round A 報告 `research/reports/OMSILAUNCH-RUNTIME-VALIDATION-ROUND-A-001.md`（RA-nnn）；其餘一切皆由程式碼與離線測試套件推導而來。2026-09-21 的強化回合（`research/reports/OMSILAUNCH-SECURITY-ROBUSTNESS-REVIEW-001.md`，發現項目 S-01 至 S-34）變更了還原、復原、控制平面與邊界行為；這些變更當時只有離線證據。2026-09-23 的最終執行階段收尾回合（`research/reports/runtime-closure/FINAL-RUNTIME-VALIDATION-REPORT.md`，情境 id 例如 `F01`、`S05`、`T01`，候選版本 2 與 3）在經授權的安裝上以實際工作階段執行了這些變更；由該回合提升狀態的列會引用其情境 id 與工作階段 id。因此 `RUNTIME_VALIDATED` 也可以引用該報告。
@@ -92,6 +92,7 @@
 | `player-vehicle.read` | RUNTIME_VALIDATED | Round A RA-002 工作階段 `9dd62626-94c6-4cd7-bb6f-0288327696f4`（`present=false`）；執行階段收尾 `CAM01` 工作階段 `5dfd9b96-fa94-4060-85af-0c9d19823a73` 從已儲存情境讀取到存在的 PlayerVehicle |
 | `humans.read`、`humans.list`、`human.read` | RUNTIME_VALIDATED | 工作階段 `e5454061` |
 | `timetable.read`、`timetable.*.list`、`timetable.logs.read` | RUNTIME_VALIDATED | 工作階段 `e5454061`；路線軌跡項目（track entry）91 筆記錄 |
+| `trip.read`、`trip.stops.list` | RUNTIME_VALIDATION_REQUIRED | 唯讀，已透過靜態分析完成；在模擬記憶體上的離線關卡 `interop.trip-read`。尚未在真實工作階段中觀察到任何值。 |
 | 以有界清單截斷取代 `OL_E_RUNTIME_RESPONSE_TOO_LARGE`（文件稽核 BUG-05） | RUNTIME_VALIDATED | 在套件 `9F8CC87B...`、已儲存情境 `situations\Linie 5.osn`（Berlin-Spandau）上的文件稽核重測：`timetable.track-entries.list` 回傳 825 筆中的 137 筆，`timetable.tour-entries.list` 回傳 4747 筆中的 224 筆，且皆為 `truncated=true`（工作階段 `08df97b8-06cc-4faa-be8b-f49ca1538dce` 與文件擷取重測）；修正前兩者皆以 `OL_E_RUNTIME_RESPONSE_TOO_LARGE` 失敗（工作階段 `f51dcb59-a723-4570-b6c5-b61e628a7993`）。證據：`research/reports/documentation-audit/runtime/`。 |
 | `drivers.read`、`tickets.read` | RUNTIME_VALIDATED | 工作階段 `e5454061` |
 | `vehicle.variables.list`、`vehicle.variable.get`、`vehicle.variable.set` | RUNTIME_VALIDATED | `Refresh_Strings` 0 -> 1 -> 0，發生於 `research/reports/OmsiHook-Parity-Wave-A-Closure-001.md` 中記錄為 Runtime-Proven 的執行階段工作階段（依 `OMSILAUNCH-AUTONOMOUS-BUILD-001.md`，列舉了 1,025 個名稱）；該報告未記錄工作階段 id |
@@ -181,6 +182,8 @@
 2026-09-23 的執行階段收尾回合結清了先前的待辦佇列。除了在此安裝上無法安全產生的項目之外，佇列維持為空：
 
 1. RV-002 RoadVehicle 與 Human 的移除：沒有安全的移除產生方式（上方對應列為 `PARTIAL`）。
+
+在該輪之後新增、尚未在真實工作階段中執行的有：`trip.read` 與 `trip.stops.list`（見上面的列），以及 Direct3D 裝置 hook 的重新寫入（`d3d.hooks.restored`，B 輪表格）。
 
 因無法從產品外部產生而維持離線的項目，已在各自的列中標註，不屬於此佇列：信箱回應損毀、超大回覆、事件歷程截斷、D3D 的 `lost` 轉換、登出、shim 結束代碼 100-106，以及延後的 pre-fingerprint 復原分支。
 

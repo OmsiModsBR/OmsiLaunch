@@ -1,6 +1,6 @@
 # Runtime Validation Status
 
-<!-- l10n: source=status/runtime-validation-status.md source-sha256=f9f500a155c5f73e8290f5027f725107edb7d3440d30ade68409dc4822145961 -->
+<!-- l10n: source=status/runtime-validation-status.md source-sha256=364859b3a355b8b8ef69b37d48496eb9c0b08a66eb00b35c2e6a63201a5c4411 -->
 > British English edition of the [canonical page](../../../status/runtime-validation-status.md) for OmsiLaunch 0.1.0-beta5. The US English page is normative: where the two differ, it and the code take precedence.
 
 This page is the single evidence table for OmsiLaunch 0.1.0-beta5. Each row names a capability or feature and its evidence state. `RUNTIME_VALIDATED` may cite either `research/reports/OMSILAUNCH-RUNTIME-VALIDATION-MATRIX.md` (matrix ids RV-nnn, blockers BI-nnn, session ids from its 2026-09-20 execution table) or the post-Fable Round A report `research/reports/OMSILAUNCH-RUNTIME-VALIDATION-ROUND-A-001.md` (RA-nnn); everything else is derived from the code and offline test suites. The hardening round of 2026-09-21 (`research/reports/OMSILAUNCH-SECURITY-ROBUSTNESS-REVIEW-001.md`, findings S-01 to S-34) changed restore, recovery, control-plane and boundary behaviour; those changes had offline evidence only. The final runtime closure round of 2026-09-23 (`research/reports/runtime-closure/FINAL-RUNTIME-VALIDATION-REPORT.md`, scenario ids such as `F01`, `S05`, `T01`, candidates 2 and 3) ran them in real sessions on the authorised installation; rows promoted by that round cite its scenario ids and session ids. `RUNTIME_VALIDATED` may therefore also cite that report.
@@ -88,6 +88,7 @@ Evidence states:
 | `player-vehicle.read` | RUNTIME_VALIDATED | Round A RA-002 session `9dd62626-94c6-4cd7-bb6f-0288327696f4` (`present=false`); runtime closure `CAM01` session `5dfd9b96-fa94-4060-85af-0c9d19823a73` read a present PlayerVehicle from a saved situation |
 | `humans.read`, `humans.list`, `human.read` | RUNTIME_VALIDATED | Session `e5454061` |
 | `timetable.read`, `timetable.*.list`, `timetable.logs.read` | RUNTIME_VALIDATED | Session `e5454061`; track entries 91 records |
+| `trip.read`, `trip.stops.list` | RUNTIME_VALIDATION_REQUIRED | Read-only, closed by static analysis; offline gate `interop.trip-read` over a simulated memory. No value has been observed in a real session yet. |
 | Bounded list truncation instead of `OL_E_RUNTIME_RESPONSE_TOO_LARGE` (documentation audit BUG-05) | RUNTIME_VALIDATED | Documentation audit retest on package `9F8CC87B...`, saved situation `situations\Linie 5.osn` (Berlin-Spandau): `timetable.track-entries.list` returned 137 of 825 entries and `timetable.tour-entries.list` 224 of 4747 with `truncated=true` (sessions `08df97b8-06cc-4faa-be8b-f49ca1538dce` and the doc-capture retest); before the fix both failed with `OL_E_RUNTIME_RESPONSE_TOO_LARGE` (session `f51dcb59-a723-4570-b6c5-b61e628a7993`). Evidence: `research/reports/documentation-audit/runtime/`. |
 | `drivers.read`, `tickets.read` | RUNTIME_VALIDATED | Session `e5454061` |
 | `vehicle.variables.list`, `vehicle.variable.get`, `vehicle.variable.set` | RUNTIME_VALIDATED | `Refresh_Strings` 0 -> 1 -> 0 in the runtime session recorded as Runtime-Proven in `research/reports/OmsiHook-Parity-Wave-A-Closure-001.md` (1,025 names enumerated, per `OMSILAUNCH-AUTONOMOUS-BUILD-001.md`); the report does not record the session id |
@@ -171,6 +172,8 @@ Development candidates `beta4-b2` to `beta4-b5` on the known layout `Omsi23004` 
 The runtime closure round of 2026-09-23 closed the previous queue. It remains empty except for items that cannot be produced safely on this installation:
 
 1. RV-002 RoadVehicle and Human removal: no safe removal producer (row above is `PARTIAL`).
+
+Added since that round and not run in a real session yet: `trip.read` and `trip.stops.list` (row above), and the re-application of Direct3D device hooks (`d3d.hooks.restored`, round B table).
 
 Items that stay offline because they cannot be produced from outside the product are marked in their rows and are not part of the queue: mailbox response corruption, oversized replies, event-history truncation, the `lost` D3D transition, logoff, shim exit codes 100-106, and the deferred pre-fingerprint recovery branch.
 

@@ -92,7 +92,10 @@ public static class SessionProfileCompiler
         try
         {
             using var reader = File.OpenText(yamlPath);
-            var stream = new YamlStream(); stream.Load(reader);
+            var stream = new YamlStream();
+            try { stream.Load(reader); }
+            // The parser reports excessive nesting with this type instead of YamlException.
+            catch (InvalidOperationException exception) { throw Error("OL_E_SESSION_PROFILE_INVALID", "Invalid YAML: " + exception.Message); }
             if (stream.Documents.Count != 1 || stream.Documents[0].RootNode is not YamlMappingNode document)
                 throw Error("OL_E_SESSION_PROFILE_INVALID", "The session profile must contain one root mapping.");
             RejectAnchors(document);

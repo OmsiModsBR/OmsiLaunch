@@ -1,6 +1,6 @@
 # Статус проверки в runtime
 
-<!-- l10n: source=status/runtime-validation-status.md source-sha256=f9f500a155c5f73e8290f5027f725107edb7d3440d30ade68409dc4822145961 -->
+<!-- l10n: source=status/runtime-validation-status.md source-sha256=364859b3a355b8b8ef69b37d48496eb9c0b08a66eb00b35c2e6a63201a5c4411 -->
 > Перевод [исходной страницы на английском языке](../../../status/runtime-validation-status.md) для OmsiLaunch 0.1.0-beta5. Нормативной является английская страница: при расхождениях приоритет имеют английская страница и код.
 
 Эта страница — единая таблица подтверждений для OmsiLaunch 0.1.0-beta5. В каждой строке указаны возможность или функция и состояние её подтверждения. Для `RUNTIME_VALIDATED` может приводиться ссылка либо на `research/reports/OMSILAUNCH-RUNTIME-VALIDATION-MATRIX.md` (идентификаторы матрицы RV-nnn, блокеры BI-nnn, идентификаторы сеансов из её таблицы выполнения от 2026-09-20), либо на отчёт Round A после Fable `research/reports/OMSILAUNCH-RUNTIME-VALIDATION-ROUND-A-001.md` (RA-nnn); всё остальное выведено из кода и наборов офлайн-тестов. Раунд усиления защиты от 2026-09-21 (`research/reports/OMSILAUNCH-SECURITY-ROBUSTNESS-REVIEW-001.md`, находки с S-01 по S-34) изменил поведение восстановления, восстановления после сбоя (recovery), плоскости управления и границ; для этих изменений были только офлайн-подтверждения. Финальный раунд закрытия проверки в runtime от 2026-09-23 (`research/reports/runtime-closure/FINAL-RUNTIME-VALIDATION-REPORT.md`, идентификаторы сценариев, например `F01`, `S05`, `T01`, кандидаты 2 и 3) выполнил их в реальных сеансах на авторизованной установке; строки, повышенные в этом раунде, ссылаются на его идентификаторы сценариев и сеансов. Поэтому `RUNTIME_VALIDATED` может ссылаться и на этот отчёт.
@@ -92,6 +92,7 @@
 | `player-vehicle.read` | RUNTIME_VALIDATED | Round A RA-002 сеанс `9dd62626-94c6-4cd7-bb6f-0288327696f4` (`present=false`); раунд закрытия `CAM01` сеанс `5dfd9b96-fa94-4060-85af-0c9d19823a73` прочитал присутствующий PlayerVehicle из сохранённой ситуации |
 | `humans.read`, `humans.list`, `human.read` | RUNTIME_VALIDATED | Сеанс `e5454061` |
 | `timetable.read`, `timetable.*.list`, `timetable.logs.read` | RUNTIME_VALIDATED | Сеанс `e5454061`; записи маршрута (track entries): 91 запись |
+| `trip.read`, `trip.stops.list` | RUNTIME_VALIDATION_REQUIRED | Только чтение, закрыто статическим анализом; офлайн-проверка `interop.trip-read` на имитируемой памяти. В реальной сессии пока не наблюдалось ни одного значения. |
 | Усечение ограниченного списка вместо `OL_E_RUNTIME_RESPONSE_TOO_LARGE` (аудит документации BUG-05) | RUNTIME_VALIDATED | Повторная проверка аудита документации на пакете `9F8CC87B...`, сохранённая ситуация `situations\Linie 5.osn` (Berlin-Spandau): `timetable.track-entries.list` вернул 137 из 825 записей, а `timetable.tour-entries.list` — 224 из 4747 с `truncated=true` (сеансы `08df97b8-06cc-4faa-be8b-f49ca1538dce` и повторная проверка doc-capture); до исправления оба завершались ошибкой `OL_E_RUNTIME_RESPONSE_TOO_LARGE` (сеанс `f51dcb59-a723-4570-b6c5-b61e628a7993`). Подтверждения: `research/reports/documentation-audit/runtime/`. |
 | `drivers.read`, `tickets.read` | RUNTIME_VALIDATED | Сеанс `e5454061` |
 | `vehicle.variables.list`, `vehicle.variable.get`, `vehicle.variable.set` | RUNTIME_VALIDATED | `Refresh_Strings` 0 -> 1 -> 0 в runtime-сеансе, записанном как Runtime-Proven в `research/reports/OmsiHook-Parity-Wave-A-Closure-001.md` (перечислено 1 025 имён, согласно `OMSILAUNCH-AUTONOMOUS-BUILD-001.md`); идентификатор сеанса в отчёте не записан |
@@ -181,6 +182,8 @@
 Раунд закрытия проверки в runtime от 2026-09-23 закрыл предыдущую очередь. Она остаётся пустой, за исключением пунктов, которые невозможно безопасно воспроизвести на этой установке:
 
 1. Удаление RoadVehicle и Human для RV-002: нет безопасного способа воспроизвести удаление (строка выше имеет статус `PARTIAL`).
+
+Добавлено после этого раунда и ещё не запускалось в реальной сессии: `trip.read` и `trip.stops.list` (строка выше), а также повторная запись хуков устройства Direct3D (`d3d.hooks.restored`, таблица раунда B).
 
 Пункты, которые остаются проверенными только офлайн-тестами, поскольку их невозможно воспроизвести извне продукта, отмечены в своих строках и не входят в очередь: повреждение ответа в почтовом ящике, слишком большие ответы, усечение истории событий, переход D3D `lost`, выход из системы, коды выхода shim 100-106 и ветвь отложенного восстановления без отпечатка.
 

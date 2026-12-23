@@ -1,6 +1,6 @@
 # ケイパビリティ
 
-<!-- l10n: source=reference/capabilities.md source-sha256=e6d9d063c2365c007efc79c0057a4843d1f91b88ba68448cc8b8d7579308de23 -->
+<!-- l10n: source=reference/capabilities.md source-sha256=3d87b1b2cc9a24ba71ed9087aac558a5deddd752a1b833acb243f7905882b130 -->
 > このページは OmsiLaunch 0.1.0-beta5 の[英語版の原文ページ](../../../reference/capabilities.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
 
 このページは、OmsiLaunch で何ができるかを示します。その情報源は正規のケイパビリティカタログ `PublicCapabilityRegistry`（`src/OmsiLaunch.Api/PublicCapabilityRegistry.cs`）です。すべてのケイパビリティ、引数・CLI ルート・ネイティブケイパビリティを持つすべての公開ランタイム操作、およびケイパビリティごとの 1 つのエビデンス状態が、そこに一度だけ宣言されています。ランタイム操作の集合、引数の検証、CLI コマンドルート、プラグインの操作ごとのネイティブゲート、`GetCapabilitiesAsync`、および以下の[カタログ表](#capability-catalog)は、そこから導出されます。各ランタイム操作について、このページは引数、結果キー、エラーを示します。操作の呼び出し方法（CLI ルート、API エンベロープ、タイムアウト、ハンドル）は[ランタイム制御](runtime-control.md)に、セッションごとのエビデンスは[ランタイム検証の状況](../status/runtime-validation-status.md)に記載しています。
@@ -85,6 +85,7 @@
 | `player-vehicle.fleet-number` | `Unsupported` | Action | 不要 |  |  | UNAVAILABLE | `/fleet:<n>` | BI-007。 |
 | `player-vehicle.registration` | `Unsupported` | Action | 不要 |  |  | UNAVAILABLE | `/registration:<r>` | BI-007。 |
 | `player.read` | `PublicStableBeta` | Read | Running | `player-vehicle.read` | `player.read` | RUNTIME_VALIDATED | `player get` | ヘッドレス開始では present=false、保存済みシチュエーションでは完全なスナップショット。 |
+| `trip.read` | `PublicExperimental` | Read | Running | `trip.read`, `trip.stops.list` (paged) | `trip.read` | RUNTIME_VALIDATION_REQUIRED | `player trip get`, `player trip stops list` | Beta 5: 読み取り専用で、静的に確定済みです。実際のセッションではまだ値が観測されていません。 |
 | `player.assign-headless` | `Unsupported` | Action | Running |  |  | UNAVAILABLE |  | BI-007: ネイティブの割り当て手順は静的に確定済み（research/reports/beta4-static/entrypoint-last-player-vehicle.md の 3 節）ですが、ランタイム検証の前には実装されません。後のベータで計画しています。 |
 | `configuration.options.semantic` | `PublicStableBeta` | Write | 不要 |  |  | RUNTIME_VALIDATED | `/set:<key>=<value>` | RV-005。 |
 | `input.keyboard` | `PublicExperimental` | Write | 不要 |  |  | STATICALLY_VALIDATED |  | Beta 4: トランザクションによるオーバーレイ。オフラインで検証済み。 |
@@ -155,7 +156,7 @@
 
 カーソルは位置ではなく、安定したキーです。レコード配列（時刻表、スクリプト名、定数、カーブ、HOF、運転士、乗車券、ログ）では、行はレコードの絶対インデックスによって `<row>.<n>.<field>`（または `name.<n>`）のキーが付けられ、カーソルは次のインデックスを指します。そのため、最初のページは Beta 3 の応答と同じになります。ハンドルのコレクション（`road-vehicles.list`、`humans.list`）では、行はハンドルの順序で返され、カーソルは最後に返されたハンドルを指します。2 つのページの間に出現したオブジェクトにはより後のハンドルが与えられ、後のページに現れます。繰り返されるものはありません。カーソルの値は不透明なものとして扱ってください。
 
-最大ページサイズ: `road-vehicles.list` と `humans.list` は 1000、`timetable.track-entries.list`、`vehicle.variables.list`、`vehicle.string-variables.list`、`vehicle.constants.list`、`vehicle.curves.list` は 512、`timetable.tour-entries.list`、`timetable.logs.read`、`vehicle.hofs.read` は 256、その他の時刻表リスト、`drivers.read`、`tickets.read` は 128 です。1 ページの行がなお 64 KiB のメールボックスを超える場合、プラグインは応答が収まるまで末尾の行を削除し、`next_cursor` は最初に削除された行から続きます。そのため、サイズが原因で失敗するリストはありません。
+最大ページサイズ: `road-vehicles.list` と `humans.list` は 1000、`timetable.track-entries.list`、`vehicle.variables.list`、`vehicle.string-variables.list`、`vehicle.constants.list`、`vehicle.curves.list` は 512、`timetable.tour-entries.list`、`timetable.logs.read`、`vehicle.hofs.read` は 256、その他の時刻表リスト、`trip.stops.list`、`drivers.read`、`tickets.read` は 128 です。1 ページの行がなお 64 KiB のメールボックスを超える場合、プラグインは応答が収まるまで末尾の行を削除し、`next_cursor` は最初に削除された行から続きます。そのため、サイズが原因で失敗するリストはありません。
 
 <a id="public-runtime-operations"></a>
 ## 公開ランタイム操作
@@ -218,6 +219,8 @@
 | `road-vehicles.list` | Read | 省略可能な `cursor`、`limit` | ページフィールド。`vehicle.<n>.handle`（`rv-NNNNNN`。`<n>` は OMSI のリスト内の位置） | `OL_E_RUNTIME_CURSOR_INVALID` |
 | `road-vehicle.read` | Read | 必須の `handle` | `handle`、`runtime_index`、`tile`、`marked_for_killing`、`traffic_type`、`position_x`、`position_y`、`position_z`、`rotation_x`、`rotation_y`、`rotation_z`、`rotation_w`、`steering`、`tacho`、`ground_speed`、`kilometres`、`throttle`、`brake`、`clutch`、`ai_enabled`、`ai_mode`、`ai_light`、`ai_interior_light`、`ai_indicator_left`、`ai_indicator_right`、`ai_brake_light` | `OL_E_RUNTIME_OBJECT_HANDLE_REQUIRED`、`OL_E_RUNTIME_OBJECT_HANDLE_STALE` |
 | `player-vehicle.read` | Read | なし | `present`（OMSI にプレイヤー車両がない場合は `false`）。`true` の場合: `player_index` とすべての `road-vehicle.read` のキー | |
+| `trip.read` | Read | なし | `present`（OMSI にプレイヤー車両がない場合は `false`）、`active`（時刻表の便がない場合は `false`）。有効な場合: `handle`, `valid`, `line_index`, `line`, `tour_index`, `tour`, `tour_entry_index`, `tour_entries`, `start_time`, `end_time`, `trip_index`, `trip`, `trip_line`, `target`, `profile_index`, `profile`, `service_trip`, `stops`, `previous_stop_index`。`valid` が `true` の間: `delay`（整数の秒、遅れている場合は正）、`next_stop_index`, `next_stop_name`, `next_stop_id`, `next_stop_arrival`, `next_stop_departure`, `next_stop_distance`（直線距離、メートル）、`next_stop_state`（`approaching`, `at-stop`, `served`）。時刻は、ツアーが始まった日の午前 0 時からの秒数です（翌日の午前 0 時以降は 86400 を超えます）。値のないキーは含まれません。たとえば、停留所が読み込まれていない間の `next_stop_distance` です。静的解析によるもので、ランタイム検証は保留中です。 | |
+| `trip.stops.list` | Read | 省略可能な `cursor`、`limit` | ページフィールド。`present`, `active`, `line_index`, `tour_index`, `tour_entry_index`, `next_stop_index`。`stop.<n>.name`, `stop.<n>.supplement`, `stop.<n>.id`, `stop.<n>.arrival`, `stop.<n>.departure`（時刻は `trip.read` と同じ）、`stop.<n>.served`（`false`: 便はこの停留所に停車せずに通過します）。有効な便がない場合、行はありません。便は 2 つのページの間で変わることがあるため、インデックスを比較してください。1 ページあたり最大 128。静的解析によるもので、ランタイム検証は保留中です。 | `OL_E_RUNTIME_CURSOR_INVALID` |
 | `road-vehicles.spawn` | Action | 必須の `model`（正規形の `Vehicles\...\*.bus`、240 文字以内、`..` を含まない、インストール環境の配下に存在すること） | `bus`、`created_handle`、`before_count`、`after_count`、`delta_count`、`raw_native_return`、`identity_validation` | `OL_E_RUNTIME_ARGUMENT_REQUIRED`、`OL_E_RUNTIME_BUS_IDENTITY_INVALID`、`OL_E_MAKEVEHICLE_BUS_NOT_FOUND`、`OL_E_MAKEVEHICLE_DELTA_ZERO`、`OL_E_MAKEVEHICLE_DELTA_MULTIPLE`、`OL_E_MAKEVEHICLE_NATIVE_FAILED`、`OL_E_RUNTIME_CREATED_OBJECT_INVALID`、`OL_E_RUNTIME_CREATED_OBJECT_NOT_IN_COLLECTION`。PlayerVehicle は割り当てません。数秒かかるため、クライアントのタイムアウトは 30 s を使用してください。 |
 | `road-vehicles.place-random` | Action | 省略可能な `ai_type`（0..255、既定値 0）、`group`（0..65535、既定値 1）、`type`（-1..65535、既定値 -1）、`scheduled`（0..1、既定値 0）、`tour`（0..65535、既定値 0）、`line`（0..65535、既定値 0） | `raw_return`、`before_count`、`after_count`、`delta_count`、`identity_validation`（`native-placement-return-is-diagnostic-only`） | `OL_E_RUNTIME_VALUE_OUT_OF_RANGE`、`OL_E_PLACE_RANDOM_BUS_FAILED` |
 

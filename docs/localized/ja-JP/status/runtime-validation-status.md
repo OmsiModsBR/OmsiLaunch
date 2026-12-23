@@ -1,6 +1,6 @@
 # ランタイム検証ステータス
 
-<!-- l10n: source=status/runtime-validation-status.md source-sha256=f9f500a155c5f73e8290f5027f725107edb7d3440d30ade68409dc4822145961 -->
+<!-- l10n: source=status/runtime-validation-status.md source-sha256=364859b3a355b8b8ef69b37d48496eb9c0b08a66eb00b35c2e6a63201a5c4411 -->
 > このページは OmsiLaunch 0.1.0-beta5 の[英語版の原文ページ](../../../status/runtime-validation-status.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
 
 このページは、OmsiLaunch 0.1.0-beta5 の唯一のエビデンス表です。各行はケイパビリティまたは機能と、そのエビデンスの状態を示します。`RUNTIME_VALIDATED` の根拠として引用できるのは、`research/reports/OMSILAUNCH-RUNTIME-VALIDATION-MATRIX.md`（マトリクス ID RV-nnn、ブロッカー BI-nnn、および 2026-09-20 の実行表に記載されたセッション ID）、または Fable 後の Round A レポート `research/reports/OMSILAUNCH-RUNTIME-VALIDATION-ROUND-A-001.md`（RA-nnn）です。それ以外はすべてコードとオフラインテストスイートから導かれたものです。2026-09-21 の堅牢化ラウンド（`research/reports/OMSILAUNCH-SECURITY-ROBUSTNESS-REVIEW-001.md`、指摘事項 S-01 〜 S-34）では、復元、リカバリ、コントロールプレーン、境界の動作が変更されましたが、これらの変更にはオフラインのエビデンスしかありませんでした。2026-09-23 の最終ランタイムクロージャーラウンド（`research/reports/runtime-closure/FINAL-RUNTIME-VALIDATION-REPORT.md`、`F01`、`S05`、`T01` などのシナリオ ID、候補 2 および 3）では、承認済みのインストール環境上の実セッションでこれらを実行しました。このラウンドで昇格した行には、そのシナリオ ID とセッション ID を記載しています。したがって、`RUNTIME_VALIDATED` はこのレポートを引用することもできます。
@@ -92,6 +92,7 @@
 | `player-vehicle.read` | RUNTIME_VALIDATED | Round A RA-002 セッション `9dd62626-94c6-4cd7-bb6f-0288327696f4`（`present=false`）。ランタイムクロージャー `CAM01` セッション `5dfd9b96-fa94-4060-85af-0c9d19823a73` では、保存済みシチュエーションから存在する PlayerVehicle を読み取りました |
 | `humans.read`、`humans.list`、`human.read` | RUNTIME_VALIDATED | セッション `e5454061` |
 | `timetable.read`、`timetable.*.list`、`timetable.logs.read` | RUNTIME_VALIDATED | セッション `e5454061`。路線エントリ（track entry）91 レコード |
+| `trip.read`、`trip.stops.list` | RUNTIME_VALIDATION_REQUIRED | 読み取り専用で、静的解析により完了しています。シミュレートしたメモリ上のオフラインゲート `interop.trip-read`。実際のセッションではまだ値は観測されていません。 |
 | `OL_E_RUNTIME_RESPONSE_TOO_LARGE` の代わりに上限付きリストを切り詰めること（ドキュメント監査 BUG-05） | RUNTIME_VALIDATED | パッケージ `9F8CC87B...`、保存済みシチュエーション `situations\Linie 5.osn`（Berlin-Spandau）でのドキュメント監査の再テスト: `timetable.track-entries.list` は 825 件中 137 件、`timetable.tour-entries.list` は 4747 件中 224 件を `truncated=true` とともに返しました（セッション `08df97b8-06cc-4faa-be8b-f49ca1538dce` とドキュメントキャプチャの再テスト）。修正前は、どちらも `OL_E_RUNTIME_RESPONSE_TOO_LARGE` で失敗していました（セッション `f51dcb59-a723-4570-b6c5-b61e628a7993`）。エビデンス: `research/reports/documentation-audit/runtime/`。 |
 | `drivers.read`、`tickets.read` | RUNTIME_VALIDATED | セッション `e5454061` |
 | `vehicle.variables.list`、`vehicle.variable.get`、`vehicle.variable.set` | RUNTIME_VALIDATED | `research/reports/OmsiHook-Parity-Wave-A-Closure-001.md` に Runtime-Proven として記録されたランタイムセッションでの `Refresh_Strings` 0 -> 1 -> 0（`OMSILAUNCH-AUTONOMOUS-BUILD-001.md` によれば 1,025 個の名前を列挙）。レポートにはセッション ID が記録されていません |
@@ -179,6 +180,8 @@
 2026-09-23 のランタイムクロージャーラウンドにより、以前のキューは完了しました。このインストール環境で安全に発生させることができない項目を除き、キューは空のままです。
 
 1. RV-002 の RoadVehicle と Human の削除: 安全な削除を発生させる手段がありません（上の行は `PARTIAL`）。
+
+このラウンドの後に追加され、実際のセッションではまだ実行されていないもの: `trip.read` と `trip.stops.list`（上の行）、および Direct3D デバイスフックの書き直し（`d3d.hooks.restored`、ラウンド B の表）。
 
 製品の外部から発生させることができないためオフラインのままとなる項目は、それぞれの行に記載されており、キューには含まれません: メールボックス応答の破損、サイズ超過の応答、イベント履歴の切り詰め、D3D の `lost` 遷移、ログオフ、シムの終了コード 100-106、フィンガープリント前の遅延リカバリ分岐。
 

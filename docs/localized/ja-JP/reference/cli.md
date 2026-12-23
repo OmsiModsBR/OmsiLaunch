@@ -1,6 +1,6 @@
 # CLI リファレンス
 
-<!-- l10n: source=reference/cli.md source-sha256=d2bf869d1c2d2fd150813430542228b5ea88cfd65bdbd4aa34acadbdae056ad4 -->
+<!-- l10n: source=reference/cli.md source-sha256=9315444199389116f1d99571c639b7f2ccfef86380f1842f90b3e032372b6cdb -->
 > このページは OmsiLaunch 0.1.0-beta5 の[英語版の原文ページ](../../../reference/cli.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
 
 このページは、OmsiLaunch `0.1.0-beta5` のコマンドラインに関する完全かつ規範的なリファレンスです。3 つの実行ファイル、引数の文法、ディスパッチ順序、すべてのコマンドワード、すべての階層ルート、すべてのフラグ、出力エンベロープ、および各コマンドのエラー時の動作を扱います。本ページは `tools\OmsiLaunch.Cli\Program.cs`（`CliProgram.RunAsync`、`OwnerSession.RunAsync`、`CliInput.Parse`、`CliInput.KnownFlags`、`CliInput.AcceptedNoEffectFlags`、`CliInput.CommandWordsAccepted`、`CliInput.HierarchicalRoutes`、`CliInput.BuildSpecAsync`、`CliEventWatch`）、`tools\OmsiLaunch.Cli\LaunchSpecJson.cs`、および `tools\OmsiLaunch.Bootstrapper` 配下の 2 つのネイティブシムから生成されています。プロセスの結果は[終了コード](exit-codes.md)に、エラーコードは[エラー](errors.md)に、実際の呼び出し例は [CLI の使用例](cli-examples.md)に記載しています。
@@ -96,7 +96,7 @@
 | `camera` | `camera get`、`camera set`、`camera lock`、`camera unlock` | クライアントルート | |
 | `ui` | `ui pause-state`, `ui pause-take-over`, `ui pause-restore`, `ui pause-action` | クライアントルート | |
 | `vehicles` | `vehicles list`、`vehicles get`、`vehicles summary`、`vehicles spawn`、`vehicles place-random` | クライアントルート | |
-| `player` | `player get` | クライアントルート | |
+| `player` | `player get`, `player trip get`, `player trip stops list` | クライアントルート | |
 | `humans` | `humans list`、`humans get`、`humans summary` | クライアントルート | |
 | `timetable` | `timetable get`、`timetable <table> list`、`timetable logs list` | クライアントルート | |
 | `scripts` | `scripts variable list|get|set`、`scripts string list|get|set`、`scripts trigger`、`scripts sound-trigger` | クライアントルート | |
@@ -135,6 +135,8 @@
 | `vehicles spawn` | `road-vehicles.spawn` | Action | はい | はい（RoadVehicle を 1 台追加） | なし、削除されない | EXPERIMENTAL | `--model=Vehicles\...\*.bus` が必須。クライアントのタイムアウト 30 s、オーナーのタイムアウト 15 s。プレイヤー車両は割り当てません。RV-003 `RUNTIME_VALIDATED`。 |
 | `vehicles place-random` | `road-vehicles.place-random` | Action | はい | はい | なし | EXPERIMENTAL | プロファイル済みの `PlaceRandomBus`。 |
 | `player get` | `player-vehicle.read` | Read | はい | いいえ | なし | STABLE_BETA | プレイヤー車両がない場合はセマンティックな null。 |
+| `player trip get` | `trip.read` | Read | はい | いいえ | なし | EXPERIMENTAL | プレイヤー車両の時刻表の便: 路線、ツアー、次の停留所、遅れ。 |
+| `player trip stops list` | `trip.stops.list` | Read | はい | いいえ | なし | EXPERIMENTAL | その便の停留所と時刻。ページング対象（`cursor`、`limit`、1 ページあたり最大 128）。 |
 | `humans list` | `humans.list` | Read | はい | いいえ | なし | EXPERIMENTAL | `hb-NNNNNN` ハンドルを返します。 |
 | `humans get` | `human.read` | Read | はい | いいえ | なし | EXPERIMENTAL | `--handle=` が必須。 |
 | `humans summary` | `humans.read` | Read | はい | いいえ | なし | EXPERIMENTAL | 件数のみ。 |

@@ -1,6 +1,6 @@
 # Справочник по CLI
 
-<!-- l10n: source=reference/cli.md source-sha256=d2bf869d1c2d2fd150813430542228b5ea88cfd65bdbd4aa34acadbdae056ad4 -->
+<!-- l10n: source=reference/cli.md source-sha256=9315444199389116f1d99571c639b7f2ccfef86380f1842f90b3e032372b6cdb -->
 > Перевод [исходной страницы на английском языке](../../../reference/cli.md) для OmsiLaunch 0.1.0-beta5. Нормативной является английская страница: при расхождениях приоритет имеют английская страница и код.
 
 Эта страница — полный нормативный справочник по командной строке OmsiLaunch `0.1.0-beta5`: три исполняемых файла, грамматика аргументов, порядок диспетчеризации, все командные слова, все иерархические маршруты, все флаги, выходные конверты и поведение каждой команды при ошибках. Она составлена на основе `tools\OmsiLaunch.Cli\Program.cs` (`CliProgram.RunAsync`, `OwnerSession.RunAsync`, `CliInput.Parse`, `CliInput.KnownFlags`, `CliInput.AcceptedNoEffectFlags`, `CliInput.CommandWordsAccepted`, `CliInput.HierarchicalRoutes`, `CliInput.BuildSpecAsync`, `CliEventWatch`), `tools\OmsiLaunch.Cli\LaunchSpecJson.cs` и двух нативных shim-обёрток в `tools\OmsiLaunch.Bootstrapper`. Результаты процесса перечислены в разделе [коды выхода](exit-codes.md), коды ошибок — в разделе [ошибки](errors.md), готовые примеры вызовов — в разделе [примеры CLI](cli-examples.md).
@@ -96,7 +96,7 @@
 | `camera` | `camera get`, `camera set`, `camera lock`, `camera unlock` | Клиентский маршрут | |
 | `ui` | `ui pause-state`, `ui pause-take-over`, `ui pause-restore`, `ui pause-action` | Клиентский маршрут | |
 | `vehicles` | `vehicles list`, `vehicles get`, `vehicles summary`, `vehicles spawn`, `vehicles place-random` | Клиентский маршрут | |
-| `player` | `player get` | Клиентский маршрут | |
+| `player` | `player get`, `player trip get`, `player trip stops list` | Клиентский маршрут | |
 | `humans` | `humans list`, `humans get`, `humans summary` | Клиентский маршрут | |
 | `timetable` | `timetable get`, `timetable <table> list`, `timetable logs list` | Клиентский маршрут | |
 | `scripts` | `scripts variable list|get|set`, `scripts string list|get|set`, `scripts trigger`, `scripts sound-trigger` | Клиентский маршрут | |
@@ -135,6 +135,8 @@
 | `vehicles spawn` | `road-vehicles.spawn` | Action | Да | Да (добавляет один RoadVehicle) | Нет, не удаляется | EXPERIMENTAL | Требует `--model=Vehicles\...\*.bus`. Тайм-аут клиента 30 s, тайм-аут владельца 15 s. Не назначает транспортное средство игрока. RV-003 `RUNTIME_VALIDATED`. |
 | `vehicles place-random` | `road-vehicles.place-random` | Action | Да | Да | Нет | EXPERIMENTAL | Профилированный `PlaceRandomBus`. |
 | `player get` | `player-vehicle.read` | Read | Да | Нет | Нет | STABLE_BETA | Семантический null, если транспортного средства игрока нет. |
+| `player trip get` | `trip.read` | Read | Да | Нет | Нет | EXPERIMENTAL | Поездка транспортного средства игрока по расписанию: линия, рейс, следующая остановка и опоздание. |
+| `player trip stops list` | `trip.stops.list` | Read | Да | Нет | Нет | EXPERIMENTAL | Остановки этой поездки с их временем. Постраничный список (`cursor`, `limit`, не более 128 на страницу). |
 | `humans list` | `humans.list` | Read | Да | Нет | Нет | EXPERIMENTAL | Возвращает handle вида `hb-NNNNNN`. |
 | `humans get` | `human.read` | Read | Да | Нет | Нет | EXPERIMENTAL | Требует `--handle=`. |
 | `humans summary` | `humans.read` | Read | Да | Нет | Нет | EXPERIMENTAL | Только количества. |
