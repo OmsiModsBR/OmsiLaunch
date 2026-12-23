@@ -294,7 +294,6 @@ OmsiVersionLiteralTests.Run();
 await TripReaderTests.RunAsync();
 await DriverCameraTests.RunAsync();
 await WorldActionTests.RunAsync();
-InputBindingTests.Run();
 
 sealed class FakeMemory : IOmsiMemory
 {

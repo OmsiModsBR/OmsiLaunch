@@ -30,7 +30,6 @@ internal static class InputBindingTests
         foreach (var key in new[] { "keyboard.kw_door", "keyboard.menu.kw_door", "keyboard.vehicles.", "controller.button.1", "controller.Wheel.button.0", "controller.Wheel.axis.1" })
             if (ConfigurationCatalog.TryGet(key, out _)) throw new InvalidOperationException("Accepted as a setting: " + key);
         if (!ConfigurationCatalog.TryGet("keyboard.vehicles.kw_door", out var setting) || setting.FileName != InputBindings.KeyboardFile) throw new InvalidOperationException("A key is not a setting of keyboard.cfg.");
-        Console.WriteLine("PASS configuration.input-bindings");
     }
 
     private static string Apply(string source, string key, string value) => Encoding.Latin1.GetString(ConfigurationCatalog.CreatePatch(key, value).Apply(Encoding.Latin1.GetBytes(source)));

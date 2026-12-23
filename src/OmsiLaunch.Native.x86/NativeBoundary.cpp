@@ -2465,7 +2465,9 @@ extern "C" __declspec(dllexport) int __cdecl NativeMovePlayerVehicle(const wchar
     if (form == nullptr || !Readable(form, gNative.oSetposChooseOnly + 1) || *reinterpret_cast<uint32_t*>(form) != gNative.vmtSetpos) return 1;
     EntrypointDiagnostics diagnostics{};
     bool applied = false;
-    // As OMSI's menu item does before it opens the dialog.
+    // As OMSI's menu item does before it opens the dialog. The mode is only read:
+    // OMSI sets it to 1 right before its start dialog and back to 0 right after, so
+    // anything but 0 means that a situation is still starting.
     form[gNative.oSetposChooseOnly] = 0;
     gRequestedEntrypointIdentity = entrypoint;
     __try {
