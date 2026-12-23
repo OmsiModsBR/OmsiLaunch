@@ -103,6 +103,7 @@ The plugin publishes JSON `{ "name": ..., "data": {...} }` samples into the tele
 | `world.situation.failed` (`native_status`, `situation`) | SAVED_SITUATION: native start returned a failure | `Fail(OL_E_SITUATION_LOAD_FAILED)` |
 | `gameplay.entered` (NEW_MAP: entrypoint selection fields or `entrypoint_diagnostics = unavailable`; SAVED_SITUATION: `situation`) | end of the world start | `Move(Running)` |
 | `d3d.ready`, `d3d.lost`, `d3d.resetting`, `d3d.restored`, `d3d.stopped` (`state`, `generation`, `execution_thread_id`, `live_textures`) | `CurrentRuntimeControl.PollLifecycle` once any `d3d.*` operation activated the probe | recorded only |
+| `d3d.hooks.restored` (`hooks`, `total`) | `CurrentRuntimeControl.PollLifecycle` when the bridge wrote hooks on Direct3D device methods again, after the device's method table got its original methods back (reported at once the first five times, then at most every ten seconds) | recorded only |
 | `camera.lock.degraded` (`code`) | `CurrentRuntimeControl.PollLifecycle` when re-applying an active `camera.lock` throws (reported once per distinct error) | recorded only |
 | Invalid JSON | any | `Fail(OL_E_PLUGIN_PROTOCOL_MISMATCH)` |
 

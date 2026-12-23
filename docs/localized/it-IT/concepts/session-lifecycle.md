@@ -1,6 +1,6 @@
 # Ciclo di vita della sessione
 
-<!-- l10n: source=concepts/session-lifecycle.md source-sha256=17700c9e44da7c288003c88f490d16d8ac191c8a4a16db97cb4cfd74d6f5930b -->
+<!-- l10n: source=concepts/session-lifecycle.md source-sha256=194e5c6b6e898198afc88c5a22d907ae619dcef4d88ed7f5b658adb2cdd11093 -->
 > Traduzione della [pagina originale in inglese](../../../concepts/session-lifecycle.md) di OmsiLaunch 0.1.0-beta4. La pagina inglese è normativa: in caso di differenze prevalgono la pagina inglese e il codice.
 
 Questa pagina descrive come una sessione OmsiLaunch attraversa `SessionState` da `Created` a `Completed` o `Failed`: quale componente imposta ciascuno stato, quali eventi di telemetria del plugin guidano le transizioni, come funziona il timeout di avvio, che cosa significa l'arresto (terminazione forzata), che cosa restituisce `WaitForAsync`, quali stati sono terminali, quali stati non sono mai o quasi mai osservabili e quali garanzie offre l'owner della CLI. Tutto il contenuto è tratto da `OmsiLaunchService.StartAsync`, `SuperviseAsync` e `ApplyTelemetry` (`src/OmsiLaunch.Core/OmsiLaunchService.cs`), `PluginRuntime` (`src/OmsiLaunch.Plugin/PluginRuntime.cs`) e `OwnerSession` (`tools/OmsiLaunch.Cli/Program.cs`).
@@ -111,6 +111,7 @@ Il plugin pubblica campioni JSON `{ "name": ..., "data": {...} }` nello slot di 
 | `world.situation.failed` (`native_status`, `situation`) | SAVED_SITUATION: l'avvio nativo ha restituito un errore | `Fail(OL_E_SITUATION_LOAD_FAILED)` |
 | `gameplay.entered` (NEW_MAP: campi di selezione del punto di ingresso oppure `entrypoint_diagnostics = unavailable`; SAVED_SITUATION: `situation`) | fine dell'avvio del mondo | `Move(Running)` |
 | `d3d.ready`, `d3d.lost`, `d3d.resetting`, `d3d.restored`, `d3d.stopped` (`state`, `generation`, `execution_thread_id`, `live_textures`) | `CurrentRuntimeControl.PollLifecycle` una volta che una qualsiasi operazione `d3d.*` ha attivato la sonda | solo registrato |
+| `d3d.hooks.restored` (`hooks`, `total`) | `CurrentRuntimeControl.PollLifecycle` quando il bridge ha riscritto hook su metodi del dispositivo Direct3D, dopo che la tabella dei metodi del dispositivo ha riavuto i metodi originali (segnalato subito le prime cinque volte, poi al massimo ogni dieci secondi) | solo registrato |
 | `camera.lock.degraded` (`code`) | `CurrentRuntimeControl.PollLifecycle` quando la riapplicazione di un `camera.lock` attivo genera un'eccezione (segnalato una volta per ciascun errore distinto) | solo registrato |
 | JSON non valido | qualsiasi | `Fail(OL_E_PLUGIN_PROTOCOL_MISMATCH)` |
 

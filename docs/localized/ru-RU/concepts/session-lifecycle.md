@@ -1,6 +1,6 @@
 # Жизненный цикл сеанса
 
-<!-- l10n: source=concepts/session-lifecycle.md source-sha256=17700c9e44da7c288003c88f490d16d8ac191c8a4a16db97cb4cfd74d6f5930b -->
+<!-- l10n: source=concepts/session-lifecycle.md source-sha256=194e5c6b6e898198afc88c5a22d907ae619dcef4d88ed7f5b658adb2cdd11093 -->
 > Перевод [исходной страницы на английском языке](../../../concepts/session-lifecycle.md) для OmsiLaunch 0.1.0-beta4. Нормативной является английская страница: при расхождениях приоритет имеют английская страница и код.
 
 На этой странице описано, как сеанс OmsiLaunch проходит через состояния `SessionState` от `Created` до `Completed` или `Failed`: какой компонент устанавливает каждое состояние, какие события телеметрии плагина вызывают переходы, как работает тайм-аут запуска, что означает остановка (принудительное завершение), что возвращает `WaitForAsync`, какие состояния являются терминальными, какие состояния никогда или почти никогда не наблюдаются и какие гарантии даёт владелец в CLI. Всё изложенное взято из `OmsiLaunchService.StartAsync`, `SuperviseAsync` и `ApplyTelemetry` (`src/OmsiLaunch.Core/OmsiLaunchService.cs`), `PluginRuntime` (`src/OmsiLaunch.Plugin/PluginRuntime.cs`) и `OwnerSession` (`tools/OmsiLaunch.Cli/Program.cs`).
@@ -111,6 +111,7 @@ SuperviseAsync ─ background task ───────────────
 | `world.situation.failed` (`native_status`, `situation`) | SAVED_SITUATION: нативный запуск вернул ошибку | `Fail(OL_E_SITUATION_LOAD_FAILED)` |
 | `gameplay.entered` (NEW_MAP: поля выбора точки входа или `entrypoint_diagnostics = unavailable`; SAVED_SITUATION: `situation`) | конец запуска мира | `Move(Running)` |
 | `d3d.ready`, `d3d.lost`, `d3d.resetting`, `d3d.restored`, `d3d.stopped` (`state`, `generation`, `execution_thread_id`, `live_textures`) | `CurrentRuntimeControl.PollLifecycle`, после того как любая операция `d3d.*` активировала пробу | только записывается |
+| `d3d.hooks.restored` (`hooks`, `total`) | `CurrentRuntimeControl.PollLifecycle`, когда мост заново записал хуки на методы устройства Direct3D, после того как таблица методов устройства получила обратно исходные методы (первые пять раз сообщается сразу, затем не чаще одного раза в десять секунд) | только записывается |
 | `camera.lock.degraded` (`code`) | `CurrentRuntimeControl.PollLifecycle`, когда повторное применение активной `camera.lock` выбрасывает исключение (сообщается один раз для каждой отдельной ошибки) | только записывается |
 | Некорректный JSON | любой | `Fail(OL_E_PLUGIN_PROTOCOL_MISMATCH)` |
 

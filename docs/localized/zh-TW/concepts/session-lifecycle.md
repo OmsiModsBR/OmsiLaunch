@@ -1,6 +1,6 @@
 # 工作階段生命週期
 
-<!-- l10n: source=concepts/session-lifecycle.md source-sha256=17700c9e44da7c288003c88f490d16d8ac191c8a4a16db97cb4cfd74d6f5930b -->
+<!-- l10n: source=concepts/session-lifecycle.md source-sha256=194e5c6b6e898198afc88c5a22d907ae619dcef4d88ed7f5b658adb2cdd11093 -->
 > 本頁為 OmsiLaunch 0.1.0-beta4 [英文原始頁面](../../../concepts/session-lifecycle.md) 的翻譯。英文頁面為規範版本：若有出入，以英文頁面與程式碼為準。
 
 本頁說明 OmsiLaunch 工作階段如何在 `SessionState` 中從 `Created` 前進到 `Completed` 或 `Failed`：每個狀態由哪個元件設定、哪些外掛程式遙測事件驅動狀態轉換、啟動逾時如何運作、停止代表什麼（強制終止）、`WaitForAsync` 回傳什麼、哪些狀態是終止狀態、哪些狀態從未或幾乎無法觀察到，以及 CLI 擁有者提供哪些保證。本頁內容全部取自 `OmsiLaunchService.StartAsync`、`SuperviseAsync` 與 `ApplyTelemetry`（`src/OmsiLaunch.Core/OmsiLaunchService.cs`）、`PluginRuntime`（`src/OmsiLaunch.Plugin/PluginRuntime.cs`）以及 `OwnerSession`（`tools/OmsiLaunch.Cli/Program.cs`）。
@@ -111,6 +111,7 @@ SuperviseAsync ─ background task ───────────────
 | `world.situation.failed`（`native_status`、`situation`） | SAVED_SITUATION：原生啟動回傳失敗 | `Fail(OL_E_SITUATION_LOAD_FAILED)` |
 | `gameplay.entered`（NEW_MAP：進入點選取欄位或 `entrypoint_diagnostics = unavailable`；SAVED_SITUATION：`situation`） | 世界啟動結束時 | `Move(Running)` |
 | `d3d.ready`、`d3d.lost`、`d3d.resetting`、`d3d.restored`、`d3d.stopped`（`state`、`generation`、`execution_thread_id`、`live_textures`） | `CurrentRuntimeControl.PollLifecycle`，在任何 `d3d.*` 操作啟用探測之後 | 僅記錄 |
+| `d3d.hooks.restored`（`hooks`、`total`） | `CurrentRuntimeControl.PollLifecycle`，當裝置的方法表取回原始方法之後，橋接層重新寫入了 Direct3D 裝置方法上的 hook 時（前五次立即回報，之後最多每十秒回報一次） | 僅記錄 |
 | `camera.lock.degraded`（`code`） | `CurrentRuntimeControl.PollLifecycle`，當重新套用作用中的 `camera.lock` 擲回例外時（每種不同錯誤只回報一次） | 僅記錄 |
 | 無效的 JSON | 任何來源 | `Fail(OL_E_PLUGIN_PROTOCOL_MISMATCH)` |
 
