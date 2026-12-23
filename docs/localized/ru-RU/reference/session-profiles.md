@@ -1,7 +1,7 @@
 # Профили сеанса
 
 <!-- l10n: source=reference/session-profiles.md source-sha256=5bc9beef6e11a8c70d3ea3056678096ccc42321393f0d09fd40217e53c271e4e -->
-> Перевод [исходной страницы на английском языке](../../../reference/session-profiles.md) для OmsiLaunch 0.1.0-beta4. Нормативной является английская страница: при расхождениях приоритет имеют английская страница и код.
+> Перевод [исходной страницы на английском языке](../../../reference/session-profiles.md) для OmsiLaunch 0.1.0-beta5. Нормативной является английская страница: при расхождениях приоритет имеют английская страница и код.
 
 Профиль сеанса — это декларативный YAML-пакет, который автор контента поставляет вместе с картой или дополнением, чтобы конечные пользователи могли одной командой запустить воспроизводимый сеанс OmsiLaunch (`OmsiLaunch.exe /predefined-profile:<id> /predefined-profile-index:<1..99> /new`). Эта страница — нормативный справочник по формату `omsilaunch.session-profile/v1` в том виде, в каком его реализует `SessionProfileCompiler` в `src/OmsiLaunch.Core/SessionProfiles.cs`, по правилам приоритета, которые применяет CLI (`CliInput.BuildSpecAsync` и `RejectProfileConflicts` в `tools/OmsiLaunch.Cli/Program.cs`), а также по каталогу параметров, которые может записывать профиль (`ConfigurationCatalog`). Всё, что умеет профиль, умеют и флаги CLI, и [LaunchSpec](launchspec.md); профиль лишь упаковывает этот выбор.
 

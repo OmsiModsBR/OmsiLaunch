@@ -1,7 +1,7 @@
 # LaunchSpec 參考
 
 <!-- l10n: source=reference/launchspec.md source-sha256=fc6d2fffb75e37ffbd49ece3a88aa84e08c55696a149f74e35f98b492b79caef -->
-> 本頁為 OmsiLaunch 0.1.0-beta4 [英文原始頁面](../../../reference/launchspec.md) 的翻譯。英文頁面為規範版本：若有出入，以英文頁面與程式碼為準。
+> 本頁為 OmsiLaunch 0.1.0-beta5 [英文原始頁面](../../../reference/launchspec.md) 的翻譯。英文頁面為規範版本：若有出入，以英文頁面與程式碼為準。
 
 本頁是 `LaunchSpec` 的規範性參考。`LaunchSpec` 是描述單一 OmsiLaunch 工作階段的請求記錄，本頁涵蓋：其 C# 結構（`OmsiLaunch.Api`）、由 CLI 載入的 JSON 檔案形式（`/spec:<path>`、`tools/OmsiLaunch.Cli/LaunchSpecJson.cs`）、每個屬性的型別、預設值、驗證規則與目前效果、使計畫不可執行的驗證規則，以及 CLI 旗標、spec 檔案與工作階段設定檔之間的優先順序。本頁只記載目前程式碼實際的行為。
 

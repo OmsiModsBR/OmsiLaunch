@@ -1,9 +1,9 @@
 # Referencia de la API pública (`OmsiLaunch.Api`)
 
-<!-- l10n: source=reference/public-api.md source-sha256=03d2b00af2df06cdc28d5fbbec294f9f480584c4817b1dfe8b805a914621f734 -->
-> Traducción de la [página original en inglés](../../../reference/public-api.md) de OmsiLaunch 0.1.0-beta4. La página en inglés es la referencia normativa: si hay diferencias, prevalecen la página en inglés y el código.
+<!-- l10n: source=reference/public-api.md source-sha256=95146810654f0157a9b29f7669163ad4d484ae5cd34051b80b7ba295512595d0 -->
+> Traducción de la [página original en inglés](../../../reference/public-api.md) de OmsiLaunch 0.1.0-beta5. La página en inglés es la referencia normativa: si hay diferencias, prevalecen la página en inglés y el código.
 
-Esta página es la referencia normativa de la API pública administrada de OmsiLaunch 0.1.0-beta4: el ensamblado `OmsiLaunch.Api` (contratos) y el punto de entrada para integradores `OmsiLaunchService` en `OmsiLaunch.Core`. Documenta únicamente lo que hace el código actual. Todo lo que un integrador puede llamar, recibir u observar se enumera aquí con su nivel de estabilidad; todo lo que no aparece en esta página no es una superficie de integración.
+Esta página es la referencia normativa de la API pública administrada de OmsiLaunch 0.1.0-beta5: el ensamblado `OmsiLaunch.Api` (contratos) y el punto de entrada para integradores `OmsiLaunchService` en `OmsiLaunch.Core`. Documenta únicamente lo que hace el código actual. Todo lo que un integrador puede llamar, recibir u observar se enumera aquí con su nivel de estabilidad; todo lo que no aparece en esta página no es una superficie de integración.
 
 El [inventario de la API pública](public-api-inventory.md) generado enumera cada tipo y miembro público de `OmsiLaunch.Api`, `OmsiLaunch.Core` y `OmsiLaunch.Process` con su firma y su estabilidad; un gate de documentación (control de calidad de la documentación) falla cuando el inventario y los ensamblados difieren. Esta página explica la semántica.
 

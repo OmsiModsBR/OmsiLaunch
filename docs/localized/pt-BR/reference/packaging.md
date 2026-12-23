@@ -1,9 +1,9 @@
 # Empacotamento e estrutura do release
 
-<!-- l10n: source=reference/packaging.md source-sha256=56dbb36369fb47d7531d84d9ff8e6e2050d220420d970194822e6b13afd3d812 -->
-> Tradução da [página original em inglês](../../../reference/packaging.md) do OmsiLaunch 0.1.0-beta4. A página em inglês é a referência normativa: se as duas divergirem, valem a página em inglês e o código.
+<!-- l10n: source=reference/packaging.md source-sha256=33ed56b4cdffc13b4da79b963053c990227be81e5b2336c2e8644ee3dfef4feb -->
+> Tradução da [página original em inglês](../../../reference/packaging.md) do OmsiLaunch 0.1.0-beta5. A página em inglês é a referência normativa: se as duas divergirem, valem a página em inglês e o código.
 
-Esta página descreve o pacote de release `0.1.0-beta4` do OmsiLaunch: o que `tools\New-ReleasePackage.ps1` produz, os campos de `release-manifest.json`, como o controlador usa o manifesto em runtime para verificar o conjunto de arquivos do plugin permanente, como o pacote é instalado em uma raiz de instalação do OMSI e removido dela, o que o diretório `.omsilaunch` contém após o uso e os scripts de validação (`tools\Test-ReleaseIdentity.ps1`, `tools\Test-ReleasePresentation.ps1`, `tools\Invoke-OfflineValidation.ps1`). A identidade do produto vem de `OmsiLaunch.Version.props`. As etapas de instalação para usuários estão em [instalação](../getting-started/installation.md); a função do conjunto de arquivos do plugin em runtime está em [plugin permanente](../concepts/permanent-plugin.md).
+Esta página descreve o pacote de release `0.1.0-beta5` do OmsiLaunch: o que `tools\New-ReleasePackage.ps1` produz, os campos de `release-manifest.json`, como o controlador usa o manifesto em runtime para verificar o conjunto de arquivos do plugin permanente, como o pacote é instalado em uma raiz de instalação do OMSI e removido dela, o que o diretório `.omsilaunch` contém após o uso e os scripts de validação (`tools\Test-ReleaseIdentity.ps1`, `tools\Test-ReleasePresentation.ps1`, `tools\Invoke-OfflineValidation.ps1`). A identidade do produto vem de `OmsiLaunch.Version.props`. As etapas de instalação para usuários estão em [instalação](../getting-started/installation.md); a função do conjunto de arquivos do plugin em runtime está em [plugin permanente](../concepts/permanent-plugin.md).
 
 <a id="product-identity-omsilaunchversionprops"></a>
 ## Identidade do produto (`OmsiLaunch.Version.props`)
@@ -13,12 +13,12 @@ Esta página descreve o pacote de release `0.1.0-beta4` do OmsiLaunch: o que `to
 | `OmsiLaunchProductName` | `OmsiLaunch` | `product` do manifesto, `ProductName` do Windows |
 | `OmsiLaunchCompanyName` | `LMonteiro and OmsiModsBR Team` | `CompanyName` do Windows |
 | `OmsiLaunchLegalCopyright` | `Copyright © 2026 LMonteiro - github.com/lmonteirotech and OmsiModsBR Team - github.com/OmsiModsBR` | `LegalCopyright` do Windows |
-| `OmsiLaunchProductVersion` | `0.1.0-beta4` | `product_version` do manifesto, `ProductVersion` do Windows, versão informativa do assembly (`/version`), nome do ZIP público |
+| `OmsiLaunchProductVersion` | `0.1.0-beta5` | `product_version` do manifesto, `ProductVersion` do Windows, versão informativa do assembly (`/version`), nome do ZIP público |
 | `OmsiLaunchManagedVersion` | `0.1.0` | Base da versão dos assemblies gerenciados |
 | `OmsiLaunchAssemblyVersion` / `OmsiLaunchFileVersion` | `0.1.0.0` | Versão do assembly e versão de arquivo do Windows |
 | `OmsiLaunchPackageAlias` | `current` | `package_alias` do manifesto, pasta de preparação e nome do ZIP de alias |
 
-`Directory.Build.props` define `InformationalVersion` como `OmsiLaunchProductVersion` sem revisão de código-fonte, de modo que `OmsiLaunch.exe /version` imprime exatamente `0.1.0-beta4`.
+`Directory.Build.props` define `InformationalVersion` como `OmsiLaunchProductVersion` sem revisão de código-fonte, de modo que `OmsiLaunch.exe /version` imprime exatamente `0.1.0-beta5`.
 
 ## Build (`tools\New-ReleasePackage.ps1`)
 
@@ -45,7 +45,7 @@ O pacote é então montado em um diretório de preparação totalmente novo e co
 | todo arquivo em `docs\` exceto `docs\localized\` (a documentação em inglês, mesma estrutura de diretórios) | `.omsilaunch\docs\` (assim existe `.omsilaunch\docs\reference\cli.md`, o caminho impresso pelo texto de uso da CLI; auditoria de documentação BUG-08). Os links de `docs\README.md` para os resumos na raiz do repositório (`PUBLIC-API.md` e outros) só funcionam no repositório de código-fonte. |
 | `docs\localized\LOCALIZATION-MANIFEST.md` e `docs\localized\<locale>\**` para cada locale listado nesse manifesto (`pt-BR`, `pt-PT`, `en-GB`, `fr-FR`, `de-DE`, `es-ES`, `es-LATAM`, `it-IT`, `pl-PL`, `nl-NL`, `ru-RU`, `zh-CN`, `zh-TW` e `ja-JP`) | `.omsilaunch\docs\localized\` (mesma estrutura); um locale listado que esteja ausente aborta o script |
 
-Em seguida, o script calcula o hash de cada arquivo preparado, grava `release-manifest.json` na raiz do pacote como UTF-8 **sem** BOM (o resultado não depende mais da edição do PowerShell), executa `Test-ReleasePackageIntegrity.ps1` sobre a preparação, compara novamente cada arquivo de plugin preparado e `OmsiLaunch.Native.x86.dll` com sua saída de build, compacta a preparação, **extrai o arquivo compactado em um diretório temporário novo e valida o conjunto de arquivos extraído contra o mesmo manifesto** (o manifesto dentro do arquivo compactado precisa ser idêntico byte a byte ao validado), depois publica a preparação como `OmsiLaunch-current`, o arquivo compactado como `OmsiLaunch-current.zip`, copia-o para `OmsiLaunch-<product_version>.zip` (`OmsiLaunch-0.1.0-beta4.zip`) e grava `OmsiLaunch-0.1.0-beta4.zip.sha256` contendo `<SHA-256>  <file name>`. Qualquer artefato ausente aborta o script. O script não compila; execute antes `Invoke-OfflineValidation.ps1` (ou as etapas individuais de `dotnet build` / MSBuild).
+Em seguida, o script calcula o hash de cada arquivo preparado, grava `release-manifest.json` na raiz do pacote como UTF-8 **sem** BOM (o resultado não depende mais da edição do PowerShell), executa `Test-ReleasePackageIntegrity.ps1` sobre a preparação, compara novamente cada arquivo de plugin preparado e `OmsiLaunch.Native.x86.dll` com sua saída de build, compacta a preparação, **extrai o arquivo compactado em um diretório temporário novo e valida o conjunto de arquivos extraído contra o mesmo manifesto** (o manifesto dentro do arquivo compactado precisa ser idêntico byte a byte ao validado), depois publica a preparação como `OmsiLaunch-current`, o arquivo compactado como `OmsiLaunch-current.zip`, copia-o para `OmsiLaunch-<product_version>.zip` (`OmsiLaunch-0.1.0-beta5.zip`) e grava `OmsiLaunch-0.1.0-beta5.zip.sha256` contendo `<SHA-256>  <file name>`. Qualquer artefato ausente aborta o script. O script não compila; execute antes `Invoke-OfflineValidation.ps1` (ou as etapas individuais de `dotnet build` / MSBuild).
 
 <a id="package-layout"></a>
 ## Estrutura do pacote
@@ -71,7 +71,7 @@ plugins\                             the permanent plugin closure (9 files, all 
 .omsilaunch\
   assets\splash\{PTB,ENG,DEU,FRA}.bmp   640x480 24-bit managed splash assets
   docs\                               English documentation (README.md, getting-started\, reference\, concepts\, status\, ...)
-  docs\localized\<locale>\             translations of the 0.1.0-beta4 pages (not normative)
+  docs\localized\<locale>\             translations of the 0.1.0-beta5 pages (not normative)
   examples\release-session.example.json
   examples\session-profiles\rmg-leste\profile.yaml
 ```
@@ -83,7 +83,7 @@ Somente os arquivos do produto na raiz, `plugins\OmsiLaunch.*` e `.omsilaunch\` 
 | Campo | Tipo | Significado |
 |---|---|---|
 | `product` | string | `OmsiLaunch` |
-| `product_version` | string | `0.1.0-beta4` |
+| `product_version` | string | `0.1.0-beta5` |
 | `package_alias` | string | `current` |
 | `control_protocol` | string | `0.1`; precisa corresponder a `PublicCapabilityRegistry.ProtocolVersion` |
 | `requirement` | string | `OMSI 2` |
@@ -110,7 +110,7 @@ Os arquivos do plugin nunca são preparados, incluídos em snapshot, restaurados
 <a id="installation-into-the-omsi-root"></a>
 ## Instalação na raiz do OMSI
 
-1. Verifique o arquivo compactado: compare `OmsiLaunch-0.1.0-beta4.zip` com `OmsiLaunch-0.1.0-beta4.zip.sha256`.
+1. Verifique o arquivo compactado: compare `OmsiLaunch-0.1.0-beta5.zip` com `OmsiLaunch-0.1.0-beta5.zip.sha256`.
 2. Extraia o arquivo compactado **diretamente na raiz da instalação do OMSI** (o diretório que contém `Omsi.exe`). Isso coloca os arquivos da raiz, `plugins\OmsiLaunch.*` (ao lado de eventuais plugins de terceiros) e `.omsilaunch\`.
 3. Mantenha `release-manifest.json` ao lado de `OmsiLaunch.exe`: ele habilita a integridade do plugin baseada no manifesto. O manifesto e os binários precisam vir do mesmo pacote: binários novos sobre um manifesto mais antigo (ou o contrário) fazem toda inicialização falhar com `OL_E_PERMANENT_PLUGIN_HASH_MISMATCH`. `Test-ReleasePresentation.ps1 -InstallPackage` agora copia o manifesto junto com os arquivos do produto; antes ele o ignorava, o que deixava um manifesto mais antigo ao lado de binários mais novos (Round A RA-007).
 4. Verifique a coerência em modo somente leitura com `tools\Test-ReleasePackageIntegrity.ps1 -PackagePath <zip> -InstallationRoot <root>`: `installation_comparison.coherent_with_package` precisa ser `true`.

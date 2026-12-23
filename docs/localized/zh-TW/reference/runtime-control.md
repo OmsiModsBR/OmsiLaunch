@@ -1,7 +1,7 @@
 # 執行階段控制
 
 <!-- l10n: source=reference/runtime-control.md source-sha256=b79a9850e602d765b5b38aa36000259df855a06801f97d18558f1cf962b396d5 -->
-> 本頁為 OmsiLaunch 0.1.0-beta4 [英文原始頁面](../../../reference/runtime-control.md) 的翻譯。英文頁面為規範版本：若有出入，以英文頁面與程式碼為準。
+> 本頁為 OmsiLaunch 0.1.0-beta5 [英文原始頁面](../../../reference/runtime-control.md) 的翻譯。英文頁面為規範版本：若有出入，以英文頁面與程式碼為準。
 
 執行階段控制是 OmsiLaunch 在執行中的 OMSI 工作階段內所執行之讀取、寫入與動作操作的集合。本頁說明存取它的三種方式（擁有者 API、CLI 用戶端、本機控制平面）、要求如何從呼叫端傳送到外掛程式再傳回、handle 與要求識別如何運作、適用哪些逾時、哪些內容刻意不記入日誌，以及參數與結果的慣例，並為每個系列提供實作範例。操作清單本身（含參數、結果鍵與錯誤）請參閱[功能](capabilities.md)。來源：`OmsiLaunchService.ExecuteRuntimeAsync`、`CurrentRuntimeCommandStore`（`src/OmsiLaunch.Process/RuntimeDeployment.cs`）、`CurrentRuntimeCommandMailbox` 與 `CurrentRuntimeControl`（`src/OmsiLaunch.Plugin/CurrentRuntimeControl.cs`）、`LocalControlPlane` 與 `CliInput`（`tools/OmsiLaunch.Cli/`）。
 

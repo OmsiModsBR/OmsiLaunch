@@ -1,9 +1,9 @@
 # CLI 範例
 
-<!-- l10n: source=reference/cli-examples.md source-sha256=0b65dcecbe06ebef6e07dfc05ef1c1b5b95788ef6a892ebb05b51509ebb86733 -->
-> 本頁為 OmsiLaunch 0.1.0-beta4 [英文原始頁面](../../../reference/cli-examples.md) 的翻譯。英文頁面為規範版本：若有出入，以英文頁面與程式碼為準。
+<!-- l10n: source=reference/cli-examples.md source-sha256=60938933a93f02e3feca44b0084b5f64065ed6cc082cd0c8525397b713e69714 -->
+> 本頁為 OmsiLaunch 0.1.0-beta5 [英文原始頁面](../../../reference/cli-examples.md) 的翻譯。英文頁面為規範版本：若有出入，以英文頁面與程式碼為準。
 
-OmsiLaunch `0.1.0-beta4` 的 `OmsiLaunch.exe` 最精簡且正確的呼叫方式，每個範例都附有預期的處理程序結束代碼，以及會變更與還原哪些內容的說明。除非另有說明，每個範例都從 OMSI 安裝根目錄（`<OMSI_PATH>`）執行；語法定義於 [CLI 參考](cli.md)，結束代碼定義於[結束代碼](exit-codes.md)。任何命令都可加上 `--json` 以取得結構化封套。
+OmsiLaunch `0.1.0-beta5` 的 `OmsiLaunch.exe` 最精簡且正確的呼叫方式，每個範例都附有預期的處理程序結束代碼，以及會變更與還原哪些內容的說明。除非另有說明，每個範例都從 OMSI 安裝根目錄（`<OMSI_PATH>`）執行；語法定義於 [CLI 參考](cli.md)，結束代碼定義於[結束代碼](exit-codes.md)。任何命令都可加上 `--json` 以取得結構化封套。
 
 <a id="conventions"></a>
 ## 慣例
@@ -21,7 +21,7 @@ OmsiLaunch `0.1.0-beta4` 的 `OmsiLaunch.exe` 最精簡且正確的呼叫方式�
 ```text
 OmsiLaunch.exe /version
 ```
-結束代碼 `0`。印出 `product`、`version`（`0.1.0-beta4`）、`protocol_version`（`0.1`）、`supported_family`。不變更任何內容。
+結束代碼 `0`。印出 `product`、`version`（`0.1.0-beta5`）、`protocol_version`（`0.1`）、`supported_family`。不變更任何內容。
 
 ```text
 OmsiLaunch.exe profiles --json

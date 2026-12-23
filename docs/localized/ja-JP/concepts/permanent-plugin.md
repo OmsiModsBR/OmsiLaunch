@@ -1,7 +1,7 @@
 # 常駐プラグイン
 
 <!-- l10n: source=concepts/permanent-plugin.md source-sha256=a69d85f83fe085169568ba28d16fe3df39302a339b4ce15a32a57db25549bb65 -->
-> このページは OmsiLaunch 0.1.0-beta4 の[英語版の原文ページ](../../../concepts/permanent-plugin.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
+> このページは OmsiLaunch 0.1.0-beta5 の[英語版の原文ページ](../../../concepts/permanent-plugin.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
 
 OmsiLaunch は、製品の一部として `plugins\OmsiLaunch.*` 以下に一度だけインストールされるプラグインを通じて、OMSI プロセスの内部から OMSI を制御します。このプラグインがセッションによってステージング、コピー、スナップショット取得、復元、削除されることは決してありません。このページでは、クロージャーに何が含まれるか、OMSI がそれをどのように読み込むか、ホストが毎回の開始前にそれをどのように検証するか、ホストとプラグインがどのように通信するか（ハンドオフ、テレメトリ、ランタイムメールボックス）、そして OmsiLaunch を介さずに OMSI が起動された場合にプラグインが何をするかを説明します。出典: `src/OmsiLaunch.Process/RuntimeDeployment.cs`（`RuntimeArtifactSet`、`ReleaseManifest`、3 つの共有メモリストア）、`src/OmsiLaunch.Plugin/CurrentDnneAdapter.cs`、`src/OmsiLaunch.Plugin/PluginRuntime.cs`、`src/OmsiLaunch.Plugin/OmsiLaunch.Plugin.opl`、`src/OmsiLaunch.Api/StartupHandoff.cs`、`src/OmsiLaunch.Api/RuntimeControlProtocol.cs`。
 

@@ -1,9 +1,9 @@
 # CLI Examples
 
-<!-- l10n: source=reference/cli-examples.md source-sha256=0b65dcecbe06ebef6e07dfc05ef1c1b5b95788ef6a892ebb05b51509ebb86733 -->
-> British English edition of the [canonical page](../../../reference/cli-examples.md) for OmsiLaunch 0.1.0-beta4. The US English page is normative: where the two differ, it and the code take precedence.
+<!-- l10n: source=reference/cli-examples.md source-sha256=60938933a93f02e3feca44b0084b5f64065ed6cc082cd0c8525397b713e69714 -->
+> British English edition of the [canonical page](../../../reference/cli-examples.md) for OmsiLaunch 0.1.0-beta5. The US English page is normative: where the two differ, it and the code take precedence.
 
-Minimal, correct invocations of `OmsiLaunch.exe` for OmsiLaunch `0.1.0-beta4`, each with its expected process exit code and a note of what is mutated and restored. Every example runs from the OMSI installation root (`<OMSI_PATH>`) unless stated otherwise; the syntax is defined in the [CLI reference](cli.md) and the exit codes in [exit codes](exit-codes.md). `--json` may be added to any command to obtain the structured envelope.
+Minimal, correct invocations of `OmsiLaunch.exe` for OmsiLaunch `0.1.0-beta5`, each with its expected process exit code and a note of what is mutated and restored. Every example runs from the OMSI installation root (`<OMSI_PATH>`) unless stated otherwise; the syntax is defined in the [CLI reference](cli.md) and the exit codes in [exit codes](exit-codes.md). `--json` may be added to any command to obtain the structured envelope.
 
 ## Conventions
 
@@ -19,7 +19,7 @@ Minimal, correct invocations of `OmsiLaunch.exe` for OmsiLaunch `0.1.0-beta4`, e
 ```text
 OmsiLaunch.exe /version
 ```
-Exit `0`. Prints `product`, `version` (`0.1.0-beta4`), `protocol_version` (`0.1`), `supported_family`. Mutates nothing.
+Exit `0`. Prints `product`, `version` (`0.1.0-beta5`), `protocol_version` (`0.1`), `supported_family`. Mutates nothing.
 
 ```text
 OmsiLaunch.exe profiles --json

@@ -35,7 +35,7 @@ public interface IRuntimeModuleContext
     // (.omsilaunch\module-data\<id>), created on first use. It is not part of
     // the session transaction: what the module writes there stays.
     string DataDirectory { get; }
-    // The OmsiLaunch product version (for example 0.1.0-beta4).
+    // The OmsiLaunch product version (for example 0.1.0-beta5).
     string ProductVersion { get; }
     // The OMSI product version the running game reports about itself (for
     // example 2.3.004), never the executable's PE file version (2.2.032 on the

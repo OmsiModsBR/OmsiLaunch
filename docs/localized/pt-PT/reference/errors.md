@@ -1,7 +1,7 @@
 # Códigos de erro e de diagnóstico
 
 <!-- l10n: source=reference/errors.md source-sha256=a3335bf22fcb58419c25d20745f040077113f1db8f973e0cb47d0469e852c5f9 -->
-> Tradução da [página original em inglês](../../../reference/errors.md) do OmsiLaunch 0.1.0-beta4. A página em inglês é a referência normativa: em caso de divergência, prevalecem a página em inglês e o código.
+> Tradução da [página original em inglês](../../../reference/errors.md) do OmsiLaunch 0.1.0-beta5. A página em inglês é a referência normativa: em caso de divergência, prevalecem a página em inglês e o código.
 
 Esta página é a referência normativa de todos os códigos em `PublicErrorCodes` (`src/OmsiLaunch.Api/PublicErrorCodes.cs`): 167 códigos de erro `OL_E_` e 4 avisos `OL_W_`, agrupados por categoria do catálogo, mais os códigos de diagnóstico informativos que não são erros. Para cada código indica onde o código atual o gera, o que significa, como chega ao utilizador (exceção lançada, campo de resultado, diagnóstico, resposta do plano de controlo ou envelope da CLI) e o que fazer. Os significados foram retirados dos pontos onde os códigos são gerados; quando um código está definido mas não tem nenhum caminho de geração atual, a página indica-o.
 

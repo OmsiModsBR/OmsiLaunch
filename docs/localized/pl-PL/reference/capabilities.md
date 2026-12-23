@@ -1,7 +1,7 @@
 # Możliwości
 
 <!-- l10n: source=reference/capabilities.md source-sha256=3d87b1b2cc9a24ba71ed9087aac558a5deddd752a1b833acb243f7905882b130 -->
-> Tłumaczenie [oryginalnej strony w języku angielskim](../../../reference/capabilities.md) dla OmsiLaunch 0.1.0-beta4. Wiążąca jest strona angielska: w razie rozbieżności obowiązują strona angielska i kod.
+> Tłumaczenie [oryginalnej strony w języku angielskim](../../../reference/capabilities.md) dla OmsiLaunch 0.1.0-beta5. Wiążąca jest strona angielska: w razie rozbieżności obowiązują strona angielska i kod.
 
 Ta strona dokumentuje, co potrafi OmsiLaunch. Jej źródłem jest kanoniczny katalog możliwości, `PublicCapabilityRegistry` (`src/OmsiLaunch.Api/PublicCapabilityRegistry.cs`): każda możliwość, każda publiczna operacja runtime wraz z argumentami, ścieżkami CLI i możliwością natywną oraz jeden stan dowodów na możliwość są tam zadeklarowane tylko raz. Zestaw operacji runtime, walidacja argumentów, ścieżki poleceń CLI, bramka natywna wtyczki dla każdej operacji, `GetCapabilitiesAsync` oraz poniższa [tabela katalogu](#capability-catalog) są z niego wyprowadzone. Dla każdej operacji runtime strona podaje argumenty, klucze wyniku i błędy. Sposób wywołania operacji (ścieżki poleceń CLI, koperta API, limity czasu, uchwyty) opisano w [sterowaniu runtime](runtime-control.md); dowody dla poszczególnych sesji znajdują się w [stanie weryfikacji runtime](../status/runtime-validation-status.md).
 

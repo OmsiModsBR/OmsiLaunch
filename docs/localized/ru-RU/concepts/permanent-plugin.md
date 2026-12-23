@@ -1,7 +1,7 @@
 # Постоянный плагин
 
 <!-- l10n: source=concepts/permanent-plugin.md source-sha256=a69d85f83fe085169568ba28d16fe3df39302a339b4ce15a32a57db25549bb65 -->
-> Перевод [исходной страницы на английском языке](../../../concepts/permanent-plugin.md) для OmsiLaunch 0.1.0-beta4. Нормативной является английская страница: при расхождениях приоритет имеют английская страница и код.
+> Перевод [исходной страницы на английском языке](../../../concepts/permanent-plugin.md) для OmsiLaunch 0.1.0-beta5. Нормативной является английская страница: при расхождениях приоритет имеют английская страница и код.
 
 OmsiLaunch управляет OMSI изнутри процесса OMSI с помощью плагина, который устанавливается один раз в `plugins\OmsiLaunch.*` как часть продукта. Сеанс никогда не размещает, не копирует, не включает в снимок, не восстанавливает и не удаляет его. На этой странице объясняется, что входит в замыкание плагина (набор его файлов), как OMSI его загружает, как хост проверяет его перед каждым запуском, как хост и плагин взаимодействуют (handoff, телеметрия, почтовый ящик (mailbox) runtime) и что делает плагин, когда OMSI запускается без OmsiLaunch. Источники: `src/OmsiLaunch.Process/RuntimeDeployment.cs` (`RuntimeArtifactSet`, `ReleaseManifest`, три хранилища в общей памяти), `src/OmsiLaunch.Plugin/CurrentDnneAdapter.cs`, `src/OmsiLaunch.Plugin/PluginRuntime.cs`, `src/OmsiLaunch.Plugin/OmsiLaunch.Plugin.opl`, `src/OmsiLaunch.Api/StartupHandoff.cs` и `src/OmsiLaunch.Api/RuntimeControlProtocol.cs`.
 

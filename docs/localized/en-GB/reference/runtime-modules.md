@@ -1,7 +1,7 @@
 # Runtime Modules
 
 <!-- l10n: source=reference/runtime-modules.md source-sha256=aaf75fcde73d063dd4c11b2a3d6363bdf9d09ee9beb92ee7ae0a49504a03fb29 -->
-> British English edition of the [canonical page](../../../reference/runtime-modules.md) for OmsiLaunch 0.1.0-beta4. The US English page is normative: where the two differ, it and the code take precedence.
+> British English edition of the [canonical page](../../../reference/runtime-modules.md) for OmsiLaunch 0.1.0-beta5. The US English page is normative: where the two differ, it and the code take precedence.
 
 A runtime module adds behaviour to a managed OMSI session: a feature that runs with the session (for example a map's HUD, or loading optimizations), without becoming part of OmsiLaunch itself. The bridge loads it, gives it only what it declares, and removes everything it holds when the session ends or the module fails. This page is the normative reference for Runtime Modules as implemented by `src/OmsiLaunch.Runtime.Modules` (manifest, settings, eligibility, lifecycle host), the planner, the controller's session programs (`ModuleSessionPrograms`, `ModuleSessionProcess`), the plugin's module environment and the module flags of the [CLI](cli.md).
 

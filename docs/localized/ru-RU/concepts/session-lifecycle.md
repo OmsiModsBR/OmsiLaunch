@@ -1,7 +1,7 @@
 # Жизненный цикл сеанса
 
 <!-- l10n: source=concepts/session-lifecycle.md source-sha256=194e5c6b6e898198afc88c5a22d907ae619dcef4d88ed7f5b658adb2cdd11093 -->
-> Перевод [исходной страницы на английском языке](../../../concepts/session-lifecycle.md) для OmsiLaunch 0.1.0-beta4. Нормативной является английская страница: при расхождениях приоритет имеют английская страница и код.
+> Перевод [исходной страницы на английском языке](../../../concepts/session-lifecycle.md) для OmsiLaunch 0.1.0-beta5. Нормативной является английская страница: при расхождениях приоритет имеют английская страница и код.
 
 На этой странице описано, как сеанс OmsiLaunch проходит через состояния `SessionState` от `Created` до `Completed` или `Failed`: какой компонент устанавливает каждое состояние, какие события телеметрии плагина вызывают переходы, как работает тайм-аут запуска, что означает остановка (принудительное завершение), что возвращает `WaitForAsync`, какие состояния являются терминальными, какие состояния никогда или почти никогда не наблюдаются и какие гарантии даёт владелец в CLI. Всё изложенное взято из `OmsiLaunchService.StartAsync`, `SuperviseAsync` и `ApplyTelemetry` (`src/OmsiLaunch.Core/OmsiLaunchService.cs`), `PluginRuntime` (`src/OmsiLaunch.Plugin/PluginRuntime.cs`) и `OwnerSession` (`tools/OmsiLaunch.Cli/Program.cs`).
 

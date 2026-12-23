@@ -1,9 +1,9 @@
 # CLI 参考
 
-<!-- l10n: source=reference/cli.md source-sha256=fc9733e70874bc97eee94ac4664c94856145d7cb3952aa7326139cc68041be86 -->
-> 本页是 OmsiLaunch 0.1.0-beta4 [英文原始页面](../../../reference/cli.md) 的译文。英文页面为规范文本：如有出入，以英文页面和代码为准。
+<!-- l10n: source=reference/cli.md source-sha256=9315444199389116f1d99571c639b7f2ccfef86380f1842f90b3e032372b6cdb -->
+> 本页是 OmsiLaunch 0.1.0-beta5 [英文原始页面](../../../reference/cli.md) 的译文。英文页面为规范文本：如有出入，以英文页面和代码为准。
 
-本页是 OmsiLaunch `0.1.0-beta4` 命令行完整的规范性参考：三个可执行文件、参数语法、分派顺序、每个命令词、每条层级路由、每个参数、输出信封（envelope）以及每个命令的错误行为。本页依据 `tools\OmsiLaunch.Cli\Program.cs`（`CliProgram.RunAsync`、`OwnerSession.RunAsync`、`CliInput.Parse`、`CliInput.KnownFlags`、`CliInput.AcceptedNoEffectFlags`、`CliInput.CommandWordsAccepted`、`CliInput.HierarchicalRoutes`、`CliInput.BuildSpecAsync`、`CliEventWatch`）、`tools\OmsiLaunch.Cli\LaunchSpecJson.cs` 以及 `tools\OmsiLaunch.Bootstrapper` 下的两个原生 shim 生成。进程结果列于[退出码](exit-codes.md)；错误码见[错误](errors.md)；完整调用示例见 [CLI 示例](cli-examples.md)。
+本页是 OmsiLaunch `0.1.0-beta5` 命令行完整的规范性参考：三个可执行文件、参数语法、分派顺序、每个命令词、每条层级路由、每个参数、输出信封（envelope）以及每个命令的错误行为。本页依据 `tools\OmsiLaunch.Cli\Program.cs`（`CliProgram.RunAsync`、`OwnerSession.RunAsync`、`CliInput.Parse`、`CliInput.KnownFlags`、`CliInput.AcceptedNoEffectFlags`、`CliInput.CommandWordsAccepted`、`CliInput.HierarchicalRoutes`、`CliInput.BuildSpecAsync`、`CliEventWatch`）、`tools\OmsiLaunch.Cli\LaunchSpecJson.cs` 以及 `tools\OmsiLaunch.Bootstrapper` 下的两个原生 shim 生成。进程结果列于[退出码](exit-codes.md)；错误码见[错误](errors.md)；完整调用示例见 [CLI 示例](cli-examples.md)。
 
 <a id="executables"></a>
 ## 可执行文件
@@ -49,7 +49,7 @@
 ### 分派顺序（`CliProgram.RunAsync`）
 
 1. `/silent`（当前未在 `OmsiLaunchW.exe` 下运行时）：通过 `ShellExecute`（不继承句柄）从可执行文件所在目录启动 `OmsiLaunchW.exe`，传入去掉 `/silent`/`--silent` 后的相同参数，写出 `silent` 信封（`delegated`、`host_process_id`）并返回 `0`。控制台进程不等待会话；见 [OmsiLaunchW.exe](omsilaunchw.md#silent-delegation)。`OL_E_WINDOWS_HOST_MISSING` / `OL_E_WINDOWS_HOST_START_FAILED` 返回 `7`。
-2. `/version`：信封 `version`，包含 `product`、`version`（程序集信息版本，取自 `OmsiLaunch.Version.props`，`0.1.0-beta4`）、`protocol_version`（`0.1`）、`supported_family`（`OMSI_2_3_004_COMMON`）；退出码 `0`。
+2. `/version`：信封 `version`，包含 `product`、`version`（程序集信息版本，取自 `OmsiLaunch.Version.props`，`0.1.0-beta5`）、`protocol_version`（`0.1`）、`supported_family`（`OMSI_2_3_004_COMMON`）；退出码 `0`。
 3. `capabilities`：信封中包含规范目录 `PublicCapabilityRegistry` 的每个 `PublicStableBeta` 或 `PublicExperimental` 描述符（含其操作、原生能力、证据和说明）；退出码 `0`。
 4. `help [family]`：信封 `help`，包含 `usage`、`product_version`、`protocol_version`、`family` 以及公开的 `commands`（`CliRoute`、`Description`、`Classification`、`RuntimeValidation`），可按能力族过滤；退出码 `0`。
 5. `profiles`：信封中包含 `requirement`（`OMSI 2`）、目标根目录的 `installation` 报告（`is_omsi2`、`reason`、`build_id`、`identity` 取 `known`/`unknown`、`file_sha256`、`file_version`、`code_sha256`、`file_variant`）、`known_layouts`，以及从可执行文件解析出的 `predicted_capabilities`（启动时的进程内解析具有权威性）；退出码 `0`。

@@ -1,9 +1,9 @@
 # CLI 示例
 
-<!-- l10n: source=reference/cli-examples.md source-sha256=0b65dcecbe06ebef6e07dfc05ef1c1b5b95788ef6a892ebb05b51509ebb86733 -->
-> 本页是 OmsiLaunch 0.1.0-beta4 [英文原始页面](../../../reference/cli-examples.md) 的译文。英文页面为规范文本：如有出入，以英文页面和代码为准。
+<!-- l10n: source=reference/cli-examples.md source-sha256=60938933a93f02e3feca44b0084b5f64065ed6cc082cd0c8525397b713e69714 -->
+> 本页是 OmsiLaunch 0.1.0-beta5 [英文原始页面](../../../reference/cli-examples.md) 的译文。英文页面为规范文本：如有出入，以英文页面和代码为准。
 
-以下是 OmsiLaunch `0.1.0-beta4` 中 `OmsiLaunch.exe` 的最简且正确的调用方式，每个示例都附有预期的进程退出码，并说明会修改和还原哪些内容。除非另有说明，每个示例都从 OMSI 安装根目录（`<OMSI_PATH>`）运行；语法定义见 [CLI 参考](cli.md)，退出码见[退出码](exit-codes.md)。任何命令都可以加上 `--json` 以获取结构化信封（envelope）。
+以下是 OmsiLaunch `0.1.0-beta5` 中 `OmsiLaunch.exe` 的最简且正确的调用方式，每个示例都附有预期的进程退出码，并说明会修改和还原哪些内容。除非另有说明，每个示例都从 OMSI 安装根目录（`<OMSI_PATH>`）运行；语法定义见 [CLI 参考](cli.md)，退出码见[退出码](exit-codes.md)。任何命令都可以加上 `--json` 以获取结构化信封（envelope）。
 
 <a id="conventions"></a>
 ## 约定
@@ -21,7 +21,7 @@
 ```text
 OmsiLaunch.exe /version
 ```
-退出码 `0`。打印 `product`、`version`（`0.1.0-beta4`）、`protocol_version`（`0.1`）、`supported_family`。不修改任何内容。
+退出码 `0`。打印 `product`、`version`（`0.1.0-beta5`）、`protocol_version`（`0.1`）、`supported_family`。不修改任何内容。
 
 ```text
 OmsiLaunch.exe profiles --json

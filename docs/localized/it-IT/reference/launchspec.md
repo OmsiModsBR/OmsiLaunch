@@ -1,7 +1,7 @@
 # Riferimento di LaunchSpec
 
 <!-- l10n: source=reference/launchspec.md source-sha256=fc6d2fffb75e37ffbd49ece3a88aa84e08c55696a149f74e35f98b492b79caef -->
-> Traduzione della [pagina originale in inglese](../../../reference/launchspec.md) di OmsiLaunch 0.1.0-beta4. La pagina inglese è normativa: in caso di differenze prevalgono la pagina inglese e il codice.
+> Traduzione della [pagina originale in inglese](../../../reference/launchspec.md) di OmsiLaunch 0.1.0-beta5. La pagina inglese è normativa: in caso di differenze prevalgono la pagina inglese e il codice.
 
 Questa pagina è il riferimento normativo per `LaunchSpec`, il record di richiesta che descrive una sessione OmsiLaunch: la sua forma C# (`OmsiLaunch.Api`), la sua forma di file JSON così come viene caricata dalla CLI (`/spec:<path>`, `tools/OmsiLaunch.Cli/LaunchSpecJson.cs`), ogni proprietà con tipo, valore predefinito, regola di validazione ed effetto attuale, le regole di validazione che rendono un piano non eseguibile e la precedenza tra flag della CLI, file di specifica e profili di sessione. Viene documentato solo ciò che fa il codice attuale.
 

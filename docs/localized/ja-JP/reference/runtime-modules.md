@@ -1,7 +1,7 @@
 # ランタイムモジュール
 
 <!-- l10n: source=reference/runtime-modules.md source-sha256=aaf75fcde73d063dd4c11b2a3d6363bdf9d09ee9beb92ee7ae0a49504a03fb29 -->
-> このページは OmsiLaunch 0.1.0-beta4 の[英語版の原文ページ](../../../reference/runtime-modules.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
+> このページは OmsiLaunch 0.1.0-beta5 の[英語版の原文ページ](../../../reference/runtime-modules.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
 
 ランタイムモジュールは、管理対象の OMSI セッションに動作を追加します。たとえばマップの HUD や読み込みの最適化のように、セッションと一緒に動作する機能であり、OmsiLaunch 自体の一部にはなりません。ブリッジはモジュールを読み込み、モジュールが宣言したものだけを渡し、セッションが終了したとき、またはモジュールが失敗したときに、モジュールが保持しているものをすべて解放します。このページは、`src/OmsiLaunch.Runtime.Modules`（マニフェスト、設定、適格性判定、ライフサイクルホスト）、プランナー、コントローラーのセッションプログラム（`ModuleSessionPrograms`、`ModuleSessionProcess`）、プラグインのモジュール環境、および [CLI](cli.md) のモジュールフラグが実装するランタイムモジュールの規範的なリファレンスです。
 

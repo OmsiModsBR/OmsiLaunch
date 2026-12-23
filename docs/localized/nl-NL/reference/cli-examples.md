@@ -1,9 +1,9 @@
 # CLI-voorbeelden
 
-<!-- l10n: source=reference/cli-examples.md source-sha256=0b65dcecbe06ebef6e07dfc05ef1c1b5b95788ef6a892ebb05b51509ebb86733 -->
-> Vertaling van de [oorspronkelijke Engelse pagina](../../../reference/cli-examples.md) voor OmsiLaunch 0.1.0-beta4. De Engelse pagina is normatief: bij verschillen gelden de Engelse pagina en de code.
+<!-- l10n: source=reference/cli-examples.md source-sha256=60938933a93f02e3feca44b0084b5f64065ed6cc082cd0c8525397b713e69714 -->
+> Vertaling van de [oorspronkelijke Engelse pagina](../../../reference/cli-examples.md) voor OmsiLaunch 0.1.0-beta5. De Engelse pagina is normatief: bij verschillen gelden de Engelse pagina en de code.
 
-Minimale, correcte aanroepen van `OmsiLaunch.exe` voor OmsiLaunch `0.1.0-beta4`, elk met de verwachte exitcode van het proces en een opmerking over wat wordt gewijzigd en hersteld. Elk voorbeeld wordt uitgevoerd vanuit de OMSI-installatiemap (`<OMSI_PATH>`), tenzij anders vermeld; de syntaxis is gedefinieerd in de [CLI-referentie](cli.md) en de exitcodes in [exitcodes](exit-codes.md). Aan elke opdracht kan `--json` worden toegevoegd om de gestructureerde envelope te krijgen.
+Minimale, correcte aanroepen van `OmsiLaunch.exe` voor OmsiLaunch `0.1.0-beta5`, elk met de verwachte exitcode van het proces en een opmerking over wat wordt gewijzigd en hersteld. Elk voorbeeld wordt uitgevoerd vanuit de OMSI-installatiemap (`<OMSI_PATH>`), tenzij anders vermeld; de syntaxis is gedefinieerd in de [CLI-referentie](cli.md) en de exitcodes in [exitcodes](exit-codes.md). Aan elke opdracht kan `--json` worden toegevoegd om de gestructureerde envelope te krijgen.
 
 <a id="conventions"></a>
 ## Conventies
@@ -21,7 +21,7 @@ Minimale, correcte aanroepen van `OmsiLaunch.exe` voor OmsiLaunch `0.1.0-beta4`,
 ```text
 OmsiLaunch.exe /version
 ```
-Exit `0`. Drukt `product`, `version` (`0.1.0-beta4`), `protocol_version` (`0.1`), `supported_family` af. Wijzigt niets.
+Exit `0`. Drukt `product`, `version` (`0.1.0-beta5`), `protocol_version` (`0.1`), `supported_family` af. Wijzigt niets.
 
 ```text
 OmsiLaunch.exe profiles --json

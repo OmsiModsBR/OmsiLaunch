@@ -41,9 +41,13 @@ comunidade. Não é um launcher gráfico.
 
 > **Defina a sessão, não os cliques.**
 
-## Status: 0.1.0-beta4
+## Status: 0.1.0-beta5
 
-O beta público atual é o **`0.1.0-beta4`**. O Beta 4 adiciona compatibilidade
+O beta público atual é o **`0.1.0-beta5`**. O Beta 5 adiciona o
+protocolo de ponte 3 dos Runtime Modules e a leitura experimental da viagem e das
+paradas do veículo do jogador, recoloca os ganchos do Direct3D após um reset do
+dispositivo e atualiza o leitor de YAML para fechar uma falha de segurança. O Beta 4
+adicionou compatibilidade
 por capacidade, Runtime Modules, perfis de sessão 1..99 e um conjunto de recursos
 de inicialização e de runtime. A compatibilidade, o catálogo de capacidades, a paginação,
 os erros tipados e a ponte de módulos foram observados em sessões reais do OMSI (rodadas
@@ -182,7 +186,7 @@ As páginas em inglês (EUA) em `docs/` são canônicas e normativas.
 A documentação está traduzida para 14 localidades em
 [`docs/localized/`](../localized/LOCALIZATION-MANIFEST.md). As traduções
 foram produzidas a partir das páginas canônicas em inglês (EUA) e validadas mecanicamente
-em relação a elas. A revisão editorial por falantes nativos não fez parte do release do Beta 4
+em relação a elas. A revisão editorial por falantes nativos não fez parte do release do Beta 5
 e poderá ocorrer após a publicação. Quando uma tradução e a página em inglês
 divergirem, vale a página em inglês.
 
@@ -215,7 +219,7 @@ Estas são as limitações mais importantes. A lista completa está em
 
 ## Download
 
-Baixe o **`OmsiLaunch-0.1.0-beta4.zip`** e seu arquivo `.sha256` na
+Baixe o **`OmsiLaunch-0.1.0-beta5.zip`** e seu arquivo `.sha256` na
 [página de Releases](https://github.com/OmsiModsBR/OmsiLaunch/releases). Extraia-o
 diretamente na raiz do OMSI suportada. O pacote contém o controlador
 (`OmsiLaunch.exe`, `OmsiLaunchW.exe`), suas dependências, o conjunto de arquivos do plugin

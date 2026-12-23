@@ -1,7 +1,7 @@
 # Indicateur de la zone de notification Windows
 
 <!-- l10n: source=reference/windows-tray.md source-sha256=d38220bd1069b7c27c4e384abad4bd439883255437821375a4118a1750d01b4a -->
-> Traduction de la [page originale en anglais](../../../reference/windows-tray.md) d’OmsiLaunch 0.1.0-beta4. La page anglaise fait foi : en cas de divergence, la page anglaise et le code prévalent.
+> Traduction de la [page originale en anglais](../../../reference/windows-tray.md) d’OmsiLaunch 0.1.0-beta5. La page anglaise fait foi : en cas de divergence, la page anglaise et le code prévalent.
 
 Chaque session propriétaire autonome (démarrée avec `OmsiLaunch.exe` ou `OmsiLaunchW.exe`) affiche une icône dans la zone de notification qui présente la session et permet à l'utilisateur d'y mettre fin. Cette page spécifie l'indicateur tel qu'il est implémenté par `SessionTrayIndicator`, `StatusWindow` et `StopConfirmationWindow` dans `tools\OmsiLaunch.Cli\WindowsHost.cs`, par le présentateur en lecture seule `SessionStatusPresenter` (`tools\OmsiLaunch.Cli\SessionStatusPresenter.cs`) et par le registre de chaînes `WindowsUiStrings` (`tools\OmsiLaunch.Cli\WindowsUiStrings.cs`), ainsi que les boîtes de dialogue d'échec de `OmsiLaunchW.exe` de `WindowsHost`. La zone de notification n'est qu'un adaptateur de présentation : elle ne détient ni OMSI ni la récupération, et son action d'arrêt déclenche le même chemin d'arrêt canonique du propriétaire que `session stop` (voir la [référence de la CLI](cli.md) et le [contrôle local](local-control.md)).
 

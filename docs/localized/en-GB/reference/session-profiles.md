@@ -1,7 +1,7 @@
 # Session Profiles
 
 <!-- l10n: source=reference/session-profiles.md source-sha256=5bc9beef6e11a8c70d3ea3056678096ccc42321393f0d09fd40217e53c271e4e -->
-> British English edition of the [canonical page](../../../reference/session-profiles.md) for OmsiLaunch 0.1.0-beta4. The US English page is normative: where the two differ, it and the code take precedence.
+> British English edition of the [canonical page](../../../reference/session-profiles.md) for OmsiLaunch 0.1.0-beta5. The US English page is normative: where the two differ, it and the code take precedence.
 
 A session profile is a declarative YAML package that a content author ships with a map or an add-on so that end users can start a reproducible OmsiLaunch session with one command (`OmsiLaunch.exe /predefined-profile:<id> /predefined-profile-index:<1..99> /new`). This page is the normative reference for the `omsilaunch.session-profile/v1` format as implemented by `SessionProfileCompiler` in `src/OmsiLaunch.Core/SessionProfiles.cs`, for the precedence rules applied by the CLI (`CliInput.BuildSpecAsync` and `RejectProfileConflicts` in `tools/OmsiLaunch.Cli/Program.cs`), and for the settings catalogue a profile may write (`ConfigurationCatalog`). Everything a profile can do, the CLI flags and the [LaunchSpec](launchspec.md) can also do; a profile only packages those choices.
 

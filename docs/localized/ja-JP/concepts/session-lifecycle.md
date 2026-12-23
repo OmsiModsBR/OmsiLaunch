@@ -1,7 +1,7 @@
 # セッションのライフサイクル
 
 <!-- l10n: source=concepts/session-lifecycle.md source-sha256=194e5c6b6e898198afc88c5a22d907ae619dcef4d88ed7f5b658adb2cdd11093 -->
-> このページは OmsiLaunch 0.1.0-beta4 の[英語版の原文ページ](../../../concepts/session-lifecycle.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
+> このページは OmsiLaunch 0.1.0-beta5 の[英語版の原文ページ](../../../concepts/session-lifecycle.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
 
 このページでは、OmsiLaunch のセッションが `SessionState` 上で `Created` から `Completed` または `Failed` へどのように遷移するかを説明します。具体的には、各状態をどのコンポーネントが設定するか、どのプラグインテレメトリイベントが遷移を駆動するか、起動タイムアウトの仕組み、停止が何を意味するか（強制終了）、`WaitForAsync` が何を返すか、どの状態が終端状態か、どの状態がまったく（またはほとんど）観測できないか、そして CLI オーナーがどのような保証を提供するかを扱います。ここに記載する内容はすべて `OmsiLaunchService.StartAsync`、`SuperviseAsync` および `ApplyTelemetry`（`src/OmsiLaunch.Core/OmsiLaunchService.cs`）、`PluginRuntime`（`src/OmsiLaunch.Plugin/PluginRuntime.cs`）、`OwnerSession`（`tools/OmsiLaunch.Cli/Program.cs`）に基づいています。
 

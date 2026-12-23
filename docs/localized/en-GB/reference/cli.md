@@ -1,9 +1,9 @@
 # CLI Reference
 
-<!-- l10n: source=reference/cli.md source-sha256=fc9733e70874bc97eee94ac4664c94856145d7cb3952aa7326139cc68041be86 -->
-> British English edition of the [canonical page](../../../reference/cli.md) for OmsiLaunch 0.1.0-beta4. The US English page is normative: where the two differ, it and the code take precedence.
+<!-- l10n: source=reference/cli.md source-sha256=9315444199389116f1d99571c639b7f2ccfef86380f1842f90b3e032372b6cdb -->
+> British English edition of the [canonical page](../../../reference/cli.md) for OmsiLaunch 0.1.0-beta5. The US English page is normative: where the two differ, it and the code take precedence.
 
-This page is the complete, normative reference for the OmsiLaunch `0.1.0-beta4` command line: the three executables, the argument grammar, the dispatch order, every command word, every hierarchical route, every flag, the output envelopes and the error behaviour of each command. It is generated from `tools\OmsiLaunch.Cli\Program.cs` (`CliProgram.RunAsync`, `OwnerSession.RunAsync`, `CliInput.Parse`, `CliInput.KnownFlags`, `CliInput.AcceptedNoEffectFlags`, `CliInput.CommandWordsAccepted`, `CliInput.HierarchicalRoutes`, `CliInput.BuildSpecAsync`, `CliEventWatch`), `tools\OmsiLaunch.Cli\LaunchSpecJson.cs` and the two native shims under `tools\OmsiLaunch.Bootstrapper`. Process results are listed in [exit codes](exit-codes.md); error codes in [errors](errors.md); worked invocations in [CLI examples](cli-examples.md).
+This page is the complete, normative reference for the OmsiLaunch `0.1.0-beta5` command line: the three executables, the argument grammar, the dispatch order, every command word, every hierarchical route, every flag, the output envelopes and the error behaviour of each command. It is generated from `tools\OmsiLaunch.Cli\Program.cs` (`CliProgram.RunAsync`, `OwnerSession.RunAsync`, `CliInput.Parse`, `CliInput.KnownFlags`, `CliInput.AcceptedNoEffectFlags`, `CliInput.CommandWordsAccepted`, `CliInput.HierarchicalRoutes`, `CliInput.BuildSpecAsync`, `CliEventWatch`), `tools\OmsiLaunch.Cli\LaunchSpecJson.cs` and the two native shims under `tools\OmsiLaunch.Bootstrapper`. Process results are listed in [exit codes](exit-codes.md); error codes in [errors](errors.md); worked invocations in [CLI examples](cli-examples.md).
 
 ## Executables
 
@@ -43,7 +43,7 @@ Consequences: a hierarchical route (`time get`) cannot be combined with an insta
 ### Dispatch order (`CliProgram.RunAsync`)
 
 1. `/silent` (when not already running under `OmsiLaunchW.exe`): start `OmsiLaunchW.exe` from the executable's directory through `ShellExecute` (no handle inheritance) with the same arguments minus `/silent`/`--silent`, write the `silent` envelope (`delegated`, `host_process_id`) and return `0`. The console process does not wait for the session; see [OmsiLaunchW.exe](omsilaunchw.md#silent-delegation). `OL_E_WINDOWS_HOST_MISSING` / `OL_E_WINDOWS_HOST_START_FAILED` return `7`.
-2. `/version`: envelope `version` with `product`, `version` (assembly informational version, stamped from `OmsiLaunch.Version.props`, `0.1.0-beta4`), `protocol_version` (`0.1`), `supported_family` (`OMSI_2_3_004_COMMON`); exit `0`.
+2. `/version`: envelope `version` with `product`, `version` (assembly informational version, stamped from `OmsiLaunch.Version.props`, `0.1.0-beta5`), `protocol_version` (`0.1`), `supported_family` (`OMSI_2_3_004_COMMON`); exit `0`.
 3. `capabilities`: envelope with every `PublicStableBeta` or `PublicExperimental` descriptor of the canonical catalogue `PublicCapabilityRegistry` (with its operations, native capabilities, evidence and note); exit `0`.
 4. `help [family]`: envelope `help` with `usage`, `product_version`, `protocol_version`, `family` and the public `commands` (`CliRoute`, `Description`, `Classification`, `RuntimeValidation`), optionally filtered by family; exit `0`.
 5. `profiles`: envelope with `requirement` (`OMSI 2`), the `installation` report of the target root (`is_omsi2`, `reason`, `build_id`, `identity` `known`/`unknown`, `file_sha256`, `file_version`, `code_sha256`, `file_variant`), the `known_layouts`, and the `predicted_capabilities` resolved from the executable file (the in-process resolution at start is authoritative); exit `0`.

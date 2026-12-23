@@ -1,9 +1,9 @@
 # ランタイム検証ステータス
 
-<!-- l10n: source=status/runtime-validation-status.md source-sha256=f3a36139579ce9f14144d10eb22184d6ee37588e9a2fbc3d8852336f7bc3b5f0 -->
-> このページは OmsiLaunch 0.1.0-beta4 の[英語版の原文ページ](../../../status/runtime-validation-status.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
+<!-- l10n: source=status/runtime-validation-status.md source-sha256=364859b3a355b8b8ef69b37d48496eb9c0b08a66eb00b35c2e6a63201a5c4411 -->
+> このページは OmsiLaunch 0.1.0-beta5 の[英語版の原文ページ](../../../status/runtime-validation-status.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
 
-このページは、OmsiLaunch 0.1.0-beta4 の唯一のエビデンス表です。各行はケイパビリティまたは機能と、そのエビデンスの状態を示します。`RUNTIME_VALIDATED` の根拠として引用できるのは、`research/reports/OMSILAUNCH-RUNTIME-VALIDATION-MATRIX.md`（マトリクス ID RV-nnn、ブロッカー BI-nnn、および 2026-09-20 の実行表に記載されたセッション ID）、または Fable 後の Round A レポート `research/reports/OMSILAUNCH-RUNTIME-VALIDATION-ROUND-A-001.md`（RA-nnn）です。それ以外はすべてコードとオフラインテストスイートから導かれたものです。2026-09-21 の堅牢化ラウンド（`research/reports/OMSILAUNCH-SECURITY-ROBUSTNESS-REVIEW-001.md`、指摘事項 S-01 〜 S-34）では、復元、リカバリ、コントロールプレーン、境界の動作が変更されましたが、これらの変更にはオフラインのエビデンスしかありませんでした。2026-09-23 の最終ランタイムクロージャーラウンド（`research/reports/runtime-closure/FINAL-RUNTIME-VALIDATION-REPORT.md`、`F01`、`S05`、`T01` などのシナリオ ID、候補 2 および 3）では、承認済みのインストール環境上の実セッションでこれらを実行しました。このラウンドで昇格した行には、そのシナリオ ID とセッション ID を記載しています。したがって、`RUNTIME_VALIDATED` はこのレポートを引用することもできます。
+このページは、OmsiLaunch 0.1.0-beta5 の唯一のエビデンス表です。各行はケイパビリティまたは機能と、そのエビデンスの状態を示します。`RUNTIME_VALIDATED` の根拠として引用できるのは、`research/reports/OMSILAUNCH-RUNTIME-VALIDATION-MATRIX.md`（マトリクス ID RV-nnn、ブロッカー BI-nnn、および 2026-09-20 の実行表に記載されたセッション ID）、または Fable 後の Round A レポート `research/reports/OMSILAUNCH-RUNTIME-VALIDATION-ROUND-A-001.md`（RA-nnn）です。それ以外はすべてコードとオフラインテストスイートから導かれたものです。2026-09-21 の堅牢化ラウンド（`research/reports/OMSILAUNCH-SECURITY-ROBUSTNESS-REVIEW-001.md`、指摘事項 S-01 〜 S-34）では、復元、リカバリ、コントロールプレーン、境界の動作が変更されましたが、これらの変更にはオフラインのエビデンスしかありませんでした。2026-09-23 の最終ランタイムクロージャーラウンド（`research/reports/runtime-closure/FINAL-RUNTIME-VALIDATION-REPORT.md`、`F01`、`S05`、`T01` などのシナリオ ID、候補 2 および 3）では、承認済みのインストール環境上の実セッションでこれらを実行しました。このラウンドで昇格した行には、そのシナリオ ID とセッション ID を記載しています。したがって、`RUNTIME_VALIDATED` はこのレポートを引用することもできます。
 
 エビデンスの状態:
 

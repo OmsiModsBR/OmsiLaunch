@@ -1,9 +1,9 @@
 # CLI 參考
 
-<!-- l10n: source=reference/cli.md source-sha256=fc9733e70874bc97eee94ac4664c94856145d7cb3952aa7326139cc68041be86 -->
-> 本頁為 OmsiLaunch 0.1.0-beta4 [英文原始頁面](../../../reference/cli.md) 的翻譯。英文頁面為規範版本：若有出入，以英文頁面與程式碼為準。
+<!-- l10n: source=reference/cli.md source-sha256=9315444199389116f1d99571c639b7f2ccfef86380f1842f90b3e032372b6cdb -->
+> 本頁為 OmsiLaunch 0.1.0-beta5 [英文原始頁面](../../../reference/cli.md) 的翻譯。英文頁面為規範版本：若有出入，以英文頁面與程式碼為準。
 
-本頁是 OmsiLaunch `0.1.0-beta4` 命令列完整的規範性參考：涵蓋三個可執行檔、引數文法、分派順序、每個命令字、每個階層式路由、每個旗標、輸出封套，以及每個命令的錯誤行為。本頁內容產生自 `tools\OmsiLaunch.Cli\Program.cs`（`CliProgram.RunAsync`、`OwnerSession.RunAsync`、`CliInput.Parse`、`CliInput.KnownFlags`、`CliInput.AcceptedNoEffectFlags`、`CliInput.CommandWordsAccepted`、`CliInput.HierarchicalRoutes`、`CliInput.BuildSpecAsync`、`CliEventWatch`）、`tools\OmsiLaunch.Cli\LaunchSpecJson.cs`，以及 `tools\OmsiLaunch.Bootstrapper` 下的兩個原生 shim。處理程序結果列於[結束代碼](exit-codes.md)；錯誤碼列於[錯誤](errors.md)；實際呼叫範例請見 [CLI 範例](cli-examples.md)。
+本頁是 OmsiLaunch `0.1.0-beta5` 命令列完整的規範性參考：涵蓋三個可執行檔、引數文法、分派順序、每個命令字、每個階層式路由、每個旗標、輸出封套，以及每個命令的錯誤行為。本頁內容產生自 `tools\OmsiLaunch.Cli\Program.cs`（`CliProgram.RunAsync`、`OwnerSession.RunAsync`、`CliInput.Parse`、`CliInput.KnownFlags`、`CliInput.AcceptedNoEffectFlags`、`CliInput.CommandWordsAccepted`、`CliInput.HierarchicalRoutes`、`CliInput.BuildSpecAsync`、`CliEventWatch`）、`tools\OmsiLaunch.Cli\LaunchSpecJson.cs`，以及 `tools\OmsiLaunch.Bootstrapper` 下的兩個原生 shim。處理程序結果列於[結束代碼](exit-codes.md)；錯誤碼列於[錯誤](errors.md)；實際呼叫範例請見 [CLI 範例](cli-examples.md)。
 
 <a id="executables"></a>
 ## 可執行檔
@@ -49,7 +49,7 @@
 ### 分派順序（`CliProgram.RunAsync`）
 
 1. `/silent`（尚未在 `OmsiLaunchW.exe` 下執行時）：透過 `ShellExecute`（不繼承 handle）從可執行檔所在目錄啟動 `OmsiLaunchW.exe`，使用相同引數但去除 `/silent`／`--silent`，寫出 `silent` 封套（`delegated`、`host_process_id`）並回傳 `0`。主控台處理程序不會等待工作階段；請見 [OmsiLaunchW.exe](omsilaunchw.md#silent-delegation)。`OL_E_WINDOWS_HOST_MISSING`／`OL_E_WINDOWS_HOST_START_FAILED` 回傳 `7`。
-2. `/version`：`version` 封套，包含 `product`、`version`（組件資訊版本，由 `OmsiLaunch.Version.props` 標記，`0.1.0-beta4`）、`protocol_version`（`0.1`）、`supported_family`（`OMSI_2_3_004_COMMON`）；結束代碼 `0`。
+2. `/version`：`version` 封套，包含 `product`、`version`（組件資訊版本，由 `OmsiLaunch.Version.props` 標記，`0.1.0-beta5`）、`protocol_version`（`0.1`）、`supported_family`（`OMSI_2_3_004_COMMON`）；結束代碼 `0`。
 3. `capabilities`：包含標準目錄 `PublicCapabilityRegistry` 中每個 `PublicStableBeta` 或 `PublicExperimental` 描述元（含其操作、原生功能、證據與備註）的封套；結束代碼 `0`。
 4. `help [family]`：`help` 封套，包含 `usage`、`product_version`、`protocol_version`、`family` 以及公開的 `commands`（`CliRoute`、`Description`、`Classification`、`RuntimeValidation`），可選擇依 family 篩選；結束代碼 `0`。
 5. `profiles`：包含 `requirement`（`OMSI 2`）、目標根目錄的 `installation` 報告（`is_omsi2`、`reason`、`build_id`、`identity` 的 `known`／`unknown`、`file_sha256`、`file_version`、`code_sha256`、`file_variant`）、`known_layouts`，以及由可執行檔解析出的 `predicted_capabilities` 的封套（啟動時於處理程序內的解析才是權威結果）；結束代碼 `0`。

@@ -1,9 +1,9 @@
 # CLI の使用例
 
-<!-- l10n: source=reference/cli-examples.md source-sha256=0b65dcecbe06ebef6e07dfc05ef1c1b5b95788ef6a892ebb05b51509ebb86733 -->
-> このページは OmsiLaunch 0.1.0-beta4 の[英語版の原文ページ](../../../reference/cli-examples.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
+<!-- l10n: source=reference/cli-examples.md source-sha256=60938933a93f02e3feca44b0084b5f64065ed6cc082cd0c8525397b713e69714 -->
+> このページは OmsiLaunch 0.1.0-beta5 の[英語版の原文ページ](../../../reference/cli-examples.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
 
-OmsiLaunch `0.1.0-beta4` 向けの、最小限かつ正しい `OmsiLaunch.exe` の呼び出し例です。各例には、期待されるプロセスの終了コードと、何が変更され何が復元されるかの注記を付けています。特に断りがない限り、すべての例は OMSI のインストールルート（`<OMSI_PATH>`）から実行します。構文は [CLI リファレンス](cli.md)で、終了コードは[終了コード](exit-codes.md)で定義されています。構造化されたエンベロープを得るには、任意のコマンドに `--json` を追加できます。
+OmsiLaunch `0.1.0-beta5` 向けの、最小限かつ正しい `OmsiLaunch.exe` の呼び出し例です。各例には、期待されるプロセスの終了コードと、何が変更され何が復元されるかの注記を付けています。特に断りがない限り、すべての例は OMSI のインストールルート（`<OMSI_PATH>`）から実行します。構文は [CLI リファレンス](cli.md)で、終了コードは[終了コード](exit-codes.md)で定義されています。構造化されたエンベロープを得るには、任意のコマンドに `--json` を追加できます。
 
 <a id="conventions"></a>
 ## 表記規則
@@ -21,7 +21,7 @@ OmsiLaunch `0.1.0-beta4` 向けの、最小限かつ正しい `OmsiLaunch.exe` �
 ```text
 OmsiLaunch.exe /version
 ```
-終了コード `0`。`product`、`version`（`0.1.0-beta4`）、`protocol_version`（`0.1`）、`supported_family` を出力します。何も変更しません。
+終了コード `0`。`product`、`version`（`0.1.0-beta5`）、`protocol_version`（`0.1`）、`supported_family` を出力します。何も変更しません。
 
 ```text
 OmsiLaunch.exe profiles --json

@@ -1,9 +1,9 @@
 # OmsiLaunch 文件
 
-<!-- l10n: source=README.md source-sha256=09275bd568ca2ebaee648db8894d7773a8b94bafdbb324b3d8b53d897597b0cb -->
-> 本頁為 OmsiLaunch 0.1.0-beta4 [英文原始頁面](../../README.md) 的翻譯。英文頁面為規範版本：若有出入，以英文頁面與程式碼為準。
+<!-- l10n: source=README.md source-sha256=2288fb91532e29d233f6feb2053c6d37c183d0011c648bfd9313984b89396057 -->
+> 本頁為 OmsiLaunch 0.1.0-beta5 [英文原始頁面](../../README.md) 的翻譯。英文頁面為規範版本：若有出入，以英文頁面與程式碼為準。
 
-這是 OmsiLaunch `0.1.0-beta4`（強化後基準版本）的規範性英文文件。OmsiLaunch 針對已安裝的 OMSI 2 提供可程式化的啟動、工作階段擁有權與執行階段控制；每項原生功能都依組建逐一解析並驗證（請參閱[相容性](reference/compatibility.md)）。`docs/` 下的每一頁都描述目前程式碼的實際行為；當頁面與程式碼不一致時，以程式碼為準，該頁面即視為錯誤。
+這是 OmsiLaunch `0.1.0-beta5`（強化後基準版本）的規範性英文文件。OmsiLaunch 針對已安裝的 OMSI 2 提供可程式化的啟動、工作階段擁有權與執行階段控制；每項原生功能都依組建逐一解析並驗證（請參閱[相容性](reference/compatibility.md)）。`docs/` 下的每一頁都描述目前程式碼的實際行為；當頁面與程式碼不一致時，以程式碼為準，該頁面即視為錯誤。
 
 全文使用的穩定性詞彙：`STABLE_BETA`、`EXPERIMENTAL`、`PARTIAL`、`INTERNAL`、`UNAVAILABLE`。會被解析但不產生任何作用的旗標標示為 `ACCEPTED_FOR_COMPATIBILITY / CURRENTLY_NO_EFFECT`。除非[執行階段驗證狀態](status/runtime-validation-status.md)如此記載，否則任何項目都不稱為已於執行階段驗證。
 
@@ -79,4 +79,4 @@
 <a id="translations"></a>
 ## 翻譯
 
-`docs\localized\<locale>\` 存放此 `0.1.0-beta4` 文件的完整翻譯，涵蓋 `pt-BR`、`pt-PT`、`en-GB`、`fr-FR`、`de-DE`、`es-ES`、`es-LATAM`、`it-IT`、`pl-PL`、`nl-NL`、`ru-RU`、`zh-CN`、`zh-TW` 與 `ja-JP`。頁面集、各地區設定的根目錄以及刻意不翻譯的頁面列於 [`localized/LOCALIZATION-MANIFEST.md`](../LOCALIZATION-MANIFEST.md)。翻譯會保留英文頁面中的每個命令、旗標、識別碼、錯誤碼與範例不變，並由 `docs.localization` 關卡進行檢查。英文頁面仍是規範性的來源：翻譯與英文頁面不一致時，以英文頁面與程式碼為準，該翻譯即視為錯誤。
+`docs\localized\<locale>\` 存放此 `0.1.0-beta5` 文件的完整翻譯，涵蓋 `pt-BR`、`pt-PT`、`en-GB`、`fr-FR`、`de-DE`、`es-ES`、`es-LATAM`、`it-IT`、`pl-PL`、`nl-NL`、`ru-RU`、`zh-CN`、`zh-TW` 與 `ja-JP`。頁面集、各地區設定的根目錄以及刻意不翻譯的頁面列於 [`localized/LOCALIZATION-MANIFEST.md`](../LOCALIZATION-MANIFEST.md)。翻譯會保留英文頁面中的每個命令、旗標、識別碼、錯誤碼與範例不變，並由 `docs.localization` 關卡進行檢查。英文頁面仍是規範性的來源：翻譯與英文頁面不一致時，以英文頁面與程式碼為準，該翻譯即視為錯誤。

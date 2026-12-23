@@ -1,9 +1,9 @@
 # Pierwsza sesja
 
-<!-- l10n: source=getting-started/first-session.md source-sha256=3985b8db122dfbbfeabd69692a21620d4e3d381f398197b61be2c500be1f3170 -->
-> Tłumaczenie [oryginalnej strony w języku angielskim](../../../getting-started/first-session.md) dla OmsiLaunch 0.1.0-beta4. Wiążąca jest strona angielska: w razie rozbieżności obowiązują strona angielska i kod.
+<!-- l10n: source=getting-started/first-session.md source-sha256=7abd8f48740053c4a87e79be54714c403f5c4197a616b6dcb8b2715cd8954b0f -->
+> Tłumaczenie [oryginalnej strony w języku angielskim](../../../getting-started/first-session.md) dla OmsiLaunch 0.1.0-beta5. Wiążąca jest strona angielska: w razie rozbieżności obowiązują strona angielska i kod.
 
-Ta strona prowadzi przez pierwszą zarządzaną sesję OMSI z OmsiLaunch `0.1.0-beta4`: planowanie bez uruchamiania OMSI, uruchomienie z jawnymi flagami, uruchomienie z predefiniowanym profilem sesji, sterowanie sesją i jej zatrzymanie oraz odnalezienie komunikatów diagnostycznych po jej zakończeniu. Zakłada się, że pakiet został zainstalowany zgodnie z opisem na stronie [instalacja](installation.md). Każda flaga jest opisana w [dokumentacji CLI](../reference/cli.md); więcej wywołań zawiera strona [przykłady CLI](../reference/cli-examples.md).
+Ta strona prowadzi przez pierwszą zarządzaną sesję OMSI z OmsiLaunch `0.1.0-beta5`: planowanie bez uruchamiania OMSI, uruchomienie z jawnymi flagami, uruchomienie z predefiniowanym profilem sesji, sterowanie sesją i jej zatrzymanie oraz odnalezienie komunikatów diagnostycznych po jej zakończeniu. Zakłada się, że pakiet został zainstalowany zgodnie z opisem na stronie [instalacja](installation.md). Każda flaga jest opisana w [dokumentacji CLI](../reference/cli.md); więcej wywołań zawiera strona [przykłady CLI](../reference/cli-examples.md).
 
 <a id="what-a-session-does"></a>
 ## Co robi sesja

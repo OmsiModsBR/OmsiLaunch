@@ -1,7 +1,7 @@
 # Control de runtime
 
 <!-- l10n: source=reference/runtime-control.md source-sha256=b79a9850e602d765b5b38aa36000259df855a06801f97d18558f1cf962b396d5 -->
-> Traducción de la [página original en inglés](../../../reference/runtime-control.md) de OmsiLaunch 0.1.0-beta4. La página en inglés es la referencia normativa: si hay diferencias, prevalecen la página en inglés y el código.
+> Traducción de la [página original en inglés](../../../reference/runtime-control.md) de OmsiLaunch 0.1.0-beta5. La página en inglés es la referencia normativa: si hay diferencias, prevalecen la página en inglés y el código.
 
 El control de runtime es el conjunto de operaciones de lectura, escritura y acción que OmsiLaunch ejecuta dentro de una sesión de OMSI en ejecución. Esta página explica las tres formas de acceder a él (API del propietario, cliente de la CLI, plano de control local), cómo viajan las solicitudes desde el llamador hasta el plugin y de regreso, cómo funcionan los handles y las identidades de las solicitudes, qué timeouts se aplican, qué no se registra en el journal de forma deliberada, y las convenciones de argumentos y resultados, con un ejemplo práctico para cada familia. El inventario de operaciones en sí, con argumentos, claves del resultado y errores, está en [capacidades](capabilities.md). Fuentes: `OmsiLaunchService.ExecuteRuntimeAsync`, `CurrentRuntimeCommandStore` (`src/OmsiLaunch.Process/RuntimeDeployment.cs`), `CurrentRuntimeCommandMailbox` y `CurrentRuntimeControl` (`src/OmsiLaunch.Plugin/CurrentRuntimeControl.cs`), `LocalControlPlane` y `CliInput` (`tools/OmsiLaunch.Cli/`).
 

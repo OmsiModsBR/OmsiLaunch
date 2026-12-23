@@ -1,9 +1,9 @@
 # Referentie van de openbare API (`OmsiLaunch.Api`)
 
-<!-- l10n: source=reference/public-api.md source-sha256=03d2b00af2df06cdc28d5fbbec294f9f480584c4817b1dfe8b805a914621f734 -->
-> Vertaling van de [oorspronkelijke Engelse pagina](../../../reference/public-api.md) voor OmsiLaunch 0.1.0-beta4. De Engelse pagina is normatief: bij verschillen gelden de Engelse pagina en de code.
+<!-- l10n: source=reference/public-api.md source-sha256=95146810654f0157a9b29f7669163ad4d484ae5cd34051b80b7ba295512595d0 -->
+> Vertaling van de [oorspronkelijke Engelse pagina](../../../reference/public-api.md) voor OmsiLaunch 0.1.0-beta5. De Engelse pagina is normatief: bij verschillen gelden de Engelse pagina en de code.
 
-Deze pagina is de normatieve referentie voor de beheerde openbare API van OmsiLaunch 0.1.0-beta4: de assembly `OmsiLaunch.Api` (contracten) en het instappunt voor integrators `OmsiLaunchService` in `OmsiLaunch.Core`. Ze documenteert alleen wat de huidige code doet. Alles wat een integrator kan aanroepen, ontvangen of waarnemen, staat hier vermeld met het bijbehorende stabiliteitsniveau; wat hier niet staat, is geen integratieoppervlak.
+Deze pagina is de normatieve referentie voor de beheerde openbare API van OmsiLaunch 0.1.0-beta5: de assembly `OmsiLaunch.Api` (contracten) en het instappunt voor integrators `OmsiLaunchService` in `OmsiLaunch.Core`. Ze documenteert alleen wat de huidige code doet. Alles wat een integrator kan aanroepen, ontvangen of waarnemen, staat hier vermeld met het bijbehorende stabiliteitsniveau; wat hier niet staat, is geen integratieoppervlak.
 
 De gegenereerde [inventaris van de openbare API](public-api-inventory.md) vermeldt elk openbaar type en elk openbaar lid van `OmsiLaunch.Api`, `OmsiLaunch.Core` en `OmsiLaunch.Process` met signatuur en stabiliteit; een documentatiegate faalt wanneer de inventaris en de assembly's van elkaar verschillen. Deze pagina legt de semantiek uit.
 

@@ -1,9 +1,9 @@
 # Public API reference (`OmsiLaunch.Api`)
 
-<!-- l10n: source=reference/public-api.md source-sha256=03d2b00af2df06cdc28d5fbbec294f9f480584c4817b1dfe8b805a914621f734 -->
-> British English edition of the [canonical page](../../../reference/public-api.md) for OmsiLaunch 0.1.0-beta4. The US English page is normative: where the two differ, it and the code take precedence.
+<!-- l10n: source=reference/public-api.md source-sha256=95146810654f0157a9b29f7669163ad4d484ae5cd34051b80b7ba295512595d0 -->
+> British English edition of the [canonical page](../../../reference/public-api.md) for OmsiLaunch 0.1.0-beta5. The US English page is normative: where the two differ, it and the code take precedence.
 
-This page is the normative reference for the managed public API of OmsiLaunch 0.1.0-beta4: the `OmsiLaunch.Api` assembly (contracts) and the integrator entry point `OmsiLaunchService` in `OmsiLaunch.Core`. It documents only what the current code does. Everything an integrator can call, receive, or observe is listed here with its stability level; anything not listed is not an integration surface.
+This page is the normative reference for the managed public API of OmsiLaunch 0.1.0-beta5: the `OmsiLaunch.Api` assembly (contracts) and the integrator entry point `OmsiLaunchService` in `OmsiLaunch.Core`. It documents only what the current code does. Everything an integrator can call, receive, or observe is listed here with its stability level; anything not listed is not an integration surface.
 
 The generated [public API inventory](public-api-inventory.md) lists every public type and member of `OmsiLaunch.Api`, `OmsiLaunch.Core` and `OmsiLaunch.Process` with its signature and stability; a documentation gate fails when the inventory and the assemblies differ. This page explains the semantics.
 

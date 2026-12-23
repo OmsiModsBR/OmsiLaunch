@@ -1,7 +1,7 @@
 # 会话配置档
 
 <!-- l10n: source=reference/session-profiles.md source-sha256=5bc9beef6e11a8c70d3ea3056678096ccc42321393f0d09fd40217e53c271e4e -->
-> 本页是 OmsiLaunch 0.1.0-beta4 [英文原始页面](../../../reference/session-profiles.md) 的译文。英文页面为规范文本：如有出入，以英文页面和代码为准。
+> 本页是 OmsiLaunch 0.1.0-beta5 [英文原始页面](../../../reference/session-profiles.md) 的译文。英文页面为规范文本：如有出入，以英文页面和代码为准。
 
 会话配置档是一个声明式的 YAML 包，由内容作者随地图或附加内容一起发布，使最终用户能够用一条命令启动可复现的 OmsiLaunch 会话（`OmsiLaunch.exe /predefined-profile:<id> /predefined-profile-index:<1..99> /new`）。本页是以下内容的规范性参考：由 `src/OmsiLaunch.Core/SessionProfiles.cs` 中的 `SessionProfileCompiler` 实现的 `omsilaunch.session-profile/v1` 格式；CLI 所应用的优先级规则（`tools/OmsiLaunch.Cli/Program.cs` 中的 `CliInput.BuildSpecAsync` 和 `RejectProfileConflicts`）；以及配置档可写入的设置项目录（`ConfigurationCatalog`）。配置档能做的一切，CLI 参数和 [LaunchSpec](launchspec.md) 同样能做；配置档只是把这些选择打包在一起。
 

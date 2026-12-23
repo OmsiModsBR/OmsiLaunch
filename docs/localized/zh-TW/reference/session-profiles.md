@@ -1,7 +1,7 @@
 # 工作階段設定檔
 
 <!-- l10n: source=reference/session-profiles.md source-sha256=5bc9beef6e11a8c70d3ea3056678096ccc42321393f0d09fd40217e53c271e4e -->
-> 本頁為 OmsiLaunch 0.1.0-beta4 [英文原始頁面](../../../reference/session-profiles.md) 的翻譯。英文頁面為規範版本：若有出入，以英文頁面與程式碼為準。
+> 本頁為 OmsiLaunch 0.1.0-beta5 [英文原始頁面](../../../reference/session-profiles.md) 的翻譯。英文頁面為規範版本：若有出入，以英文頁面與程式碼為準。
 
 工作階段設定檔是一種宣告式 YAML 套件，由內容作者隨地圖或附加元件一起發佈，讓終端使用者只需一個命令（`OmsiLaunch.exe /predefined-profile:<id> /predefined-profile-index:<1..99> /new`）就能啟動可重現的 OmsiLaunch 工作階段。本頁是下列內容的規範性參考：由 `src/OmsiLaunch.Core/SessionProfiles.cs` 中的 `SessionProfileCompiler` 所實作的 `omsilaunch.session-profile/v1` 格式、CLI 套用的優先順序規則（`tools/OmsiLaunch.Cli/Program.cs` 中的 `CliInput.BuildSpecAsync` 與 `RejectProfileConflicts`），以及設定檔可寫入的設定目錄（`ConfigurationCatalog`）。設定檔能做的一切，CLI 旗標與 [LaunchSpec](launchspec.md) 也都能做；設定檔只是將這些選擇打包起來。
 

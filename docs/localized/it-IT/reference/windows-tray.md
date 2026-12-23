@@ -1,7 +1,7 @@
 # Indicatore nell'area di notifica di Windows
 
 <!-- l10n: source=reference/windows-tray.md source-sha256=d38220bd1069b7c27c4e384abad4bd439883255437821375a4118a1750d01b4a -->
-> Traduzione della [pagina originale in inglese](../../../reference/windows-tray.md) di OmsiLaunch 0.1.0-beta4. La pagina inglese è normativa: in caso di differenze prevalgono la pagina inglese e il codice.
+> Traduzione della [pagina originale in inglese](../../../reference/windows-tray.md) di OmsiLaunch 0.1.0-beta5. La pagina inglese è normativa: in caso di differenze prevalgono la pagina inglese e il codice.
 
 Ogni sessione owner autonoma (avviata con `OmsiLaunch.exe` o `OmsiLaunchW.exe`) mostra un'icona nell'area di notifica che segnala la sessione e consente all'utente di terminarla. Questa pagina specifica l'indicatore così come è implementato da `SessionTrayIndicator`, `StatusWindow` e `StopConfirmationWindow` in `tools\OmsiLaunch.Cli\WindowsHost.cs`, dal presenter di sola lettura `SessionStatusPresenter` (`tools\OmsiLaunch.Cli\SessionStatusPresenter.cs`) e dal registro delle stringhe `WindowsUiStrings` (`tools\OmsiLaunch.Cli\WindowsUiStrings.cs`), insieme alle finestre di dialogo di errore di `OmsiLaunchW.exe` gestite da `WindowsHost`. Il tray è soltanto un adattatore di presentazione: non possiede né OMSI né il recupero, e la sua azione di arresto segnala lo stesso percorso di arresto canonico dell'owner usato da `session stop` (vedere [riferimento CLI](cli.md) e [controllo locale](local-control.md)).
 

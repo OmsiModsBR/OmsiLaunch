@@ -1,9 +1,9 @@
 # 已知限制
 
-<!-- l10n: source=reference/known-limitations.md source-sha256=4985dfde0b55de7d72c734fb7739c69388b1dc3f502edb390f1ee1081a7a2a47 -->
-> 本页是 OmsiLaunch 0.1.0-beta4 [英文原始页面](../../../reference/known-limitations.md) 的译文。英文页面为规范文本：如有出入，以英文页面和代码为准。
+<!-- l10n: source=reference/known-limitations.md source-sha256=946864f13576f9c3b79a5286638d03a87418233819b8d8ffb39fedf5a55257c3 -->
+> 本页是 OmsiLaunch 0.1.0-beta5 [英文原始页面](../../../reference/known-limitations.md) 的译文。英文页面为规范文本：如有出入，以英文页面和代码为准。
 
-本页依据代码列出 OmsiLaunch 0.1.0-beta4 中所有 `UNAVAILABLE`、`PARTIAL` 或属于已接受的风险的内容，以免用户和集成方依赖产品并未提供的行为。每一行给出限制内容、其稳定性、存在的原因，以及详细说明所在的位置。英文文档具有规范性；`docs/localized/` 下的本地化副本的维护程度与英文不同，可能会滞后（见最后一节）。
+本页依据代码列出 OmsiLaunch 0.1.0-beta5 中所有 `UNAVAILABLE`、`PARTIAL` 或属于已接受的风险的内容，以免用户和集成方依赖产品并未提供的行为。每一行给出限制内容、其稳定性、存在的原因，以及详细说明所在的位置。英文文档具有规范性；`docs/localized/` 下的本地化副本的维护程度与英文不同，可能会滞后（见最后一节）。
 
 <a id="compatibility"></a>
 ## 兼容性
@@ -99,6 +99,6 @@
 <a id="documentation"></a>
 ## 文档
 
-`docs/` 下的英文页面是此版本的规范性文档。`docs/localized/<locale>/` 包含相同 `0.1.0-beta4` 页面的翻译（参见 [`LOCALIZATION-MANIFEST.md`](../../LOCALIZATION-MANIFEST.md)）；译文与英文文本不一致时，以英文文本和代码为准。其中列出的历史页面和旧版页面仅提供英文版本。
+`docs/` 下的英文页面是此版本的规范性文档。`docs/localized/<locale>/` 包含相同 `0.1.0-beta5` 页面的翻译（参见 [`LOCALIZATION-MANIFEST.md`](../../LOCALIZATION-MANIFEST.md)）；译文与英文文本不一致时，以英文文本和代码为准。其中列出的历史页面和旧版页面仅提供英文版本。
 
 相关页面：[能力](capabilities.md)、[运行时验证状态](../status/runtime-validation-status.md)、[错误](errors.md)。

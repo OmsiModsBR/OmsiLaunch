@@ -1,7 +1,7 @@
 # Profile sesji
 
 <!-- l10n: source=reference/session-profiles.md source-sha256=5bc9beef6e11a8c70d3ea3056678096ccc42321393f0d09fd40217e53c271e4e -->
-> Tłumaczenie [oryginalnej strony w języku angielskim](../../../reference/session-profiles.md) dla OmsiLaunch 0.1.0-beta4. Wiążąca jest strona angielska: w razie rozbieżności obowiązują strona angielska i kod.
+> Tłumaczenie [oryginalnej strony w języku angielskim](../../../reference/session-profiles.md) dla OmsiLaunch 0.1.0-beta5. Wiążąca jest strona angielska: w razie rozbieżności obowiązują strona angielska i kod.
 
 Profil sesji to deklaratywny pakiet YAML, który autor zawartości dostarcza razem z mapą lub dodatkiem, aby użytkownicy końcowi mogli jednym poleceniem uruchomić powtarzalną sesję OmsiLaunch (`OmsiLaunch.exe /predefined-profile:<id> /predefined-profile-index:<1..99> /new`). Ta strona jest normatywną dokumentacją referencyjną formatu `omsilaunch.session-profile/v1` w postaci zaimplementowanej przez `SessionProfileCompiler` w `src/OmsiLaunch.Core/SessionProfiles.cs`, reguł pierwszeństwa stosowanych przez CLI (`CliInput.BuildSpecAsync` i `RejectProfileConflicts` w `tools/OmsiLaunch.Cli/Program.cs`) oraz katalogu ustawień, które profil może zapisywać (`ConfigurationCatalog`). Wszystko, co potrafi profil, można też zrobić za pomocą flag CLI i rekordu [LaunchSpec](launchspec.md); profil jedynie pakuje te wybory.
 

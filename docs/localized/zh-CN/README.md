@@ -1,9 +1,9 @@
 # OmsiLaunch 文档
 
-<!-- l10n: source=README.md source-sha256=09275bd568ca2ebaee648db8894d7773a8b94bafdbb324b3d8b53d897597b0cb -->
-> 本页是 OmsiLaunch 0.1.0-beta4 [英文原始页面](../../README.md) 的译文。英文页面为规范文本：如有出入，以英文页面和代码为准。
+<!-- l10n: source=README.md source-sha256=2288fb91532e29d233f6feb2053c6d37c183d0011c648bfd9313984b89396057 -->
+> 本页是 OmsiLaunch 0.1.0-beta5 [英文原始页面](../../README.md) 的译文。英文页面为规范文本：如有出入，以英文页面和代码为准。
 
-这是 OmsiLaunch `0.1.0-beta4`（加固后基线）的规范性英文文档。OmsiLaunch 为已安装的 OMSI 2 提供可编程的启动、会话所有权和运行时控制；每项原生能力都按版本（build）分别解析并校验（参见[兼容性](reference/compatibility.md)）。`docs/` 下的每个页面都描述当前代码的实际行为；页面与代码不一致时，以代码为准，页面视为缺陷。
+这是 OmsiLaunch `0.1.0-beta5`（加固后基线）的规范性英文文档。OmsiLaunch 为已安装的 OMSI 2 提供可编程的启动、会话所有权和运行时控制；每项原生能力都按版本（build）分别解析并校验（参见[兼容性](reference/compatibility.md)）。`docs/` 下的每个页面都描述当前代码的实际行为；页面与代码不一致时，以代码为准，页面视为缺陷。
 
 全文使用的稳定性词汇：`STABLE_BETA`、`EXPERIMENTAL`、`PARTIAL`、`INTERNAL`、`UNAVAILABLE`。已解析但不起任何作用的参数标记为 `ACCEPTED_FOR_COMPATIBILITY / CURRENTLY_NO_EFFECT`。除非[运行时验证状态](status/runtime-validation-status.md)中如此说明，否则任何内容都不称为经运行时验证。
 
@@ -79,4 +79,4 @@
 <a id="translations"></a>
 ## 翻译
 
-`docs\localized\<locale>\` 包含本 `0.1.0-beta4` 文档的完整译文，语言区域为 `pt-BR`、`pt-PT`、`en-GB`、`fr-FR`、`de-DE`、`es-ES`、`es-LATAM`、`it-IT`、`pl-PL`、`nl-NL`、`ru-RU`、`zh-CN`、`zh-TW` 和 `ja-JP`。页面集、各语言区域根目录以及有意不翻译的页面列在 [`localized/LOCALIZATION-MANIFEST.md`](../LOCALIZATION-MANIFEST.md) 中。译文保留英文页面中的每个命令、参数、标识符、错误码和示例不变，`docs.localization` 门禁会对此进行检查。英文页面仍是规范性来源：译文与英文页面不一致时，以英文页面和代码为准，译文视为缺陷。
+`docs\localized\<locale>\` 包含本 `0.1.0-beta5` 文档的完整译文，语言区域为 `pt-BR`、`pt-PT`、`en-GB`、`fr-FR`、`de-DE`、`es-ES`、`es-LATAM`、`it-IT`、`pl-PL`、`nl-NL`、`ru-RU`、`zh-CN`、`zh-TW` 和 `ja-JP`。页面集、各语言区域根目录以及有意不翻译的页面列在 [`localized/LOCALIZATION-MANIFEST.md`](../LOCALIZATION-MANIFEST.md) 中。译文保留英文页面中的每个命令、参数、标识符、错误码和示例不变，`docs.localization` 门禁会对此进行检查。英文页面仍是规范性来源：译文与英文页面不一致时，以英文页面和代码为准，译文视为缺陷。

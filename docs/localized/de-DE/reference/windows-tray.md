@@ -1,7 +1,7 @@
 # Windows-Tray-Anzeige
 
 <!-- l10n: source=reference/windows-tray.md source-sha256=d38220bd1069b7c27c4e384abad4bd439883255437821375a4118a1750d01b4a -->
-> Übersetzung der [englischen Originalseite](../../../reference/windows-tray.md) für OmsiLaunch 0.1.0-beta4. Maßgeblich ist die englische Seite: Bei Abweichungen gelten die englische Seite und der Code.
+> Übersetzung der [englischen Originalseite](../../../reference/windows-tray.md) für OmsiLaunch 0.1.0-beta5. Maßgeblich ist die englische Seite: Bei Abweichungen gelten die englische Seite und der Code.
 
 Jede eigenständige Eigentümersitzung (gestartet mit `OmsiLaunch.exe` oder `OmsiLaunchW.exe`) zeigt ein Symbol im Infobereich (Benachrichtigungsbereich), das die Sitzung meldet und es dem Benutzer ermöglicht, sie zu beenden. Diese Seite spezifiziert die Anzeige so, wie sie durch `SessionTrayIndicator`, `StatusWindow` und `StopConfirmationWindow` in `tools\OmsiLaunch.Cli\WindowsHost.cs`, den schreibgeschützten Presenter `SessionStatusPresenter` (`tools\OmsiLaunch.Cli\SessionStatusPresenter.cs`) und die Zeichenfolgen-Registry `WindowsUiStrings` (`tools\OmsiLaunch.Cli\WindowsUiStrings.cs`) implementiert ist, zusammen mit den Fehlerdialogen von `OmsiLaunchW.exe` aus `WindowsHost`. Der Tray ist ausschließlich ein Darstellungsadapter: Er besitzt weder OMSI noch die Recovery (Absturzwiederherstellung), und seine Stopp-Aktion signalisiert denselben kanonischen Stopppfad des Eigentümers wie `session stop` (siehe [CLI-Referenz](cli.md) und [lokale Steuerung](local-control.md)).
 

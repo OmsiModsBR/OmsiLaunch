@@ -10,6 +10,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      draft_release:
+        description: Create a draft release from main with the validated package
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -60,6 +65,50 @@ jobs:
         env:
           PLATFORM_TOOLSET: ${{ vars.PLATFORM_TOOLSET }}
         run: ./tools/Invoke-OfflineValidation.ps1 -PlatformToolset "$env:PLATFORM_TOOLSET"
+      # The release package, built from the binaries the suites above just ran
+      # against. It is kept as an artifact of the run; only the draft-release job
+      # below attaches it to a release.
+      - name: Release package
+        shell: powershell
+        run: ./tools/New-ReleasePackage.ps1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-package
+          path: |
+            artifacts/release/OmsiLaunch-0.*.zip
+            artifacts/release/OmsiLaunch-0.*.zip.sha256
+          if-no-files-found: error
+
+  # Run by hand on main with "draft_release": attaches the package validated in
+  # the same run to a draft prerelease of that commit. A person writes the notes
+  # and publishes it; the tag is created at that moment.
+  draft-release:
+    name: draft-release
+    if: github.event_name == 'workflow_dispatch' && inputs.draft_release && github.ref == 'refs/heads/main'
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-package
+          path: release
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          cd release
+          zip=$(ls OmsiLaunch-*.zip)
+          version=${zip#OmsiLaunch-}; version=${version%.zip}
+          # The product version says beta5; the tag says beta.5.
+          tag="v$(sed -E 's/(alpha|beta|rc)([0-9]+)$/\1.\2/' <<< "$version")"
+          tr -d '\r' < "$zip.sha256" | sha256sum --check
+          gh release create "$tag" "$zip" "$zip.sha256" --draft --prerelease \
+            --target "$GITHUB_SHA" --title "OmsiLaunch $version" --notes "Draft of $version."
 
   # Required status check "commit-policy": no commit of a pull request may name
   # Claude (or an Anthropic address) as an author or co-author.

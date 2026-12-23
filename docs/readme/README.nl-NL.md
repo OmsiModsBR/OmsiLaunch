@@ -42,9 +42,13 @@ community-integraties. Het is geen grafische launcher.
 
 > **Definieer de sessie, niet de klikken.**
 
-## Status: 0.1.0-beta4
+## Status: 0.1.0-beta5
 
-De huidige publieke bèta is **`0.1.0-beta4`**. Beta 4 voegt compatibiliteit per
+De huidige publieke bèta is **`0.1.0-beta5`**. Beta 5 voegt
+brugprotocol 3 van de Runtime Modules en het experimenteel uitlezen van de
+dienstregelingsrit en haltes van het spelersvoertuig toe, zet Direct3D-hooks
+terug na een reset van het apparaat en werkt de YAML-parser bij om een
+beveiligingsprobleem te verhelpen. Beta 4 voegde compatibiliteit per
 capability, Runtime Modules, sessieprofielen 1..99 en een reeks start- en
 runtimefuncties toe. Compatibiliteit, de capabilitycatalogus, paginering,
 getypeerde fouten en de modulebrug zijn waargenomen in live OMSI-sessies
@@ -190,7 +194,7 @@ De documentatie is vertaald in 14 locales onder
 [`docs/localized/`](../localized/LOCALIZATION-MANIFEST.md). De vertalingen
 zijn gemaakt op basis van de canonieke Engelstalige (US) pagina's en er
 mechanisch tegen gevalideerd. Een redactionele controle door moedertaalsprekers
-maakte geen deel uit van de release van Beta 4 en kan na publicatie volgen. Als
+maakte geen deel uit van de release van Beta 5 en kan na publicatie volgen. Als
 een vertaling en de Engelse pagina van elkaar afwijken, is de Engelse pagina
 gezaghebbend.
 
@@ -225,7 +229,7 @@ Dit zijn de belangrijkste beperkingen. De volledige lijst staat in
 
 ## Download
 
-Download **`OmsiLaunch-0.1.0-beta4.zip`** en het bijbehorende `.sha256`-bestand
+Download **`OmsiLaunch-0.1.0-beta5.zip`** en het bijbehorende `.sha256`-bestand
 van de [Releases-pagina](https://github.com/OmsiModsBR/OmsiLaunch/releases).
 Pak het direct uit in de ondersteunde OMSI-hoofdmap. Het pakket bevat de
 controller (`OmsiLaunch.exe`, `OmsiLaunchW.exe`), de afhankelijkheden daarvan,

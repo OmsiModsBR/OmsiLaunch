@@ -1,6 +1,6 @@
 # CLI Examples
 
-Minimal, correct invocations of `OmsiLaunch.exe` for OmsiLaunch `0.1.0-beta4`, each with its expected process exit code and a note of what is mutated and restored. Every example runs from the OMSI installation root (`<OMSI_PATH>`) unless stated otherwise; the syntax is defined in the [CLI reference](cli.md) and the exit codes in [exit codes](exit-codes.md). `--json` may be added to any command to obtain the structured envelope.
+Minimal, correct invocations of `OmsiLaunch.exe` for OmsiLaunch `0.1.0-beta5`, each with its expected process exit code and a note of what is mutated and restored. Every example runs from the OMSI installation root (`<OMSI_PATH>`) unless stated otherwise; the syntax is defined in the [CLI reference](cli.md) and the exit codes in [exit codes](exit-codes.md). `--json` may be added to any command to obtain the structured envelope.
 
 ## Conventions
 
@@ -16,7 +16,7 @@ Minimal, correct invocations of `OmsiLaunch.exe` for OmsiLaunch `0.1.0-beta4`, e
 ```text
 OmsiLaunch.exe /version
 ```
-Exit `0`. Prints `product`, `version` (`0.1.0-beta4`), `protocol_version` (`0.1`), `supported_family`. Mutates nothing.
+Exit `0`. Prints `product`, `version` (`0.1.0-beta5`), `protocol_version` (`0.1`), `supported_family`. Mutates nothing.
 
 ```text
 OmsiLaunch.exe profiles --json

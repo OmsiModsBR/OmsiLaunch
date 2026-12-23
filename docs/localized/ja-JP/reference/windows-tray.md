@@ -1,7 +1,7 @@
 # Windows トレイインジケーター
 
 <!-- l10n: source=reference/windows-tray.md source-sha256=d38220bd1069b7c27c4e384abad4bd439883255437821375a4118a1750d01b4a -->
-> このページは OmsiLaunch 0.1.0-beta4 の[英語版の原文ページ](../../../reference/windows-tray.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
+> このページは OmsiLaunch 0.1.0-beta5 の[英語版の原文ページ](../../../reference/windows-tray.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
 
 スタンドアロンのオーナーセッション（`OmsiLaunch.exe` または `OmsiLaunchW.exe` で開始されたもの）はすべて、セッションの状態を示し、利用者がセッションを終了できる通知領域アイコンを表示します。このページでは、`tools\OmsiLaunch.Cli\WindowsHost.cs` 内の `SessionTrayIndicator`、`StatusWindow`、`StopConfirmationWindow`、読み取り専用のプレゼンター `SessionStatusPresenter`（`tools\OmsiLaunch.Cli\SessionStatusPresenter.cs`）、文字列レジストリ `WindowsUiStrings`（`tools\OmsiLaunch.Cli\WindowsUiStrings.cs`）、および `WindowsHost` の `OmsiLaunchW.exe` エラーダイアログによって実装されているインジケーターの仕様を示します。トレイは表示用のアダプターにすぎません。OMSI もリカバリも所有せず、その停止操作は `session stop` と同じオーナーの正規停止経路に通知します（[CLI リファレンス](cli.md)と[ローカル制御](local-control.md)を参照）。
 
