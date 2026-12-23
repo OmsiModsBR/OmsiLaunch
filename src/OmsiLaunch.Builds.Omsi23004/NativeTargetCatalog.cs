@@ -255,6 +255,7 @@ public static partial class NativeTargetCatalog
         new NativeCapabilitySpec("vehicles.spawn", new[] { "global.ProgManLiveObject", "global.RoadVehicles", "global.RoadVehicleTypes", "vmt.TTempRVList", "TTempRVList.Create", "progman.MakeVehicle", "progman.CopyTempListIntoMainList", "rtl.GetMem", "field.TProgMan.CriticalSection", "field.RoadVehicleList.Items", "field.MemArrayList.Data", "field.MemArrayList.Count", "layout.RoadVehicleList" }),
         new NativeCapabilitySpec("vehicles.place-random", new[] { "global.ProgManLiveObject", "global.RoadVehicles", "progman.PlaceRandomBus", "field.TProgMan.CriticalSection", "field.RoadVehicleList.Items", "field.MemArrayList.Data", "field.MemArrayList.Count", "layout.RoadVehicleList" }),
         new NativeCapabilitySpec("player.read", new[] { "global.PlayerVehicleIndex", "global.RoadVehicles", "layout.RoadVehicleList", "layout.RoadVehicle" }),
+        new NativeCapabilitySpec("trip.read", new[] { "global.PlayerVehicleIndex", "global.RoadVehicles", "global.TimeTableManager", "layout.RoadVehicleList", "layout.RoadVehicle", "layout.TimeTable" }),
         new NativeCapabilitySpec("humans.list", new[] { "global.Humans", "layout.Human" }),
         new NativeCapabilitySpec("humans.get", new[] { "global.Humans", "layout.Human" }),
         new NativeCapabilitySpec("humans.summary", new[] { "global.Humans", "layout.Human" }),

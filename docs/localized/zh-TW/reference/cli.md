@@ -1,6 +1,6 @@
 # CLI 參考
 
-<!-- l10n: source=reference/cli.md source-sha256=cb5d0ea7b7ffe1315a6690239af6e0ae85d483e06995f7092e4d92cb75af3737 -->
+<!-- l10n: source=reference/cli.md source-sha256=fc9733e70874bc97eee94ac4664c94856145d7cb3952aa7326139cc68041be86 -->
 > 本頁為 OmsiLaunch 0.1.0-beta4 [英文原始頁面](../../../reference/cli.md) 的翻譯。英文頁面為規範版本：若有出入，以英文頁面與程式碼為準。
 
 本頁是 OmsiLaunch `0.1.0-beta4` 命令列完整的規範性參考：涵蓋三個可執行檔、引數文法、分派順序、每個命令字、每個階層式路由、每個旗標、輸出封套，以及每個命令的錯誤行為。本頁內容產生自 `tools\OmsiLaunch.Cli\Program.cs`（`CliProgram.RunAsync`、`OwnerSession.RunAsync`、`CliInput.Parse`、`CliInput.KnownFlags`、`CliInput.AcceptedNoEffectFlags`、`CliInput.CommandWordsAccepted`、`CliInput.HierarchicalRoutes`、`CliInput.BuildSpecAsync`、`CliEventWatch`）、`tools\OmsiLaunch.Cli\LaunchSpecJson.cs`，以及 `tools\OmsiLaunch.Bootstrapper` 下的兩個原生 shim。處理程序結果列於[結束代碼](exit-codes.md)；錯誤碼列於[錯誤](errors.md)；實際呼叫範例請見 [CLI 範例](cli-examples.md)。
@@ -96,7 +96,7 @@
 | `camera` | `camera get`、`camera set`、`camera lock`、`camera unlock` | 用戶端路由 | |
 | `ui` | `ui pause-state`、`ui pause-take-over`、`ui pause-restore`、`ui pause-action` | 用戶端路由 | |
 | `vehicles` | `vehicles list`、`vehicles get`、`vehicles summary`、`vehicles spawn`、`vehicles place-random` | 用戶端路由 | |
-| `player` | `player get` | 用戶端路由 | |
+| `player` | `player get`, `player trip get`, `player trip stops list` | 用戶端路由 | |
 | `humans` | `humans list`、`humans get`、`humans summary` | 用戶端路由 | |
 | `timetable` | `timetable get`、`timetable <table> list`、`timetable logs list` | 用戶端路由 | |
 | `scripts` | `scripts variable list|get|set`、`scripts string list|get|set`、`scripts trigger`、`scripts sound-trigger` | 用戶端路由 | |
@@ -135,6 +135,8 @@
 | `vehicles spawn` | `road-vehicles.spawn` | Action | 是 | 是（新增一輛 RoadVehicle） | 無，不會移除 | EXPERIMENTAL | 需要 `--model=Vehicles\...\*.bus`。用戶端逾時 30 s，擁有者逾時 15 s。不會指派玩家車輛。RV-003 `RUNTIME_VALIDATED`。 |
 | `vehicles place-random` | `road-vehicles.place-random` | Action | 是 | 是 | 無 | EXPERIMENTAL | 已建立設定檔的 `PlaceRandomBus`。 |
 | `player get` | `player-vehicle.read` | Read | 是 | 否 | 無 | STABLE_BETA | 沒有玩家車輛時為語意上的 null。 |
+| `player trip get` | `trip.read` | Read | 是 | 否 | 無 | EXPERIMENTAL | 玩家車輛的時刻表車次：路線、班次、下一站與誤點。 |
+| `player trip stops list` | `trip.stops.list` | Read | 是 | 否 | 無 | EXPERIMENTAL | 該車次的站點及其時間。分頁（`cursor`、`limit`，每頁最多 128 筆）。 |
 | `humans list` | `humans.list` | Read | 是 | 否 | 無 | EXPERIMENTAL | 回傳 `hb-NNNNNN` handle。 |
 | `humans get` | `human.read` | Read | 是 | 否 | 無 | EXPERIMENTAL | 需要 `--handle=`。 |
 | `humans summary` | `humans.read` | Read | 是 | 否 | 無 | EXPERIMENTAL | 僅計數。 |

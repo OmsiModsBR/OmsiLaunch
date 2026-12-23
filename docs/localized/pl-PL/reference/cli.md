@@ -1,6 +1,6 @@
 # Dokumentacja CLI
 
-<!-- l10n: source=reference/cli.md source-sha256=cb5d0ea7b7ffe1315a6690239af6e0ae85d483e06995f7092e4d92cb75af3737 -->
+<!-- l10n: source=reference/cli.md source-sha256=fc9733e70874bc97eee94ac4664c94856145d7cb3952aa7326139cc68041be86 -->
 > Tłumaczenie [oryginalnej strony w języku angielskim](../../../reference/cli.md) dla OmsiLaunch 0.1.0-beta4. Wiążąca jest strona angielska: w razie rozbieżności obowiązują strona angielska i kod.
 
 Ta strona stanowi kompletną, normatywną dokumentację wiersza poleceń OmsiLaunch `0.1.0-beta4`: trzech plików wykonywalnych, gramatyki argumentów, kolejności obsługi (dispatch), każdego słowa polecenia, każdej hierarchicznej ścieżki polecenia, każdej flagi, kopert wyjściowych oraz zachowania każdego polecenia w razie błędu. Została wygenerowana na podstawie `tools\OmsiLaunch.Cli\Program.cs` (`CliProgram.RunAsync`, `OwnerSession.RunAsync`, `CliInput.Parse`, `CliInput.KnownFlags`, `CliInput.AcceptedNoEffectFlags`, `CliInput.CommandWordsAccepted`, `CliInput.HierarchicalRoutes`, `CliInput.BuildSpecAsync`, `CliEventWatch`), `tools\OmsiLaunch.Cli\LaunchSpecJson.cs` oraz dwóch natywnych nakładek (shim) w `tools\OmsiLaunch.Bootstrapper`. Wyniki procesów opisano w [kodach wyjścia](exit-codes.md), kody błędów w [błędach](errors.md), a gotowe wywołania w [przykładach CLI](cli-examples.md).
@@ -96,7 +96,7 @@ Każde słowo akceptowane na pierwszej pozycji (`CliInput.CommandWordsAccepted`)
 | `camera` | `camera get`, `camera set`, `camera lock`, `camera unlock` | Ścieżka klienta | |
 | `ui` | `ui pause-state`, `ui pause-take-over`, `ui pause-restore`, `ui pause-action` | Ścieżka klienta | |
 | `vehicles` | `vehicles list`, `vehicles get`, `vehicles summary`, `vehicles spawn`, `vehicles place-random` | Ścieżka klienta | |
-| `player` | `player get` | Ścieżka klienta | |
+| `player` | `player get`, `player trip get`, `player trip stops list` | Ścieżka klienta | |
 | `humans` | `humans list`, `humans get`, `humans summary` | Ścieżka klienta | |
 | `timetable` | `timetable get`, `timetable <table> list`, `timetable logs list` | Ścieżka klienta | |
 | `scripts` | `scripts variable list|get|set`, `scripts string list|get|set`, `scripts trigger`, `scripts sound-trigger` | Ścieżka klienta | |
@@ -135,6 +135,8 @@ Każde słowo akceptowane na pierwszej pozycji (`CliInput.CommandWordsAccepted`)
 | `vehicles spawn` | `road-vehicles.spawn` | Action | Tak | Tak (dodaje jeden RoadVehicle) | Brak, nie jest usuwany | EXPERIMENTAL | Wymaga `--model=Vehicles\...\*.bus`. Limit czasu klienta 30 s, limit czasu właściciela 15 s. Nie przypisuje pojazdu gracza. RV-003 `RUNTIME_VALIDATED`. |
 | `vehicles place-random` | `road-vehicles.place-random` | Action | Tak | Tak | Brak | EXPERIMENTAL | Profilowane `PlaceRandomBus`. |
 | `player get` | `player-vehicle.read` | Read | Tak | Nie | Brak | STABLE_BETA | Semantyczne null, gdy nie ma pojazdu gracza. |
+| `player trip get` | `trip.read` | Read | Tak | Nie | Brak | EXPERIMENTAL | Kurs pojazdu gracza z rozkładu jazdy: linia, brygada, następny przystanek i opóźnienie. |
+| `player trip stops list` | `trip.stops.list` | Read | Tak | Nie | Brak | EXPERIMENTAL | Przystanki tego kursu wraz z czasami. Stronicowane (`cursor`, `limit`, najwyżej 128 na stronę). |
 | `humans list` | `humans.list` | Read | Tak | Nie | Brak | EXPERIMENTAL | Zwraca uchwyty `hb-NNNNNN`. |
 | `humans get` | `human.read` | Read | Tak | Nie | Brak | EXPERIMENTAL | Wymaga `--handle=`. |
 | `humans summary` | `humans.read` | Read | Tak | Nie | Brak | EXPERIMENTAL | Tylko liczniki. |

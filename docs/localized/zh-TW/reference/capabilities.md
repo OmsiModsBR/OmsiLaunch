@@ -1,6 +1,6 @@
 # 功能
 
-<!-- l10n: source=reference/capabilities.md source-sha256=e6d9d063c2365c007efc79c0057a4843d1f91b88ba68448cc8b8d7579308de23 -->
+<!-- l10n: source=reference/capabilities.md source-sha256=3d87b1b2cc9a24ba71ed9087aac558a5deddd752a1b833acb243f7905882b130 -->
 > 本頁為 OmsiLaunch 0.1.0-beta4 [英文原始頁面](../../../reference/capabilities.md) 的翻譯。英文頁面為規範版本：若有出入，以英文頁面與程式碼為準。
 
 本頁記載 OmsiLaunch 能做什麼。其來源是標準功能目錄 `PublicCapabilityRegistry`（`src/OmsiLaunch.Api/PublicCapabilityRegistry.cs`）：每項功能、每個公開執行階段操作（含其參數、CLI 路由與原生功能），以及每項功能的一個證據狀態，都只在該處宣告一次。執行階段操作集合、參數驗證、CLI 命令路由、外掛程式的各操作原生閘門、`GetCapabilitiesAsync`，以及下方的[功能目錄表](#capability-catalog)，皆由它衍生。對每個執行階段操作，本頁列出參數、結果鍵與錯誤。如何叫用操作（CLI 路由、API 封套、逾時、handle）請見[執行階段控制](runtime-control.md)；各工作階段的證據請見[執行階段驗證狀態](../status/runtime-validation-status.md)。
@@ -85,6 +85,7 @@
 | `player-vehicle.fleet-number` | `Unsupported` | Action | 否 |  |  | UNAVAILABLE | `/fleet:<n>` | BI-007. |
 | `player-vehicle.registration` | `Unsupported` | Action | 否 |  |  | UNAVAILABLE | `/registration:<r>` | BI-007. |
 | `player.read` | `PublicStableBeta` | Read | Running | `player-vehicle.read` | `player.read` | RUNTIME_VALIDATED | `player get` | 無介面啟動時為 present=false；搭配已儲存情境時為完整快照。 |
+| `trip.read` | `PublicExperimental` | Read | Running | `trip.read`, `trip.stops.list` (paged) | `trip.read` | RUNTIME_VALIDATION_REQUIRED | `player trip get`, `player trip stops list` | Beta 5：唯讀，已靜態確認；尚未在真實工作階段中觀察到任何值。 |
 | `player.assign-headless` | `Unsupported` | Action | Running |  |  | UNAVAILABLE |  | BI-007：原生指派序列已靜態收尾（research/reports/beta4-static/entrypoint-last-player-vehicle.md 第 3 節），但在執行階段驗證之前不實作；預計於後續 Beta 提供。 |
 | `configuration.options.semantic` | `PublicStableBeta` | Write | 否 |  |  | RUNTIME_VALIDATED | `/set:<key>=<value>` | RV-005. |
 | `input.keyboard` | `PublicExperimental` | Write | 否 |  |  | STATICALLY_VALIDATED |  | Beta 4：交易式 overlay，離線驗證。 |
@@ -155,7 +156,7 @@
 
 cursor 是穩定的索引鍵，而非位置。對於記錄陣列（時刻表、指令碼名稱、常數、曲線、HOF、駕駛員、車票、記錄），資料列以 `<row>.<n>.<field>`（或 `name.<n>`）為索引鍵，依記錄的絕對索引編號，cursor 指名下一個索引，因此第一頁等同 Beta 3 的回覆。對於 handle 集合（`road-vehicles.list`、`humans.list`），資料列依 handle 順序傳回，cursor 指名最後傳回的 handle：兩頁之間出現的物件會得到較後的 handle 並出現在較後的頁面；沒有任何物件會重複。請將 cursor 值視為不透明。
 
-最大頁面大小：`road-vehicles.list` 與 `humans.list` 為 1000；`timetable.track-entries.list`、`vehicle.variables.list`、`vehicle.string-variables.list`、`vehicle.constants.list` 與 `vehicle.curves.list` 為 512；`timetable.tour-entries.list`、`timetable.logs.read` 與 `vehicle.hofs.read` 為 256；其他時刻表清單、`drivers.read` 與 `tickets.read` 為 128。當一頁的資料列仍超過 64 KiB 信箱時，外掛程式會捨棄最後的資料列直到回覆符合大小，且 `next_cursor` 從第一個被捨棄的資料列繼續，因此沒有任何清單會因大小而失敗。
+最大頁面大小：`road-vehicles.list` 與 `humans.list` 為 1000；`timetable.track-entries.list`、`vehicle.variables.list`、`vehicle.string-variables.list`、`vehicle.constants.list` 與 `vehicle.curves.list` 為 512；`timetable.tour-entries.list`、`timetable.logs.read` 與 `vehicle.hofs.read` 為 256；其他時刻表清單、`trip.stops.list`、`drivers.read` 與 `tickets.read` 為 128。當一頁的資料列仍超過 64 KiB 信箱時，外掛程式會捨棄最後的資料列直到回覆符合大小，且 `next_cursor` 從第一個被捨棄的資料列繼續，因此沒有任何清單會因大小而失敗。
 
 <a id="public-runtime-operations"></a>
 ## 公開執行階段操作
@@ -217,6 +218,8 @@ cursor 是穩定的索引鍵，而非位置。對於記錄陣列（時刻表、�
 | `road-vehicles.list` | Read | 選用 `cursor`、`limit` | 頁面欄位；`vehicle.<n>.handle` (`rv-NNNNNN`；`<n>` is OMSI's list position) | `OL_E_RUNTIME_CURSOR_INVALID` |
 | `road-vehicle.read` | Read | 必要 `handle` | `handle`、`runtime_index`、`tile`、`marked_for_killing`、`traffic_type`、`position_x`、`position_y`、`position_z`、`rotation_x`、`rotation_y`、`rotation_z`、`rotation_w`、`steering`、`tacho`、`ground_speed`、`kilometres`、`throttle`、`brake`、`clutch`、`ai_enabled`、`ai_mode`、`ai_light`、`ai_interior_light`、`ai_indicator_left`、`ai_indicator_right`、`ai_brake_light` | `OL_E_RUNTIME_OBJECT_HANDLE_REQUIRED`、`OL_E_RUNTIME_OBJECT_HANDLE_STALE` |
 | `player-vehicle.read` | Read | 無 | `present`（OMSI 沒有玩家車輛時為 `false`）；為 `true` 時：`player_index` 加上所有 `road-vehicle.read` 的鍵 | |
+| `trip.read` | Read | 無 | `present`（OMSI 沒有玩家車輛時為 `false`）、`active`（沒有時刻表車次時為 `false`）；有效時：`handle`, `valid`, `line_index`, `line`, `tour_index`, `tour`, `tour_entry_index`, `tour_entries`, `start_time`, `end_time`, `trip_index`, `trip`, `trip_line`, `target`, `profile_index`, `profile`, `service_trip`, `stops`, `previous_stop_index`；`valid` 為 `true` 期間：`delay`（整數秒，誤點時為正）、`next_stop_index`, `next_stop_name`, `next_stop_id`, `next_stop_arrival`, `next_stop_departure`, `next_stop_distance`（直線距離，單位為公尺）、`next_stop_state`（`approaching`, `at-stop`, `served`）。時間是從班次開始當天午夜起算的秒數（隔日午夜之後大於 86400）。沒有值的鍵不會出現，例如站點未載入時的 `next_stop_distance`。靜態分析；執行階段驗證待完成。 | |
+| `trip.stops.list` | Read | 選用 `cursor`、`limit` | 頁面欄位；`present`, `active`, `line_index`, `tour_index`, `tour_entry_index`, `next_stop_index`；`stop.<n>.name`, `stop.<n>.supplement`, `stop.<n>.id`, `stop.<n>.arrival`, `stop.<n>.departure`（時間與 `trip.read` 相同）、`stop.<n>.served`（`false`：車次經過該站點但不停靠）。沒有有效車次時不會傳回資料列。車次可能在兩頁之間改變：請比較索引。每頁最多 128 筆。靜態分析；執行階段驗證待完成。 | `OL_E_RUNTIME_CURSOR_INVALID` |
 | `road-vehicles.spawn` | Action | 必要 `model`（標準形式 `Vehicles\...\*.bus`，最多 240 個字元，不可含 `..`，必須存在於安裝目錄之下） | `bus`、`created_handle`、`before_count`、`after_count`、`delta_count`、`raw_native_return`、`identity_validation` | `OL_E_RUNTIME_ARGUMENT_REQUIRED`、`OL_E_RUNTIME_BUS_IDENTITY_INVALID`、`OL_E_MAKEVEHICLE_BUS_NOT_FOUND`、`OL_E_MAKEVEHICLE_DELTA_ZERO`、`OL_E_MAKEVEHICLE_DELTA_MULTIPLE`、`OL_E_MAKEVEHICLE_NATIVE_FAILED`、`OL_E_RUNTIME_CREATED_OBJECT_INVALID`、`OL_E_RUNTIME_CREATED_OBJECT_NOT_IN_COLLECTION`。不會指派 PlayerVehicle。需要數秒；請使用 30 s 的用戶端逾時。 |
 | `road-vehicles.place-random` | Action | 選用 `ai_type`（0..255，預設 0）、`group`（0..65535，預設 1）、`type`（-1..65535，預設 -1）、`scheduled`（0..1，預設 0）、`tour`（0..65535，預設 0）、`line`（0..65535，預設 0） | `raw_return`、`before_count`、`after_count`、`delta_count`、`identity_validation`（`native-placement-return-is-diagnostic-only`） | `OL_E_RUNTIME_VALUE_OUT_OF_RANGE`、`OL_E_PLACE_RANDOM_BUS_FAILED` |
 
