@@ -1,6 +1,6 @@
 # 永久外掛程式
 
-<!-- l10n: source=concepts/permanent-plugin.md source-sha256=f18a0812b1fa4194aa62d0fa6366ba35b3140f830d4c9b12f57c2f82e2cfb8c3 -->
+<!-- l10n: source=concepts/permanent-plugin.md source-sha256=a69d85f83fe085169568ba28d16fe3df39302a339b4ce15a32a57db25549bb65 -->
 > 本頁為 OmsiLaunch 0.1.0-beta4 [英文原始頁面](../../../concepts/permanent-plugin.md) 的翻譯。英文頁面為規範版本：若有出入，以英文頁面與程式碼為準。
 
 OmsiLaunch 透過一個外掛程式從 OMSI 處理程序內部控制 OMSI；該外掛程式作為產品的一部分，只安裝一次，位於 `plugins\OmsiLaunch.*` 之下。工作階段從不會暫存、複製、建立快照、還原或移除它。本頁說明封閉集合包含哪些檔案、OMSI 如何載入它、主機如何在每次啟動前驗證它、主機與外掛程式如何溝通（交接區、遙測、執行階段信箱），以及在未透過 OmsiLaunch 啟動 OMSI 時外掛程式會做什麼。來源：`src/OmsiLaunch.Process/RuntimeDeployment.cs`（`RuntimeArtifactSet`、`ReleaseManifest`、三個共用記憶體儲存區）、`src/OmsiLaunch.Plugin/CurrentDnneAdapter.cs`、`src/OmsiLaunch.Plugin/PluginRuntime.cs`、`src/OmsiLaunch.Plugin/OmsiLaunch.Plugin.opl`、`src/OmsiLaunch.Api/StartupHandoff.cs` 與 `src/OmsiLaunch.Api/RuntimeControlProtocol.cs`。
@@ -107,4 +107,4 @@ OmsiLaunch 透過一個外掛程式從 OMSI 處理程序內部控制 OMSI；該�
 <a id="difference-from-omsihook"></a>
 ## 與 OmsiHook 的差異
 
-OmsiLaunch 對 OmsiHook 或任何 OmsiHook 二進位檔**沒有 runtime 相依性**：唯一參考的套件是 `DNNE` 2.0.6 與 `YamlDotNet` 15.1.2，產品中任何地方都沒有 `using OmsiHook`，也沒有對 OmsiHook DLL 的 P/Invoke。OmsiLaunch 與 OmsiHook 共有的是衍生知識：物件配置與數個讀取包裝器，是從固定版本的 OmsiHook checkout（`space928/Omsi-Extensions`，commit `7687b6623f5f74b4419695257bd2a4eef54dd93e`，LGPL-3.0-only）對照確切的 `Omsi23004_692EBFBF` 執行檔核對而來。署名與授權條款位於 `THIRD-PARTY-NOTICES.md`，逐檔重用矩陣位於 `third_party/OMSIHOOK-REUSE-MATRIX.md`。OmsiHook 注入一個獨立處理程序並公開原始指標；OmsiLaunch 在處理程序內執行，只公開不透明、以工作階段為範圍的 handle，並從公開結果中移除任何原生位址（請參閱[功能](../reference/capabilities.md)）。
+OmsiLaunch 對 OmsiHook 或任何 OmsiHook 二進位檔**沒有 runtime 相依性**：唯一參考的套件是 `DNNE` 2.0.6 與 `YamlDotNet` 18.1.2，產品中任何地方都沒有 `using OmsiHook`，也沒有對 OmsiHook DLL 的 P/Invoke。OmsiLaunch 與 OmsiHook 共有的是衍生知識：物件配置與數個讀取包裝器，是從固定版本的 OmsiHook checkout（`space928/Omsi-Extensions`，commit `7687b6623f5f74b4419695257bd2a4eef54dd93e`，LGPL-3.0-only）對照確切的 `Omsi23004_692EBFBF` 執行檔核對而來。署名與授權條款位於 `THIRD-PARTY-NOTICES.md`，逐檔重用矩陣位於 `third_party/OMSIHOOK-REUSE-MATRIX.md`。OmsiHook 注入一個獨立處理程序並公開原始指標；OmsiLaunch 在處理程序內執行，只公開不透明、以工作階段為範圍的 handle，並從公開結果中移除任何原生位址（請參閱[功能](../reference/capabilities.md)）。

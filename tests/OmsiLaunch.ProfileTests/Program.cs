@@ -29,6 +29,16 @@ try
     Expect("OL_E_SESSION_PROFILE_INVALID", () => SessionProfileCompiler.Load(root, "unknown-key", 1));
     Console.WriteLine("PASS session-profiles.strict-compiler");
 
+    // Hostile YAML must be a profile error, never a stack overflow: a node that
+    // contains itself used as a mapping key, and excessive nesting.
+    WriteProfile(invalidRoot, "recursive-sequence-key", "? &a [*a]\n: value\n");
+    Expect("OL_E_SESSION_PROFILE_INVALID", () => SessionProfileCompiler.Load(root, "recursive-sequence-key", 1));
+    WriteProfile(invalidRoot, "recursive-mapping-key", "? &a {x: *a}\n: value\n");
+    Expect("OL_E_SESSION_PROFILE_INVALID", () => SessionProfileCompiler.Load(root, "recursive-mapping-key", 1));
+    WriteProfile(invalidRoot, "deep-nesting", new string('[', 200000));
+    Expect("OL_E_SESSION_PROFILE_INVALID", () => SessionProfileCompiler.Load(root, "deep-nesting", 1));
+    Console.WriteLine("PASS session-profiles.hostile-yaml-rejected");
+
     // Beta 4: a package holds 1..99 presets (Beta 3: 1..5).
     WriteProfile(invalidRoot, "range-99", PresetYaml("range-99", Enumerable.Range(1, 99)));
     foreach (var index in new[] { 1, 6, 50, 99 })

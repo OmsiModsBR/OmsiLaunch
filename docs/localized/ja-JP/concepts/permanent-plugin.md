@@ -1,6 +1,6 @@
 # 常駐プラグイン
 
-<!-- l10n: source=concepts/permanent-plugin.md source-sha256=f18a0812b1fa4194aa62d0fa6366ba35b3140f830d4c9b12f57c2f82e2cfb8c3 -->
+<!-- l10n: source=concepts/permanent-plugin.md source-sha256=a69d85f83fe085169568ba28d16fe3df39302a339b4ce15a32a57db25549bb65 -->
 > このページは OmsiLaunch 0.1.0-beta4 の[英語版の原文ページ](../../../concepts/permanent-plugin.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
 
 OmsiLaunch は、製品の一部として `plugins\OmsiLaunch.*` 以下に一度だけインストールされるプラグインを通じて、OMSI プロセスの内部から OMSI を制御します。このプラグインがセッションによってステージング、コピー、スナップショット取得、復元、削除されることは決してありません。このページでは、クロージャーに何が含まれるか、OMSI がそれをどのように読み込むか、ホストが毎回の開始前にそれをどのように検証するか、ホストとプラグインがどのように通信するか（ハンドオフ、テレメトリ、ランタイムメールボックス）、そして OmsiLaunch を介さずに OMSI が起動された場合にプラグインが何をするかを説明します。出典: `src/OmsiLaunch.Process/RuntimeDeployment.cs`（`RuntimeArtifactSet`、`ReleaseManifest`、3 つの共有メモリストア）、`src/OmsiLaunch.Plugin/CurrentDnneAdapter.cs`、`src/OmsiLaunch.Plugin/PluginRuntime.cs`、`src/OmsiLaunch.Plugin/OmsiLaunch.Plugin.opl`、`src/OmsiLaunch.Api/StartupHandoff.cs`、`src/OmsiLaunch.Api/RuntimeControlProtocol.cs`。
@@ -107,4 +107,4 @@ OmsiLaunch は、製品の一部として `plugins\OmsiLaunch.*` 以下に一度
 <a id="difference-from-omsihook"></a>
 ## OmsiHook との違い
 
-OmsiLaunch は、OmsiHook やその任意のバイナリに対して**ランタイム依存関係を一切持ちません**。参照しているパッケージは `DNNE` 2.0.6 と `YamlDotNet` 15.1.2 のみであり、製品内のどこにも `using OmsiHook` や OmsiHook の DLL への P/Invoke はありません。OmsiLaunch が OmsiHook と共有しているのは、そこから得られた知見です。オブジェクトレイアウトといくつかの読み取りラッパーは、固定された OmsiHook のチェックアウト（`space928/Omsi-Extensions`、コミット `7687b6623f5f74b4419695257bd2a4eef54dd93e`、LGPL-3.0-only）から、正確な `Omsi23004_692EBFBF` 実行ファイルと照合して整合させたものです。帰属表示とライセンス条項は `THIRD-PARTY-NOTICES.md` に、ファイルごとの再利用マトリクスは `third_party/OMSIHOOK-REUSE-MATRIX.md` にあります。OmsiHook は別プロセスを注入して生のポインターを公開しますが、OmsiLaunch はプロセス内で動作し、セッションスコープの不透明なハンドルのみを公開し、公開される結果からはネイティブアドレスをすべて取り除きます（[ケイパビリティ](../reference/capabilities.md)を参照）。
+OmsiLaunch は、OmsiHook やその任意のバイナリに対して**ランタイム依存関係を一切持ちません**。参照しているパッケージは `DNNE` 2.0.6 と `YamlDotNet` 18.1.2 のみであり、製品内のどこにも `using OmsiHook` や OmsiHook の DLL への P/Invoke はありません。OmsiLaunch が OmsiHook と共有しているのは、そこから得られた知見です。オブジェクトレイアウトといくつかの読み取りラッパーは、固定された OmsiHook のチェックアウト（`space928/Omsi-Extensions`、コミット `7687b6623f5f74b4419695257bd2a4eef54dd93e`、LGPL-3.0-only）から、正確な `Omsi23004_692EBFBF` 実行ファイルと照合して整合させたものです。帰属表示とライセンス条項は `THIRD-PARTY-NOTICES.md` に、ファイルごとの再利用マトリクスは `third_party/OMSIHOOK-REUSE-MATRIX.md` にあります。OmsiHook は別プロセスを注入して生のポインターを公開しますが、OmsiLaunch はプロセス内で動作し、セッションスコープの不透明なハンドルのみを公開し、公開される結果からはネイティブアドレスをすべて取り除きます（[ケイパビリティ](../reference/capabilities.md)を参照）。
