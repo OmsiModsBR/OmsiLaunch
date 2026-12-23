@@ -51,6 +51,7 @@ contain only a redirect notice and a short summary.
 | [`windows-ui-localization.md`](windows-ui-localization.md) | LEGACY_HISTORICAL (Windows UI string glossary; consult `WindowsUiStrings.cs` for current strings) |
 | [`status/release-0.1.0-beta1-notes.md`](status/release-0.1.0-beta1-notes.md) | LEGACY_HISTORICAL |
 | [`status/release-0.1.0-beta2-notes.md`](status/release-0.1.0-beta2-notes.md) | LEGACY_HISTORICAL |
+| [`status/release-0.1.0-beta5-notes.md`](status/release-0.1.0-beta5-notes.md) | Notes published with the release |
 | [`adr/ADR-0009-Current-Windows-x64-Support.md`](adr/ADR-0009-Current-Windows-x64-Support.md) | LEGACY_HISTORICAL (decision record, still in force) |
 | [`adr/ADR-0010-Legacy-Portability-Boundary.md`](adr/ADR-0010-Legacy-Portability-Boundary.md) | LEGACY_HISTORICAL (decision record, still in force) |
 

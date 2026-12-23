@@ -11,17 +11,18 @@ on:
     branches: [main]
   workflow_dispatch:
     inputs:
-      draft_release:
-        description: Create a draft release from main with the validated package
+      release:
+        description: Release the validated package from main (waits for approval)
         type: boolean
         default: false
 
 permissions:
   contents: read
 
+# A release run waits for a person, so a later push must not cancel it.
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.workflow }}-${{ github.ref }}-${{ inputs.release && 'release' || 'check' }}
+  cancel-in-progress: ${{ !inputs.release }}
 
 jobs:
   # Required status check "validate": managed build, native x86/x64 build, every
@@ -79,36 +80,85 @@ jobs:
             artifacts/release/OmsiLaunch-0.*.zip.sha256
           if-no-files-found: error
 
-  # Run by hand on main with "draft_release": attaches the package validated in
-  # the same run to a draft prerelease of that commit. A person writes the notes
-  # and publishes it; the tag is created at that moment.
+  # Run by hand on main with "release": attaches the package validated in the same
+  # run to a draft prerelease of that commit, with the notes of
+  # docs/status/release-<version>-notes.md. An older draft of the version is
+  # replaced; a published release or an existing tag stops the job.
   draft-release:
     name: draft-release
-    if: github.event_name == 'workflow_dispatch' && inputs.draft_release && github.ref == 'refs/heads/main'
+    if: github.event_name == 'workflow_dispatch' && inputs.release && github.ref == 'refs/heads/main'
     needs: validate
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
+      actions: read
       contents: write
+    outputs:
+      release_id: ${{ steps.draft.outputs.release_id }}
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: release-package
           path: release
       - name: Create the draft release
+        id: draft
         env:
           GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY"
+          # GitHub creates a missing environment without any protection, and then
+          # publish-release would not wait for anyone.
+          reviewers=$(gh api "$api/environments/release" --jq '[.protection_rules[] | select(.type == "required_reviewers")] | length' || true)
+          if ! [[ "$reviewers" =~ ^[1-9][0-9]*$ ]]; then
+            echo "::error::The environment 'release' needs required reviewers (Settings > Environments)."; exit 1
+          fi
           cd release
           zip=$(ls OmsiLaunch-*.zip)
           version=${zip#OmsiLaunch-}; version=${version%.zip}
           # The product version says beta5; the tag says beta.5.
           tag="v$(sed -E 's/(alpha|beta|rc)([0-9]+)$/\1.\2/' <<< "$version")"
           tr -d '\r' < "$zip.sha256" | sha256sum --check
-          gh release create "$tag" "$zip" "$zip.sha256" --draft --prerelease \
-            --target "$GITHUB_SHA" --title "OmsiLaunch $version" --notes "Draft of $version."
+          gh api "$api/contents/docs/status/release-$version-notes.md?ref=$GITHUB_SHA" -H 'Accept: application/vnd.github.raw' > notes.md
+          printf '\nSHA-256: %s\n' "$(sha256sum "$zip" | cut -d ' ' -f 1)" >> notes.md
+          gh api --paginate "$api/releases?per_page=100" --jq ".[] | select(.tag_name == \"$tag\") | \"\(.id) \(.draft)\"" > existing.txt
+          tags=$(gh api "$api/git/matching-refs/tags/$tag" --jq "[.[] | select(.ref == \"refs/tags/$tag\")] | length")
+          if grep -q ' false$' existing.txt || [ "$tags" != 0 ]; then
+            echo "::error::$tag is already published."; exit 1
+          fi
+          while read -r id _; do gh api -X DELETE "$api/releases/$id"; done < existing.txt
+          id=$(gh api "$api/releases" -f tag_name="$tag" -f target_commitish="$GITHUB_SHA" -f name="OmsiLaunch $version" -F body=@notes.md -F draft=true -F prerelease=true --jq .id)
+          for file in "$zip" "$zip.sha256"; do
+            curl --fail --silent --show-error -o /dev/null -X POST -H "Authorization: Bearer $GH_TOKEN" \
+              -H 'Content-Type: application/octet-stream' --data-binary "@$file" \
+              "https://uploads.github.com/$api/releases/$id/assets?name=$file"
+          done
+          echo "release_id=$id" >> "$GITHUB_OUTPUT"
+          echo "Draft of $tag at $GITHUB_SHA is ready. Approving publish-release publishes it." >> "$GITHUB_STEP_SUMMARY"
+
+  # Publishes that draft, which creates the tag. The environment "release" makes
+  # the job wait until one of its required reviewers approves this run.
+  publish-release:
+    name: publish-release
+    needs: draft-release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - name: Publish the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_ID: ${{ needs.draft-release.outputs.release_id }}
+        run: |
+          set -euo pipefail
+          release="repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID"
+          state=$(gh api "$release" --jq '"\(.draft) \(.target_commitish) \(.assets | length)"')
+          if [ "$state" != "true $GITHUB_SHA 2" ]; then
+            echo "::error::The draft is not the one this run created: $state"; exit 1
+          fi
+          gh api -X PATCH "$release" -F draft=false --jq .html_url >> "$GITHUB_STEP_SUMMARY"
 
   # Required status check "commit-policy": no commit of a pull request may name
   # Claude (or an Anthropic address) as an author or co-author.
