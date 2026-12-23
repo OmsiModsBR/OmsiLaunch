@@ -1,7 +1,7 @@
 # 永久插件
 
 <!-- l10n: source=concepts/permanent-plugin.md source-sha256=f18a0812b1fa4194aa62d0fa6366ba35b3140f830d4c9b12f57c2f82e2cfb8c3 -->
-> 本页是 OmsiLaunch 0.1.0-beta4 [英文原始页面](../../../concepts/permanent-plugin.md) 的译文。英文页面为规范文本：如有出入，以英文页面和代码为准。
+> 本页是 OmsiLaunch 0.1.0-beta5 [英文原始页面](../../../concepts/permanent-plugin.md) 的译文。英文页面为规范文本：如有出入，以英文页面和代码为准。
 
 OmsiLaunch 通过一个插件从 OMSI 进程内部控制 OMSI。该插件作为产品的一部分，只在 `plugins\OmsiLaunch.*` 下安装一次。会话从不对它进行暂存、复制、快照、还原或删除。本页说明插件闭包包含哪些文件、OMSI 如何加载它、主机如何在每次启动前校验它、主机与插件如何通信（交接、遥测、运行时邮箱），以及在未通过 OmsiLaunch 启动 OMSI 时插件会做什么。来源：`src/OmsiLaunch.Process/RuntimeDeployment.cs`（`RuntimeArtifactSet`、`ReleaseManifest`、三个共享内存存储）、`src/OmsiLaunch.Plugin/CurrentDnneAdapter.cs`、`src/OmsiLaunch.Plugin/PluginRuntime.cs`、`src/OmsiLaunch.Plugin/OmsiLaunch.Plugin.opl`、`src/OmsiLaunch.Api/StartupHandoff.cs` 和 `src/OmsiLaunch.Api/RuntimeControlProtocol.cs`。
 

@@ -1,9 +1,9 @@
 # Limitações conhecidas
 
-<!-- l10n: source=reference/known-limitations.md source-sha256=4985dfde0b55de7d72c734fb7739c69388b1dc3f502edb390f1ee1081a7a2a47 -->
-> Tradução da [página original em inglês](../../../reference/known-limitations.md) do OmsiLaunch 0.1.0-beta4. A página em inglês é a referência normativa: em caso de divergência, prevalecem a página em inglês e o código.
+<!-- l10n: source=reference/known-limitations.md source-sha256=946864f13576f9c3b79a5286638d03a87418233819b8d8ffb39fedf5a55257c3 -->
+> Tradução da [página original em inglês](../../../reference/known-limitations.md) do OmsiLaunch 0.1.0-beta5. A página em inglês é a referência normativa: em caso de divergência, prevalecem a página em inglês e o código.
 
-Esta página enumera, a partir do código, tudo o que no OmsiLaunch 0.1.0-beta4 é `UNAVAILABLE`, `PARTIAL` ou um risco aceite, para que os utilizadores e integradores não construam sobre comportamentos que o produto não oferece. Cada linha indica a limitação, a sua estabilidade, a razão da sua existência e onde está documentada em detalhe. A documentação inglesa é normativa; as cópias localizadas em `docs/localized/` não são mantidas ao mesmo nível e podem estar desatualizadas (ver a última secção).
+Esta página enumera, a partir do código, tudo o que no OmsiLaunch 0.1.0-beta5 é `UNAVAILABLE`, `PARTIAL` ou um risco aceite, para que os utilizadores e integradores não construam sobre comportamentos que o produto não oferece. Cada linha indica a limitação, a sua estabilidade, a razão da sua existência e onde está documentada em detalhe. A documentação inglesa é normativa; as cópias localizadas em `docs/localized/` não são mantidas ao mesmo nível e podem estar desatualizadas (ver a última secção).
 
 <a id="compatibility"></a>
 ## Compatibilidade
@@ -99,6 +99,6 @@ Esta página enumera, a partir do código, tudo o que no OmsiLaunch 0.1.0-beta4 
 <a id="documentation"></a>
 ## Documentação
 
-As páginas inglesas em `docs/` são a documentação normativa desta versão. `docs/localized/<locale>/` contém traduções das mesmas páginas da `0.1.0-beta4` (ver [`LOCALIZATION-MANIFEST.md`](../../LOCALIZATION-MANIFEST.md)); onde uma tradução diferir do texto inglês, o texto inglês e o código são a referência autorizada. As páginas históricas e legadas aí listadas estão disponíveis apenas em inglês.
+As páginas inglesas em `docs/` são a documentação normativa desta versão. `docs/localized/<locale>/` contém traduções das mesmas páginas da `0.1.0-beta5` (ver [`LOCALIZATION-MANIFEST.md`](../../LOCALIZATION-MANIFEST.md)); onde uma tradução diferir do texto inglês, o texto inglês e o código são a referência autorizada. As páginas históricas e legadas aí listadas estão disponíveis apenas em inglês.
 
 Relacionado: [capacidades](capabilities.md), [estado da validação em runtime](../status/runtime-validation-status.md), [erros](errors.md).

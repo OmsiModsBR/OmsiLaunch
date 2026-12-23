@@ -1,7 +1,7 @@
 # HOF 管理
 
 <!-- l10n: source=reference/hof-management.md source-sha256=3127b5f644162d8ac6258531f4b9dd03f4a2985d047eca1609b10fade5432462 -->
-> 本頁為 OmsiLaunch 0.1.0-beta4 [英文原始頁面](../../../reference/hof-management.md) 的翻譯。英文頁面為規範版本：若有出入，以英文頁面與程式碼為準。
+> 本頁為 OmsiLaunch 0.1.0-beta5 [英文原始頁面](../../../reference/hof-management.md) 的翻譯。英文頁面為規範版本：若有出入，以英文頁面與程式碼為準。
 
 OMSI 會從每輛車輛的資料夾讀取 HOF 檔案（`*.hof`：車輛的 IBIS／目的地顯示器所顯示的目的地、路線編號與站點清單）。HOF 管理會將 HOF 檔案複製到車輛資料夾中，**僅在單一工作階段期間有效**：地圖或附加元件可以隨附其路線所需的 HOF，使用者也可以將某一輛車輛的 HOF 重複用於其他車輛，而不會永久變更任何車輛。本頁是規範性參考，涵蓋由 `src/OmsiLaunch.Core/HofPlanner.cs` 中的 `HofPlanner` 所實作的內容、[LaunchSpec](launchspec.md) 的 `HofManagement` 欄位、`/hof-source`、`/hof-target`、`/hof-file` 與 `/hof-mode` 等 [CLI](cli.md) 旗標，以及[工作階段設定檔](session-profiles.md)的 `hofs` 區塊。
 

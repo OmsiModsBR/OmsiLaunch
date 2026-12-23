@@ -1,7 +1,7 @@
 # 会话生命周期
 
 <!-- l10n: source=concepts/session-lifecycle.md source-sha256=194e5c6b6e898198afc88c5a22d907ae619dcef4d88ed7f5b658adb2cdd11093 -->
-> 本页是 OmsiLaunch 0.1.0-beta4 [英文原始页面](../../../concepts/session-lifecycle.md) 的译文。英文页面为规范文本：如有出入，以英文页面和代码为准。
+> 本页是 OmsiLaunch 0.1.0-beta5 [英文原始页面](../../../concepts/session-lifecycle.md) 的译文。英文页面为规范文本：如有出入，以英文页面和代码为准。
 
 本页说明 OmsiLaunch 会话如何在 `SessionState` 中从 `Created` 推进到 `Completed` 或 `Failed`：哪个组件设置每个状态、哪些插件遥测事件驱动状态转换、启动超时如何工作、停止意味着什么（强制终止）、`WaitForAsync` 返回什么、哪些状态是终止状态、哪些状态从不可见或几乎不可见，以及 CLI 所有者提供哪些保证。本页所有内容均取自 `OmsiLaunchService.StartAsync`、`SuperviseAsync` 和 `ApplyTelemetry`（`src/OmsiLaunch.Core/OmsiLaunchService.cs`）、`PluginRuntime`（`src/OmsiLaunch.Plugin/PluginRuntime.cs`）以及 `OwnerSession`（`tools/OmsiLaunch.Cli/Program.cs`）。
 

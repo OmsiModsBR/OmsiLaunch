@@ -1,9 +1,9 @@
 # CLI-referentie
 
-<!-- l10n: source=reference/cli.md source-sha256=cb5d0ea7b7ffe1315a6690239af6e0ae85d483e06995f7092e4d92cb75af3737 -->
-> Vertaling van de [oorspronkelijke Engelse pagina](../../../reference/cli.md) voor OmsiLaunch 0.1.0-beta4. De Engelse pagina is normatief: bij verschillen gelden de Engelse pagina en de code.
+<!-- l10n: source=reference/cli.md source-sha256=d2bf869d1c2d2fd150813430542228b5ea88cfd65bdbd4aa34acadbdae056ad4 -->
+> Vertaling van de [oorspronkelijke Engelse pagina](../../../reference/cli.md) voor OmsiLaunch 0.1.0-beta5. De Engelse pagina is normatief: bij verschillen gelden de Engelse pagina en de code.
 
-Deze pagina is de volledige, normatieve referentie voor de opdrachtregel van OmsiLaunch `0.1.0-beta4`: de drie uitvoerbare bestanden, de argumentgrammatica, de dispatchvolgorde, elk opdrachtwoord, elke hiërarchische route, elke vlag, de uitvoer-envelopes en het foutgedrag van elke opdracht. De pagina is gegenereerd uit `tools\OmsiLaunch.Cli\Program.cs` (`CliProgram.RunAsync`, `OwnerSession.RunAsync`, `CliInput.Parse`, `CliInput.KnownFlags`, `CliInput.AcceptedNoEffectFlags`, `CliInput.CommandWordsAccepted`, `CliInput.HierarchicalRoutes`, `CliInput.BuildSpecAsync`, `CliEventWatch`), `tools\OmsiLaunch.Cli\LaunchSpecJson.cs` en de twee native shims onder `tools\OmsiLaunch.Bootstrapper`. Procesresultaten staan in [exitcodes](exit-codes.md), foutcodes in [fouten](errors.md) en uitgewerkte aanroepen in [CLI-voorbeelden](cli-examples.md).
+Deze pagina is de volledige, normatieve referentie voor de opdrachtregel van OmsiLaunch `0.1.0-beta5`: de drie uitvoerbare bestanden, de argumentgrammatica, de dispatchvolgorde, elk opdrachtwoord, elke hiërarchische route, elke vlag, de uitvoer-envelopes en het foutgedrag van elke opdracht. De pagina is gegenereerd uit `tools\OmsiLaunch.Cli\Program.cs` (`CliProgram.RunAsync`, `OwnerSession.RunAsync`, `CliInput.Parse`, `CliInput.KnownFlags`, `CliInput.AcceptedNoEffectFlags`, `CliInput.CommandWordsAccepted`, `CliInput.HierarchicalRoutes`, `CliInput.BuildSpecAsync`, `CliEventWatch`), `tools\OmsiLaunch.Cli\LaunchSpecJson.cs` en de twee native shims onder `tools\OmsiLaunch.Bootstrapper`. Procesresultaten staan in [exitcodes](exit-codes.md), foutcodes in [fouten](errors.md) en uitgewerkte aanroepen in [CLI-voorbeelden](cli-examples.md).
 
 <a id="executables"></a>
 ## Uitvoerbare bestanden
@@ -49,7 +49,7 @@ Gevolgen: een hiërarchische route (`time get`) kan niet worden gecombineerd met
 ### Dispatchvolgorde (`CliProgram.RunAsync`)
 
 1. `/silent` (als het proces nog niet onder `OmsiLaunchW.exe` draait): start `OmsiLaunchW.exe` vanuit de map van het uitvoerbare bestand via `ShellExecute` (zonder overerving van handles) met dezelfde argumenten zonder `/silent`/`--silent`, schrijf de envelope `silent` (`delegated`, `host_process_id`) en retourneer `0`. Het consoleproces wacht niet op de sessie; zie [OmsiLaunchW.exe](omsilaunchw.md#silent-delegation). `OL_E_WINDOWS_HOST_MISSING` / `OL_E_WINDOWS_HOST_START_FAILED` retourneren `7`.
-2. `/version`: envelope `version` met `product`, `version` (informatieve assemblyversie, gestempeld vanuit `OmsiLaunch.Version.props`, `0.1.0-beta4`), `protocol_version` (`0.1`), `supported_family` (`OMSI_2_3_004_COMMON`); exit `0`.
+2. `/version`: envelope `version` met `product`, `version` (informatieve assemblyversie, gestempeld vanuit `OmsiLaunch.Version.props`, `0.1.0-beta5`), `protocol_version` (`0.1`), `supported_family` (`OMSI_2_3_004_COMMON`); exit `0`.
 3. `capabilities`: envelope met elke `PublicStableBeta`- of `PublicExperimental`-descriptor van de canonieke catalogus `PublicCapabilityRegistry` (met zijn operaties, native capabilities, bewijs en toelichting); exit `0`.
 4. `help [family]`: envelope `help` met `usage`, `product_version`, `protocol_version`, `family` en de openbare `commands` (`CliRoute`, `Description`, `Classification`, `RuntimeValidation`), optioneel gefilterd op familie; exit `0`.
 5. `profiles`: envelope met `requirement` (`OMSI 2`), het rapport `installation` van de doelmap (`is_omsi2`, `reason`, `build_id`, `identity` `known`/`unknown`, `file_sha256`, `file_version`, `code_sha256`, `file_variant`), de `known_layouts` en de `predicted_capabilities`, bepaald aan de hand van het uitvoerbare bestand (de oplossing in het proces bij de start is gezaghebbend); exit `0`.

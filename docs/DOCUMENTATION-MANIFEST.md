@@ -1,6 +1,6 @@
 # Documentation Manifest
 
-Source map for the OmsiLaunch `0.1.0-beta4` documentation. Every page listed as
+Source map for the OmsiLaunch `0.1.0-beta5` documentation. Every page listed as
 `WRITTEN_THIS_ROUND` exists under `docs/`, is normative, English only, and is
 checked by `tests/OmsiLaunch.DocumentationTests`. No page is promised that does
 not exist.
@@ -58,5 +58,5 @@ contain only a redirect notice and a short summary.
 
 | Path | Status |
 |---|---|
-| `localized/<locale>/` (`pt-BR`, `pt-PT`, `en-GB`, `fr-FR`, `de-DE`, `es-ES`, `es-LATAM`, `it-IT`, `pl-PL`, `nl-NL`, `ru-RU`, `zh-CN`, `zh-TW` and `ja-JP`) and [`localized/LOCALIZATION-MANIFEST.md`](localized/LOCALIZATION-MANIFEST.md) | TRANSLATION of the `0.1.0-beta4` English pages; not normative (the English page wins); checked by the `docs.localization` gate |
+| `localized/<locale>/` (`pt-BR`, `pt-PT`, `en-GB`, `fr-FR`, `de-DE`, `es-ES`, `es-LATAM`, `it-IT`, `pl-PL`, `nl-NL`, `ru-RU`, `zh-CN`, `zh-TW` and `ja-JP`) and [`localized/LOCALIZATION-MANIFEST.md`](localized/LOCALIZATION-MANIFEST.md) | TRANSLATION of the `0.1.0-beta5` English pages; not normative (the English page wins); checked by the `docs.localization` gate |
 | `examples/session-profiles/rmg-leste/profile.yaml` | Example asset referenced by the session-profile reference |

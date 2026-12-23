@@ -1,9 +1,9 @@
 # Known Limitations
 
-<!-- l10n: source=reference/known-limitations.md source-sha256=4985dfde0b55de7d72c734fb7739c69388b1dc3f502edb390f1ee1081a7a2a47 -->
-> British English edition of the [canonical page](../../../reference/known-limitations.md) for OmsiLaunch 0.1.0-beta4. The US English page is normative: where the two differ, it and the code take precedence.
+<!-- l10n: source=reference/known-limitations.md source-sha256=946864f13576f9c3b79a5286638d03a87418233819b8d8ffb39fedf5a55257c3 -->
+> British English edition of the [canonical page](../../../reference/known-limitations.md) for OmsiLaunch 0.1.0-beta5. The US English page is normative: where the two differ, it and the code take precedence.
 
-This page lists, from the code, everything in OmsiLaunch 0.1.0-beta4 that is `UNAVAILABLE`, `PARTIAL`, or an accepted risk, so that users and integrators do not build on behaviour the product does not provide. Each row names the limitation, its stability, why it exists, and where it is documented in detail. The English documentation is normative; localised copies under `docs/localized/` are not maintained at the same level and may lag behind (see the last section).
+This page lists, from the code, everything in OmsiLaunch 0.1.0-beta5 that is `UNAVAILABLE`, `PARTIAL`, or an accepted risk, so that users and integrators do not build on behaviour the product does not provide. Each row names the limitation, its stability, why it exists, and where it is documented in detail. The English documentation is normative; localised copies under `docs/localized/` are not maintained at the same level and may lag behind (see the last section).
 
 ## Compatibility
 
@@ -91,6 +91,6 @@ This page lists, from the code, everything in OmsiLaunch 0.1.0-beta4 that is `UN
 
 ## Documentation
 
-The English pages under `docs/` are the normative documentation for this release. `docs/localized/<locale>/` contains translations of the same `0.1.0-beta4` pages (see [`LOCALIZATION-MANIFEST.md`](../../LOCALIZATION-MANIFEST.md)); where a translation differs from the English text, the English text and the code are authoritative. The historical and legacy pages listed there are available in English only.
+The English pages under `docs/` are the normative documentation for this release. `docs/localized/<locale>/` contains translations of the same `0.1.0-beta5` pages (see [`LOCALIZATION-MANIFEST.md`](../../LOCALIZATION-MANIFEST.md)); where a translation differs from the English text, the English text and the code are authoritative. The historical and legacy pages listed there are available in English only.
 
 Related: [capabilities](capabilities.md), [runtime validation status](../status/runtime-validation-status.md), [errors](errors.md).

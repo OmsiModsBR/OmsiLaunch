@@ -1,9 +1,9 @@
 # Primera sesión
 
-<!-- l10n: source=getting-started/first-session.md source-sha256=3985b8db122dfbbfeabd69692a21620d4e3d381f398197b61be2c500be1f3170 -->
-> Traducción de la [página original en inglés](../../../getting-started/first-session.md) de OmsiLaunch 0.1.0-beta4. La página en inglés es la referencia normativa: si difieren, prevalecen la página en inglés y el código.
+<!-- l10n: source=getting-started/first-session.md source-sha256=7abd8f48740053c4a87e79be54714c403f5c4197a616b6dcb8b2715cd8954b0f -->
+> Traducción de la [página original en inglés](../../../getting-started/first-session.md) de OmsiLaunch 0.1.0-beta5. La página en inglés es la referencia normativa: si difieren, prevalecen la página en inglés y el código.
 
-Esta página recorre la primera sesión gestionada de OMSI con OmsiLaunch `0.1.0-beta4`: planificar sin iniciar OMSI, iniciar con flags explícitos, iniciar con un perfil de sesión predefinido, controlar y detener la sesión, y localizar los diagnósticos después. Se da por hecho que el paquete está instalado como se describe en [instalación](installation.md). Cada flag se especifica en la [referencia de la CLI](../reference/cli.md); hay más invocaciones en [ejemplos de la CLI](../reference/cli-examples.md).
+Esta página recorre la primera sesión gestionada de OMSI con OmsiLaunch `0.1.0-beta5`: planificar sin iniciar OMSI, iniciar con flags explícitos, iniciar con un perfil de sesión predefinido, controlar y detener la sesión, y localizar los diagnósticos después. Se da por hecho que el paquete está instalado como se describe en [instalación](installation.md). Cada flag se especifica en la [referencia de la CLI](../reference/cli.md); hay más invocaciones en [ejemplos de la CLI](../reference/cli-examples.md).
 
 <a id="what-a-session-does"></a>
 ## Qué hace una sesión

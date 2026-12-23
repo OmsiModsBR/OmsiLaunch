@@ -1,7 +1,7 @@
 # Cycle de vie de la session
 
 <!-- l10n: source=concepts/session-lifecycle.md source-sha256=194e5c6b6e898198afc88c5a22d907ae619dcef4d88ed7f5b658adb2cdd11093 -->
-> Traduction de la [page originale en anglais](../../../concepts/session-lifecycle.md) d’OmsiLaunch 0.1.0-beta4. La page anglaise fait foi : en cas de divergence, la page anglaise et le code prévalent.
+> Traduction de la [page originale en anglais](../../../concepts/session-lifecycle.md) d’OmsiLaunch 0.1.0-beta5. La page anglaise fait foi : en cas de divergence, la page anglaise et le code prévalent.
 
 Cette page décrit comment une session OmsiLaunch parcourt `SessionState` de `Created` jusqu'à `Completed` ou `Failed` : quel composant définit chaque état, quels événements de télémétrie du plugin déclenchent les transitions, comment fonctionne le timeout de démarrage, ce que signifie l'arrêt (arrêt forcé), ce que renvoie `WaitForAsync`, quels états sont terminaux, quels états ne sont jamais ou à peine observables, et quelles garanties offre le propriétaire CLI. Tout ce qui suit est tiré de `OmsiLaunchService.StartAsync`, `SuperviseAsync` et `ApplyTelemetry` (`src/OmsiLaunch.Core/OmsiLaunchService.cs`), de `PluginRuntime` (`src/OmsiLaunch.Plugin/PluginRuntime.cs`) et de `OwnerSession` (`tools/OmsiLaunch.Cli/Program.cs`).
 

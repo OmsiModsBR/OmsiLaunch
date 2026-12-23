@@ -1,6 +1,6 @@
 # Public API reference (`OmsiLaunch.Api`)
 
-This page is the normative reference for the managed public API of OmsiLaunch 0.1.0-beta4: the `OmsiLaunch.Api` assembly (contracts) and the integrator entry point `OmsiLaunchService` in `OmsiLaunch.Core`. It documents only what the current code does. Everything an integrator can call, receive, or observe is listed here with its stability level; anything not listed is not an integration surface.
+This page is the normative reference for the managed public API of OmsiLaunch 0.1.0-beta5: the `OmsiLaunch.Api` assembly (contracts) and the integrator entry point `OmsiLaunchService` in `OmsiLaunch.Core`. It documents only what the current code does. Everything an integrator can call, receive, or observe is listed here with its stability level; anything not listed is not an integration surface.
 
 The generated [public API inventory](public-api-inventory.md) lists every public type and member of `OmsiLaunch.Api`, `OmsiLaunch.Core` and `OmsiLaunch.Process` with its signature and stability; a documentation gate fails when the inventory and the assemblies differ. This page explains the semantics.
 

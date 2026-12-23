@@ -1,9 +1,9 @@
 # Dokumentacja OmsiLaunch
 
-<!-- l10n: source=README.md source-sha256=09275bd568ca2ebaee648db8894d7773a8b94bafdbb324b3d8b53d897597b0cb -->
-> Tłumaczenie [oryginalnej strony w języku angielskim](../../README.md) dla OmsiLaunch 0.1.0-beta4. Wiążąca jest strona angielska: w razie rozbieżności obowiązują strona angielska i kod.
+<!-- l10n: source=README.md source-sha256=2288fb91532e29d233f6feb2053c6d37c183d0011c648bfd9313984b89396057 -->
+> Tłumaczenie [oryginalnej strony w języku angielskim](../../README.md) dla OmsiLaunch 0.1.0-beta5. Wiążąca jest strona angielska: w razie rozbieżności obowiązują strona angielska i kod.
 
-To jest normatywna angielska dokumentacja OmsiLaunch `0.1.0-beta4`, stanu bazowego po etapie utwardzania (post-hardening). OmsiLaunch zapewnia programowalne uruchamianie, własność sesji i sterowanie w czasie działania (runtime) dla zainstalowanego OMSI 2; każda możliwość natywna jest rozwiązywana i weryfikowana osobno dla danego buildu (zob. [zgodność](reference/compatibility.md)). Każda strona w `docs/` opisuje, co robi bieżący kod; gdy strona i kod są niezgodne, rozstrzyga kod, a strona zawiera błąd.
+To jest normatywna angielska dokumentacja OmsiLaunch `0.1.0-beta5`, stanu bazowego po etapie utwardzania (post-hardening). OmsiLaunch zapewnia programowalne uruchamianie, własność sesji i sterowanie w czasie działania (runtime) dla zainstalowanego OMSI 2; każda możliwość natywna jest rozwiązywana i weryfikowana osobno dla danego buildu (zob. [zgodność](reference/compatibility.md)). Każda strona w `docs/` opisuje, co robi bieżący kod; gdy strona i kod są niezgodne, rozstrzyga kod, a strona zawiera błąd.
 
 Słownictwo stabilności używane w całej dokumentacji: `STABLE_BETA`, `EXPERIMENTAL`, `PARTIAL`,
 `INTERNAL`, `UNAVAILABLE`. Flagi, które są parsowane, ale niczego nie robią, są oznaczone jako
@@ -90,7 +90,7 @@ błędnie opisywać zachowanie; należy to zgłosić jako błąd strony.
 <a id="translations"></a>
 ## Tłumaczenia
 
-`docs\localized\<locale>\` zawiera kompletne tłumaczenia tej dokumentacji `0.1.0-beta4`
+`docs\localized\<locale>\` zawiera kompletne tłumaczenia tej dokumentacji `0.1.0-beta5`
 dla `pt-BR`, `pt-PT`, `en-GB`, `fr-FR`, `de-DE`, `es-ES`, `es-LATAM`, `it-IT`, `pl-PL`, `nl-NL`, `ru-RU`, `zh-CN`, `zh-TW` i `ja-JP`. Zestaw stron, katalogi główne lokalizacji oraz
 strony celowo nietłumaczone są wymienione w
 [`localized/LOCALIZATION-MANIFEST.md`](../LOCALIZATION-MANIFEST.md).

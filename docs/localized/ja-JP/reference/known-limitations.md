@@ -1,9 +1,9 @@
 # 既知の制限事項
 
-<!-- l10n: source=reference/known-limitations.md source-sha256=4985dfde0b55de7d72c734fb7739c69388b1dc3f502edb390f1ee1081a7a2a47 -->
-> このページは OmsiLaunch 0.1.0-beta4 の[英語版の原文ページ](../../../reference/known-limitations.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
+<!-- l10n: source=reference/known-limitations.md source-sha256=946864f13576f9c3b79a5286638d03a87418233819b8d8ffb39fedf5a55257c3 -->
+> このページは OmsiLaunch 0.1.0-beta5 の[英語版の原文ページ](../../../reference/known-limitations.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
 
-このページでは、OmsiLaunch 0.1.0-beta4 において `UNAVAILABLE`、`PARTIAL`、または受容済みリスクであるものをすべて、コードに基づいて列挙します。これは、利用者やインテグレーターが、製品が提供しない動作を前提に構築してしまうことを防ぐためです。各行には、制限事項、その安定性、それが存在する理由、および詳細が記載されている場所を示します。英語のドキュメントが規範です。`docs/localized/` 配下のローカライズ版は同じ水準では保守されておらず、内容が遅れている場合があります（最後のセクションを参照）。
+このページでは、OmsiLaunch 0.1.0-beta5 において `UNAVAILABLE`、`PARTIAL`、または受容済みリスクであるものをすべて、コードに基づいて列挙します。これは、利用者やインテグレーターが、製品が提供しない動作を前提に構築してしまうことを防ぐためです。各行には、制限事項、その安定性、それが存在する理由、および詳細が記載されている場所を示します。英語のドキュメントが規範です。`docs/localized/` 配下のローカライズ版は同じ水準では保守されておらず、内容が遅れている場合があります（最後のセクションを参照）。
 
 <a id="compatibility"></a>
 ## 互換性
@@ -102,6 +102,6 @@
 <a id="documentation"></a>
 ## ドキュメント
 
-`docs/` 配下の英語ページが、このリリースの規範となるドキュメントです。`docs/localized/<locale>/` には同じ `0.1.0-beta4` ページの翻訳が含まれています（[`LOCALIZATION-MANIFEST.md`](../../LOCALIZATION-MANIFEST.md) を参照）。翻訳と英語のテキストが異なる場合は、英語のテキストとコードが正となります。そこに記載されている履歴ページおよびレガシーページは英語でのみ提供されています。
+`docs/` 配下の英語ページが、このリリースの規範となるドキュメントです。`docs/localized/<locale>/` には同じ `0.1.0-beta5` ページの翻訳が含まれています（[`LOCALIZATION-MANIFEST.md`](../../LOCALIZATION-MANIFEST.md) を参照）。翻訳と英語のテキストが異なる場合は、英語のテキストとコードが正となります。そこに記載されている履歴ページおよびレガシーページは英語でのみ提供されています。
 
 関連項目: [ケイパビリティ](capabilities.md)、[ランタイム検証ステータス](../status/runtime-validation-status.md)、[エラー](errors.md)。

@@ -1,9 +1,9 @@
 # 第一個工作階段
 
-<!-- l10n: source=getting-started/first-session.md source-sha256=3985b8db122dfbbfeabd69692a21620d4e3d381f398197b61be2c500be1f3170 -->
-> 本頁為 OmsiLaunch 0.1.0-beta4 [英文原始頁面](../../../getting-started/first-session.md) 的翻譯。英文頁面為規範版本：若有出入，以英文頁面與程式碼為準。
+<!-- l10n: source=getting-started/first-session.md source-sha256=7abd8f48740053c4a87e79be54714c403f5c4197a616b6dcb8b2715cd8954b0f -->
+> 本頁為 OmsiLaunch 0.1.0-beta5 [英文原始頁面](../../../getting-started/first-session.md) 的翻譯。英文頁面為規範版本：若有出入，以英文頁面與程式碼為準。
 
-本頁逐步說明如何以 OmsiLaunch `0.1.0-beta4` 執行第一個受管理的 OMSI 工作階段：在不啟動 OMSI 的情況下規劃、以明確旗標啟動、以預先定義的工作階段設定檔啟動、控制與停止工作階段，以及事後查找診斷資訊。本頁假設套件已依[安裝](installation.md)的說明完成安裝。每個旗標的規範都在 [CLI 參考](../reference/cli.md)中；更多呼叫範例請參閱 [CLI 範例](../reference/cli-examples.md)。
+本頁逐步說明如何以 OmsiLaunch `0.1.0-beta5` 執行第一個受管理的 OMSI 工作階段：在不啟動 OMSI 的情況下規劃、以明確旗標啟動、以預先定義的工作階段設定檔啟動、控制與停止工作階段，以及事後查找診斷資訊。本頁假設套件已依[安裝](installation.md)的說明完成安裝。每個旗標的規範都在 [CLI 參考](../reference/cli.md)中；更多呼叫範例請參閱 [CLI 範例](../reference/cli-examples.md)。
 
 <a id="what-a-session-does"></a>
 ## 工作階段會做什麼

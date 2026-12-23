@@ -1,7 +1,7 @@
 # Wskaźnik w obszarze powiadomień Windows
 
 <!-- l10n: source=reference/windows-tray.md source-sha256=d38220bd1069b7c27c4e384abad4bd439883255437821375a4118a1750d01b4a -->
-> Tłumaczenie [oryginalnej strony w języku angielskim](../../../reference/windows-tray.md) dla OmsiLaunch 0.1.0-beta4. Wiążąca jest strona angielska: w razie rozbieżności obowiązują strona angielska i kod.
+> Tłumaczenie [oryginalnej strony w języku angielskim](../../../reference/windows-tray.md) dla OmsiLaunch 0.1.0-beta5. Wiążąca jest strona angielska: w razie rozbieżności obowiązują strona angielska i kod.
 
 Każda samodzielna sesja właściciela (uruchomiona przez `OmsiLaunch.exe` lub `OmsiLaunchW.exe`) wyświetla ikonę w obszarze powiadomień, która informuje o sesji i pozwala użytkownikowi ją zakończyć. Ta strona opisuje wskaźnik w postaci zaimplementowanej przez `SessionTrayIndicator`, `StatusWindow` i `StopConfirmationWindow` w `tools\OmsiLaunch.Cli\WindowsHost.cs`, prezenter tylko do odczytu `SessionStatusPresenter` (`tools\OmsiLaunch.Cli\SessionStatusPresenter.cs`) oraz rejestr napisów `WindowsUiStrings` (`tools\OmsiLaunch.Cli\WindowsUiStrings.cs`), a także okna dialogowe błędu `OmsiLaunchW.exe` z `WindowsHost`. Ikona w obszarze powiadomień jest wyłącznie adapterem prezentacji: nie jest właścicielem ani OMSI, ani odzyskiwania, a jej akcja zatrzymania sygnalizuje tę samą kanoniczną ścieżkę zatrzymania właściciela co `session stop` (zob. [dokumentacja CLI](cli.md) i [lokalne sterowanie](local-control.md)).
 

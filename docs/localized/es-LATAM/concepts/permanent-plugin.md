@@ -1,7 +1,7 @@
 # El plugin permanente
 
 <!-- l10n: source=concepts/permanent-plugin.md source-sha256=f18a0812b1fa4194aa62d0fa6366ba35b3140f830d4c9b12f57c2f82e2cfb8c3 -->
-> Traducción de la [página original en inglés](../../../concepts/permanent-plugin.md) de OmsiLaunch 0.1.0-beta4. La página en inglés es la referencia normativa: si hay diferencias, prevalecen la página en inglés y el código.
+> Traducción de la [página original en inglés](../../../concepts/permanent-plugin.md) de OmsiLaunch 0.1.0-beta5. La página en inglés es la referencia normativa: si hay diferencias, prevalecen la página en inglés y el código.
 
 OmsiLaunch controla OMSI desde dentro del proceso de OMSI mediante un plugin que se instala una sola vez, en `plugins\OmsiLaunch.*`, como parte del producto. Una sesión nunca lo prepara, copia, incluye en un snapshot, restaura ni elimina. Esta página explica qué contiene el conjunto de archivos del plugin, cómo lo carga OMSI, cómo lo valida el host antes de cada inicio, cómo se comunican el host y el plugin (handoff, telemetría, buzón de runtime) y qué hace el plugin cuando OMSI se inicia sin OmsiLaunch. Fuentes: `src/OmsiLaunch.Process/RuntimeDeployment.cs` (`RuntimeArtifactSet`, `ReleaseManifest`, los tres almacenes de memoria compartida), `src/OmsiLaunch.Plugin/CurrentDnneAdapter.cs`, `src/OmsiLaunch.Plugin/PluginRuntime.cs`, `src/OmsiLaunch.Plugin/OmsiLaunch.Plugin.opl`, `src/OmsiLaunch.Api/StartupHandoff.cs` y `src/OmsiLaunch.Api/RuntimeControlProtocol.cs`.
 

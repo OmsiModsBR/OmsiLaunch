@@ -1,7 +1,7 @@
 # Совместимость
 
 <!-- l10n: source=reference/compatibility.md source-sha256=9f3a7654d57410845e20c92eccc746868cbac665b4d937581f16c3818d7b7b88 -->
-> Перевод [исходной страницы на английском языке](../../../reference/compatibility.md) для OmsiLaunch 0.1.0-beta4. Нормативной является английская страница: при расхождениях приоритет имеют английская страница и код.
+> Перевод [исходной страницы на английском языке](../../../reference/compatibility.md) для OmsiLaunch 0.1.0-beta5. Нормативной является английская страница: при расхождениях приоритет имеют английская страница и код.
 
 OmsiLaunch работает с установленной **OMSI 2**. Он не требует какого-то одного файла `Omsi.exe`: каждое нативное допущение, которое он делает внутри OMSI (функция, место патча, класс, слот VMT, глобальная переменная, смещение поля), определяется и проверяется отдельно, в процессе, перед использованием, а возможность доступна, только если проверены все её допущения. На этой странице указано, что означает «установлена OMSI 2», как идентифицируются сборки, как определяются возможности и каковы требования к операционной системе и среде выполнения. Источники: `src/OmsiLaunch.Builds.Omsi23004/OmsiBuildDetection.cs`, `src/OmsiLaunch.Builds.Omsi23004/NativeTargetCatalog.cs`, `src/OmsiLaunch.NativeResolution/`, `src/OmsiLaunch.Plugin/PluginNativeTargets.cs`, `src/OmsiLaunch.Core/SessionPlanner.cs`, `src/OmsiLaunch.Process/RuntimePlatform.cs`.
 

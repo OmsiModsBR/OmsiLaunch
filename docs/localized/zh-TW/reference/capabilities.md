@@ -1,7 +1,7 @@
 # 功能
 
 <!-- l10n: source=reference/capabilities.md source-sha256=e6d9d063c2365c007efc79c0057a4843d1f91b88ba68448cc8b8d7579308de23 -->
-> 本頁為 OmsiLaunch 0.1.0-beta4 [英文原始頁面](../../../reference/capabilities.md) 的翻譯。英文頁面為規範版本：若有出入，以英文頁面與程式碼為準。
+> 本頁為 OmsiLaunch 0.1.0-beta5 [英文原始頁面](../../../reference/capabilities.md) 的翻譯。英文頁面為規範版本：若有出入，以英文頁面與程式碼為準。
 
 本頁記載 OmsiLaunch 能做什麼。其來源是標準功能目錄 `PublicCapabilityRegistry`（`src/OmsiLaunch.Api/PublicCapabilityRegistry.cs`）：每項功能、每個公開執行階段操作（含其參數、CLI 路由與原生功能），以及每項功能的一個證據狀態，都只在該處宣告一次。執行階段操作集合、參數驗證、CLI 命令路由、外掛程式的各操作原生閘門、`GetCapabilitiesAsync`，以及下方的[功能目錄表](#capability-catalog)，皆由它衍生。對每個執行階段操作，本頁列出參數、結果鍵與錯誤。如何叫用操作（CLI 路由、API 封套、逾時、handle）請見[執行階段控制](runtime-control.md)；各工作階段的證據請見[執行階段驗證狀態](../status/runtime-validation-status.md)。
 

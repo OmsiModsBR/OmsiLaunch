@@ -1,9 +1,9 @@
 # Referenz der öffentlichen API (`OmsiLaunch.Api`)
 
-<!-- l10n: source=reference/public-api.md source-sha256=03d2b00af2df06cdc28d5fbbec294f9f480584c4817b1dfe8b805a914621f734 -->
-> Übersetzung der [englischen Originalseite](../../../reference/public-api.md) für OmsiLaunch 0.1.0-beta4. Maßgeblich ist die englische Seite: Bei Abweichungen gelten die englische Seite und der Code.
+<!-- l10n: source=reference/public-api.md source-sha256=95146810654f0157a9b29f7669163ad4d484ae5cd34051b80b7ba295512595d0 -->
+> Übersetzung der [englischen Originalseite](../../../reference/public-api.md) für OmsiLaunch 0.1.0-beta5. Maßgeblich ist die englische Seite: Bei Abweichungen gelten die englische Seite und der Code.
 
-Diese Seite ist die normative Referenz für die verwaltete öffentliche API von OmsiLaunch 0.1.0-beta4: die Assembly `OmsiLaunch.Api` (Verträge) und der Einstiegspunkt für Integratoren `OmsiLaunchService` in `OmsiLaunch.Core`. Sie dokumentiert ausschließlich, was der aktuelle Code tut. Alles, was ein Integrator aufrufen, empfangen oder beobachten kann, ist hier mit seiner Stabilitätsstufe aufgeführt; alles, was hier nicht aufgeführt ist, ist keine Integrationsschnittstelle.
+Diese Seite ist die normative Referenz für die verwaltete öffentliche API von OmsiLaunch 0.1.0-beta5: die Assembly `OmsiLaunch.Api` (Verträge) und der Einstiegspunkt für Integratoren `OmsiLaunchService` in `OmsiLaunch.Core`. Sie dokumentiert ausschließlich, was der aktuelle Code tut. Alles, was ein Integrator aufrufen, empfangen oder beobachten kann, ist hier mit seiner Stabilitätsstufe aufgeführt; alles, was hier nicht aufgeführt ist, ist keine Integrationsschnittstelle.
 
 Das generierte [Inventar der öffentlichen API](public-api-inventory.md) listet jeden öffentlichen Typ und jedes öffentliche Mitglied von `OmsiLaunch.Api`, `OmsiLaunch.Core` und `OmsiLaunch.Process` mit Signatur und Stabilität auf; ein Dokumentations-Gate schlägt fehl, wenn Inventar und Assemblies voneinander abweichen. Diese Seite erläutert die Semantik.
 

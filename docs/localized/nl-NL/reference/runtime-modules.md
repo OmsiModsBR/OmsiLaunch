@@ -1,7 +1,7 @@
 # Runtimemodules
 
 <!-- l10n: source=reference/runtime-modules.md source-sha256=aaf75fcde73d063dd4c11b2a3d6363bdf9d09ee9beb92ee7ae0a49504a03fb29 -->
-> Vertaling van de [oorspronkelijke Engelse pagina](../../../reference/runtime-modules.md) voor OmsiLaunch 0.1.0-beta4. De Engelse pagina is normatief: bij verschillen gelden de Engelse pagina en de code.
+> Vertaling van de [oorspronkelijke Engelse pagina](../../../reference/runtime-modules.md) voor OmsiLaunch 0.1.0-beta5. De Engelse pagina is normatief: bij verschillen gelden de Engelse pagina en de code.
 
 Een runtimemodule voegt gedrag toe aan een beheerde OMSI-sessie: een functie die met de sessie meedraait (bijvoorbeeld de HUD van een kaart of laadoptimalisaties), zonder deel van OmsiLaunch zelf te worden. De brug laadt de module, geeft hem alleen wat hij declareert en verwijdert alles wat hij vasthoudt wanneer de sessie eindigt of de module faalt. Deze pagina is de normatieve referentie voor runtimemodules zoals geïmplementeerd door `src/OmsiLaunch.Runtime.Modules` (manifest, instellingen, geschiktheid, levenscyclushost), de planner, de sessieprogramma's van de controller (`ModuleSessionPrograms`, `ModuleSessionProcess`), de moduleomgeving van de plugin en de modulevlaggen van de [CLI](cli.md).
 

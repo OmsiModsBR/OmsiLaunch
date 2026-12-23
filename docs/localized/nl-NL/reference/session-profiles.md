@@ -1,7 +1,7 @@
 # Sessieprofielen
 
 <!-- l10n: source=reference/session-profiles.md source-sha256=5bc9beef6e11a8c70d3ea3056678096ccc42321393f0d09fd40217e53c271e4e -->
-> Vertaling van de [oorspronkelijke Engelse pagina](../../../reference/session-profiles.md) voor OmsiLaunch 0.1.0-beta4. De Engelse pagina is normatief: bij verschillen gelden de Engelse pagina en de code.
+> Vertaling van de [oorspronkelijke Engelse pagina](../../../reference/session-profiles.md) voor OmsiLaunch 0.1.0-beta5. De Engelse pagina is normatief: bij verschillen gelden de Engelse pagina en de code.
 
 Een sessieprofiel is een declaratief YAML-pakket dat een contentauteur met een kaart of add-on meelevert, zodat eindgebruikers met één opdracht een reproduceerbare OmsiLaunch-sessie kunnen starten (`OmsiLaunch.exe /predefined-profile:<id> /predefined-profile-index:<1..99> /new`). Deze pagina is de normatieve referentie voor het formaat `omsilaunch.session-profile/v1` zoals geïmplementeerd door `SessionProfileCompiler` in `src/OmsiLaunch.Core/SessionProfiles.cs`, voor de voorrangsregels die de CLI toepast (`CliInput.BuildSpecAsync` en `RejectProfileConflicts` in `tools/OmsiLaunch.Cli/Program.cs`) en voor de catalogus van instellingen die een profiel mag schrijven (`ConfigurationCatalog`). Alles wat een profiel kan, kunnen de CLI-vlaggen en de [LaunchSpec](launchspec.md) ook; een profiel verpakt alleen die keuzes.
 

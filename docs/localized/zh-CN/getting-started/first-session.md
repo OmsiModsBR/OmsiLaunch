@@ -1,9 +1,9 @@
 # 第一个会话
 
-<!-- l10n: source=getting-started/first-session.md source-sha256=3985b8db122dfbbfeabd69692a21620d4e3d381f398197b61be2c500be1f3170 -->
-> 本页是 OmsiLaunch 0.1.0-beta4 [英文原始页面](../../../getting-started/first-session.md) 的译文。英文页面为规范文本：如有出入，以英文页面和代码为准。
+<!-- l10n: source=getting-started/first-session.md source-sha256=7abd8f48740053c4a87e79be54714c403f5c4197a616b6dcb8b2715cd8954b0f -->
+> 本页是 OmsiLaunch 0.1.0-beta5 [英文原始页面](../../../getting-started/first-session.md) 的译文。英文页面为规范文本：如有出入，以英文页面和代码为准。
 
-本页逐步介绍使用 OmsiLaunch `0.1.0-beta4` 进行的第一个受管 OMSI 会话：在不启动 OMSI 的情况下进行规划、使用显式参数启动、使用预定义的会话配置档启动、控制和停止会话，以及事后查找诊断信息。本页假定已按照[安装](installation.md)中的说明安装了包。每个参数都在 [CLI 参考](../reference/cli.md)中规定；更多调用示例见 [CLI 示例](../reference/cli-examples.md)。
+本页逐步介绍使用 OmsiLaunch `0.1.0-beta5` 进行的第一个受管 OMSI 会话：在不启动 OMSI 的情况下进行规划、使用显式参数启动、使用预定义的会话配置档启动、控制和停止会话，以及事后查找诊断信息。本页假定已按照[安装](installation.md)中的说明安装了包。每个参数都在 [CLI 参考](../reference/cli.md)中规定；更多调用示例见 [CLI 示例](../reference/cli-examples.md)。
 
 <a id="what-a-session-does"></a>
 ## 会话的作用

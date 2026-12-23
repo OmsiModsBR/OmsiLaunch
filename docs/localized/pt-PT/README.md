@@ -1,9 +1,9 @@
 # Documentação do OmsiLaunch
 
-<!-- l10n: source=README.md source-sha256=09275bd568ca2ebaee648db8894d7773a8b94bafdbb324b3d8b53d897597b0cb -->
-> Tradução da [página original em inglês](../../README.md) do OmsiLaunch 0.1.0-beta4. A página em inglês é a referência normativa: em caso de divergência, prevalecem a página em inglês e o código.
+<!-- l10n: source=README.md source-sha256=2288fb91532e29d233f6feb2053c6d37c183d0011c648bfd9313984b89396057 -->
+> Tradução da [página original em inglês](../../README.md) do OmsiLaunch 0.1.0-beta5. A página em inglês é a referência normativa: em caso de divergência, prevalecem a página em inglês e o código.
 
-Esta é a documentação normativa em inglês do OmsiLaunch `0.1.0-beta4`, a
+Esta é a documentação normativa em inglês do OmsiLaunch `0.1.0-beta5`, a
 base de referência posterior ao reforço (post-hardening). O OmsiLaunch fornece lançamento programável, gestão
 da propriedade da sessão e controlo de runtime para um OMSI 2 instalado; cada capacidade nativa
 é resolvida e verificada por build (ver [compatibilidade](reference/compatibility.md)). Cada página em `docs/` descreve o que o código atual
@@ -95,7 +95,7 @@ estar errada quanto ao comportamento; nesse caso, deve reportar-se um erro contr
 <a id="translations"></a>
 ## Traduções
 
-`docs\localized\<locale>\` contém traduções completas desta documentação `0.1.0-beta4`
+`docs\localized\<locale>\` contém traduções completas desta documentação `0.1.0-beta5`
 para `pt-BR`, `pt-PT`, `en-GB`, `fr-FR`, `de-DE`, `es-ES`, `es-LATAM`, `it-IT`, `pl-PL`, `nl-NL`, `ru-RU`, `zh-CN`, `zh-TW` e `ja-JP`. O conjunto de páginas, as raízes dos locales e as
 páginas que intencionalmente não são traduzidas estão listados em
 [`localized/LOCALIZATION-MANIFEST.md`](../LOCALIZATION-MANIFEST.md).

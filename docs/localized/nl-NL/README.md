@@ -1,9 +1,9 @@
 # OmsiLaunch-documentatie
 
-<!-- l10n: source=README.md source-sha256=09275bd568ca2ebaee648db8894d7773a8b94bafdbb324b3d8b53d897597b0cb -->
-> Vertaling van de [oorspronkelijke Engelse pagina](../../README.md) voor OmsiLaunch 0.1.0-beta4. De Engelse pagina is normatief: bij verschillen gelden de Engelse pagina en de code.
+<!-- l10n: source=README.md source-sha256=2288fb91532e29d233f6feb2053c6d37c183d0011c648bfd9313984b89396057 -->
+> Vertaling van de [oorspronkelijke Engelse pagina](../../README.md) voor OmsiLaunch 0.1.0-beta5. De Engelse pagina is normatief: bij verschillen gelden de Engelse pagina en de code.
 
-Dit is de normatieve Engelstalige documentatie van OmsiLaunch `0.1.0-beta4`, de
+Dit is de normatieve Engelstalige documentatie van OmsiLaunch `0.1.0-beta5`, de
 basislijn na de hardeningronde. OmsiLaunch biedt programmeerbaar starten,
 sessie-eigendom en runtimebesturing voor een geïnstalleerde OMSI 2; elke native capability
 wordt per build opgelost en geverifieerd (zie [compatibiliteit](reference/compatibility.md)). Elke pagina onder `docs/` beschrijft wat de huidige code
@@ -95,7 +95,7 @@ het gedrag nog steeds verkeerd beschrijven; meld dat als een bug in die pagina.
 <a id="translations"></a>
 ## Vertalingen
 
-`docs\localized\<locale>\` bevat volledige vertalingen van deze `0.1.0-beta4`-documentatie
+`docs\localized\<locale>\` bevat volledige vertalingen van deze `0.1.0-beta5`-documentatie
 voor `pt-BR`, `pt-PT`, `en-GB`, `fr-FR`, `de-DE`, `es-ES`, `es-LATAM`, `it-IT`, `pl-PL`, `nl-NL`, `ru-RU`, `zh-CN`, `zh-TW` en `ja-JP`. De paginaset, de locale-hoofdmappen en de
 pagina's die bewust niet worden vertaald, staan in
 [`localized/LOCALIZATION-MANIFEST.md`](../LOCALIZATION-MANIFEST.md).

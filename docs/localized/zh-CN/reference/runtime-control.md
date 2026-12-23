@@ -1,7 +1,7 @@
 # 运行时控制
 
 <!-- l10n: source=reference/runtime-control.md source-sha256=b79a9850e602d765b5b38aa36000259df855a06801f97d18558f1cf962b396d5 -->
-> 本页是 OmsiLaunch 0.1.0-beta4 [英文原始页面](../../../reference/runtime-control.md) 的译文。英文页面为规范文本：如有出入，以英文页面和代码为准。
+> 本页是 OmsiLaunch 0.1.0-beta5 [英文原始页面](../../../reference/runtime-control.md) 的译文。英文页面为规范文本：如有出入，以英文页面和代码为准。
 
 运行时控制是 OmsiLaunch 在正在运行的 OMSI 会话内部执行的一组读取、写入和动作操作。本页说明访问它的三种途径（所有者 API、CLI 客户端、本地控制平面），请求如何从调用方传到插件再返回，句柄和请求标识如何工作，适用哪些超时，哪些内容有意不记入事务日志，以及参数与结果的约定，并为每个系列给出一个完整示例。操作清单本身（含参数、结果键和错误）见[能力](capabilities.md)。来源：`OmsiLaunchService.ExecuteRuntimeAsync`、`CurrentRuntimeCommandStore`（`src/OmsiLaunch.Process/RuntimeDeployment.cs`）、`CurrentRuntimeCommandMailbox` 和 `CurrentRuntimeControl`（`src/OmsiLaunch.Plugin/CurrentRuntimeControl.cs`）、`LocalControlPlane` 和 `CliInput`（`tools/OmsiLaunch.Cli/`）。
 

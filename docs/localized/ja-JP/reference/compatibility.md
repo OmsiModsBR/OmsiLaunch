@@ -1,7 +1,7 @@
 # 互換性
 
 <!-- l10n: source=reference/compatibility.md source-sha256=9f3a7654d57410845e20c92eccc746868cbac665b4d937581f16c3818d7b7b88 -->
-> このページは OmsiLaunch 0.1.0-beta4 の[英語版の原文ページ](../../../reference/compatibility.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
+> このページは OmsiLaunch 0.1.0-beta5 の[英語版の原文ページ](../../../reference/compatibility.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
 
 OmsiLaunch は、インストールされた **OMSI 2** で動作します。特定の `Omsi.exe` ファイルを必要とはしません。OMSI 内部に対して行うすべてのネイティブな前提（関数、パッチサイト、クラス、VMT スロット、グローバル変数、フィールドオフセット）は、使用される前にプロセス内で個別に解決され検証され、ケイパビリティはその前提がすべて検証された場合にのみ利用可能になります。このページでは、「OMSI 2 がインストールされている」とは何を意味するか、ビルドがどのように識別されるか、ケイパビリティがどのように解決されるか、そしてオペレーティングシステムとランタイムの要件を示します。ソース: `src/OmsiLaunch.Builds.Omsi23004/OmsiBuildDetection.cs`、`src/OmsiLaunch.Builds.Omsi23004/NativeTargetCatalog.cs`、`src/OmsiLaunch.NativeResolution/`、`src/OmsiLaunch.Plugin/PluginNativeTargets.cs`、`src/OmsiLaunch.Core/SessionPlanner.cs`、`src/OmsiLaunch.Process/RuntimePlatform.cs`。
 

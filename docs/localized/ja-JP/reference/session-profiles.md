@@ -1,7 +1,7 @@
 # セッションプロファイル
 
 <!-- l10n: source=reference/session-profiles.md source-sha256=5bc9beef6e11a8c70d3ea3056678096ccc42321393f0d09fd40217e53c271e4e -->
-> このページは OmsiLaunch 0.1.0-beta4 の[英語版の原文ページ](../../../reference/session-profiles.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
+> このページは OmsiLaunch 0.1.0-beta5 の[英語版の原文ページ](../../../reference/session-profiles.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
 
 セッションプロファイルは宣言的な YAML パッケージです。コンテンツ作成者がマップやアドオンと一緒に配布し、エンドユーザーが 1 つのコマンド（`OmsiLaunch.exe /predefined-profile:<id> /predefined-profile-index:<1..99> /new`）で再現可能な OmsiLaunch セッションを開始できるようにします。このページは、`src/OmsiLaunch.Core/SessionProfiles.cs` の `SessionProfileCompiler` が実装する `omsilaunch.session-profile/v1` 形式、CLI が適用する優先順位のルール（`tools/OmsiLaunch.Cli/Program.cs` の `CliInput.BuildSpecAsync` と `RejectProfileConflicts`）、およびプロファイルが書き込める設定カタログ（`ConfigurationCatalog`）についての規範的なリファレンスです。プロファイルでできることはすべて、CLI フラグと [LaunchSpec](launchspec.md) でも行えます。プロファイルはそれらの選択をパッケージにまとめるだけです。
 

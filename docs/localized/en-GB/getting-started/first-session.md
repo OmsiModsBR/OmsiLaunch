@@ -1,9 +1,9 @@
 # First Session
 
-<!-- l10n: source=getting-started/first-session.md source-sha256=3985b8db122dfbbfeabd69692a21620d4e3d381f398197b61be2c500be1f3170 -->
-> British English edition of the [canonical page](../../../getting-started/first-session.md) for OmsiLaunch 0.1.0-beta4. The US English page is normative: where the two differ, it and the code take precedence.
+<!-- l10n: source=getting-started/first-session.md source-sha256=7abd8f48740053c4a87e79be54714c403f5c4197a616b6dcb8b2715cd8954b0f -->
+> British English edition of the [canonical page](../../../getting-started/first-session.md) for OmsiLaunch 0.1.0-beta5. The US English page is normative: where the two differ, it and the code take precedence.
 
-This page walks through the first managed OMSI session with OmsiLaunch `0.1.0-beta4`: planning without starting OMSI, starting with explicit flags, starting with a predefined session profile, controlling and stopping the session, and finding the diagnostics afterwards. It assumes the package is installed as described in [installation](installation.md). Every flag is specified in the [CLI reference](../reference/cli.md); more invocations are in [CLI examples](../reference/cli-examples.md).
+This page walks through the first managed OMSI session with OmsiLaunch `0.1.0-beta5`: planning without starting OMSI, starting with explicit flags, starting with a predefined session profile, controlling and stopping the session, and finding the diagnostics afterwards. It assumes the package is installed as described in [installation](installation.md). Every flag is specified in the [CLI reference](../reference/cli.md); more invocations are in [CLI examples](../reference/cli-examples.md).
 
 ## What a session does
 

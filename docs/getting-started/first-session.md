@@ -1,6 +1,6 @@
 # First Session
 
-This page walks through the first managed OMSI session with OmsiLaunch `0.1.0-beta4`: planning without starting OMSI, starting with explicit flags, starting with a predefined session profile, controlling and stopping the session, and finding the diagnostics afterwards. It assumes the package is installed as described in [installation](installation.md). Every flag is specified in the [CLI reference](../reference/cli.md); more invocations are in [CLI examples](../reference/cli-examples.md).
+This page walks through the first managed OMSI session with OmsiLaunch `0.1.0-beta5`: planning without starting OMSI, starting with explicit flags, starting with a predefined session profile, controlling and stopping the session, and finding the diagnostics afterwards. It assumes the package is installed as described in [installation](installation.md). Every flag is specified in the [CLI reference](../reference/cli.md); more invocations are in [CLI examples](../reference/cli-examples.md).
 
 ## What a session does
 

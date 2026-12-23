@@ -1,9 +1,9 @@
 # Bekende beperkingen
 
-<!-- l10n: source=reference/known-limitations.md source-sha256=4985dfde0b55de7d72c734fb7739c69388b1dc3f502edb390f1ee1081a7a2a47 -->
-> Vertaling van de [oorspronkelijke Engelse pagina](../../../reference/known-limitations.md) voor OmsiLaunch 0.1.0-beta4. De Engelse pagina is normatief: bij verschillen gelden de Engelse pagina en de code.
+<!-- l10n: source=reference/known-limitations.md source-sha256=946864f13576f9c3b79a5286638d03a87418233819b8d8ffb39fedf5a55257c3 -->
+> Vertaling van de [oorspronkelijke Engelse pagina](../../../reference/known-limitations.md) voor OmsiLaunch 0.1.0-beta5. De Engelse pagina is normatief: bij verschillen gelden de Engelse pagina en de code.
 
-Deze pagina somt, op basis van de code, alles in OmsiLaunch 0.1.0-beta4 op dat `UNAVAILABLE` of `PARTIAL` is of een geaccepteerd risico vormt, zodat gebruikers en integrators niet voortbouwen op gedrag dat het product niet biedt. Elke rij noemt de beperking, de stabiliteit ervan, waarom ze bestaat en waar ze in detail is gedocumenteerd. De Engelse documentatie is normatief; gelokaliseerde kopieën onder `docs/localized/` worden niet op hetzelfde niveau onderhouden en kunnen achterlopen (zie de laatste sectie).
+Deze pagina somt, op basis van de code, alles in OmsiLaunch 0.1.0-beta5 op dat `UNAVAILABLE` of `PARTIAL` is of een geaccepteerd risico vormt, zodat gebruikers en integrators niet voortbouwen op gedrag dat het product niet biedt. Elke rij noemt de beperking, de stabiliteit ervan, waarom ze bestaat en waar ze in detail is gedocumenteerd. De Engelse documentatie is normatief; gelokaliseerde kopieën onder `docs/localized/` worden niet op hetzelfde niveau onderhouden en kunnen achterlopen (zie de laatste sectie).
 
 <a id="compatibility"></a>
 ## Compatibiliteit
@@ -99,6 +99,6 @@ Deze pagina somt, op basis van de code, alles in OmsiLaunch 0.1.0-beta4 op dat `
 <a id="documentation"></a>
 ## Documentatie
 
-De Engelse pagina's onder `docs/` vormen de normatieve documentatie voor deze release. `docs/localized/<locale>/` bevat vertalingen van dezelfde pagina's van `0.1.0-beta4` (zie [`LOCALIZATION-MANIFEST.md`](../../LOCALIZATION-MANIFEST.md)); waar een vertaling afwijkt van de Engelse tekst, zijn de Engelse tekst en de code gezaghebbend. De historische en legacy pagina's die daar worden vermeld, zijn alleen in het Engels beschikbaar.
+De Engelse pagina's onder `docs/` vormen de normatieve documentatie voor deze release. `docs/localized/<locale>/` bevat vertalingen van dezelfde pagina's van `0.1.0-beta5` (zie [`LOCALIZATION-MANIFEST.md`](../../LOCALIZATION-MANIFEST.md)); waar een vertaling afwijkt van de Engelse tekst, zijn de Engelse tekst en de code gezaghebbend. De historische en legacy pagina's die daar worden vermeld, zijn alleen in het Engels beschikbaar.
 
 Zie ook: [capabilities](capabilities.md), [status van de runtimevalidatie](../status/runtime-validation-status.md), [fouten](errors.md).

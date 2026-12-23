@@ -1,7 +1,7 @@
 # 永久外掛程式
 
 <!-- l10n: source=concepts/permanent-plugin.md source-sha256=f18a0812b1fa4194aa62d0fa6366ba35b3140f830d4c9b12f57c2f82e2cfb8c3 -->
-> 本頁為 OmsiLaunch 0.1.0-beta4 [英文原始頁面](../../../concepts/permanent-plugin.md) 的翻譯。英文頁面為規範版本：若有出入，以英文頁面與程式碼為準。
+> 本頁為 OmsiLaunch 0.1.0-beta5 [英文原始頁面](../../../concepts/permanent-plugin.md) 的翻譯。英文頁面為規範版本：若有出入，以英文頁面與程式碼為準。
 
 OmsiLaunch 透過一個外掛程式從 OMSI 處理程序內部控制 OMSI；該外掛程式作為產品的一部分，只安裝一次，位於 `plugins\OmsiLaunch.*` 之下。工作階段從不會暫存、複製、建立快照、還原或移除它。本頁說明封閉集合包含哪些檔案、OMSI 如何載入它、主機如何在每次啟動前驗證它、主機與外掛程式如何溝通（交接區、遙測、執行階段信箱），以及在未透過 OmsiLaunch 啟動 OMSI 時外掛程式會做什麼。來源：`src/OmsiLaunch.Process/RuntimeDeployment.cs`（`RuntimeArtifactSet`、`ReleaseManifest`、三個共用記憶體儲存區）、`src/OmsiLaunch.Plugin/CurrentDnneAdapter.cs`、`src/OmsiLaunch.Plugin/PluginRuntime.cs`、`src/OmsiLaunch.Plugin/OmsiLaunch.Plugin.opl`、`src/OmsiLaunch.Api/StartupHandoff.cs` 與 `src/OmsiLaunch.Api/RuntimeControlProtocol.cs`。
 

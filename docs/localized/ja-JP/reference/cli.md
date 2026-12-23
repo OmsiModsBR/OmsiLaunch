@@ -1,9 +1,9 @@
 # CLI リファレンス
 
-<!-- l10n: source=reference/cli.md source-sha256=cb5d0ea7b7ffe1315a6690239af6e0ae85d483e06995f7092e4d92cb75af3737 -->
-> このページは OmsiLaunch 0.1.0-beta4 の[英語版の原文ページ](../../../reference/cli.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
+<!-- l10n: source=reference/cli.md source-sha256=d2bf869d1c2d2fd150813430542228b5ea88cfd65bdbd4aa34acadbdae056ad4 -->
+> このページは OmsiLaunch 0.1.0-beta5 の[英語版の原文ページ](../../../reference/cli.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
 
-このページは、OmsiLaunch `0.1.0-beta4` のコマンドラインに関する完全かつ規範的なリファレンスです。3 つの実行ファイル、引数の文法、ディスパッチ順序、すべてのコマンドワード、すべての階層ルート、すべてのフラグ、出力エンベロープ、および各コマンドのエラー時の動作を扱います。本ページは `tools\OmsiLaunch.Cli\Program.cs`（`CliProgram.RunAsync`、`OwnerSession.RunAsync`、`CliInput.Parse`、`CliInput.KnownFlags`、`CliInput.AcceptedNoEffectFlags`、`CliInput.CommandWordsAccepted`、`CliInput.HierarchicalRoutes`、`CliInput.BuildSpecAsync`、`CliEventWatch`）、`tools\OmsiLaunch.Cli\LaunchSpecJson.cs`、および `tools\OmsiLaunch.Bootstrapper` 配下の 2 つのネイティブシムから生成されています。プロセスの結果は[終了コード](exit-codes.md)に、エラーコードは[エラー](errors.md)に、実際の呼び出し例は [CLI の使用例](cli-examples.md)に記載しています。
+このページは、OmsiLaunch `0.1.0-beta5` のコマンドラインに関する完全かつ規範的なリファレンスです。3 つの実行ファイル、引数の文法、ディスパッチ順序、すべてのコマンドワード、すべての階層ルート、すべてのフラグ、出力エンベロープ、および各コマンドのエラー時の動作を扱います。本ページは `tools\OmsiLaunch.Cli\Program.cs`（`CliProgram.RunAsync`、`OwnerSession.RunAsync`、`CliInput.Parse`、`CliInput.KnownFlags`、`CliInput.AcceptedNoEffectFlags`、`CliInput.CommandWordsAccepted`、`CliInput.HierarchicalRoutes`、`CliInput.BuildSpecAsync`、`CliEventWatch`）、`tools\OmsiLaunch.Cli\LaunchSpecJson.cs`、および `tools\OmsiLaunch.Bootstrapper` 配下の 2 つのネイティブシムから生成されています。プロセスの結果は[終了コード](exit-codes.md)に、エラーコードは[エラー](errors.md)に、実際の呼び出し例は [CLI の使用例](cli-examples.md)に記載しています。
 
 <a id="executables"></a>
 ## 実行ファイル
@@ -49,7 +49,7 @@
 ### ディスパッチ順序（`CliProgram.RunAsync`）
 
 1. `/silent`（`OmsiLaunchW.exe` の下で既に実行中でない場合）: 実行ファイルのディレクトリから `ShellExecute` を通じて（ハンドル継承なしで）`OmsiLaunchW.exe` を開始し、`/silent`/`--silent` を除いた同じ引数を渡し、`silent` エンベロープ（`delegated`、`host_process_id`）を書き込んで `0` を返します。コンソールプロセスはセッションを待機しません。[OmsiLaunchW.exe](omsilaunchw.md#silent-delegation) を参照してください。`OL_E_WINDOWS_HOST_MISSING` / `OL_E_WINDOWS_HOST_START_FAILED` は `7` を返します。
-2. `/version`: `product`、`version`（アセンブリの informational version。`OmsiLaunch.Version.props` から刻印され、`0.1.0-beta4`）、`protocol_version`（`0.1`）、`supported_family`（`OMSI_2_3_004_COMMON`）を含むエンベロープ `version`。終了コード `0`。
+2. `/version`: `product`、`version`（アセンブリの informational version。`OmsiLaunch.Version.props` から刻印され、`0.1.0-beta5`）、`protocol_version`（`0.1`）、`supported_family`（`OMSI_2_3_004_COMMON`）を含むエンベロープ `version`。終了コード `0`。
 3. `capabilities`: 正規カタログ `PublicCapabilityRegistry` のすべての `PublicStableBeta` または `PublicExperimental` 記述子（その操作、ネイティブケイパビリティ、エビデンス、注記を含む）を含むエンベロープ。終了コード `0`。
 4. `help [family]`: `usage`、`product_version`、`protocol_version`、`family`、および公開 `commands`（`CliRoute`、`Description`、`Classification`、`RuntimeValidation`）を含むエンベロープ `help`。family で絞り込むこともできます。終了コード `0`。
 5. `profiles`: `requirement`（`OMSI 2`）、対象ルートの `installation` レポート（`is_omsi2`、`reason`、`build_id`、`identity` の `known`/`unknown`、`file_sha256`、`file_version`、`code_sha256`、`file_variant`）、`known_layouts`、および実行ファイルから解決された `predicted_capabilities`（開始時のプロセス内解決が正となります）を含むエンベロープ。終了コード `0`。

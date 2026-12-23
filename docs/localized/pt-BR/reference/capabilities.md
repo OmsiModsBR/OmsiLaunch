@@ -1,7 +1,7 @@
 # Capacidades
 
 <!-- l10n: source=reference/capabilities.md source-sha256=e6d9d063c2365c007efc79c0057a4843d1f91b88ba68448cc8b8d7579308de23 -->
-> Tradução da [página original em inglês](../../../reference/capabilities.md) do OmsiLaunch 0.1.0-beta4. A página em inglês é a referência normativa: se as duas divergirem, valem a página em inglês e o código.
+> Tradução da [página original em inglês](../../../reference/capabilities.md) do OmsiLaunch 0.1.0-beta5. A página em inglês é a referência normativa: se as duas divergirem, valem a página em inglês e o código.
 
 Esta página documenta o que o OmsiLaunch consegue fazer. Sua fonte é o catálogo canônico de capacidades, `PublicCapabilityRegistry` (`src/OmsiLaunch.Api/PublicCapabilityRegistry.cs`): toda capacidade, toda operação pública de runtime com seus argumentos, rotas da CLI e capacidade nativa, e um estado de evidência por capacidade são declarados ali uma única vez. O conjunto de operações de runtime, a validação de argumentos, as rotas de comando da CLI, o gate nativo por operação do plugin, `GetCapabilitiesAsync` e a [tabela do catálogo](#capability-catalog) abaixo são derivados dele. Para cada operação de runtime, a página informa os argumentos, as chaves de resultado e os erros. Como invocar uma operação (rotas da CLI, envelope da API, timeouts, handles) está em [controle de runtime](runtime-control.md); a evidência por sessão está em [status de validação em runtime](../status/runtime-validation-status.md).
 

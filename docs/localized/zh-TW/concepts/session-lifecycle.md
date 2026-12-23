@@ -1,7 +1,7 @@
 # 工作階段生命週期
 
 <!-- l10n: source=concepts/session-lifecycle.md source-sha256=194e5c6b6e898198afc88c5a22d907ae619dcef4d88ed7f5b658adb2cdd11093 -->
-> 本頁為 OmsiLaunch 0.1.0-beta4 [英文原始頁面](../../../concepts/session-lifecycle.md) 的翻譯。英文頁面為規範版本：若有出入，以英文頁面與程式碼為準。
+> 本頁為 OmsiLaunch 0.1.0-beta5 [英文原始頁面](../../../concepts/session-lifecycle.md) 的翻譯。英文頁面為規範版本：若有出入，以英文頁面與程式碼為準。
 
 本頁說明 OmsiLaunch 工作階段如何在 `SessionState` 中從 `Created` 前進到 `Completed` 或 `Failed`：每個狀態由哪個元件設定、哪些外掛程式遙測事件驅動狀態轉換、啟動逾時如何運作、停止代表什麼（強制終止）、`WaitForAsync` 回傳什麼、哪些狀態是終止狀態、哪些狀態從未或幾乎無法觀察到，以及 CLI 擁有者提供哪些保證。本頁內容全部取自 `OmsiLaunchService.StartAsync`、`SuperviseAsync` 與 `ApplyTelemetry`（`src/OmsiLaunch.Core/OmsiLaunchService.cs`）、`PluginRuntime`（`src/OmsiLaunch.Plugin/PluginRuntime.cs`）以及 `OwnerSession`（`tools/OmsiLaunch.Cli/Program.cs`）。
 

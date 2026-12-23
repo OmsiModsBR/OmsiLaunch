@@ -1,9 +1,9 @@
 # Eerste sessie
 
-<!-- l10n: source=getting-started/first-session.md source-sha256=3985b8db122dfbbfeabd69692a21620d4e3d381f398197b61be2c500be1f3170 -->
-> Vertaling van de [oorspronkelijke Engelse pagina](../../../getting-started/first-session.md) voor OmsiLaunch 0.1.0-beta4. De Engelse pagina is normatief: bij verschillen gelden de Engelse pagina en de code.
+<!-- l10n: source=getting-started/first-session.md source-sha256=7abd8f48740053c4a87e79be54714c403f5c4197a616b6dcb8b2715cd8954b0f -->
+> Vertaling van de [oorspronkelijke Engelse pagina](../../../getting-started/first-session.md) voor OmsiLaunch 0.1.0-beta5. De Engelse pagina is normatief: bij verschillen gelden de Engelse pagina en de code.
 
-Deze pagina doorloopt de eerste beheerde OMSI-sessie met OmsiLaunch `0.1.0-beta4`: plannen zonder OMSI te starten, starten met expliciete vlaggen, starten met een vooraf gedefinieerd sessieprofiel, de sessie besturen en stoppen, en daarna de diagnosegegevens vinden. Er wordt van uitgegaan dat het pakket is geïnstalleerd zoals beschreven in [installatie](installation.md). Elke vlag is gespecificeerd in de [CLI-referentie](../reference/cli.md); meer aanroepen staan in [CLI-voorbeelden](../reference/cli-examples.md).
+Deze pagina doorloopt de eerste beheerde OMSI-sessie met OmsiLaunch `0.1.0-beta5`: plannen zonder OMSI te starten, starten met expliciete vlaggen, starten met een vooraf gedefinieerd sessieprofiel, de sessie besturen en stoppen, en daarna de diagnosegegevens vinden. Er wordt van uitgegaan dat het pakket is geïnstalleerd zoals beschreven in [installatie](installation.md). Elke vlag is gespecificeerd in de [CLI-referentie](../reference/cli.md); meer aanroepen staan in [CLI-voorbeelden](../reference/cli-examples.md).
 
 <a id="what-a-session-does"></a>
 ## Wat een sessie doet

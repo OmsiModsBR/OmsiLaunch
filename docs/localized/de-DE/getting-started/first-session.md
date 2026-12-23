@@ -1,9 +1,9 @@
 # Erste Sitzung
 
-<!-- l10n: source=getting-started/first-session.md source-sha256=3985b8db122dfbbfeabd69692a21620d4e3d381f398197b61be2c500be1f3170 -->
-> Übersetzung der [englischen Originalseite](../../../getting-started/first-session.md) für OmsiLaunch 0.1.0-beta4. Maßgeblich ist die englische Seite: Bei Abweichungen gelten die englische Seite und der Code.
+<!-- l10n: source=getting-started/first-session.md source-sha256=7abd8f48740053c4a87e79be54714c403f5c4197a616b6dcb8b2715cd8954b0f -->
+> Übersetzung der [englischen Originalseite](../../../getting-started/first-session.md) für OmsiLaunch 0.1.0-beta5. Maßgeblich ist die englische Seite: Bei Abweichungen gelten die englische Seite und der Code.
 
-Diese Seite führt durch die erste verwaltete OMSI-Sitzung mit OmsiLaunch `0.1.0-beta4`: Planen, ohne OMSI zu starten, Starten mit expliziten Flags, Starten mit einem vordefinierten Sitzungsprofil, Steuern und Beenden der Sitzung sowie das Auffinden der Diagnosen im Anschluss. Sie setzt voraus, dass das Paket wie unter [Installation](installation.md) beschrieben installiert ist. Jedes Flag ist in der [CLI-Referenz](../reference/cli.md) spezifiziert; weitere Aufrufe finden Sie unter [CLI-Beispiele](../reference/cli-examples.md).
+Diese Seite führt durch die erste verwaltete OMSI-Sitzung mit OmsiLaunch `0.1.0-beta5`: Planen, ohne OMSI zu starten, Starten mit expliziten Flags, Starten mit einem vordefinierten Sitzungsprofil, Steuern und Beenden der Sitzung sowie das Auffinden der Diagnosen im Anschluss. Sie setzt voraus, dass das Paket wie unter [Installation](installation.md) beschrieben installiert ist. Jedes Flag ist in der [CLI-Referenz](../reference/cli.md) spezifiziert; weitere Aufrufe finden Sie unter [CLI-Beispiele](../reference/cli-examples.md).
 
 <a id="what-a-session-does"></a>
 ## Was eine Sitzung tut

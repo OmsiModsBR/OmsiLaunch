@@ -1,9 +1,9 @@
 # Esempi CLI
 
-<!-- l10n: source=reference/cli-examples.md source-sha256=0b65dcecbe06ebef6e07dfc05ef1c1b5b95788ef6a892ebb05b51509ebb86733 -->
-> Traduzione della [pagina originale in inglese](../../../reference/cli-examples.md) di OmsiLaunch 0.1.0-beta4. La pagina inglese è normativa: in caso di differenze prevalgono la pagina inglese e il codice.
+<!-- l10n: source=reference/cli-examples.md source-sha256=60938933a93f02e3feca44b0084b5f64065ed6cc082cd0c8525397b713e69714 -->
+> Traduzione della [pagina originale in inglese](../../../reference/cli-examples.md) di OmsiLaunch 0.1.0-beta5. La pagina inglese è normativa: in caso di differenze prevalgono la pagina inglese e il codice.
 
-Invocazioni minime e corrette di `OmsiLaunch.exe` per OmsiLaunch `0.1.0-beta4`, ciascuna con il codice di uscita del processo atteso e una nota su ciò che viene modificato e ripristinato. Ogni esempio viene eseguito dalla radice dell'installazione di OMSI (`<OMSI_PATH>`), salvo indicazione contraria; la sintassi è definita nel [riferimento CLI](cli.md) e i codici di uscita in [codici di uscita](exit-codes.md). `--json` può essere aggiunto a qualsiasi comando per ottenere l'envelope strutturato.
+Invocazioni minime e corrette di `OmsiLaunch.exe` per OmsiLaunch `0.1.0-beta5`, ciascuna con il codice di uscita del processo atteso e una nota su ciò che viene modificato e ripristinato. Ogni esempio viene eseguito dalla radice dell'installazione di OMSI (`<OMSI_PATH>`), salvo indicazione contraria; la sintassi è definita nel [riferimento CLI](cli.md) e i codici di uscita in [codici di uscita](exit-codes.md). `--json` può essere aggiunto a qualsiasi comando per ottenere l'envelope strutturato.
 
 <a id="conventions"></a>
 ## Convenzioni
@@ -21,7 +21,7 @@ Invocazioni minime e corrette di `OmsiLaunch.exe` per OmsiLaunch `0.1.0-beta4`, 
 ```text
 OmsiLaunch.exe /version
 ```
-Uscita `0`. Stampa `product`, `version` (`0.1.0-beta4`), `protocol_version` (`0.1`), `supported_family`. Non modifica nulla.
+Uscita `0`. Stampa `product`, `version` (`0.1.0-beta5`), `protocol_version` (`0.1`), `supported_family`. Non modifica nulla.
 
 ```text
 OmsiLaunch.exe profiles --json

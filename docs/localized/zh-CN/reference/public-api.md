@@ -1,9 +1,9 @@
 # 公共 API 参考（`OmsiLaunch.Api`）
 
-<!-- l10n: source=reference/public-api.md source-sha256=03d2b00af2df06cdc28d5fbbec294f9f480584c4817b1dfe8b805a914621f734 -->
-> 本页是 OmsiLaunch 0.1.0-beta4 [英文原始页面](../../../reference/public-api.md) 的译文。英文页面为规范文本：如有出入，以英文页面和代码为准。
+<!-- l10n: source=reference/public-api.md source-sha256=95146810654f0157a9b29f7669163ad4d484ae5cd34051b80b7ba295512595d0 -->
+> 本页是 OmsiLaunch 0.1.0-beta5 [英文原始页面](../../../reference/public-api.md) 的译文。英文页面为规范文本：如有出入，以英文页面和代码为准。
 
-本页是 OmsiLaunch 0.1.0-beta4 托管公共 API 的规范性参考：包括 `OmsiLaunch.Api` 程序集（契约）以及 `OmsiLaunch.Core` 中面向集成方的入口点 `OmsiLaunchService`。本页只记录当前代码的实际行为。集成方可以调用、接收或观察到的一切内容都连同其稳定性级别列于此处；未列出的内容均不属于集成接口。
+本页是 OmsiLaunch 0.1.0-beta5 托管公共 API 的规范性参考：包括 `OmsiLaunch.Api` 程序集（契约）以及 `OmsiLaunch.Core` 中面向集成方的入口点 `OmsiLaunchService`。本页只记录当前代码的实际行为。集成方可以调用、接收或观察到的一切内容都连同其稳定性级别列于此处；未列出的内容均不属于集成接口。
 
 自动生成的[公共 API 清单](public-api-inventory.md)列出了 `OmsiLaunch.Api`、`OmsiLaunch.Core` 和 `OmsiLaunch.Process` 的每个公共类型和成员及其签名与稳定性；当清单与程序集不一致时，文档门禁会失败。本页负责解释语义。
 

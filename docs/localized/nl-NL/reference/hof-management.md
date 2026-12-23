@@ -1,7 +1,7 @@
 # HOF-beheer
 
 <!-- l10n: source=reference/hof-management.md source-sha256=3127b5f644162d8ac6258531f4b9dd03f4a2985d047eca1609b10fade5432462 -->
-> Vertaling van de [oorspronkelijke Engelse pagina](../../../reference/hof-management.md) voor OmsiLaunch 0.1.0-beta4. De Engelse pagina is normatief: bij verschillen gelden de Engelse pagina en de code.
+> Vertaling van de [oorspronkelijke Engelse pagina](../../../reference/hof-management.md) voor OmsiLaunch 0.1.0-beta5. De Engelse pagina is normatief: bij verschillen gelden de Engelse pagina en de code.
 
 OMSI leest de HOF-bestanden (`*.hof`: bestemmingen, lijnnummers en haltelijsten die door het IBIS/de bestemmingsaanduiding van het voertuig worden getoond) uit de map van elk voertuig. HOF-beheer kopieert HOF-bestanden **voor de duur van één sessie** naar voertuigmappen: een kaart of add-on kan de HOF's meeleveren die haar lijnen nodig hebben, en een gebruiker kan de HOF's van één voertuig voor andere voertuigen hergebruiken, zonder dat een voertuig permanent wordt gewijzigd. Deze pagina is de normatieve referentie, zoals geïmplementeerd door `HofPlanner` in `src/OmsiLaunch.Core/HofPlanner.cs`, het veld `HofManagement` van de [LaunchSpec](launchspec.md), de [CLI](cli.md)-vlaggen `/hof-source`, `/hof-target`, `/hof-file` en `/hof-mode` en het blok `hofs` van [sessieprofielen](session-profiles.md).
 

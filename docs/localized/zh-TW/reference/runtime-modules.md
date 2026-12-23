@@ -1,7 +1,7 @@
 # 執行階段模組
 
 <!-- l10n: source=reference/runtime-modules.md source-sha256=aaf75fcde73d063dd4c11b2a3d6363bdf9d09ee9beb92ee7ae0a49504a03fb29 -->
-> 本頁為 OmsiLaunch 0.1.0-beta4 [英文原始頁面](../../../reference/runtime-modules.md) 的翻譯。英文頁面為規範版本：若有出入，以英文頁面與程式碼為準。
+> 本頁為 OmsiLaunch 0.1.0-beta5 [英文原始頁面](../../../reference/runtime-modules.md) 的翻譯。英文頁面為規範版本：若有出入，以英文頁面與程式碼為準。
 
 執行階段模組（runtime module）為受管理的 OMSI 工作階段增添行為：一項隨工作階段執行的功能（例如地圖的 HUD 或載入最佳化），而不會成為 OmsiLaunch 本身的一部分。橋接層會載入它、只提供它所宣告的內容，並在工作階段結束或模組失敗時移除它持有的一切。本頁是執行階段模組的規範性參考，涵蓋 `src/OmsiLaunch.Runtime.Modules`（資訊清單、設定、資格、生命週期主機）、規劃器、控制器的工作階段程式（`ModuleSessionPrograms`、`ModuleSessionProcess`）、外掛程式的模組環境，以及 [CLI](cli.md) 的模組旗標。
 

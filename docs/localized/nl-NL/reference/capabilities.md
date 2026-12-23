@@ -1,7 +1,7 @@
 # Capabilities
 
 <!-- l10n: source=reference/capabilities.md source-sha256=e6d9d063c2365c007efc79c0057a4843d1f91b88ba68448cc8b8d7579308de23 -->
-> Vertaling van de [oorspronkelijke Engelse pagina](../../../reference/capabilities.md) voor OmsiLaunch 0.1.0-beta4. De Engelse pagina is normatief: bij verschillen gelden de Engelse pagina en de code.
+> Vertaling van de [oorspronkelijke Engelse pagina](../../../reference/capabilities.md) voor OmsiLaunch 0.1.0-beta5. De Engelse pagina is normatief: bij verschillen gelden de Engelse pagina en de code.
 
 Deze pagina beschrijft wat OmsiLaunch kan. De bron is de canonieke capabilitycatalogus, `PublicCapabilityRegistry` (`src/OmsiLaunch.Api/PublicCapabilityRegistry.cs`): elke capability, elke openbare runtime-operatie met haar argumenten, CLI-routes en native capability, en één bewijsstatus per capability worden daar één keer gedeclareerd. De set runtime-operaties, de argumentvalidatie, de CLI-opdrachtroutes, de native poort per operatie van de plugin, `GetCapabilitiesAsync` en de [catalogustabel](#capability-catalog) hieronder zijn ervan afgeleid. Voor elke runtime-operatie vermeldt de pagina de argumenten, resultaatsleutels en fouten. Hoe je een operatie aanroept (CLI-routes, API-envelope, timeouts, handles) staat in [runtime control](runtime-control.md); het bewijs per sessie staat in [status van runtimevalidatie](../status/runtime-validation-status.md).
 

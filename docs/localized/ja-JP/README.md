@@ -1,9 +1,9 @@
 # OmsiLaunch ドキュメント
 
-<!-- l10n: source=README.md source-sha256=09275bd568ca2ebaee648db8894d7773a8b94bafdbb324b3d8b53d897597b0cb -->
-> このページは OmsiLaunch 0.1.0-beta4 の[英語版の原文ページ](../../README.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
+<!-- l10n: source=README.md source-sha256=2288fb91532e29d233f6feb2053c6d37c183d0011c648bfd9313984b89396057 -->
+> このページは OmsiLaunch 0.1.0-beta5 の[英語版の原文ページ](../../README.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
 
-これは、ハードニング後のベースラインである OmsiLaunch `0.1.0-beta4` の規範となる英語ドキュメントです。OmsiLaunch は、インストールされた OMSI 2 に対して、プログラム可能な起動、セッションの所有、およびランタイム制御を提供します。各ネイティブケイパビリティはビルドごとに解決され検証されます（[互換性](reference/compatibility.md)を参照）。`docs/` 配下のすべてのページは現在のコードの動作を記述しています。ページとコードが食い違う場合はコードが優先され、そのページがバグとなります。
+これは、ハードニング後のベースラインである OmsiLaunch `0.1.0-beta5` の規範となる英語ドキュメントです。OmsiLaunch は、インストールされた OMSI 2 に対して、プログラム可能な起動、セッションの所有、およびランタイム制御を提供します。各ネイティブケイパビリティはビルドごとに解決され検証されます（[互換性](reference/compatibility.md)を参照）。`docs/` 配下のすべてのページは現在のコードの動作を記述しています。ページとコードが食い違う場合はコードが優先され、そのページがバグとなります。
 
 全体を通じて使用する安定性の用語: `STABLE_BETA`、`EXPERIMENTAL`、`PARTIAL`、`INTERNAL`、`UNAVAILABLE`。解析はされるものの何の効果もないフラグは `ACCEPTED_FOR_COMPATIBILITY / CURRENTLY_NO_EFFECT` と表記されます。[ランタイム検証ステータス](status/runtime-validation-status.md)にそう記載されていない限り、ランタイム検証済みとは呼びません。
 
@@ -79,4 +79,4 @@
 <a id="translations"></a>
 ## 翻訳
 
-`docs\localized\<locale>\` には、この `0.1.0-beta4` ドキュメントの `pt-BR`、`pt-PT`、`en-GB`、`fr-FR`、`de-DE`、`es-ES`、`es-LATAM`、`it-IT`、`pl-PL`、`nl-NL`、`ru-RU`、`zh-CN`、`zh-TW`、`ja-JP` 向けの完全な翻訳が収められています。ページ一式、ロケールのルート、および意図的に翻訳しないページは [`localized/LOCALIZATION-MANIFEST.md`](../LOCALIZATION-MANIFEST.md) に一覧があります。翻訳では英語版ページのすべてのコマンド、フラグ、識別子、エラーコード、例を変更せずに保持し、`docs.localization` ゲートがそれを検査します。規範となる情報源は引き続き英語版ページです。翻訳が英語版と食い違う場合は、英語版ページとコードが正であり、その翻訳がバグとなります。
+`docs\localized\<locale>\` には、この `0.1.0-beta5` ドキュメントの `pt-BR`、`pt-PT`、`en-GB`、`fr-FR`、`de-DE`、`es-ES`、`es-LATAM`、`it-IT`、`pl-PL`、`nl-NL`、`ru-RU`、`zh-CN`、`zh-TW`、`ja-JP` 向けの完全な翻訳が収められています。ページ一式、ロケールのルート、および意図的に翻訳しないページは [`localized/LOCALIZATION-MANIFEST.md`](../LOCALIZATION-MANIFEST.md) に一覧があります。翻訳では英語版ページのすべてのコマンド、フラグ、識別子、エラーコード、例を変更せずに保持し、`docs.localization` ゲートがそれを検査します。規範となる情報源は引き続き英語版ページです。翻訳が英語版と食い違う場合は、英語版ページとコードが正であり、その翻訳がバグとなります。

@@ -1,7 +1,7 @@
 # 兼容性
 
 <!-- l10n: source=reference/compatibility.md source-sha256=9f3a7654d57410845e20c92eccc746868cbac665b4d937581f16c3818d7b7b88 -->
-> 本页是 OmsiLaunch 0.1.0-beta4 [英文原始页面](../../../reference/compatibility.md) 的译文。英文页面为规范文本：如有出入，以英文页面和代码为准。
+> 本页是 OmsiLaunch 0.1.0-beta5 [英文原始页面](../../../reference/compatibility.md) 的译文。英文页面为规范文本：如有出入，以英文页面和代码为准。
 
 OmsiLaunch 适用于已安装的 **OMSI 2**。它不要求某一个特定的 `Omsi.exe` 文件：它在 OMSI 内部作出的每一个原生假设（函数、补丁位置、类、VMT 槽、全局变量、字段偏移）在使用之前都会在进程内被单独解析并校验，只有当某项能力的所有假设都已校验时，该能力才可用。本页说明“已安装 OMSI 2”的含义、如何识别版本（build）、如何解析能力，以及对操作系统和运行时的要求。来源：`src/OmsiLaunch.Builds.Omsi23004/OmsiBuildDetection.cs`、`src/OmsiLaunch.Builds.Omsi23004/NativeTargetCatalog.cs`、`src/OmsiLaunch.NativeResolution/`、`src/OmsiLaunch.Plugin/PluginNativeTargets.cs`、`src/OmsiLaunch.Core/SessionPlanner.cs`、`src/OmsiLaunch.Process/RuntimePlatform.cs`。
 

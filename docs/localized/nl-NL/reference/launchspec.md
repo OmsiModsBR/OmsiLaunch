@@ -1,7 +1,7 @@
 # LaunchSpec-referentie
 
 <!-- l10n: source=reference/launchspec.md source-sha256=fc6d2fffb75e37ffbd49ece3a88aa84e08c55696a149f74e35f98b492b79caef -->
-> Vertaling van de [oorspronkelijke Engelse pagina](../../../reference/launchspec.md) voor OmsiLaunch 0.1.0-beta4. De Engelse pagina is normatief: bij verschillen gelden de Engelse pagina en de code.
+> Vertaling van de [oorspronkelijke Engelse pagina](../../../reference/launchspec.md) voor OmsiLaunch 0.1.0-beta5. De Engelse pagina is normatief: bij verschillen gelden de Engelse pagina en de code.
 
 Deze pagina is de normatieve referentie voor `LaunchSpec`, het aanvraagrecord dat één OmsiLaunch-sessie beschrijft: de C#-vorm (`OmsiLaunch.Api`), de JSON-bestandsvorm zoals de CLI die laadt (`/spec:<path>`, `tools/OmsiLaunch.Cli/LaunchSpecJson.cs`), elke eigenschap met type, standaardwaarde, validatieregel en huidig effect, de validatieregels die een plan niet uitvoerbaar maken, en de voorrang tussen CLI-vlaggen, spec-bestanden en sessieprofielen. Alleen wat de huidige code doet, is gedocumenteerd.
 

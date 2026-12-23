@@ -1,9 +1,9 @@
 # 最初のセッション
 
-<!-- l10n: source=getting-started/first-session.md source-sha256=3985b8db122dfbbfeabd69692a21620d4e3d381f398197b61be2c500be1f3170 -->
-> このページは OmsiLaunch 0.1.0-beta4 の[英語版の原文ページ](../../../getting-started/first-session.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
+<!-- l10n: source=getting-started/first-session.md source-sha256=7abd8f48740053c4a87e79be54714c403f5c4197a616b6dcb8b2715cd8954b0f -->
+> このページは OmsiLaunch 0.1.0-beta5 の[英語版の原文ページ](../../../getting-started/first-session.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
 
-このページでは、OmsiLaunch `0.1.0-beta4` で管理される最初の OMSI セッションを順を追って説明します。OMSI を起動せずにプランを作成する方法、明示的なフラグで開始する方法、事前定義したセッションプロファイルで開始する方法、セッションの制御と停止、そして終了後に診断情報を見つける方法です。パッケージが[インストール](installation.md)の説明どおりにインストールされていることを前提とします。すべてのフラグは [CLI リファレンス](../reference/cli.md)で規定されています。その他の呼び出し例は [CLI の使用例](../reference/cli-examples.md)にあります。
+このページでは、OmsiLaunch `0.1.0-beta5` で管理される最初の OMSI セッションを順を追って説明します。OMSI を起動せずにプランを作成する方法、明示的なフラグで開始する方法、事前定義したセッションプロファイルで開始する方法、セッションの制御と停止、そして終了後に診断情報を見つける方法です。パッケージが[インストール](installation.md)の説明どおりにインストールされていることを前提とします。すべてのフラグは [CLI リファレンス](../reference/cli.md)で規定されています。その他の呼び出し例は [CLI の使用例](../reference/cli-examples.md)にあります。
 
 <a id="what-a-session-does"></a>
 ## セッションが行うこと

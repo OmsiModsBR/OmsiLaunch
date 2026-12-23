@@ -1,7 +1,7 @@
 # Gestion des HOF
 
 <!-- l10n: source=reference/hof-management.md source-sha256=3127b5f644162d8ac6258531f4b9dd03f4a2985d047eca1609b10fade5432462 -->
-> Traduction de la [page originale en anglais](../../../reference/hof-management.md) d’OmsiLaunch 0.1.0-beta4. La page anglaise fait foi : en cas de divergence, la page anglaise et le code prévalent.
+> Traduction de la [page originale en anglais](../../../reference/hof-management.md) d’OmsiLaunch 0.1.0-beta5. La page anglaise fait foi : en cas de divergence, la page anglaise et le code prévalent.
 
 OMSI lit les fichiers HOF (`*.hof` : destinations, numéros de ligne et listes d'arrêts affichés par l'IBIS/la girouette du véhicule) dans le dossier de chaque véhicule. La gestion des HOF copie des fichiers HOF dans les dossiers de véhicules **pour la durée d'une session** : une carte ou un add-on peut livrer les HOF dont ses lignes ont besoin, et un utilisateur peut réutiliser les HOF d'un véhicule sur d'autres, sans modifier durablement aucun véhicule. Cette page est la référence normative, telle qu'implémentée par `HofPlanner` dans `src/OmsiLaunch.Core/HofPlanner.cs`, le champ `HofManagement` du [LaunchSpec](launchspec.md), les options de la [CLI](cli.md) `/hof-source`, `/hof-target`, `/hof-file` et `/hof-mode` et le bloc `hofs` des [profils de session](session-profiles.md).
 

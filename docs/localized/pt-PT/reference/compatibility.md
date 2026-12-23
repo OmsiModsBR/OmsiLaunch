@@ -1,7 +1,7 @@
 # Compatibilidade
 
 <!-- l10n: source=reference/compatibility.md source-sha256=9f3a7654d57410845e20c92eccc746868cbac665b4d937581f16c3818d7b7b88 -->
-> Tradução da [página original em inglês](../../../reference/compatibility.md) do OmsiLaunch 0.1.0-beta4. A página em inglês é a referência normativa: em caso de divergência, prevalecem a página em inglês e o código.
+> Tradução da [página original em inglês](../../../reference/compatibility.md) do OmsiLaunch 0.1.0-beta5. A página em inglês é a referência normativa: em caso de divergência, prevalecem a página em inglês e o código.
 
 O OmsiLaunch funciona com um **OMSI 2** instalado. Não exige um ficheiro `Omsi.exe` em particular: cada pressuposto nativo que faz dentro do OMSI (uma função, um ponto de patch, uma classe, um slot de VMT, uma global, um offset de campo) é resolvido e verificado individualmente, em processo, antes de ser usado, e uma capacidade só está disponível quando todos os seus pressupostos estão verificados. Esta página indica o que significa «OMSI 2 instalado», como as builds são identificadas, como as capacidades são resolvidas e quais são os requisitos de sistema operativo e de runtime. Fontes: `src/OmsiLaunch.Builds.Omsi23004/OmsiBuildDetection.cs`, `src/OmsiLaunch.Builds.Omsi23004/NativeTargetCatalog.cs`, `src/OmsiLaunch.NativeResolution/`, `src/OmsiLaunch.Plugin/PluginNativeTargets.cs`, `src/OmsiLaunch.Core/SessionPlanner.cs`, `src/OmsiLaunch.Process/RuntimePlatform.cs`.
 

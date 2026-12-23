@@ -1,7 +1,7 @@
 # ケイパビリティ
 
 <!-- l10n: source=reference/capabilities.md source-sha256=e6d9d063c2365c007efc79c0057a4843d1f91b88ba68448cc8b8d7579308de23 -->
-> このページは OmsiLaunch 0.1.0-beta4 の[英語版の原文ページ](../../../reference/capabilities.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
+> このページは OmsiLaunch 0.1.0-beta5 の[英語版の原文ページ](../../../reference/capabilities.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
 
 このページは、OmsiLaunch で何ができるかを示します。その情報源は正規のケイパビリティカタログ `PublicCapabilityRegistry`（`src/OmsiLaunch.Api/PublicCapabilityRegistry.cs`）です。すべてのケイパビリティ、引数・CLI ルート・ネイティブケイパビリティを持つすべての公開ランタイム操作、およびケイパビリティごとの 1 つのエビデンス状態が、そこに一度だけ宣言されています。ランタイム操作の集合、引数の検証、CLI コマンドルート、プラグインの操作ごとのネイティブゲート、`GetCapabilitiesAsync`、および以下の[カタログ表](#capability-catalog)は、そこから導出されます。各ランタイム操作について、このページは引数、結果キー、エラーを示します。操作の呼び出し方法（CLI ルート、API エンベロープ、タイムアウト、ハンドル）は[ランタイム制御](runtime-control.md)に、セッションごとのエビデンスは[ランタイム検証の状況](../status/runtime-validation-status.md)に記載しています。
 

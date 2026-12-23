@@ -1,7 +1,7 @@
 # Stała wtyczka
 
 <!-- l10n: source=concepts/permanent-plugin.md source-sha256=f18a0812b1fa4194aa62d0fa6366ba35b3140f830d4c9b12f57c2f82e2cfb8c3 -->
-> Tłumaczenie [oryginalnej strony w języku angielskim](../../../concepts/permanent-plugin.md) dla OmsiLaunch 0.1.0-beta4. Wiążąca jest strona angielska: w razie rozbieżności obowiązują strona angielska i kod.
+> Tłumaczenie [oryginalnej strony w języku angielskim](../../../concepts/permanent-plugin.md) dla OmsiLaunch 0.1.0-beta5. Wiążąca jest strona angielska: w razie rozbieżności obowiązują strona angielska i kod.
 
 OmsiLaunch steruje OMSI od wewnątrz procesu OMSI za pomocą wtyczki, która jest instalowana raz, w `plugins\OmsiLaunch.*`, jako część produktu. Sesja nigdy jej nie przygotowuje, nie kopiuje, nie obejmuje migawką, nie przywraca ani nie usuwa. Ta strona wyjaśnia, co zawiera zestaw plików wtyczki (closure), jak OMSI go wczytuje, jak host waliduje go przed każdym uruchomieniem, jak host i wtyczka się komunikują (handoff, telemetria, skrzynka runtime) oraz co robi wtyczka, gdy OMSI zostanie uruchomiony bez OmsiLaunch. Źródła: `src/OmsiLaunch.Process/RuntimeDeployment.cs` (`RuntimeArtifactSet`, `ReleaseManifest`, trzy magazyny pamięci współdzielonej), `src/OmsiLaunch.Plugin/CurrentDnneAdapter.cs`, `src/OmsiLaunch.Plugin/PluginRuntime.cs`, `src/OmsiLaunch.Plugin/OmsiLaunch.Plugin.opl`, `src/OmsiLaunch.Api/StartupHandoff.cs` i `src/OmsiLaunch.Api/RuntimeControlProtocol.cs`.
 

@@ -1,7 +1,7 @@
 # Windows-systeemvakindicator
 
 <!-- l10n: source=reference/windows-tray.md source-sha256=d38220bd1069b7c27c4e384abad4bd439883255437821375a4118a1750d01b4a -->
-> Vertaling van de [oorspronkelijke Engelse pagina](../../../reference/windows-tray.md) voor OmsiLaunch 0.1.0-beta4. De Engelse pagina is normatief: bij verschillen gelden de Engelse pagina en de code.
+> Vertaling van de [oorspronkelijke Engelse pagina](../../../reference/windows-tray.md) voor OmsiLaunch 0.1.0-beta5. De Engelse pagina is normatief: bij verschillen gelden de Engelse pagina en de code.
 
 Elke zelfstandige eigenaarsessie (gestart met `OmsiLaunch.exe` of `OmsiLaunchW.exe`) toont een pictogram in het systeemvak (meldingsgebied) dat de sessie weergeeft en waarmee de gebruiker de sessie kan beëindigen. Deze pagina specificeert de indicator zoals die is geïmplementeerd door `SessionTrayIndicator`, `StatusWindow` en `StopConfirmationWindow` in `tools\OmsiLaunch.Cli\WindowsHost.cs`, de alleen-lezen presenter `SessionStatusPresenter` (`tools\OmsiLaunch.Cli\SessionStatusPresenter.cs`) en het stringregister `WindowsUiStrings` (`tools\OmsiLaunch.Cli\WindowsUiStrings.cs`), samen met de foutdialoogvensters van `OmsiLaunchW.exe` in `WindowsHost`. Het systeemvak is uitsluitend een presentatieadapter: het is geen eigenaar van OMSI of van de recovery, en de stopactie ervan signaleert hetzelfde canonieke stoppad van de eigenaar als `session stop` (zie de [CLI-referentie](cli.md) en [local control](local-control.md)).
 
