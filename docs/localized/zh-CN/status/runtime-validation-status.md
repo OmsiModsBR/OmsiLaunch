@@ -1,6 +1,6 @@
 # 运行时验证状态
 
-<!-- l10n: source=status/runtime-validation-status.md source-sha256=afcccbccf1335395344c9e4c759079060574c6e89edd80ab12e716603ecfbec2 -->
+<!-- l10n: source=status/runtime-validation-status.md source-sha256=4ef6c442148265da2a8e811d3f7acb70835a42b1c1100024ec67f649000f0cca -->
 > 本页是 OmsiLaunch 0.1.0-beta5 [英文原始页面](../../../status/runtime-validation-status.md) 的译文。英文页面为规范文本：如有出入，以英文页面和代码为准。
 
 本页是 OmsiLaunch 0.1.0-beta5 唯一的证据表。每一行列出一项能力或功能及其证据状态。`RUNTIME_VALIDATED` 可以引用 `research/reports/OMSILAUNCH-RUNTIME-VALIDATION-MATRIX.md`（矩阵编号 RV-nnn、阻塞项 BI-nnn，以及其 2026-09-20 执行表中的会话 ID），也可以引用 Fable 之后的 Round A 报告 `research/reports/OMSILAUNCH-RUNTIME-VALIDATION-ROUND-A-001.md`（RA-nnn）；其余所有内容均由代码和离线测试套件推导得出。2026-09-21 的加固轮次（`research/reports/OMSILAUNCH-SECURITY-ROBUSTNESS-REVIEW-001.md`，发现项 S-01 至 S-34）改变了还原、恢复、控制平面和边界行为；这些更改当时只有离线证据。2026-09-23 的最终运行时收尾轮次（`research/reports/runtime-closure/FINAL-RUNTIME-VALIDATION-REPORT.md`，场景编号如 `F01`、`S05`、`T01`，候选版本 2 和 3）在已授权的安装实例上以真实会话运行了这些更改；由该轮次提升状态的行会引用其场景编号和会话 ID。因此，`RUNTIME_VALIDATED` 也可以引用该报告。
@@ -120,7 +120,8 @@
 | 网络纹理 `Override` | RUNTIME_VALIDATED | 运行时收尾轮次（`research/reports/runtime-closure/FINAL-RUNTIME-VALIDATION-REPORT.md`）：`I01` 会话 `6eac2dac-c7e9-49a1-acbf-2a5d59c1c0d3`：OMSI 的下载器针对一个已存在的目标和一个原本不存在的目标向环回服务器发送了 `HEAD` 和 `GET`，写入了两者；规范停止之后，原本不存在的目标被移除，已存在的目标被逐字节精确还原；`I02` 会话 `a8f2b720-e41a-4e34-86bf-125bf519a5bd`：在所有者和 OMSI 都被终止之后，通过 `/recover` 得到相同结果。 |
 | `/date`、`/time`、`/year`、天气参数、玩家车辆参数、`/entrypoint:<identity>`、`/last` | RUNTIME_VALIDATION_REQUIRED | 已通过静态分析完成；仅离线门禁。|
 | `InputSpec` 键盘/控制器覆盖层（BI-005） | STATICALLY_VALIDATED | 整个文件在会话期间被替换，之后恢复（`input-documents.planned-as-overlays`） |
-| 跨图块的车辆迁移（BI-008），接管地图上已有的车辆（BI-007） | UNAVAILABLE | 尚无已知的安全原生调用序列 |
+| `keyboard.<section>.<action>`, `controller.<device>.button.<n>` | STATICALLY_VALIDATED | `configuration.input-bindings`, `input-documents.planned-as-overlays` |
+| `calendar.set`, `player-vehicle.take-over`, `player-vehicle.move` | RUNTIME_VALIDATION_REQUIRED | 已通过静态分析完成；仅离线门禁。 |
 | `/list` 发现（`content.*`） | STATICALLY_VALIDATED；已在运行时观察到 | `discovery.fixture`；运行时收尾对已授权安装实例使用了 `/list:situations`（标识中包括非 ASCII 的 `situations\Nur für Fortgeschrittene.osn`） |
 | 诊断参数（`/log`、`/logall`、`/omsi-logall`、`/verbose`、`/trace*`） | STATICALLY_VALIDATED | `session.diagnostics-switches` |
 | 运行时模块，协议 2 和 3 | RUNTIME_VALIDATION_REQUIRED | 已通过静态分析完成；仅离线门禁。|
@@ -184,7 +185,7 @@
 
 1. RV-002 RoadVehicle 和 Human 的移除：没有安全的移除制造方式（上方对应行为 `PARTIAL`）。
 
-该轮次之后新增、尚未在真实会话中运行的内容： `trip.read`, `trip.stops.list`, `d3d.hooks.restored`, `weather.set`, `weather.metar.set`, `vehicle.string-variable.set`, `vehicle.trigger`, `vehicle.sound-trigger`, `ui.pause.*`, `camera.driver.*`, `language.read`, `entity.removed`, `/date`, `/time`, `/year`, `/weather*`, `/last`, `/entrypoint:<identity>`, `/vehicle`, `/cooperative-shutdown`; 以及模块协议 2 和 3。
+该轮次之后新增、尚未在真实会话中运行的内容： `trip.read`, `trip.stops.list`, `d3d.hooks.restored`, `weather.set`, `weather.metar.set`, `vehicle.string-variable.set`, `vehicle.trigger`, `vehicle.sound-trigger`, `ui.pause.*`, `camera.driver.*`, `language.read`, `calendar.set`, `player-vehicle.take-over`, `player-vehicle.move`, `entity.removed`, `/date`, `/time`, `/year`, `/weather*`, `/last`, `/entrypoint:<identity>`, `/vehicle`, `/cooperative-shutdown`; 以及模块协议 2 和 3。
 
 因无法从产品外部制造而保持仅离线的项目已在各自行中标注，不属于该队列：邮箱响应损坏、超大回复、事件历史截断、D3D 的 `lost` 状态转换、注销、shim 退出码 100-106，以及延迟的预指纹恢复分支。
 

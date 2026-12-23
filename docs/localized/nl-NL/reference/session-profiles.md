@@ -1,6 +1,6 @@
 # Sessieprofielen
 
-<!-- l10n: source=reference/session-profiles.md source-sha256=5bc9beef6e11a8c70d3ea3056678096ccc42321393f0d09fd40217e53c271e4e -->
+<!-- l10n: source=reference/session-profiles.md source-sha256=13e61ffe0f47c027fa46d0ccc7e2ab1fac8333c0c2c1f936d19c8ba942fd1d3e -->
 > Vertaling van de [oorspronkelijke Engelse pagina](../../../reference/session-profiles.md) voor OmsiLaunch 0.1.0-beta5. De Engelse pagina is normatief: bij verschillen gelden de Engelse pagina en de code.
 
 Een sessieprofiel is een declaratief YAML-pakket dat een contentauteur met een kaart of add-on meelevert, zodat eindgebruikers met één opdracht een reproduceerbare OmsiLaunch-sessie kunnen starten (`OmsiLaunch.exe /predefined-profile:<id> /predefined-profile-index:<1..99> /new`). Deze pagina is de normatieve referentie voor het formaat `omsilaunch.session-profile/v1` zoals geïmplementeerd door `SessionProfileCompiler` in `src/OmsiLaunch.Core/SessionProfiles.cs`, voor de voorrangsregels die de CLI toepast (`CliInput.BuildSpecAsync` en `RejectProfileConflicts` in `tools/OmsiLaunch.Cli/Program.cs`) en voor de catalogus van instellingen die een profiel mag schrijven (`ConfigurationCatalog`). Alles wat een profiel kan, kunnen de CLI-vlaggen en de [LaunchSpec](launchspec.md) ook; een profiel verpakt alleen die keuzes.
@@ -194,7 +194,7 @@ Een module-id die niet `[a-z0-9][a-z0-9-]{1,47}` is, een `enabled` anders dan `t
 <a id="settings"></a>
 ## Instellingen
 
-De sleutels van `settings` zijn de semantische namen uit `ConfigurationCatalog` (`src/OmsiLaunch.Configuration/ConfigurationCatalog.cs`). De compiler accepteert een sleutel alleen als die bestaat (`OL_E_SESSION_PROFILE_SETTING_UNKNOWN`) en schrijfbaar is (`OL_E_SESSION_PROFILE_SETTING_NOT_WRITABLE`). Waarden worden als strings opgeslagen en omgezet in een patch van `options.cfg` wanneer de sessie haar overlays opbouwt; een ongeldige waarde wordt daarom pas bij `StartSessionAsync` gedetecteerd, niet bij het laden van het profiel, en laat de sessie mislukken met `OL_E_START_SESSION`, waarvan het bericht `OL_E_INVALID_SETTING_VALUE: <key>` bevat. Elke onderstaande instelling schrijft naar `options.cfg`; ze zijn allemaal sessiegebonden en worden na de sessie exact hersteld.
+De sleutels van `settings` zijn de semantische namen uit `ConfigurationCatalog` (`src/OmsiLaunch.Configuration/ConfigurationCatalog.cs`). De compiler accepteert een sleutel alleen als die bestaat (`OL_E_SESSION_PROFILE_SETTING_UNKNOWN`) en schrijfbaar is (`OL_E_SESSION_PROFILE_SETTING_NOT_WRITABLE`). Waarden worden als strings opgeslagen en omgezet in een patch van `options.cfg` wanneer de sessie haar overlays opbouwt; een ongeldige waarde wordt daarom pas bij `StartSessionAsync` gedetecteerd, niet bij het laden van het profiel, en laat de sessie mislukken met `OL_E_START_SESSION`, waarvan het bericht `OL_E_INVALID_SETTING_VALUE: <key>` bevat. Elke onderstaande instelling schrijft naar `options.cfg`; ze zijn allemaal sessiegebonden en worden na de sessie exact hersteld. Afzonderlijke toetsen en controllerknoppen zijn ook instellingen (zie [launchspec](launchspec.md#environmentspec)); ze schrijven naar de invoerbestanden van OMSI.
 
 Waardevormen:
 

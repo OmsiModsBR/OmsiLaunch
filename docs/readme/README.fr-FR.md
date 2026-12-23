@@ -215,9 +215,10 @@ Voici les limitations les plus importantes. La liste complète figure dans
   validation à l'exécution.
 - **Les écritures runtime sont limitées.** `weather.set`, `weather.metar.set`,
   les écritures de variables de type chaîne et les déclencheurs de script sont
-  expérimentaux tant qu'ils ne sont pas validés à l'exécution ; les écritures du
-  calendrier et le déplacement de véhicules sont indisponibles. Les
-  modifications runtime ne sont pas journalisées et ne sont pas restaurées.
+  expérimentaux tant qu'ils ne sont pas validés à l'exécution ; les
+  modifications de la date, du véhicule du joueur et de sa position sont elles
+  aussi expérimentales. Les modifications runtime ne sont pas journalisées et
+  ne sont pas restaurées.
 - **Durée de vie des handles.** La détection des handles obsolètes pour les
   véhicules routiers et les humains qui disparaissent naturellement (RV-002) n'a
   aucun producteur runtime sûr et n'est validée que hors ligne.

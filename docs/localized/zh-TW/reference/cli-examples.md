@@ -1,6 +1,6 @@
 # CLI 範例
 
-<!-- l10n: source=reference/cli-examples.md source-sha256=dc18c14d0f1c84a221c169a4214a5058a080589b8470b78d653b884684f7c9de -->
+<!-- l10n: source=reference/cli-examples.md source-sha256=adfeea6239ce811230ee569d07fb950bf1997a9413c690182576d27239bd25ec -->
 > 本頁為 OmsiLaunch 0.1.0-beta5 [英文原始頁面](../../../reference/cli-examples.md) 的翻譯。英文頁面為規範版本：若有出入，以英文頁面與程式碼為準。
 
 OmsiLaunch `0.1.0-beta5` 的 `OmsiLaunch.exe` 最精簡且正確的呼叫方式，每個範例都附有預期的處理程序結束代碼，以及會變更與還原哪些內容的說明。除非另有說明，每個範例都從 OMSI 安裝根目錄（`<OMSI_PATH>`）執行；語法定義於 [CLI 參考](cli.md)，結束代碼定義於[結束代碼](exit-codes.md)。任何命令都可加上 `--json` 以取得結構化封套。
@@ -94,6 +94,11 @@ OmsiLaunch.exe "/saved:situations\Linie 5.osn"
 OmsiLaunch.exe /new /map:maps\Grundorf\global.cfg /entrypoint-index:1 /set:traffic.randomVehicles=150 /set:traffic.humans=200 /set:graphics.maxFPS=60
 ```
 結束代碼 `0`。變更：`options.cfg`（工作階段 overlay，語意 token／向量修補；保留 CP1252 位元組）以及啟動畫面 overlay。還原：精確還原 `options.cfg` 與啟動畫面檔案（RV-005、RV-006）。`/set:graphics.texture=...` 的結束代碼為 `2`（`OL_E_SETTING_NOT_WRITABLE`）；`/set:foo=1` 的結束代碼為 `2`（`OL_E_UNKNOWN_SETTING`）。
+
+```text
+OmsiLaunch.exe /new /map:maps\Grundorf\global.cfg /entrypoint-index:1 /set:keyboard.game.quicksave=Shift+F6
+```
+結束代碼 `0`。變更：`Inputs\keyboard.cfg` 中的一個項目（工作階段覆寫）以及啟動畫面覆寫。還原：全部精確還原。
 
 ```text
 OmsiLaunch.exe /new /map:maps\Grundorf\global.cfg /entrypoint-index:1 /splash:Unset
@@ -257,6 +262,13 @@ OmsiLaunch.exe camera driver set --field_of_view=60 --pitch=-5
 OmsiLaunch.exe language get
 ```
 結束代碼 `0`。前兩個讀取並變更使用中的駕駛攝影機（`--preset=<n>` 選擇另一個），需要玩家車輛；最後一個讀取 OMSI 啟動時使用的語言。停止時不會還原。
+
+```text
+OmsiLaunch.exe time date set --date=2026-07-14 --hour=8 --minute=0
+OmsiLaunch.exe player take-over --handle=rv-000002
+OmsiLaunch.exe player move --entrypoint="Nordspitze Bauernhof"
+```
+結束代碼 `0`。這些命令變更日期，把地圖上已有的車輛交給玩家，並將其放到進入點。後兩個命令在時刻表班次期間會失敗（`OL_E_RUNTIME_TRIP_ACTIVE`）。停止時不會還原。
 
 ```text
 OmsiLaunch.exe scripts variable set --handle=rv-000001 --name=Refresh_Strings --value=1

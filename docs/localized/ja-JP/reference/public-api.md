@@ -1,6 +1,6 @@
 # パブリック API リファレンス（`OmsiLaunch.Api`）
 
-<!-- l10n: source=reference/public-api.md source-sha256=ea84fa52f04f0d0cca1224929ebb37edb990b47da454be2ed31f565a439ca0bf -->
+<!-- l10n: source=reference/public-api.md source-sha256=2cdd71930db521c8423296f8274c1ceb3a6c8c7a7d6f2cb380f6637b15f9cd3c -->
 > このページは OmsiLaunch 0.1.0-beta5 の[英語版の原文ページ](../../../reference/public-api.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
 
 このページは、OmsiLaunch 0.1.0-beta5 のマネージドパブリック API に関する規範的なリファレンスです。対象は `OmsiLaunch.Api` アセンブリ（コントラクト）と、`OmsiLaunch.Core` に含まれるインテグレーター向けエントリポイント `OmsiLaunchService` です。記載しているのは現在のコードの動作のみです。インテグレーターが呼び出し、受け取り、観測できるものはすべて安定性レベルとともにここに列挙しています。ここに記載されていないものは統合用のサーフェスではありません。
@@ -373,11 +373,11 @@ finally
 | `LaunchSpec` | ルートの要求レコード。`null` の省略可能メンバーを既定値で置き換えるアクセサー `EffectiveYear`、`EffectiveWeather`、`EffectiveInput`、`EffectiveDiagnostics`、`EffectivePresentation`、`EffectiveInternetTextures` を持ちます。 | `STABLE_BETA` |
 | `InstallationSpec` | `RootPath`、`ExpectedExecutableSha256`（`Omsi.exe` の任意の固定指定。プラン作成時に検査されます）。 | `STABLE_BETA` |
 | `WorldSpec`、`WorldMode`、`EntrypointSpec`、`EntrypointMode` | ワールドの選択。`WorldMode`: `NewMap` = 0、`SavedSituation` = 1、`LastMapState` = 2、`LastSituation` = 2（`LastMapState` の旧エイリアス。「最新の .osn」という意味では決してありません）。`EntrypointMode`: `Unset`、`PresentedIndex`、`Identity`（`WorldSpec.Entrypoint` から算出）。 | `NewMap`、`SavedSituation`: `STABLE_BETA`。`LastMapState`: `UNAVAILABLE`。`EntrypointMode.Identity`: `PARTIAL` |
-| `DateSpec`、`TimeSpec`、`YearSpec`、`DateTimeMode` | `DateTimeMode`: `Unset`、`Explicit`、`System`。`Unset` 以外のモードを指定するとプランは実行不可になります。 | `PARTIAL`（プランのエビデンスは `UNAVAILABLE`） |
-| `WeatherSpec`、`WeatherMode` | `WeatherMode`: `Unset`、`Preset`、`Icao`、`RealCurrent`。`Unset` 以外のモードを指定するとプランは実行不可になります。 | `PARTIAL` |
+| `DateSpec`、`TimeSpec`、`YearSpec`、`DateTimeMode` | `DateTimeMode`: `Unset`、`Explicit`、`System`。NEW_MAP のみ。 | `EXPERIMENTAL` |
+| `WeatherSpec`、`WeatherMode` | `WeatherMode`: `Unset`、`Preset`、`Icao`、`RealCurrent`。ワールドの開始直後に適用されます。 | `EXPERIMENTAL` |
 | `PlayerVehicleSpec` | `Model`、`Repaint`、`Hof`、`FleetNumber`、`Registration`、`Enabled`。NEW_MAP のみ。他のフィールドにはすべて `Model` が必要です。 | `EXPERIMENTAL` |
 | `EnvironmentSpec` | セマンティックな `options.cfg` 設定をまとめた 8 つの `IReadOnlyDictionary<string, OptionalValue<string>>` グループ。 | `STABLE_BETA` |
-| `InputSpec` | `KeyboardDocument`、`ControllerDocument`。いずれかの値を設定するとプランは実行不可になります。 | `PARTIAL` |
+| `InputSpec` | `KeyboardDocument`、`ControllerDocument`: セッションの間、OMSI 自身のファイルの代わりに使われるファイル。 | `EXPERIMENTAL` |
 | `DiagnosticsSpec` | 6 つのブール値。保持されますが、使用されません。 | `PARTIAL` |
 | `SessionPresentationSpec`、`SplashMode` | `SplashMode`: `Unset` = 0、`Native` = 0（エイリアス）、`Managed` = 1。 | `STABLE_BETA` |
 | `InternetTexturesSpec`、`InternetTexturesMode` | `InternetTexturesMode`: `Native`、`Disabled`、`Override`。 | `STABLE_BETA`（`Native`）、`EXPERIMENTAL`（`Disabled`、`Override`） |

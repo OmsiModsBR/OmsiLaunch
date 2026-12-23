@@ -1,6 +1,6 @@
 # Runtime Control
 
-<!-- l10n: source=reference/runtime-control.md source-sha256=e8b256f68150462c808334ff3c5d59833f123a36212f93c3b0713654e1bb4c99 -->
+<!-- l10n: source=reference/runtime-control.md source-sha256=df2af82153ddf88a3e57d25c97f52d1f16394e117324934f240dda210fbcb9dc -->
 > British English edition of the [canonical page](../../../reference/runtime-control.md) for OmsiLaunch 0.1.0-beta5. The US English page is normative: where the two differ, it and the code take precedence.
 
 Runtime control is the set of read, write and action operations that OmsiLaunch executes inside a running OMSI session. This page explains the three ways to reach it (owner API, CLI client, local control plane), how requests travel from the caller to the plugin and back, how handles and request identities work, what timeouts apply, what is deliberately not journalled, and the argument and result conventions, with a worked example for each family. The operation inventory itself, with arguments, result keys and errors, is in [capabilities](capabilities.md). Sources: `OmsiLaunchService.ExecuteRuntimeAsync`, `CurrentRuntimeCommandStore` (`src/OmsiLaunch.Process/RuntimeDeployment.cs`), `CurrentRuntimeCommandMailbox` and `CurrentRuntimeControl` (`src/OmsiLaunch.Plugin/CurrentRuntimeControl.cs`), `LocalControlPlane` and `CliInput` (`tools/OmsiLaunch.Cli/`).
@@ -60,7 +60,7 @@ Runtime evidence: a released D3D handle stays rejected after new textures are cr
 <a id="what-is-not-journaled"></a>
 ## What is not journalled
 
-Runtime mutations change OMSI's memory only. **They are not recorded in the transaction journal and are not restored** when the session ends: `time.set`, `camera.set`, `camera.lock` (the policy stops when the plugin shuts down), `vehicle.variable.set`, `road-vehicles.spawn`, `road-vehicles.place-random` and every `d3d.texture.*` resource. They disappear with the OMSI process, which OmsiLaunch terminates at the end of the session without letting OMSI persist anything (see [transactions and recovery](../concepts/transactions-and-recovery.md)). Nothing in the runtime family touches the filesystem.
+Runtime mutations change OMSI's memory only. **They are not recorded in the transaction journal and are not restored** when the session ends: `time.set`, `calendar.set`, `player-vehicle.*`, `camera.set`, `camera.lock` (the policy stops when the plugin shuts down), `vehicle.variable.set`, `road-vehicles.spawn`, `road-vehicles.place-random` and every `d3d.texture.*` resource. They disappear with the OMSI process, which OmsiLaunch terminates at the end of the session without letting OMSI persist anything (see [transactions and recovery](../concepts/transactions-and-recovery.md)). Nothing in the runtime family touches the filesystem.
 
 ## Argument and result conventions
 
@@ -109,6 +109,7 @@ All CLI examples assume an owner is running for the installation that contains `
 | --- | --- | --- |
 | Session | `OmsiLaunch.exe session status --json` | Reads `SessionId`, `State`, diagnostics and the bounded runtime event list. |
 | Time | `OmsiLaunch.exe time get` then `OmsiLaunch.exe time set --hour=7 --minute=30` | Reads the clock; sets it through the profiled `SetTime` and returns the read-back. |
+| Time | `OmsiLaunch.exe time date set --date=2026-07-14` | Changes the date; the clock keeps running. |
 | Weather | `OmsiLaunch.exe weather get` and `OmsiLaunch.exe weather actual get` | Reads current and actual/ICAO weather state. `OmsiLaunch.exe weather set --wind_speed=5` sets manual weather (OMSI's source record; live METAR stops) and `OmsiLaunch.exe weather metar set --icao=EDDF` switches to live METAR weather. Both are EXPERIMENTAL until runtime validated. |
 | Map | `OmsiLaunch.exe map get` | Map identity, name, description, tile count, year range and traffic side. |
 | Camera | `OmsiLaunch.exe camera set --field_of_view=50` then `OmsiLaunch.exe camera lock --family=0 --preset=1` and `OmsiLaunch.exe camera unlock` | Writes FOV; pins the driver family with preset 1 (requires a player vehicle, for example a saved situation); releases the policy. |
@@ -116,6 +117,7 @@ All CLI examples assume an owner is running for the installation that contains `
 | Vehicles | `OmsiLaunch.exe vehicles summary`, `OmsiLaunch.exe vehicles list`, `OmsiLaunch.exe vehicles get --handle=rv-000001` | Counts; handles; one snapshot. |
 | Spawn | `OmsiLaunch.exe vehicles spawn --model=Vehicles\MAN_SD200\MAN_SD77.bus` | Creates one AI RoadVehicle (30 s timeout); returns `created_handle`. `OmsiLaunch.exe vehicles place-random --group=1` invokes `PlaceRandomBus`. |
 | Player | `OmsiLaunch.exe player get` | `present=false` in a headless start, otherwise the player snapshot. |
+| Player | `OmsiLaunch.exe player take-over --handle=rv-000002`, `OmsiLaunch.exe player move --entrypoint="Nordspitze Bauernhof"` | Gives the player a vehicle of the map; places it at an entrypoint. |
 | Humans | `OmsiLaunch.exe humans summary`, `OmsiLaunch.exe humans list`, `OmsiLaunch.exe humans get --handle=hb-000001` | Counts; handles; one snapshot. |
 | Timetable | `OmsiLaunch.exe timetable get`, `OmsiLaunch.exe timetable tracks list`, `OmsiLaunch.exe timetable logs list` | Manager counts; bounded track rows; timetable logs. |
 | Scripts | `OmsiLaunch.exe scripts variable list --handle=rv-000001`, `OmsiLaunch.exe scripts variable get --handle=rv-000001 --name=Refresh_Strings`, `OmsiLaunch.exe scripts variable set --handle=rv-000001 --name=Refresh_Strings --value=1`, `OmsiLaunch.exe scripts string get --handle=rv-000001 --name=act_route`, `OmsiLaunch.exe scripts string set --handle=rv-000001 --name=act_route --value=110`, `OmsiLaunch.exe scripts trigger --handle=rv-000001 --name=bus_doorfront0 --value=1` | Numeric variable list/read/write; string variable read/write; script and sound triggers (string writes and triggers are EXPERIMENTAL until runtime validated). |

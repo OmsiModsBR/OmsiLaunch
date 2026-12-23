@@ -61,7 +61,7 @@ public static class Omsi23004
             // live-object slot. The distinction is proven in MakeVehicle-
             // Reconciliation-002 and is material to the MakeVehicle ABI.
             ["ProgManLiveObject"] = 0x00862F28,
-            ["PlayerVehicleIndex"] = 0x00861740, ["Weather"] = 0x008617D0,
+            ["PlayerVehicleIndex"] = 0x00861740, ["PlayerTripActive"] = 0x00861735, ["TimeHold"] = 0x00861718, ["Weather"] = 0x008617D0,
             ["ActualWeather"] = 0x00861278, ["Humans"] = 0x0086172C, ["TimeTableManager"] = 0x008614E8,
             ["Drivers"] = 0x008614F8, ["SelectedDriver"] = 0x008614FC, ["TicketPack"] = 0x008611FC,
             ["TimeTableLogs"] = 0x00861750,
@@ -118,7 +118,7 @@ public static class Omsi23004
             // remain deliberately outside the profiled public surface.
             // IdCode (+0x1E4): process-unique, never reused instance number of every map object
             // (research report beta4-static runtime-map-data-shutdown.md section 1.2).
-            ["RoadVehicle"] = new Dictionary<string,uint>(StringComparer.Ordinal) { ["IdCode"] = 0x1E4, ["Position"] = 0x4, ["Rotation"] = 0x50, ["Tile"] = 0x74, ["RuntimeIndex"] = 0x258, ["MarkedForKilling"] = 0x25C, ["Steering"] = 0x268, ["TrafficType"] = 0x3F4, ["Tacho"] = 0x424, ["GroundSpeed"] = 0x428, ["PaintIndex"] = 0x20C, ["TextTexturesChanged"] = 0x26C, ["HofIndex"] = 0x7C8, ["Kilometres"] = 0x430, ["Throttle"] = 0x5DC, ["Brake"] = 0x5E0, ["Clutch"] = 0x5E4, ["DriverCameras"] = 0x5B0, ["ActiveDriverCamera"] = 0x5C0, ["ActivePassengerCamera"] = 0x5C4, ["AiEnabled"] = 0x624, ["AiMode"] = 0x625, ["AiLight"] = 0x634, ["AiInteriorLight"] = 0x638, ["AiIndicatorLeft"] = 0x63C, ["AiIndicatorRight"] = 0x640, ["AiBrakeLight"] = 0x644 },
+            ["RoadVehicle"] = new Dictionary<string,uint>(StringComparer.Ordinal) { ["IdCode"] = 0x1E4, ["Position"] = 0x4, ["Rotation"] = 0x50, ["Tile"] = 0x74, ["RuntimeIndex"] = 0x258, ["MarkedForKilling"] = 0x25C, ["OnMap"] = 0x2DC, ["PreviousPart"] = 0x4D8, ["NextPart"] = 0x4DC, ["Steering"] = 0x268, ["TrafficType"] = 0x3F4, ["Tacho"] = 0x424, ["GroundSpeed"] = 0x428, ["PaintIndex"] = 0x20C, ["TextTexturesChanged"] = 0x26C, ["HofIndex"] = 0x7C8, ["Kilometres"] = 0x430, ["Throttle"] = 0x5DC, ["Brake"] = 0x5E0, ["Clutch"] = 0x5E4, ["DriverCameras"] = 0x5B0, ["ActiveDriverCamera"] = 0x5C0, ["ActivePassengerCamera"] = 0x5C4, ["AiEnabled"] = 0x624, ["AiMode"] = 0x625, ["AiLight"] = 0x634, ["AiInteriorLight"] = 0x638, ["AiIndicatorLeft"] = 0x63C, ["AiIndicatorRight"] = 0x640, ["AiBrakeLight"] = 0x644 },
             // The timetable assignment of a scheduled vehicle, the player's included
             // (AI_Scheduled_* of the same object). Indices point into the timetable
             // manager's records; times are seconds since midnight of the tour's start
@@ -133,7 +133,7 @@ public static class Omsi23004
             // The object instance's model and the names of its repaint sets.
             ["VehicleModel"] = new Dictionary<string,uint>(StringComparer.Ordinal) { ["Model"] = 0x20, ["PaintSets"] = 0x54, ["PaintSetNames"] = 0x8 },
             ["ScriptConstants"] = new Dictionary<string,uint>(StringComparer.Ordinal) { ["ConstBlock"] = 0x220, ["Values"] = 0x4, ["Names"] = 0x8, ["Functions"] = 0xC, ["FunctionNames"] = 0x10, ["FunctionPoints"] = 0x4, ["MaximumElements"] = 16_384 },
-            ["RoadVehicleDefinition"] = new Dictionary<string,uint>(StringComparer.Ordinal) { ["Definition"] = 0x710, ["DefaultPaint"] = 0x1A0, ["OwnInitScript"] = 0x200, ["PaintSet"] = 0x244, ["Hofs"] = 0x5E4, ["HofName"] = 0x4, ["HofServiceTrip"] = 0xC },
+            ["RoadVehicleDefinition"] = new Dictionary<string,uint>(StringComparer.Ordinal) { ["Definition"] = 0x710, ["TypeName"] = 0x19C, ["DefaultPaint"] = 0x1A0, ["OwnInitScript"] = 0x200, ["PaintSet"] = 0x244, ["Hofs"] = 0x5E4, ["HofName"] = 0x4, ["HofServiceTrip"] = 0xC },
             ["Driver"] = new Dictionary<string,uint>(StringComparer.Ordinal) { ["Size"] = 0x68, ["Filename"] = 0x0, ["Name"] = 0x4, ["Gender"] = 0x8, ["Birthday"] = 0x10, ["DateOfHire"] = 0x18, ["BusStops"] = 0x20, ["Crashes"] = 0x30, ["Passengers"] = 0x54, ["Tickets"] = 0x58, ["Cash"] = 0x5C },
             ["TicketPack"] = new Dictionary<string,uint>(StringComparer.Ordinal) { ["Filename"] = 0x0, ["VoicePath"] = 0x4, ["Tickets"] = 0x8, ["Stamper"] = 0xC, ["Buy"] = 0x10, ["Chattiness"] = 0x14, ["Whinge"] = 0x18, ["TicketSize"] = 0x2C },
             ["Ticket"] = new Dictionary<string,uint>(StringComparer.Ordinal) { ["Name"] = 0x0, ["EnglishName"] = 0x4, ["DisplayName"] = 0x8, ["MaximumStations"] = 0xC, ["MinimumAge"] = 0x10, ["MaximumAge"] = 0x14, ["Value"] = 0x18, ["DayTicket"] = 0x1C, ["Probability"] = 0x20 },

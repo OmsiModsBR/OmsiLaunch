@@ -1,6 +1,6 @@
 # Dokumentacja LaunchSpec
 
-<!-- l10n: source=reference/launchspec.md source-sha256=302ffd4209fb5c47a540dfe9f52e017e5f835b75f1be5347f6cfc1870aac0d28 -->
+<!-- l10n: source=reference/launchspec.md source-sha256=74860e34b2120d5b76d4125a9576e8bd01d97f1a86c556be1f455109068d4093 -->
 > Tłumaczenie [oryginalnej strony w języku angielskim](../../../reference/launchspec.md) dla OmsiLaunch 0.1.0-beta5. Wiążąca jest strona angielska: w razie rozbieżności obowiązują strona angielska i kod.
 
 Ta strona jest normatywną dokumentacją referencyjną rekordu `LaunchSpec` – rekordu żądania opisującego jedną sesję OmsiLaunch. Opisuje jego kształt w C# (`OmsiLaunch.Api`), postać pliku JSON wczytywanego przez CLI (`/spec:<path>`, `tools/OmsiLaunch.Cli/LaunchSpecJson.cs`), każdą właściwość wraz z typem, wartością domyślną, regułą walidacji i bieżącym działaniem, reguły walidacji, które czynią plan niemożliwym do uruchomienia, oraz pierwszeństwo między flagami CLI, plikami specyfikacji i profilami sesji. Udokumentowano wyłącznie to, co robi bieżący kod.
@@ -174,7 +174,7 @@ Akcesory tylko do odczytu (obecne w danych wyjściowych JSON CLI, ignorowane prz
 | --- | --- | --- | --- | --- |
 | `General`, `Advanced`, `Graphics`, `AdvancedGraphics`, `Sound`, `AiPassengers`, `Keyboard`, `Controllers` | każda `IReadOnlyDictionary<string, OptionalValue<string>>`, wymagana (`{}`, gdy pusta) | brak | tak | `STABLE_BETA` |
 
-Osiem grup jest łączonych; to, w której grupie umieszczono klucz, nie ma znaczenia. Każdy wpis z `Presence` 1 jest ustawieniem semantycznym z `ConfigurationCatalog` (`src/OmsiLaunch.Configuration/ConfigurationCatalog.cs`); klucz wybiera plik docelowy (`options.cfg` dla każdego obecnego klucza) i token. Planowanie sprawdza, czy klucz istnieje (`OL_E_UNKNOWN_SETTING`) i czy jest zapisywalny (`OL_E_SETTING_NOT_WRITABLE`); wartość jest walidowana dopiero przy uruchomieniu (`OL_E_INVALID_SETTING_VALUE`, zgłaszane jako sesja `Failed` z `OL_E_START_SESSION`). Klucze nie rozróżniają wielkości liter. Nieustawione wpisy są ignorowane. Flaga CLI `/set:<key>=<value>` zapisuje do `General`; ustawienia `settings` z profilu sesji również są scalane z `General`.
+Osiem grup jest łączonych; to, w której grupie umieszczono klucz, nie ma znaczenia. Każdy wpis z `Presence` 1 jest ustawieniem semantycznym z `ConfigurationCatalog` (`src/OmsiLaunch.Configuration/ConfigurationCatalog.cs`); klucz wybiera plik docelowy (`options.cfg`, z wyjątkiem pojedynczych klawiszy i przycisków opisanych poniżej) i token. Planowanie sprawdza, czy klucz istnieje (`OL_E_UNKNOWN_SETTING`) i czy jest zapisywalny (`OL_E_SETTING_NOT_WRITABLE`); wartość jest walidowana dopiero przy uruchomieniu (`OL_E_INVALID_SETTING_VALUE`, zgłaszane jako sesja `Failed` z `OL_E_START_SESSION`). Klucze nie rozróżniają wielkości liter. Nieustawione wpisy są ignorowane. Flaga CLI `/set:<key>=<value>` zapisuje do `General`; ustawienia `settings` z profilu sesji również są scalane z `General`.
 
 | Klucz | Wartość | Uwagi |
 | --- | --- | --- |
@@ -209,6 +209,15 @@ Osiem grup jest łączonych; to, w której grupie umieszczono klucz, nie ma znac
 | `sound.maxSimultaneousSounds` | liczba 5..1000 | |
 | `sound.masterVolume` | liczba 0..1 | |
 | `advanced.multithreadingCalculate`, `advanced.multithreadingTextureLoad`, `graphics.texture`, `graphics.textureFilter` | odrzucane | znane, ale niezapisywalne → `OL_E_SETTING_NOT_WRITABLE` |
+
+Dwa kolejne rodzaje kluczy zmieniają na czas sesji jeden wpis w plikach wejścia OMSI. Wszystkie inne wpisy pozostają bez zmian, a plik jest na końcu przywracany bajt po bajcie. Są stosowane na dokumencie [`InputSpec`](#inputspec), jeśli taki podano. Planowanie sprawdza ich wartości (`OL_E_INVALID_SETTING_VALUE`) oraz to, czy kontroler i przycisk istnieją (`OL_E_INVALID_ARGUMENT`).
+
+| Klucz | Wartość | Uwagi |
+| --- | --- | --- |
+| `keyboard.<section>.<action>` | `[Ctrl+][Shift+]<key>`, `none` | `<section>` to `vehicles` lub `game`; `<action>` to nazwa akcji w `Inputs\keyboard.cfg`. `<key>` to jedna z nazw: `A`..`Z`, `0`..`9`, `F1`..`F12`, `Up`, `Down`, `Left`, `Right`, `Home`, `End`, `PageUp`, `PageDown`, `Insert`, `Delete`, `Space`, `Enter`, `Tab`, `Backspace`, `Escape`, `Pause`, `CapsLock`, `NumLock`, `ScrollLock`, `LeftAlt`, `RightAlt`, `Minus`, `Equals`, `LeftBracket`, `RightBracket`, `Semicolon`, `Apostrophe`, `Grave`, `Backslash`, `Comma`, `Period`, `Slash`, `Oem102`, `Numpad0`..`Numpad9`, `NumpadPlus`, `NumpadMinus`, `NumpadMultiply`, `NumpadDivide`, `NumpadDecimal`, `NumpadEnter`, według położenia na klawiaturze amerykańskiej, albo `#` i dziesiętny kod skanowania DirectInput. |
+| `controller.<device>.button.<n>` | `<action>`, `none` | `<device>` to nazwa kontrolera w `Inputs\gamectrler.cfg`; `<n>` to przycisk, liczony od 1. |
+
+Dodaj do wartości ` repeat`, aby OMSI powtarzał akcję, dopóki klawisz lub przycisk jest wciśnięty, albo ` once`, aby to wyłączyć. Bez żadnego z nich wpis zachowuje własne ustawienie.
 
 Modyfikowane pliki zachowują swoje kodowanie (bajty Windows-1252 zachowane; UTF-8/UTF-16 oznaczone BOM respektowane) i znaki końca wiersza.
 

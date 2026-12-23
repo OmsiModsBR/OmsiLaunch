@@ -94,7 +94,7 @@ if (weatherWriteCapability.Classification != PublicCapabilityClassification.Publ
         var owner = PublicCapabilityRegistry.All.Single(x => x.EffectiveOperations.Contains(operation));
         if (owner.Kind == PublicCapabilityKind.Read && operation.MutationPolicy != PublicMutationPolicy.None) throw new InvalidOperationException("A read capability declares a mutation: " + operation.Id);
     }
-    if (operations.Length != 63 || PublicCapabilityRegistry.PublicRuntimeOperationIds.Contains("internal.road-vehicles.make-basic")) throw new InvalidOperationException("Public runtime operation set changed.");
+    if (operations.Length != 66 || PublicCapabilityRegistry.PublicRuntimeOperationIds.Contains("internal.road-vehicles.make-basic")) throw new InvalidOperationException("Public runtime operation set changed.");
     Console.WriteLine("PASS capability-catalog.consistent");
 }
 
@@ -293,6 +293,7 @@ NativeResolverTests.Run();
 OmsiVersionLiteralTests.Run();
 await TripReaderTests.RunAsync();
 await DriverCameraTests.RunAsync();
+await WorldActionTests.RunAsync();
 
 sealed class FakeMemory : IOmsiMemory
 {

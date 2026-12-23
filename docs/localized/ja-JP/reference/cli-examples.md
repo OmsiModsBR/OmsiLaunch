@@ -1,6 +1,6 @@
 # CLI の使用例
 
-<!-- l10n: source=reference/cli-examples.md source-sha256=dc18c14d0f1c84a221c169a4214a5058a080589b8470b78d653b884684f7c9de -->
+<!-- l10n: source=reference/cli-examples.md source-sha256=adfeea6239ce811230ee569d07fb950bf1997a9413c690182576d27239bd25ec -->
 > このページは OmsiLaunch 0.1.0-beta5 の[英語版の原文ページ](../../../reference/cli-examples.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
 
 OmsiLaunch `0.1.0-beta5` 向けの、最小限かつ正しい `OmsiLaunch.exe` の呼び出し例です。各例には、期待されるプロセスの終了コードと、何が変更され何が復元されるかの注記を付けています。特に断りがない限り、すべての例は OMSI のインストールルート（`<OMSI_PATH>`）から実行します。構文は [CLI リファレンス](cli.md)で、終了コードは[終了コード](exit-codes.md)で定義されています。構造化されたエンベロープを得るには、任意のコマンドに `--json` を追加できます。
@@ -94,6 +94,11 @@ OmsiLaunch.exe "/saved:situations\Linie 5.osn"
 OmsiLaunch.exe /new /map:maps\Grundorf\global.cfg /entrypoint-index:1 /set:traffic.randomVehicles=150 /set:traffic.humans=200 /set:graphics.maxFPS=60
 ```
 終了コード `0`。変更対象: `options.cfg`（セッションオーバーレイ、セマンティックなトークン/ベクターのパッチ。CP1252 のバイトは保持されます）とスプラッシュのオーバーレイ。復元対象: `options.cfg` とスプラッシュのファイルが正確に復元されます（RV-005、RV-006）。`/set:graphics.texture=...` は終了コード `2`（`OL_E_SETTING_NOT_WRITABLE`）、`/set:foo=1` は終了コード `2`（`OL_E_UNKNOWN_SETTING`）で終了します。
+
+```text
+OmsiLaunch.exe /new /map:maps\Grundorf\global.cfg /entrypoint-index:1 /set:keyboard.game.quicksave=Shift+F6
+```
+終了コード `0`。変更対象: `Inputs\keyboard.cfg` のエントリ 1 つ（セッションのオーバーレイ）とスプラッシュのオーバーレイ。復元対象: すべて正確に復元されます。
 
 ```text
 OmsiLaunch.exe /new /map:maps\Grundorf\global.cfg /entrypoint-index:1 /splash:Unset
@@ -257,6 +262,13 @@ OmsiLaunch.exe camera driver set --field_of_view=60 --pitch=-5
 OmsiLaunch.exe language get
 ```
 終了コード `0`。最初の 2 つは使用中の運転席カメラを読み取り、変更します（`--preset=<n>` で別のカメラを選択）。プレイヤー車両が必要です。最後のコマンドは OMSI が開始時に使った言語を読み取ります。停止時に元へは戻しません。
+
+```text
+OmsiLaunch.exe time date set --date=2026-07-14 --hour=8 --minute=0
+OmsiLaunch.exe player take-over --handle=rv-000002
+OmsiLaunch.exe player move --entrypoint="Nordspitze Bauernhof"
+```
+終了コード `0`。これらのコマンドは日付を変更し、すでにマップ上にある車両をプレイヤーに渡し、エントリポイントに配置します。最後の 2 つは時刻表の便の運行中に失敗します（`OL_E_RUNTIME_TRIP_ACTIVE`）。停止時に元に戻されません。
 
 ```text
 OmsiLaunch.exe scripts variable set --handle=rv-000001 --name=Refresh_Strings --value=1

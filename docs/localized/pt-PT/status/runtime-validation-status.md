@@ -1,6 +1,6 @@
 # Estado da validação em runtime
 
-<!-- l10n: source=status/runtime-validation-status.md source-sha256=afcccbccf1335395344c9e4c759079060574c6e89edd80ab12e716603ecfbec2 -->
+<!-- l10n: source=status/runtime-validation-status.md source-sha256=4ef6c442148265da2a8e811d3f7acb70835a42b1c1100024ec67f649000f0cca -->
 > Tradução da [página original em inglês](../../../status/runtime-validation-status.md) do OmsiLaunch 0.1.0-beta5. A página em inglês é a referência normativa: em caso de divergência, prevalecem a página em inglês e o código.
 
 Esta página é a tabela única de evidências do OmsiLaunch 0.1.0-beta5. Cada linha indica uma capacidade ou funcionalidade e o respetivo estado de evidência. `RUNTIME_VALIDATED` pode citar `research/reports/OMSILAUNCH-RUNTIME-VALIDATION-MATRIX.md` (ids da matriz RV-nnn, bloqueios BI-nnn, ids de sessão da sua tabela de execução de 2026-09-20) ou o relatório da Ronda A pós-Fable `research/reports/OMSILAUNCH-RUNTIME-VALIDATION-ROUND-A-001.md` (RA-nnn); tudo o resto é derivado do código e dos conjuntos de testes offline. A ronda de robustecimento de 2026-09-21 (`research/reports/OMSILAUNCH-SECURITY-ROBUSTNESS-REVIEW-001.md`, constatações S-01 a S-34) alterou o comportamento do restauro, da recuperação, do plano de controlo e das fronteiras; essas alterações tinham apenas evidência offline. A ronda final de fecho de runtime de 2026-09-23 (`research/reports/runtime-closure/FINAL-RUNTIME-VALIDATION-REPORT.md`, ids de cenário como `F01`, `S05`, `T01`, candidatos 2 e 3) executou-as em sessões reais na instalação autorizada; as linhas promovidas por essa ronda citam os respetivos ids de cenário e ids de sessão. Assim, `RUNTIME_VALIDATED` pode também citar esse relatório.
@@ -120,7 +120,8 @@ Estados de evidência:
 | Internet Textures `Override` | RUNTIME_VALIDATED | Ronda de fecho de runtime (`research/reports/runtime-closure/FINAL-RUNTIME-VALIDATION-REPORT.md`): `I01` sessão `6eac2dac-c7e9-49a1-acbf-2a5d59c1c0d3`: o downloader do OMSI enviou `HEAD` e `GET` a um servidor de loopback para um alvo existente e para um alvo originalmente ausente, escreveu ambos, e após a paragem canónica o alvo ausente foi removido e o existente restaurado exatamente ao byte; `I02` sessão `a8f2b720-e41a-4e34-86bf-125bf519a5bd`: o mesmo depois de o proprietário e o OMSI terem sido terminados, através de `/recover`. |
 | `/date`, `/time`, `/year`, as flags de meteorologia, as flags do veículo do jogador, `/entrypoint:<identity>`, `/last` | RUNTIME_VALIDATION_REQUIRED | Fechado por análise estática; apenas testes offline. |
 | Overlays de teclado/controlador de `InputSpec` (BI-005) | STATICALLY_VALIDATED | O ficheiro inteiro é substituído durante a sessão e restaurado (`input-documents.planned-as-overlays`) |
-| Relocalização de veículos entre tiles (BI-008), assumir um veículo que já está no mapa (BI-007) | UNAVAILABLE | Nenhuma sequência nativa segura é conhecida |
+| `keyboard.<section>.<action>`, `controller.<device>.button.<n>` | STATICALLY_VALIDATED | `configuration.input-bindings`, `input-documents.planned-as-overlays` |
+| `calendar.set`, `player-vehicle.take-over`, `player-vehicle.move` | RUNTIME_VALIDATION_REQUIRED | Fechado por análise estática; apenas testes offline. |
 | Descoberta com `/list` (`content.*`) | STATICALLY_VALIDATED; observado em runtime | `discovery.fixture`; o fecho de runtime usou `/list:situations` na instalação autorizada (identidades incluindo a não ASCII `situations\Nur für Fortgeschrittene.osn`) |
 | Flags de diagnóstico (`/log`, `/logall`, `/omsi-logall`, `/verbose`, `/trace*`) | STATICALLY_VALIDATED | `session.diagnostics-switches` |
 | Módulos de runtime, protocolos 2 e 3 | RUNTIME_VALIDATION_REQUIRED | Fechado por análise estática; apenas testes offline. |
@@ -184,7 +185,7 @@ A ronda de fecho de runtime de 2026-09-23 fechou a fila anterior. Esta permanece
 
 1. Remoção de RoadVehicle e Human em RV-002: não há produtor seguro de remoção (a linha acima está como `PARTIAL`).
 
-Acrescentados desde essa ronda e ainda não executados numa sessão real: `trip.read`, `trip.stops.list`, `d3d.hooks.restored`, `weather.set`, `weather.metar.set`, `vehicle.string-variable.set`, `vehicle.trigger`, `vehicle.sound-trigger`, `ui.pause.*`, `camera.driver.*`, `language.read`, `entity.removed`, `/date`, `/time`, `/year`, `/weather*`, `/last`, `/entrypoint:<identity>`, `/vehicle`, `/cooperative-shutdown`; e os protocolos de módulo 2 e 3.
+Acrescentados desde essa ronda e ainda não executados numa sessão real: `trip.read`, `trip.stops.list`, `d3d.hooks.restored`, `weather.set`, `weather.metar.set`, `vehicle.string-variable.set`, `vehicle.trigger`, `vehicle.sound-trigger`, `ui.pause.*`, `camera.driver.*`, `language.read`, `calendar.set`, `player-vehicle.take-over`, `player-vehicle.move`, `entity.removed`, `/date`, `/time`, `/year`, `/weather*`, `/last`, `/entrypoint:<identity>`, `/vehicle`, `/cooperative-shutdown`; e os protocolos de módulo 2 e 3.
 
 Os itens que permanecem offline por não poderem ser produzidos a partir do exterior do produto estão assinalados nas respetivas linhas e não fazem parte da fila: corrupção de respostas da mailbox, respostas demasiado grandes, truncagem do histórico de eventos, a transição D3D `lost`, o fim de sessão do Windows (logoff), os códigos de saída do shim 100-106 e o ramo diferido de recuperação anterior à impressão digital.
 

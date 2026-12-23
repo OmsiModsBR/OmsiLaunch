@@ -1,6 +1,6 @@
 # Contrôle runtime
 
-<!-- l10n: source=reference/runtime-control.md source-sha256=e8b256f68150462c808334ff3c5d59833f123a36212f93c3b0713654e1bb4c99 -->
+<!-- l10n: source=reference/runtime-control.md source-sha256=df2af82153ddf88a3e57d25c97f52d1f16394e117324934f240dda210fbcb9dc -->
 > Traduction de la [page originale en anglais](../../../reference/runtime-control.md) d’OmsiLaunch 0.1.0-beta5. La page anglaise fait foi : en cas de divergence, la page anglaise et le code prévalent.
 
 Le contrôle runtime est l'ensemble des opérations de lecture, d'écriture et d'action qu'OmsiLaunch exécute à l'intérieur d'une session OMSI en cours d'exécution. Cette page explique les trois moyens d'y accéder (API du propriétaire, client CLI, plan de contrôle local), comment les requêtes circulent de l'appelant jusqu'au plugin et retour, comment fonctionnent les handles et les identités de requête, quels timeouts s'appliquent, ce qui n'est délibérément pas journalisé, ainsi que les conventions d'arguments et de résultats, avec un exemple commenté pour chaque famille. L'inventaire des opérations lui-même, avec les arguments, les clés de résultat et les erreurs, se trouve dans [capacités](capabilities.md). Sources : `OmsiLaunchService.ExecuteRuntimeAsync`, `CurrentRuntimeCommandStore` (`src/OmsiLaunch.Process/RuntimeDeployment.cs`), `CurrentRuntimeCommandMailbox` et `CurrentRuntimeControl` (`src/OmsiLaunch.Plugin/CurrentRuntimeControl.cs`), `LocalControlPlane` et `CliInput` (`tools/OmsiLaunch.Cli/`).
@@ -63,7 +63,7 @@ Preuves d'exécution : un handle D3D libéré reste rejeté après la création 
 <a id="what-is-not-journaled"></a>
 ## Ce qui n'est pas journalisé
 
-Les modifications runtime ne changent que la mémoire d'OMSI. **Elles ne sont pas enregistrées dans le journal de transaction et ne sont pas restaurées** à la fin de la session : `time.set`, `camera.set`, `camera.lock` (la politique s'arrête lorsque le plugin s'arrête), `vehicle.variable.set`, `road-vehicles.spawn`, `road-vehicles.place-random` et chaque ressource `d3d.texture.*`. Elles disparaissent avec le processus OMSI, qu'OmsiLaunch termine à la fin de la session sans laisser OMSI enregistrer quoi que ce soit (voir [transactions et récupération](../concepts/transactions-and-recovery.md)). Rien dans la famille runtime ne touche au système de fichiers.
+Les modifications runtime ne changent que la mémoire d'OMSI. **Elles ne sont pas enregistrées dans le journal de transaction et ne sont pas restaurées** à la fin de la session : `time.set`, `calendar.set`, `player-vehicle.*`, `camera.set`, `camera.lock` (la politique s'arrête lorsque le plugin s'arrête), `vehicle.variable.set`, `road-vehicles.spawn`, `road-vehicles.place-random` et chaque ressource `d3d.texture.*`. Elles disparaissent avec le processus OMSI, qu'OmsiLaunch termine à la fin de la session sans laisser OMSI enregistrer quoi que ce soit (voir [transactions et récupération](../concepts/transactions-and-recovery.md)). Rien dans la famille runtime ne touche au système de fichiers.
 
 <a id="argument-and-result-conventions"></a>
 ## Conventions d'arguments et de résultats
@@ -116,6 +116,7 @@ Tous les exemples CLI supposent qu'un propriétaire est en cours d'exécution po
 | --- | --- | --- |
 | Session | `OmsiLaunch.exe session status --json` | Lit `SessionId`, `State`, les diagnostics et la liste bornée des événements runtime. |
 | Heure | `OmsiLaunch.exe time get` puis `OmsiLaunch.exe time set --hour=7 --minute=30` | Lit l'horloge ; la règle via le `SetTime` profilé et renvoie la relecture. |
+| Heure | `OmsiLaunch.exe time date set --date=2026-07-14` | Change la date ; l'horloge continue de tourner. |
 | Météo | `OmsiLaunch.exe weather get` et `OmsiLaunch.exe weather actual get` | Lit l'état météo courant et l'état météo réel/ICAO. `OmsiLaunch.exe weather set --wind_speed=5` définit une météo manuelle (enregistrement source d'OMSI ; le METAR en direct s'arrête) et `OmsiLaunch.exe weather metar set --icao=EDDF` passe à la météo METAR en direct. Les deux sont EXPERIMENTAL tant qu'elles ne sont pas validées à l'exécution. |
 | Carte | `OmsiLaunch.exe map get` | Identité de la carte, nom, description, nombre de tuiles, plage d'années et côté de circulation. |
 | Caméra | `OmsiLaunch.exe camera set --field_of_view=50` puis `OmsiLaunch.exe camera lock --family=0 --preset=1` et `OmsiLaunch.exe camera unlock` | Écrit le FOV ; fige la famille conducteur avec le préréglage 1 (nécessite un véhicule du joueur, par exemple une situation enregistrée) ; libère la politique. |
@@ -123,6 +124,7 @@ Tous les exemples CLI supposent qu'un propriétaire est en cours d'exécution po
 | Véhicules | `OmsiLaunch.exe vehicles summary`, `OmsiLaunch.exe vehicles list`, `OmsiLaunch.exe vehicles get --handle=rv-000001` | Nombres ; handles ; un instantané. |
 | Apparition | `OmsiLaunch.exe vehicles spawn --model=Vehicles\MAN_SD200\MAN_SD77.bus` | Crée un RoadVehicle IA (timeout de 30 s) ; renvoie `created_handle`. `OmsiLaunch.exe vehicles place-random --group=1` invoque `PlaceRandomBus`. |
 | Joueur | `OmsiLaunch.exe player get` | `present=false` lors d'un démarrage headless, sinon l'instantané du joueur. |
+| Joueur | `OmsiLaunch.exe player take-over --handle=rv-000002`, `OmsiLaunch.exe player move --entrypoint="Nordspitze Bauernhof"` | Donne au joueur un véhicule de la carte ; le place à un point d'entrée. |
 | Humains | `OmsiLaunch.exe humans summary`, `OmsiLaunch.exe humans list`, `OmsiLaunch.exe humans get --handle=hb-000001` | Nombres ; handles ; un instantané. |
 | Horaires | `OmsiLaunch.exe timetable get`, `OmsiLaunch.exe timetable tracks list`, `OmsiLaunch.exe timetable logs list` | Nombres du gestionnaire ; lignes de trajets bornées ; journaux d'horaires. |
 | Scripts | `OmsiLaunch.exe scripts variable list --handle=rv-000001`, `OmsiLaunch.exe scripts variable get --handle=rv-000001 --name=Refresh_Strings`, `OmsiLaunch.exe scripts variable set --handle=rv-000001 --name=Refresh_Strings --value=1`, `OmsiLaunch.exe scripts string get --handle=rv-000001 --name=act_route`, `OmsiLaunch.exe scripts string set --handle=rv-000001 --name=act_route --value=110`, `OmsiLaunch.exe scripts trigger --handle=rv-000001 --name=bus_doorfront0 --value=1` | Liste/lecture/écriture de variables numériques ; lecture/écriture de variables chaîne ; triggers de script et de son (les écritures de chaînes et les triggers sont EXPERIMENTAL tant qu'ils ne sont pas validés à l'exécution). |

@@ -1,6 +1,6 @@
 # CLI Reference
 
-<!-- l10n: source=reference/cli.md source-sha256=d46ae86e215fc05972cb0f23c799f0e7ae19a48978c9fc585b4e4421a9ffce91 -->
+<!-- l10n: source=reference/cli.md source-sha256=a05cb86526756b83f853db7170623a11833a5bdc5878ecbd0c3ded93f27b67b4 -->
 > British English edition of the [canonical page](../../../reference/cli.md) for OmsiLaunch 0.1.0-beta5. The US English page is normative: where the two differ, it and the code take precedence.
 
 This page is the complete, normative reference for the OmsiLaunch `0.1.0-beta5` command line: the three executables, the argument grammar, the dispatch order, every command word, every hierarchical route, every flag, the output envelopes and the error behaviour of each command. It is generated from `tools\OmsiLaunch.Cli\Program.cs` (`CliProgram.RunAsync`, `OwnerSession.RunAsync`, `CliInput.Parse`, `CliInput.KnownFlags`, `CliInput.AcceptedNoEffectFlags`, `CliInput.CommandWordsAccepted`, `CliInput.HierarchicalRoutes`, `CliInput.BuildSpecAsync`, `CliEventWatch`), `tools\OmsiLaunch.Cli\LaunchSpecJson.cs` and the two native shims under `tools\OmsiLaunch.Bootstrapper`. Process results are listed in [exit codes](exit-codes.md); error codes in [errors](errors.md); worked invocations in [CLI examples](cli-examples.md).
@@ -82,13 +82,13 @@ Every word accepted in the first position (`CliInput.CommandWordsAccepted`):
 | `help` | Usage and public command catalogue | Local, no session | `help <family>` filters by capability family (`session`, `time`, `weather`, `map`, `camera`, `vehicles`, `player`, `humans`, `timetable`, `scripts`, `constants`, `curves`, `hof`, `drivers`, `tickets`, `d3d`, `events`). |
 | `session` | `session status`, `session stop` | Client | Exactly one following word; anything else prints usage, exit `2`. `session plan`/`session start` are API route names, not CLI words: use `/plan` and `/new`. |
 | `events` | `events read`, `events watch` | Client | `read` returns the bounded event list once; `watch` prints each new event (by `Sequence`) as an `events.watch` envelope every 250 ms until Ctrl+C (exit `0`), `4` when no owner answers, `7` on a control error. |
-| `time` | `time get`, `time set` | Client route | |
+| `time` | `time get`, `time set`, `time date set` | Client route | |
 | `weather` | `weather get`, `weather set`, `weather metar set`, `weather actual get` | Client route | |
 | `map` | `map get` | Client route | |
 | `camera` | `camera get`, `camera set`, `camera lock`, `camera unlock` | Client route | |
 | `ui` | `ui pause-state`, `ui pause-take-over`, `ui pause-restore`, `ui pause-action` | Client route | |
 | `vehicles` | `vehicles list`, `vehicles get`, `vehicles summary`, `vehicles spawn`, `vehicles place-random` | Client route | |
-| `player` | `player get`, `player trip get`, `player trip stops list` | Client route | |
+| `player` | `player get`, `player take-over`, `player move`, `player trip get`, `player trip stops list` | Client route | |
 | `humans` | `humans list`, `humans get`, `humans summary` | Client route | |
 | `timetable` | `timetable get`, `timetable <table> list`, `timetable logs list` | Client route | |
 | `scripts` | `scripts variable list|get|set`, `scripts string list|get|set`, `scripts trigger`, `scripts sound-trigger` | Client route | |
@@ -107,6 +107,7 @@ Every word accepted in the first position (`CliInput.CommandWordsAccepted`):
 |---|---|---|---|---|---|---|---|
 | `time get` | `time.read` | Read | Yes | No | None | STABLE_BETA | Clock and calendar fields. |
 | `time set` | `time.set` | Write | Yes | Yes (in-memory clock) | None, not reverted | EXPERIMENTAL | For example `--minute=<0..59>`; write, read-back and restore validated 2026-09-20. |
+| `time date set` | `calendar.set` | Write | Yes | Yes | None, not reverted | EXPERIMENTAL | Requires `--date=<yyyy-mm-dd>`; `--hour`, `--minute` and `--second` are optional. Never goes back in time during a timetable trip; skipping more than three hours of it needs `--confirm=true`. Runtime validation pending. |
 | `weather get` | `weather.read` | Read | Yes | No | None | STABLE_BETA | |
 | `weather set` | `weather.set` | Write | Yes | Yes (in-memory weather) | None, not reverted | EXPERIMENTAL | For example `--wind_speed=5 --cloud_type="Cumulus 1"`. Manual weather: live METAR updates stop. Runtime validation pending. |
 | `weather metar set` | `weather.metar.set` | Write | Yes | Yes (in-memory weather; OMSI saves the ICAO in `options.cfg`, which the session restores) | None, not reverted | EXPERIMENTAL | `--icao=<ICAO>`. Live METAR weather, as OMSI's weather dialogue sets it. Runtime validation pending. |
@@ -128,6 +129,8 @@ Every word accepted in the first position (`CliInput.CommandWordsAccepted`):
 | `vehicles spawn` | `road-vehicles.spawn` | Action | Yes | Yes (adds one RoadVehicle) | None, not removed | EXPERIMENTAL | Requires `--model=Vehicles\...\*.bus`. 30 s client timeout, 15 s owner timeout. Does not assign the player vehicle. RV-003 `RUNTIME_VALIDATED`. |
 | `vehicles place-random` | `road-vehicles.place-random` | Action | Yes | Yes | None | EXPERIMENTAL | Profiled `PlaceRandomBus`. |
 | `player get` | `player-vehicle.read` | Read | Yes | No | None | STABLE_BETA | Semantic null when there is no player vehicle. |
+| `player take-over` | `player-vehicle.take-over` | Action | Yes | Yes | None, not reverted | EXPERIMENTAL | Requires `--handle=`. The player gets the vehicle and the view goes to its outside camera. Refused during a timetable trip. Runtime validation pending. |
+| `player move` | `player-vehicle.move` | Action | Yes | Yes | None, not reverted | EXPERIMENTAL | Requires `--entrypoint=<name>`, the exact name OMSI shows, on any tile. Refused during a timetable trip or when another vehicle stands there. Runtime validation pending. |
 | `player trip get` | `trip.read` | Read | Yes | No | None | EXPERIMENTAL | The player vehicle's timetable trip: line, tour, next stop and delay. |
 | `player trip stops list` | `trip.stops.list` | Read | Yes | No | None | EXPERIMENTAL | The stops of that trip with their times. Paged (`cursor`, `limit`, at most 128 per page). |
 | `humans list` | `humans.list` | Read | Yes | No | None | EXPERIMENTAL | Returns `hb-NNNNNN` handles. |
@@ -250,7 +253,7 @@ The player vehicle of a `/new` session, created at the entrypoint right after th
 
 | Flag | Syntax and values | Default | Phase | Stability | Behaviour |
 |---|---|---|---|---|---|
-| `/set` | `/set:<key>=<value>` (repeatable; keys case-insensitive) | none | launch-time | STABLE_BETA | Semantic `options.cfg` overlay from `ConfigurationCatalog` (for example `graphics.maxFPS=60`, `traffic.randomVehicles=150`). Unknown key: `OL_E_UNKNOWN_SETTING` (exit `2`); read-only key (`advanced.multithreadingCalculate`, `advanced.multithreadingTextureLoad`, `graphics.texture`, `graphics.textureFilter`): `OL_E_SETTING_NOT_WRITABLE` (exit `2`); out-of-range or malformed value: `OL_E_INVALID_SETTING_VALUE` when the overlay is built. The overlay is a session mutation: snapshotted, applied before OMSI starts, restored byte-for-byte at stop (RV-005 `RUNTIME_VALIDATED`). Conflicts with a preset-owned key of a selected profile: `OL_E_SESSION_PROFILE_OVERRIDE_CONFLICT`. |
+| `/set` | `/set:<key>=<value>` (repeatable; keys case-insensitive) | none | launch-time | STABLE_BETA | Semantic `options.cfg` overlay from `ConfigurationCatalog` (for example `graphics.maxFPS=60`, `traffic.randomVehicles=150`). Unknown key: `OL_E_UNKNOWN_SETTING` (exit `2`); read-only key (`advanced.multithreadingCalculate`, `advanced.multithreadingTextureLoad`, `graphics.texture`, `graphics.textureFilter`): `OL_E_SETTING_NOT_WRITABLE` (exit `2`); out-of-range or malformed value: `OL_E_INVALID_SETTING_VALUE` when the overlay is built. The overlay is a session mutation: snapshotted, applied before OMSI starts, restored byte-for-byte at stop (RV-005 `RUNTIME_VALIDATED`). Conflicts with a preset-owned key of a selected profile: `OL_E_SESSION_PROFILE_OVERRIDE_CONFLICT`. Single keys and controller buttons are settings too, for example `/set:keyboard.game.quicksave=Shift+F6` (see [launchspec](launchspec.md#environmentspec)). |
 
 ### Splash presentation
 

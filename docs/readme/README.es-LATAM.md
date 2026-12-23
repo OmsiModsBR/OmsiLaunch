@@ -207,11 +207,12 @@ Estas son las limitaciones más importantes. La lista completa está en
   (`/last`) y fijar la fecha, la hora, el año, el clima o el vehículo del
   jugador al inicio están cerrados estáticamente y esperan validación en
   runtime.
-- **Las escrituras en runtime son limitadas.** `weather.set`, `weather.metar.set`,
-  las escrituras de variables de cadena y los disparadores de script son
-  experimentales hasta que se validen en runtime; las escrituras de calendario y
-  la reubicación de vehículos no están disponibles. Los cambios en runtime no se
-  registran en el journal ni se restauran.
+- **Las escrituras en runtime son limitadas.** `weather.set`,
+  `weather.metar.set`, las escrituras de variables de cadena y los disparadores
+  de script son experimentales hasta que se validen en runtime; los cambios de
+  la fecha, del vehículo del jugador y de su posición también son
+  experimentales. Los cambios en runtime no se registran en el journal ni se
+  restauran.
 - **Vida útil de los handles.** La detección de handles obsoletos para vehículos
   de tráfico y humanos que desaparecen de forma natural (RV-002) no tiene un
   productor seguro en runtime y solo está validada offline.

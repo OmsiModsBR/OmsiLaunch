@@ -1,6 +1,6 @@
 # CLI-referentie
 
-<!-- l10n: source=reference/cli.md source-sha256=d46ae86e215fc05972cb0f23c799f0e7ae19a48978c9fc585b4e4421a9ffce91 -->
+<!-- l10n: source=reference/cli.md source-sha256=a05cb86526756b83f853db7170623a11833a5bdc5878ecbd0c3ded93f27b67b4 -->
 > Vertaling van de [oorspronkelijke Engelse pagina](../../../reference/cli.md) voor OmsiLaunch 0.1.0-beta5. De Engelse pagina is normatief: bij verschillen gelden de Engelse pagina en de code.
 
 Deze pagina is de volledige, normatieve referentie voor de opdrachtregel van OmsiLaunch `0.1.0-beta5`: de drie uitvoerbare bestanden, de argumentgrammatica, de dispatchvolgorde, elk opdrachtwoord, elke hiërarchische route, elke vlag, de uitvoer-envelopes en het foutgedrag van elke opdracht. De pagina is gegenereerd uit `tools\OmsiLaunch.Cli\Program.cs` (`CliProgram.RunAsync`, `OwnerSession.RunAsync`, `CliInput.Parse`, `CliInput.KnownFlags`, `CliInput.AcceptedNoEffectFlags`, `CliInput.CommandWordsAccepted`, `CliInput.HierarchicalRoutes`, `CliInput.BuildSpecAsync`, `CliEventWatch`), `tools\OmsiLaunch.Cli\LaunchSpecJson.cs` en de twee native shims onder `tools\OmsiLaunch.Bootstrapper`. Procesresultaten staan in [exitcodes](exit-codes.md), foutcodes in [fouten](errors.md) en uitgewerkte aanroepen in [CLI-voorbeelden](cli-examples.md).
@@ -90,13 +90,13 @@ Elk woord dat op de eerste positie wordt geaccepteerd (`CliInput.CommandWordsAcc
 | `help` | Gebruik en openbare opdrachtcatalogus | Lokaal, geen sessie | `help <family>` filtert op capabilityfamilie (`session`, `time`, `weather`, `map`, `camera`, `vehicles`, `player`, `humans`, `timetable`, `scripts`, `constants`, `curves`, `hof`, `drivers`, `tickets`, `d3d`, `events`). |
 | `session` | `session status`, `session stop` | Client | Precies één volgend woord; al het andere drukt de gebruikstekst af, exit `2`. `session plan`/`session start` zijn API-routenamen, geen CLI-woorden: gebruik `/plan` en `/new`. |
 | `events` | `events read`, `events watch` | Client | `read` retourneert de begrensde lijst met events één keer; `watch` drukt elk nieuw event (op `Sequence`) elke 250 ms af als `events.watch`-envelope tot Ctrl+C (exit `0`), `4` als geen eigenaar antwoordt, `7` bij een control-fout. |
-| `time` | `time get`, `time set` | Clientroute | |
+| `time` | `time get`, `time set`, `time date set` | Clientroute | |
 | `weather` | `weather get`, `weather set`, `weather metar set`, `weather actual get` | Clientroute | |
 | `map` | `map get` | Clientroute | |
 | `camera` | `camera get`, `camera set`, `camera lock`, `camera unlock` | Clientroute | |
 | `ui` | `ui pause-state`, `ui pause-take-over`, `ui pause-restore`, `ui pause-action` | Clientroute | |
 | `vehicles` | `vehicles list`, `vehicles get`, `vehicles summary`, `vehicles spawn`, `vehicles place-random` | Clientroute | |
-| `player` | `player get`, `player trip get`, `player trip stops list` | Clientroute | |
+| `player` | `player get`, `player take-over`, `player move`, `player trip get`, `player trip stops list` | Clientroute | |
 | `humans` | `humans list`, `humans get`, `humans summary` | Clientroute | |
 | `timetable` | `timetable get`, `timetable <table> list`, `timetable logs list` | Clientroute | |
 | `scripts` | `scripts variable list|get|set`, `scripts string list|get|set`, `scripts trigger`, `scripts sound-trigger` | Clientroute | |
@@ -116,6 +116,7 @@ Elk woord dat op de eerste positie wordt geaccepteerd (`CliInput.CommandWordsAcc
 |---|---|---|---|---|---|---|---|
 | `time get` | `time.read` | Read | Ja | Nee | Geen | STABLE_BETA | Klok- en kalendervelden. |
 | `time set` | `time.set` | Write | Ja | Ja (klok in het geheugen) | Geen, niet teruggedraaid | EXPERIMENTAL | Bijvoorbeeld `--minute=<0..59>`; schrijven, teruglezen en herstel gevalideerd op 2026-09-20. |
+| `time date set` | `calendar.set` | Write | Ja | Ja | Geen, niet teruggedraaid | EXPERIMENTAL | Vereist `--date=<yyyy-mm-dd>`; `--hour`, `--minute` en `--second` zijn optioneel. Gaat tijdens een rit van de dienstregeling nooit terug in de tijd; meer dan drie uur ervan overslaan vereist `--confirm=true`. Runtimevalidatie in afwachting. |
 | `weather get` | `weather.read` | Read | Ja | Nee | Geen | STABLE_BETA | |
 | `weather set` | `weather.set` | Write | Ja | Ja (weer in het geheugen) | Geen, niet teruggedraaid | EXPERIMENTAL | Bijvoorbeeld `--wind_speed=5 --cloud_type="Cumulus 1"`. Handmatig weer: live METAR-updates stoppen. Runtimevalidatie in afwachting. |
 | `weather metar set` | `weather.metar.set` | Write | Ja | Ja (weer in het geheugen; OMSI slaat de ICAO op in `options.cfg`, wat de sessie herstelt) | Geen, niet teruggedraaid | EXPERIMENTAL | `--icao=<ICAO>`. Live METAR-weer, zoals het weerdialoogvenster van OMSI het instelt. Runtimevalidatie in afwachting. |
@@ -137,6 +138,8 @@ Elk woord dat op de eerste positie wordt geaccepteerd (`CliInput.CommandWordsAcc
 | `vehicles spawn` | `road-vehicles.spawn` | Action | Ja | Ja (voegt één RoadVehicle toe) | Geen, niet verwijderd | EXPERIMENTAL | Vereist `--model=Vehicles\...\*.bus`. Timeout van 30 s voor de client, 15 s voor de eigenaar. Wijst het spelersvoertuig niet toe. RV-003 `RUNTIME_VALIDATED`. |
 | `vehicles place-random` | `road-vehicles.place-random` | Action | Ja | Ja | Geen | EXPERIMENTAL | Geprofileerde `PlaceRandomBus`. |
 | `player get` | `player-vehicle.read` | Read | Ja | Nee | Geen | STABLE_BETA | Semantische null als er geen spelersvoertuig is. |
+| `player take-over` | `player-vehicle.take-over` | Action | Ja | Ja | Geen, niet teruggedraaid | EXPERIMENTAL | Vereist `--handle=`. De speler krijgt het voertuig en het beeld gaat naar de buitencamera ervan. Geweigerd tijdens een rit van de dienstregeling. Runtimevalidatie in afwachting. |
+| `player move` | `player-vehicle.move` | Action | Ja | Ja | Geen, niet teruggedraaid | EXPERIMENTAL | Vereist `--entrypoint=<name>`, de exacte naam die OMSI toont, op een willekeurige tile. Geweigerd tijdens een rit van de dienstregeling of wanneer er een ander voertuig staat. Runtimevalidatie in afwachting. |
 | `player trip get` | `trip.read` | Read | Ja | Nee | Geen | EXPERIMENTAL | De rit van het spelersvoertuig volgens de dienstregeling: lijn, omloop, volgende halte en vertraging. |
 | `player trip stops list` | `trip.stops.list` | Read | Ja | Nee | Geen | EXPERIMENTAL | De haltes van die rit met hun tijden. Gepagineerd (`cursor`, `limit`, hoogstens 128 per pagina). |
 | `humans list` | `humans.list` | Read | Ja | Nee | Geen | EXPERIMENTAL | Retourneert `hb-NNNNNN`-handles. |
@@ -267,7 +270,7 @@ Het spelersvoertuig van een `/new`-sessie, aangemaakt bij het entrypoint direct 
 
 | Vlag | Syntaxis en waarden | Standaard | Fase | Stabiliteit | Gedrag |
 |---|---|---|---|---|---|
-| `/set` | `/set:<key>=<value>` (herhaalbaar; sleutels niet hoofdlettergevoelig) | geen | starttijd | STABLE_BETA | Semantische `options.cfg`-overlay uit `ConfigurationCatalog` (bijvoorbeeld `graphics.maxFPS=60`, `traffic.randomVehicles=150`). Onbekende sleutel: `OL_E_UNKNOWN_SETTING` (exit `2`); alleen-lezen sleutel (`advanced.multithreadingCalculate`, `advanced.multithreadingTextureLoad`, `graphics.texture`, `graphics.textureFilter`): `OL_E_SETTING_NOT_WRITABLE` (exit `2`); waarde buiten bereik of ongeldig gevormd: `OL_E_INVALID_SETTING_VALUE` bij het opbouwen van de overlay. De overlay is een sessiewijziging: er wordt een snapshot van gemaakt, hij wordt toegepast voordat OMSI start en bij de stop byte voor byte hersteld (RV-005 `RUNTIME_VALIDATED`). Conflicten met een sleutel die eigendom is van een preset van een geselecteerd profiel: `OL_E_SESSION_PROFILE_OVERRIDE_CONFLICT`. |
+| `/set` | `/set:<key>=<value>` (herhaalbaar; sleutels niet hoofdlettergevoelig) | geen | starttijd | STABLE_BETA | Semantische `options.cfg`-overlay uit `ConfigurationCatalog` (bijvoorbeeld `graphics.maxFPS=60`, `traffic.randomVehicles=150`). Onbekende sleutel: `OL_E_UNKNOWN_SETTING` (exit `2`); alleen-lezen sleutel (`advanced.multithreadingCalculate`, `advanced.multithreadingTextureLoad`, `graphics.texture`, `graphics.textureFilter`): `OL_E_SETTING_NOT_WRITABLE` (exit `2`); waarde buiten bereik of ongeldig gevormd: `OL_E_INVALID_SETTING_VALUE` bij het opbouwen van de overlay. De overlay is een sessiewijziging: er wordt een snapshot van gemaakt, hij wordt toegepast voordat OMSI start en bij de stop byte voor byte hersteld (RV-005 `RUNTIME_VALIDATED`). Conflicten met een sleutel die eigendom is van een preset van een geselecteerd profiel: `OL_E_SESSION_PROFILE_OVERRIDE_CONFLICT`. Afzonderlijke toetsen en controllerknoppen zijn ook instellingen, bijvoorbeeld `/set:keyboard.game.quicksave=Shift+F6` (zie [launchspec](launchspec.md#environmentspec)). |
 
 <a id="splash-presentation"></a>
 ### Presentatie van het opstartscherm

@@ -1,6 +1,6 @@
 # LaunchSpec リファレンス
 
-<!-- l10n: source=reference/launchspec.md source-sha256=302ffd4209fb5c47a540dfe9f52e017e5f835b75f1be5347f6cfc1870aac0d28 -->
+<!-- l10n: source=reference/launchspec.md source-sha256=74860e34b2120d5b76d4125a9576e8bd01d97f1a86c556be1f455109068d4093 -->
 > このページは OmsiLaunch 0.1.0-beta5 の[英語版の原文ページ](../../../reference/launchspec.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
 
 このページは、1 つの OmsiLaunch セッションを記述する要求レコードである `LaunchSpec` の規範的なリファレンスです。対象は、C# での形（`OmsiLaunch.Api`）、CLI が読み込む JSON ファイル形式（`/spec:<path>`、`tools/OmsiLaunch.Cli/LaunchSpecJson.cs`）、各プロパティの型・既定値・検証ルール・現在の効果、プランを実行不可にする検証ルール、そして CLI フラグ、spec ファイル、セッションプロファイルの間の優先順位です。記載しているのは現在のコードが実際に行うことだけです。
@@ -175,7 +175,7 @@
 | --- | --- | --- | --- | --- |
 | `General`、`Advanced`、`Graphics`、`AdvancedGraphics`、`Sound`、`AiPassengers`、`Keyboard`、`Controllers` | それぞれ `IReadOnlyDictionary<string, OptionalValue<string>>`、必須（空の場合は `{}`） | なし | はい | `STABLE_BETA` |
 
-8 つのグループは連結されます。キーをどのグループに置いても効果は変わりません。`Presence` が 1 の各エントリは `ConfigurationCatalog`（`src/OmsiLaunch.Configuration/ConfigurationCatalog.cs`）のセマンティックな設定です。キーによって対象ファイル（現在のすべてのキーで `options.cfg`）とトークンが決まります。プランニングではキーが存在すること（`OL_E_UNKNOWN_SETTING`）と書き込み可能であること（`OL_E_SETTING_NOT_WRITABLE`）を検査します。値は開始時にのみ検証されます（`OL_E_INVALID_SETTING_VALUE`。`OL_E_START_SESSION` を伴う `Failed` セッションとして報告されます）。キーは大文字と小文字を区別しません。未設定のエントリは無視されます。CLI の `/set:<key>=<value>` フラグは `General` に書き込みます。セッションプロファイルの `settings` も `General` にマージされます。
+8 つのグループは連結されます。キーをどのグループに置いても効果は変わりません。`Presence` が 1 の各エントリは `ConfigurationCatalog`（`src/OmsiLaunch.Configuration/ConfigurationCatalog.cs`）のセマンティックな設定です。キーによって対象ファイル（`options.cfg`。下記の個々のキーとボタンを除く）とトークンが決まります。プランニングではキーが存在すること（`OL_E_UNKNOWN_SETTING`）と書き込み可能であること（`OL_E_SETTING_NOT_WRITABLE`）を検査します。値は開始時にのみ検証されます（`OL_E_INVALID_SETTING_VALUE`。`OL_E_START_SESSION` を伴う `Failed` セッションとして報告されます）。キーは大文字と小文字を区別しません。未設定のエントリは無視されます。CLI の `/set:<key>=<value>` フラグは `General` に書き込みます。セッションプロファイルの `settings` も `General` にマージされます。
 
 | キー | 値 | 備考 |
 | --- | --- | --- |
@@ -210,6 +210,15 @@
 | `sound.maxSimultaneousSounds` | 数値 5..1000 | |
 | `sound.masterVolume` | 数値 0..1 | |
 | `advanced.multithreadingCalculate`、`advanced.multithreadingTextureLoad`、`graphics.texture`、`graphics.textureFilter` | 拒否 | 既知だが書き込み不可 → `OL_E_SETTING_NOT_WRITABLE` |
+
+さらに 2 種類のキーが、セッションの間だけ OMSI の入力ファイルのエントリを 1 つ変更します。他のエントリはすべてそのままで、ファイルは最後にバイト単位で復元されます。[`InputSpec`](#inputspec) のドキュメントがある場合は、その上に適用されます。プランニングでは、値（`OL_E_INVALID_SETTING_VALUE`）と、コントローラーおよびボタンの存在（`OL_E_INVALID_ARGUMENT`）を確認します。
+
+| キー | 値 | 備考 |
+| --- | --- | --- |
+| `keyboard.<section>.<action>` | `[Ctrl+][Shift+]<key>`, `none` | `<section>` は `vehicles` または `game`、`<action>` は `Inputs\keyboard.cfg` でのアクション名です。`<key>` は次の名前のいずれか（米国配列キーボードでの位置による）: `A`..`Z`, `0`..`9`, `F1`..`F12`, `Up`, `Down`, `Left`, `Right`, `Home`, `End`, `PageUp`, `PageDown`, `Insert`, `Delete`, `Space`, `Enter`, `Tab`, `Backspace`, `Escape`, `Pause`, `CapsLock`, `NumLock`, `ScrollLock`, `LeftAlt`, `RightAlt`, `Minus`, `Equals`, `LeftBracket`, `RightBracket`, `Semicolon`, `Apostrophe`, `Grave`, `Backslash`, `Comma`, `Period`, `Slash`, `Oem102`, `Numpad0`..`Numpad9`, `NumpadPlus`, `NumpadMinus`, `NumpadMultiply`, `NumpadDivide`, `NumpadDecimal`, `NumpadEnter`。または `#` と 10 進数の DirectInput スキャンコードです。 |
+| `controller.<device>.button.<n>` | `<action>`, `none` | `<device>` は `Inputs\gamectrler.cfg` でのコントローラー名、`<n>` は 1 から数えたボタン番号です。 |
+
+値に ` repeat` を付けると、キーまたはボタンを押している間 OMSI がアクションを繰り返します。` once` を付けると繰り返しません。どちらもない場合、エントリは元の設定を維持します。
 
 パッチが適用されたファイルは、エンコーディング（Windows-1252 のバイトはそのまま保持し、BOM 付きの UTF-8/UTF-16 は尊重します）と改行コードを維持します。
 

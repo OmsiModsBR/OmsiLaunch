@@ -1,6 +1,6 @@
 # Sitzungsprofile
 
-<!-- l10n: source=reference/session-profiles.md source-sha256=5bc9beef6e11a8c70d3ea3056678096ccc42321393f0d09fd40217e53c271e4e -->
+<!-- l10n: source=reference/session-profiles.md source-sha256=13e61ffe0f47c027fa46d0ccc7e2ab1fac8333c0c2c1f936d19c8ba942fd1d3e -->
 > Übersetzung der [englischen Originalseite](../../../reference/session-profiles.md) für OmsiLaunch 0.1.0-beta5. Maßgeblich ist die englische Seite: Bei Abweichungen gelten die englische Seite und der Code.
 
 Ein Sitzungsprofil ist ein deklaratives YAML-Paket, das ein Inhaltsautor mit einer Karte oder einem Add-on ausliefert, damit Endanwender mit einem einzigen Befehl eine reproduzierbare OmsiLaunch-Sitzung starten können (`OmsiLaunch.exe /predefined-profile:<id> /predefined-profile-index:<1..99> /new`). Diese Seite ist die normative Referenz für das Format `omsilaunch.session-profile/v1`, wie es von `SessionProfileCompiler` in `src/OmsiLaunch.Core/SessionProfiles.cs` implementiert wird, für die von der CLI angewendeten Rangfolgeregeln (`CliInput.BuildSpecAsync` und `RejectProfileConflicts` in `tools/OmsiLaunch.Cli/Program.cs`) sowie für den Einstellungskatalog, den ein Profil schreiben darf (`ConfigurationCatalog`). Alles, was ein Profil kann, können auch die CLI-Flags und die [LaunchSpec](launchspec.md); ein Profil bündelt diese Entscheidungen lediglich.
@@ -194,7 +194,7 @@ Eine Modul-ID, die nicht `[a-z0-9][a-z0-9-]{1,47}` entspricht, ein anderer `enab
 <a id="settings"></a>
 ## Einstellungen
 
-`settings`-Schlüssel sind die semantischen Namen aus `ConfigurationCatalog` (`src/OmsiLaunch.Configuration/ConfigurationCatalog.cs`). Der Compiler akzeptiert einen Schlüssel nur, wenn er existiert (`OL_E_SESSION_PROFILE_SETTING_UNKNOWN`) und beschreibbar ist (`OL_E_SESSION_PROFILE_SETTING_NOT_WRITABLE`). Werte werden als Strings gespeichert und in einen `options.cfg`-Patch umgewandelt, wenn die Sitzung ihre Overlays aufbaut; ein ungültiger Wert wird daher erst bei `StartSessionAsync` erkannt, nicht beim Laden des Profils, und lässt die Sitzung mit `OL_E_START_SESSION` scheitern, dessen Meldung `OL_E_INVALID_SETTING_VALUE: <key>` enthält. Jede der folgenden Einstellungen schreibt in `options.cfg`; alle sind sitzungsbezogen und werden nach der Sitzung exakt wiederhergestellt.
+`settings`-Schlüssel sind die semantischen Namen aus `ConfigurationCatalog` (`src/OmsiLaunch.Configuration/ConfigurationCatalog.cs`). Der Compiler akzeptiert einen Schlüssel nur, wenn er existiert (`OL_E_SESSION_PROFILE_SETTING_UNKNOWN`) und beschreibbar ist (`OL_E_SESSION_PROFILE_SETTING_NOT_WRITABLE`). Werte werden als Strings gespeichert und in einen `options.cfg`-Patch umgewandelt, wenn die Sitzung ihre Overlays aufbaut; ein ungültiger Wert wird daher erst bei `StartSessionAsync` erkannt, nicht beim Laden des Profils, und lässt die Sitzung mit `OL_E_START_SESSION` scheitern, dessen Meldung `OL_E_INVALID_SETTING_VALUE: <key>` enthält. Jede der folgenden Einstellungen schreibt in `options.cfg`; alle sind sitzungsbezogen und werden nach der Sitzung exakt wiederhergestellt. Auch einzelne Tasten und Controller-Knöpfe sind Einstellungen (siehe [LaunchSpec](launchspec.md#environmentspec)); sie schreiben stattdessen die Eingabedateien von OMSI.
 
 Wertformen:
 

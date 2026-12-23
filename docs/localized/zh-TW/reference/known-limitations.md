@@ -1,6 +1,6 @@
 # 已知限制
 
-<!-- l10n: source=reference/known-limitations.md source-sha256=2c86e65c250ac5b16a0e2fbacb07ce5445549f63604f25e6c37b2c2f47bbc756 -->
+<!-- l10n: source=reference/known-limitations.md source-sha256=7c7daa0d4f017204bf1b0a3e9daea047340544bedb6cf87a0fe3559821a72466 -->
 > 本頁為 OmsiLaunch 0.1.0-beta5 [英文原始頁面](../../../reference/known-limitations.md) 的翻譯。英文頁面為規範版本：若有出入，以英文頁面與程式碼為準。
 
 本頁根據程式碼，列出 OmsiLaunch 0.1.0-beta5 中所有屬於 `UNAVAILABLE`、`PARTIAL` 或已接受風險的項目，讓使用者與整合者不會建立在產品並未提供的行為之上。每一列說明該限制、其穩定性、存在原因，以及詳細說明所在的位置。英文文件為規範版本；`docs/localized/` 底下的在地化副本並未以相同程度維護，內容可能落後（請見最後一節）。
@@ -23,9 +23,9 @@
 | `LAST_MAP_STATE`（`/last /map:<identity>`）依據對 OMSI 最後狀態分支的靜態分析實作，且僅離線驗證 | `EXPERIMENTAL` | [CLI](cli.md) |
 | 明確指定或系統的日期、時間與年份（`/date`、`/time`、`/year`、設定檔 `new.date`/`new.time`/`new.year`）僅適用於 NEW_MAP 啟動，並已離線驗證；執行階段驗證待完成。閏年的 12 月 31 日無法要求（OMSI 的日曆會在第 366 天繞回） | `EXPERIMENTAL` | [launchspec](launchspec.md#datespec-timespec-yearspec) |
 | 啟動時的天氣預設組合（preset）、ICAO 與即時實際天氣（`/weather*`、`new.weather`）會在世界啟動後立即透過 OMSI 自己的天氣載入與 METAR 旗標套用（已靜態收尾，BI-003）；執行階段驗證待完成。OMSI 在最初一格畫面顯示的天氣仍可能是地圖的預設值 | `EXPERIMENTAL` | [CLI](cli.md) |
-| 啟動時的玩家車輛（`/vehicle` 系列，`PlayerVehicleSpec`）僅適用於 NEW_MAP，已離線驗證；執行階段驗證待完成。地圖上已有的車輛無法在工作階段期間成為玩家的車輛 | `EXPERIMENTAL` | [CLI](cli.md) |
+| 啟動時的玩家車輛（`/vehicle` 系列，`PlayerVehicleSpec`）僅適用於 NEW_MAP，已離線驗證；執行階段驗證待完成 | `EXPERIMENTAL` | [CLI](cli.md) |
 | 依識別指定進入點（`/entrypoint:<identity>`）會選取 OMSI 所呈現的精確標籤（已靜態收尾，BI-001）；與 OMSI 自己的對話方塊相同，共用標籤的後續記錄無法被選取。執行階段驗證待完成 | `EXPERIMENTAL` | 計畫功能 `world.entrypoint-identity` |
-| 依索引鍵設定的鍵盤與控制器設定（`Environment.Keyboard`、`Environment.Controllers`）沒有已編入目錄的索引鍵：請改用 `InputSpec` 取代整個檔案 | `UNAVAILABLE` | [launchspec](launchspec.md#inputspec) |
+| 單一按鍵與控制器按鈕（`keyboard.*` 與 `controller.*` 設定）僅經過離線驗證。OMSI 在啟動時讀取輸入檔案，因此變更需要新的工作階段。OMSI 不認得的動作名稱沒有效果，也不會回報 | `EXPERIMENTAL` | [launchspec](launchspec.md#environmentspec) |
 | 協同式關閉（`/cooperative-shutdown`、`Behavior.CooperativeShutdown`）為選用，且僅離線驗證；預設情況下，工作階段結束時 OMSI 會被終止，`ShutdownTimeoutSeconds` 沒有作用 | `EXPERIMENTAL` | [CLI](cli.md) |
 | `/runtime-batch`、`/runtime-write-batch`、`/d3d-batch` 是驗證測試工具 | `INTERNAL` | [CLI](cli.md) |
 
@@ -55,11 +55,11 @@
 | 限制 | 穩定性 | 詳細資訊 |
 | --- | --- | --- |
 | `weather.set` 與 `weather.metar.set` 會寫入 OMSI 的來源天氣記錄（已靜態收尾）；在天氣更新週期上的持續性、雲型解析與 METAR 下載有待執行階段驗證。衍生值（濕度、光線係數、實際風）無法設定；OMSI 暫停期間，它們只會在取消暫停後才更新 | `EXPERIMENTAL` | [功能](capabilities.md) |
-| `SetActualDateTime` 只會把電腦時鐘複製到 OMSI 的起始時鐘（靜態分析）；OmsiLaunch 不會呼叫它，而是自行設定起始時鐘 | 依設計 | `calendar.set-actual-date-time` |
+| `calendar.set` 依照 OMSI 自己的日期對話方塊的方式變更日期：季節、假日與時刻表交通隨之改變，等候的乘客會被重設。依賴日期的地圖物件可能要到地圖再次載入時才會改變。執行階段驗證待完成 | `EXPERIMENTAL` | `calendar.set` |
 | 字串變數寫入、具名觸發器與音效觸發器會經由 OMSI 自己的方法執行（已靜態收尾，BI-004）；它們對車輛指令碼的影響有待執行階段驗證。目標僅限道路車輛 | `EXPERIMENTAL` | `scripts.string.write`、`scripts.trigger` |
-| 無車輛重新定位、無跨圖塊空間重新繫結、無 ODE 安全的變換權限；位置欄位為唯讀 | `UNAVAILABLE`（BI-008） | `road-vehicle.read` |
+| `player-vehicle.move` 只能把玩家車輛放到地圖的進入點，`player-vehicle.take-over` 只接受 OMSI 自己提供的車輛；在時刻表班次期間兩者都會被拒絕。無法移動到任意座標，位置欄位為唯讀。執行階段驗證待完成 | `EXPERIMENTAL` | `player-vehicle.move`, `player-vehicle.take-over` |
 | `camera.lock`、`camera.unlock` 和 `camera.driver.*` 需要玩家車輛（來自已儲存情境，或啟動時的 `/vehicle`） | 依設計（BI-007） | RV-004 |
-| 執行階段變更（`time.set`、`camera.set`、`camera.lock`、`vehicle.variable.set`、生成、隨機放置、D3D 材質）不會記入日誌，也不會還原 | 依設計 | [執行階段控制](runtime-control.md) |
+| 執行階段變更（`time.set`、`calendar.set`、`player-vehicle.*`、`camera.set`、`camera.lock`、`vehicle.variable.set`、生成、隨機放置、D3D 材質）不會記入日誌，也不會還原 | 依設計 | [執行階段控制](runtime-control.md) |
 | Handle 的失效是依據 OMSI 自己從不重複使用的實例編號（`IDCode`）判定，人物則依據消失與重新生成判定；已離線驗證。會發出 `entity.removed` 的自然移除（RV-002：AI 汽車離開已載入的路徑網路）仍需在執行階段觀察 | `PARTIAL` | [執行階段控制](runtime-control.md) |
 | 結果受限於 64 KiB 信箱（mailbox）：長清單會被截斷（`truncated=true`）；每次 `d3d.texture.update` 的像素酬載上限為 48 KiB | 依設計 | [功能](capabilities.md) |
 | 單一飛行（single-flight）通道：每個工作階段一次只能有一個要求；槽位忙碌時為 `OL_E_RUNTIME_CHANNEL_BUSY`；要求 id 不得重複使用 | 依設計 | [執行階段控制](runtime-control.md) |

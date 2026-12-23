@@ -73,10 +73,12 @@ the page lists runtime evidence for it. The detailed documentation is indexed in
 | NEW_MAP | IMPLEMENTED / RUNTIME_VALIDATED | Grundorf, presented index 1 and Nordspitze Bauernhof completed through gameplay. |
 | NEW_MAP entrypoint identity | STATICALLY_VALIDATED | The identity selects the exact label OMSI presents; a later record sharing a label is refused at plan time. Runtime confirmed presented index `1` selects raw index `0` in Grundorf; selection by identity awaits runtime validation. |
 | SAVED_SITUATION | RUNTIME_VALIDATED | `situations\\Baustelle Falkenseer Ch..osn` loaded Berlin-Spandau through the full profiled Start-form radio, selector, synchronization, and `Button1Click` sequence, reached gameplay, remained RUNNING for 8 seconds, then completed requested stop and normal restore. PlanSession still rejects `.osn` files whose declared map is absent before staging. |
-| LAST_MAP_STATE | UNSUPPORTED_FOR_CURRENT_PROFILE | Exact native last-map restoration branch is not closed; no file-order fallback exists. |
+| LAST_MAP_STATE | STATICALLY_VALIDATED | Starts a map's `laststn.osn` through OMSI's own last-state branch. Awaits runtime validation. |
 | Explicit/system date-time | STATICALLY_VALIDATED | NEW_MAP only: written to OMSI's start clock before the world starts. Awaits runtime validation. |
 | Player vehicle | STATICALLY_VALIDATED | NEW_MAP only: created right after the world starts with its repaint, HOF, fleet number and registration (see [Player Vehicle](../specs/PLAYER-VEHICLE.md)). Awaits runtime validation. |
 | Driver camera | STATICALLY_VALIDATED | `camera.driver.read` and `camera.driver.set` read and adjust the driver's camera presets. Awaits runtime validation. |
+| Calendar, vehicle take-over and move | STATICALLY_VALIDATED | `calendar.set`, `player-vehicle.take-over` and `player-vehicle.move` run the sequences of OMSI's own dialogs. Await runtime validation. |
+| Single keys and controller buttons | STATICALLY_VALIDATED | `keyboard.*` and `controller.*` settings change one entry of OMSI's input files for the session. |
 | Legacy NT6 implementation | FUTURE / N/A | Architectural boundary only. |
 | Legacy XP implementation | FUTURE / N/A | Architectural boundary only. |
 

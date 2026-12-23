@@ -1,6 +1,6 @@
 # CLI 参考
 
-<!-- l10n: source=reference/cli.md source-sha256=d46ae86e215fc05972cb0f23c799f0e7ae19a48978c9fc585b4e4421a9ffce91 -->
+<!-- l10n: source=reference/cli.md source-sha256=a05cb86526756b83f853db7170623a11833a5bdc5878ecbd0c3ded93f27b67b4 -->
 > 本页是 OmsiLaunch 0.1.0-beta5 [英文原始页面](../../../reference/cli.md) 的译文。英文页面为规范文本：如有出入，以英文页面和代码为准。
 
 本页是 OmsiLaunch `0.1.0-beta5` 命令行完整的规范性参考：三个可执行文件、参数语法、分派顺序、每个命令词、每条层级路由、每个参数、输出信封（envelope）以及每个命令的错误行为。本页依据 `tools\OmsiLaunch.Cli\Program.cs`（`CliProgram.RunAsync`、`OwnerSession.RunAsync`、`CliInput.Parse`、`CliInput.KnownFlags`、`CliInput.AcceptedNoEffectFlags`、`CliInput.CommandWordsAccepted`、`CliInput.HierarchicalRoutes`、`CliInput.BuildSpecAsync`、`CliEventWatch`）、`tools\OmsiLaunch.Cli\LaunchSpecJson.cs` 以及 `tools\OmsiLaunch.Bootstrapper` 下的两个原生 shim 生成。进程结果列于[退出码](exit-codes.md)；错误码见[错误](errors.md)；完整调用示例见 [CLI 示例](cli-examples.md)。
@@ -90,13 +90,13 @@
 | `help` | 用法与公开命令目录 | 本地，无会话 | `help <family>` 按能力族过滤（`session`、`time`、`weather`、`map`、`camera`、`vehicles`、`player`、`humans`、`timetable`、`scripts`、`constants`、`curves`、`hof`、`drivers`、`tickets`、`d3d`、`events`）。 |
 | `session` | `session status`、`session stop` | 客户端 | 后面恰好跟一个词；其他任何情况打印用法，退出码 `2`。`session plan`/`session start` 是 API 路由名，不是 CLI 词：请使用 `/plan` 和 `/new`。 |
 | `events` | `events read`、`events watch` | 客户端 | `read` 一次性返回有界事件列表；`watch` 每 250 ms 将每个新事件（按 `Sequence`）作为 `events.watch` 信封打印，直到 Ctrl+C（退出码 `0`）；没有所有者响应时为 `4`，控制错误时为 `7`。 |
-| `time` | `time get`、`time set` | 客户端路由 | |
+| `time` | `time get`、`time set`、`time date set` | 客户端路由 | |
 | `weather` | `weather get`、`weather set`、`weather metar set`、`weather actual get` | 客户端路由 | |
 | `map` | `map get` | 客户端路由 | |
 | `camera` | `camera get`、`camera set`、`camera lock`、`camera unlock` | 客户端路由 | |
 | `ui` | `ui pause-state`、`ui pause-take-over`、`ui pause-restore`、`ui pause-action` | 客户端路由 | |
 | `vehicles` | `vehicles list`、`vehicles get`、`vehicles summary`、`vehicles spawn`、`vehicles place-random` | 客户端路由 | |
-| `player` | `player get`, `player trip get`, `player trip stops list` | 客户端路由 | |
+| `player` | `player get`、`player take-over`、`player move`, `player trip get`, `player trip stops list` | 客户端路由 | |
 | `humans` | `humans list`、`humans get`、`humans summary` | 客户端路由 | |
 | `timetable` | `timetable get`、`timetable <table> list`、`timetable logs list` | 客户端路由 | |
 | `scripts` | `scripts variable list|get|set`、`scripts string list|get|set`、`scripts trigger`、`scripts sound-trigger` | 客户端路由 | |
@@ -116,6 +116,7 @@
 |---|---|---|---|---|---|---|---|
 | `time get` | `time.read` | Read | 是 | 否 | 无 | STABLE_BETA | 时钟和日历字段。 |
 | `time set` | `time.set` | Write | 是 | 是（内存中的时钟） | 无，不撤销 | EXPERIMENTAL | 例如 `--minute=<0..59>`；写入、回读和还原已于 2026-09-20 验证。 |
+| `time date set` | `calendar.set` | Write | 是 | 是 | 无，不撤销 | EXPERIMENTAL | 需要 `--date=<yyyy-mm-dd>`；`--hour`、`--minute` 和 `--second` 可选。在时刻表班次期间绝不会让时间倒退；跳过超过三小时的班次需要 `--confirm=true`。运行时验证待完成。 |
 | `weather get` | `weather.read` | Read | 是 | 否 | 无 | STABLE_BETA | |
 | `weather set` | `weather.set` | Write | 是 | 是（内存中的天气） | 无，不撤销 | EXPERIMENTAL | 例如 `--wind_speed=5 --cloud_type="Cumulus 1"`。手动天气：实时 METAR 更新停止。运行时验证待完成。 |
 | `weather metar set` | `weather.metar.set` | Write | 是 | 是（内存中的天气；OMSI 会把 ICAO 保存在 `options.cfg` 中，会话会将其还原） | 无，不撤销 | EXPERIMENTAL | `--icao=<ICAO>`。实时 METAR 天气，与 OMSI 的天气对话框所设置的一致。运行时验证待完成。 |
@@ -137,6 +138,8 @@
 | `vehicles spawn` | `road-vehicles.spawn` | Action | 是 | 是（添加一辆 RoadVehicle） | 无，不移除 | EXPERIMENTAL | 需要 `--model=Vehicles\...\*.bus`。客户端超时 30 s，所有者超时 15 s。不会指派玩家车辆。RV-003 `RUNTIME_VALIDATED`。 |
 | `vehicles place-random` | `road-vehicles.place-random` | Action | 是 | 是 | 无 | EXPERIMENTAL | 经构建配置分析的 `PlaceRandomBus`。 |
 | `player get` | `player-vehicle.read` | Read | 是 | 否 | 无 | STABLE_BETA | 没有玩家车辆时返回语义上的 null。 |
+| `player take-over` | `player-vehicle.take-over` | Action | 是 | 是 | 无，不撤销 | EXPERIMENTAL | 需要 `--handle=`。玩家获得该车辆，视角切换到其车外摄像机。在时刻表班次期间会被拒绝。运行时验证待完成。 |
+| `player move` | `player-vehicle.move` | Action | 是 | 是 | 无，不撤销 | EXPERIMENTAL | 需要 `--entrypoint=<name>`，即 OMSI 显示的确切名称，可在任意图块上。在时刻表班次期间或有其他车辆停在该处时会被拒绝。运行时验证待完成。 |
 | `player trip get` | `trip.read` | Read | 是 | 否 | 无 | EXPERIMENTAL | 玩家车辆的时刻表车次：线路、班次、下一站和晚点。 |
 | `player trip stops list` | `trip.stops.list` | Read | 是 | 否 | 无 | EXPERIMENTAL | 该车次的站点及其时间。分页（`cursor`、`limit`，每页最多 128 个）。 |
 | `humans list` | `humans.list` | Read | 是 | 否 | 无 | EXPERIMENTAL | 返回 `hb-NNNNNN` 句柄。 |
@@ -267,7 +270,7 @@
 
 | 参数 | 语法与取值 | 默认值 | 阶段 | 稳定性 | 行为 |
 |---|---|---|---|---|---|
-| `/set` | `/set:<key>=<value>`（可重复；键不区分大小写） | 无 | 启动时 | STABLE_BETA | 来自 `ConfigurationCatalog` 的语义 `options.cfg` 覆盖层（overlay）（例如 `graphics.maxFPS=60`、`traffic.randomVehicles=150`）。未知键：`OL_E_UNKNOWN_SETTING`（退出码 `2`）；只读键（`advanced.multithreadingCalculate`、`advanced.multithreadingTextureLoad`、`graphics.texture`、`graphics.textureFilter`）：`OL_E_SETTING_NOT_WRITABLE`（退出码 `2`）；超出范围或格式错误的值：构建覆盖层时报告 `OL_E_INVALID_SETTING_VALUE`。覆盖层属于会话变更：先做快照，在 OMSI 启动前应用，停止时逐字节还原（RV-005 `RUNTIME_VALIDATED`）。与所选配置档中预设拥有的键冲突：`OL_E_SESSION_PROFILE_OVERRIDE_CONFLICT`。 |
+| `/set` | `/set:<key>=<value>`（可重复；键不区分大小写） | 无 | 启动时 | STABLE_BETA | 来自 `ConfigurationCatalog` 的语义 `options.cfg` 覆盖层（overlay）（例如 `graphics.maxFPS=60`、`traffic.randomVehicles=150`）。未知键：`OL_E_UNKNOWN_SETTING`（退出码 `2`）；只读键（`advanced.multithreadingCalculate`、`advanced.multithreadingTextureLoad`、`graphics.texture`、`graphics.textureFilter`）：`OL_E_SETTING_NOT_WRITABLE`（退出码 `2`）；超出范围或格式错误的值：构建覆盖层时报告 `OL_E_INVALID_SETTING_VALUE`。覆盖层属于会话变更：先做快照，在 OMSI 启动前应用，停止时逐字节还原（RV-005 `RUNTIME_VALIDATED`）。与所选配置档中预设拥有的键冲突：`OL_E_SESSION_PROFILE_OVERRIDE_CONFLICT`。单个按键和控制器按钮也是设置，例如 `/set:keyboard.game.quicksave=Shift+F6`（见 [launchspec](launchspec.md#environmentspec)）。 |
 
 <a id="splash-presentation"></a>
 ### 启动画面呈现

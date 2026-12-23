@@ -41,6 +41,7 @@ var tests = new List<(string Name, Action Run)>
     ("build-detection.rejects-non-omsi2", BuildDetectionTests.RejectsWhatIsNotOmsi2),
     ("build-detection.reference-executable-when-available", BuildDetectionTests.ReferenceExecutable),
     ("input-documents.planned-as-overlays", InputDocumentTests.PlannedAsOverlays),
+    ("configuration.input-bindings", InputBindingTests.Run),
     ("start-date-time.resolution", StartDateTimeTests.Resolution),
     ("last-map-state.planned", LastMapStateTests.Planned),
     ("entrypoint-identity.resolved", EntrypointIdentityTests.Resolved),

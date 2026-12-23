@@ -1,6 +1,6 @@
 # エラーコードと診断コード
 
-<!-- l10n: source=reference/errors.md source-sha256=2292e5886123a0f24e3ca332e543bd687d924bb7cce6621b2c180191f298abd6 -->
+<!-- l10n: source=reference/errors.md source-sha256=fdcdb9c6ea8aa3851130bc03fdc152244602ceb6fa0abc48bce40e7d600327cb -->
 > このページは OmsiLaunch 0.1.0-beta5 の[英語版の原文ページ](../../../reference/errors.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
 
 このページは `PublicErrorCodes`（`src/OmsiLaunch.Api/PublicErrorCodes.cs`）に含まれるすべてのコードの規範的なリファレンスです。対象はカタログのカテゴリ別に分類した 167 個の `OL_E_` エラーコードと 4 個の `OL_W_` 警告、およびエラーではない情報提供用の診断コードです。各コードについて、現在のコードのどこで発生するか、何を意味するか、どのような形で呼び出し元に届くか（スローされる例外、結果フィールド、診断、コントロールプレーンの応答、CLI エンベロープ）、そしてどう対処すべきかを示します。意味は発生箇所から導いています。コードが定義されているものの現在は発生経路がない場合は、その旨を記載しています。
@@ -175,6 +175,9 @@
 | `OL_E_RUNTIME_OPERATION_UNKNOWN` | `PublicCapabilityRegistry.ValidateRuntimeArguments` | 操作が `PublicRuntimeOperationIds` にありません。すべての `internal.*` 操作も該当します。セッションの検索前にチェックされます。 | ランタイム結果、コントロール応答。CLI 終了コード 2 | 公開の operation id を使用してください。 |
 | `OL_E_RUNTIME_PLAYER_VEHICLE_UNAVAILABLE` | `OmsiCameraLockWriter`, `OmsiDriverCamera` | プレイヤー車両がない状態での、`preset` 付きの `camera.lock` または `camera.driver.*`。再適用が失敗したときの `camera.lock.degraded` イベントの `code` としても報告されます。 | ランタイム詳細 / ランタイムイベント | プリセットなしでロックするか、プレイヤー車両のあるセッションを使用してください。 |
 | `OL_E_RUNTIME_DRIVER_CAMERA_UNAVAILABLE` | `OmsiDriverCamera` | プレイヤー車両に運転席カメラがないか、OMSI がまだ読み込んでいません。| ランタイム詳細 | 後で再試行するか、別の車両を使ってください。|
+| `OL_E_RUNTIME_VEHICLE_NOT_DRIVABLE` | `OmsiWorldActions`, `CurrentRuntimeControl` | OMSI がこの車両をプレイヤーに提示していないか、車両がマップの読み込み済みの部分にないか、プレイヤー車両が AI の制御下にあります。 | ランタイム詳細 | `road-vehicles.list` から別の車両を選んでください。 |
+| `OL_E_RUNTIME_TRIP_ACTIVE` | `OmsiWorldActions`, `CurrentRuntimeControl` | プレイヤーが時刻表の便を運行しています。その間 OMSI は車両もその位置も変更せず、時間も戻しません。3 時間を超えて飛ばすには `confirm=true` が必要です。 | ランタイム詳細 | 先に OMSI で便を終了するか、飛ばすことを確認してください。 |
+| `OL_E_RUNTIME_ENTRYPOINT_UNAVAILABLE` | `CurrentRuntimeControl` | OMSI がこのエントリポイントを提示していません。この正確な名前のものがマップにないか、複数あるか、別の車両がその上にいます。 | ランタイム詳細 | OMSI が表示する名前を使うか、場所が空くまで待ってください。 |
 | `OL_E_RUNTIME_PROTOCOL_MISMATCH` | `D3DRuntimeApi` | 成功した D3D の結果に値がないか、未知のデバイス状態文字列が含まれていました。 | スロー（`OmsiRuntimeException`） | ホストとプラグインのバージョンを一致させてください。 |
 | `OL_E_RUNTIME_REQUEST_ID_REUSED` | `CurrentRuntimeCommandStore.RequestAsync` | 新しいリクエストと同じリクエスト ID を持つ古い応答がスロットに残っています。エラーの発生前に古い応答はクリアされます。 | スロー（`InvalidOperationException`） | 厳密に増加するリクエスト ID を使用してください。 |
 | `OL_E_RUNTIME_REQUEST_TIMEOUT` | `CurrentRuntimeCommandStore.RequestAsync` | `timeout` 内に応答がありませんでした。スロットはリセットされ、遅れて届いた応答は破棄されます。 | スロー（`TimeoutException`）。CLI 終了コード 5 | より長いタイムアウトで再試行してください。OMSI がブロックされていないか（モーダルダイアログ、読み込み中）確認してください。 |
@@ -188,7 +191,7 @@
 | `OL_E_RUNTIME_SETTING_NOT_PERSISTENT` | `OmsiWeatherWriter.Prepare` | `weather.set` のキーが、OMSI が天候ティックごとに導出する値（湿度、光の係数、雲の透過度、降水フラグ、濡れた地面）を指しています。何も書き込まれません。 | ランタイム結果 | `detail` に示されたソースのキーを設定してください（たとえば `relative_humidity` の代わりに `dew_point`）。 |
 | `OL_E_RUNTIME_SETTING_UNAVAILABLE` | `OmsiWeatherWriter.Prepare` | 未知の `weather.set` キーです。何も書き込まれません。 | ランタイム結果 | [ケイパビリティ](capabilities.md#weather)に一覧されたキーを使用してください。 |
 | `OL_E_RUNTIME_STRING_VARIABLE_NOT_FOUND` | `OmsiRuntimeReaders` | `name` が文字列変数テーブルにありません。 | ランタイム詳細 | 先に文字列変数を一覧表示してください。 |
-| `OL_E_RUNTIME_VALUE_INVALID` | `OmsiWeatherWriter.ParseBoolean` | 天候のブール値が `true`/`false`/`1`/`0` のいずれでもありません。現在は到達不能です（上記参照）。 | ランタイム詳細（定義のみ） | ソースを参照してください。 |
+| `OL_E_RUNTIME_VALUE_INVALID` | `CurrentRuntimeControl`, `OmsiWeatherWriter`, `OmsiDriverCamera`, `OmsiWorldActions` | 引数の形式が正しくないか、操作が知らない引数です。たとえば、存在しない日付や、`true`/`false` ではないブール値です。 | ランタイム詳細 | 引数を修正してください。 |
 | `OL_E_RUNTIME_VALUE_OUT_OF_RANGE` | `CurrentRuntimeControl`、`OmsiCameraWriter`、`OmsiCameraLockWriter`、`OmsiRuntimeReaders`、`OmsiWeatherWriter` | `time.set`: `hour` 0..23、`minute` 0..59、`second` 0..59.999。`camera.set`: `family` 0..3、`field_of_view` 10..170。`camera.lock`: `preset` が整数ではない、`family` 0..3、`preset` 0..255。`road-vehicles.place-random`: `ai_type` 0..255、`group`/`type`/`tour`/`line` 0..65535（`type` は -1 も可）、`scheduled` 0..1。`vehicle.variable.set`: `value` が有限値ではない。`vehicle.curve.evaluate`: `x` が有限値ではない。 | ランタイム詳細 | 範囲内の値を使用してください。 |
 | `OL_E_RUNTIME_VARIABLE_NOT_FOUND` | `OmsiRuntimeReaders` | `name` が数値変数テーブルにありません。 | ランタイム詳細 | 先に変数を一覧表示してください。 |
 | `OL_E_RUNTIME_VARIABLE_UNAVAILABLE` | `OmsiRuntimeReaders` | 変数スロットまたは値のアドレスが null です。 | ランタイム詳細 | この車両では変数が実体化されていません。 |

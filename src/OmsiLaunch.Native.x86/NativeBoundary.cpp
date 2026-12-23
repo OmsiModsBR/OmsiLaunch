@@ -176,8 +176,12 @@ struct NativeTargetTable {
     uint32_t oVehicleObject, oVehiclePaintIndex, oVehicleTextTexturesChanged, oVehicleHofIndex, oVehicleDefinition;
     uint32_t oDefinitionDefaultPaint, oDefinitionOwnInitScript, oDefinitionPaintSet, oDefinitionHofs, oHofName;
     uint32_t oObjectModel, oModelPaintSets, oPaintSetNames;
+    // Version 6: the date, the player's vehicle and its position during the game.
+    uint32_t releaseFromAi, setHelperPos, gPlayerTripActive, gCameraFamily, gTimeSecond;
+    uint32_t oSetposChooseOnly, oProgManHelper, oMapTimeline, oTimelineChanged;
+    uint32_t oVehicleAiEnabled, oVehiclePreviousPart, oVehicleNextPart;
 };
-constexpr uint32_t NativeTargetTableVersion = 5;
+constexpr uint32_t NativeTargetTableVersion = 6;
 NativeTargetTable gNative{};
 volatile LONG gTargetsConfigured = 0;
 
@@ -662,12 +666,14 @@ bool GetListBoxItemText(void* listBox, int index, wchar_t** text) {
     return *text != nullptr;
 }
 
-bool ApplySelectedEntrypoint(void* setpos, EntrypointDiagnostics* diagnostics, int requestedIndex) {
+// askForPosition: the form's mode, 1 while a situation starts, 0 when OMSI's
+// menu opens it during the game.
+bool ApplySelectedEntrypoint(void* setpos, EntrypointDiagnostics* diagnostics, int requestedIndex, unsigned char askForPosition) {
     if (setpos == nullptr || diagnostics == nullptr) return false;
     diagnostics->setposSelf = reinterpret_cast<uintptr_t>(setpos);
     diagnostics->setposVmt = *reinterpret_cast<uintptr_t*>(setpos);
     if (!Have({ gNative.vmtSetpos, gNative.oSetposAskForPosition, gNative.oSetposListBox, gNative.oSetposButton, gNative.oSetposSelectedText, gNative.setposButton1Click }) ||
-        diagnostics->setposVmt != gNative.vmtSetpos || *reinterpret_cast<unsigned char*>(reinterpret_cast<unsigned char*>(setpos) + gNative.oSetposAskForPosition) != 1) {
+        diagnostics->setposVmt != gNative.vmtSetpos || *reinterpret_cast<unsigned char*>(reinterpret_cast<unsigned char*>(setpos) + gNative.oSetposAskForPosition) != askForPosition) {
         diagnostics->status = 2;
         return false;
     }
@@ -804,7 +810,7 @@ void DirectSetPosStubBody(void* self) {
         return;
     }
     RestoreSetposSlot();
-    gEntrypointSuccess = ApplySelectedEntrypoint(self, const_cast<EntrypointDiagnostics*>(gEntrypointDiagnostics), gRequestedPresentedIndex) ? 1 : 0;
+    gEntrypointSuccess = ApplySelectedEntrypoint(self, const_cast<EntrypointDiagnostics*>(gEntrypointDiagnostics), gRequestedPresentedIndex, 1) ? 1 : 0;
 }
 
 bool PlausibleOmsiObject(void* object) {
@@ -2336,6 +2342,140 @@ extern "C" __declspec(dllexport) int __cdecl NativeCreatePlayerVehicle(const Nat
     BorlandFastCall(static_cast<int>(gNative.refreshSoundpacks), 1, 1, progMan);
     *changed = 1;
     return status;
+}
+
+// ---- the date, the player's vehicle and its position during the game. Each
+// one repeats what the matching OMSI dialog does when the user confirms it, on
+// the UI thread at message level, as those dialogs run. The managed caller has
+// validated the request.
+namespace {
+// 0 at message level; 3 inside OMSI's frame or while a menu action runs; 1 when
+// the main form is not the expected one.
+int WorldActionReady() {
+    if (!Have({ gNative.gMainForm, gNative.vmtMainForm, gNative.oMainInFrame, gNative.gPlayerTripActive })) return 1;
+    void* mainForm = UiForm(gNative.gMainForm, gNative.vmtMainForm);
+    if (mainForm == nullptr || !Readable(reinterpret_cast<void*>(gNative.gPlayerTripActive), 1)) return 1;
+    return gUiBusy != 0 || gUiTimer != 0 || UiByteAt(mainForm, gNative.oMainInFrame) != 0 ? 3 : 0;
+}
+
+bool PlayerTripActive() { return *reinterpret_cast<unsigned char*>(gNative.gPlayerTripActive) != 0; }
+
+// The routine belongs to OMSI's menu handler and takes that handler's frame as
+// its only stack value: it reads the player's vehicle at frame - 4, for the
+// type of the first part. The vehicle part goes in EAX; the caller pops.
+void ReleasePartFromAi(void* part, void* player) {
+    void* frame[2] = { player, nullptr };
+    void* framePointer = &frame[1];
+    const uintptr_t target = gNative.releaseFromAi;
+    __asm {
+        push framePointer
+        mov eax, part
+        mov ecx, target
+        call ecx
+        pop ecx
+    }
+}
+} // namespace
+
+// OMSI's date and time dialog: the running clock, SetTime (day, month, season,
+// holidays, sun and the map's timeline), then the scheduled traffic and the
+// passengers of the new date. 0 done; 1 unavailable; 2 OMSI's clock is held;
+// 3 not at message level; 5 OMSI raised an exception.
+extern "C" __declspec(dllexport) int __cdecl NativeSetCalendar(int year, int dayOfYear, int hour, int minute, float second) {
+    if (!Have({ gNative.gProgMan, gNative.gMap, gNative.setTime, gNative.initializeScheduledAi, gNative.gTimeYear, gNative.gTimeDayOfYear, gNative.gTimeHour, gNative.gTimeMinute, gNative.gTimeSecond,
+                gNative.gTimeHold, gNative.gPlayerVehicleChanged, gNative.oMapTimeline, gNative.oTimelineChanged })) return 1;
+    if (year < 1 || year > 9999 || dayOfYear < 1 || dayOfYear > 365 || hour < 0 || hour > 23 || minute < 0 || minute > 59 || !(second >= 0.0f && second < 60.0f)) return 1;
+    const int ready = WorldActionReady();
+    if (ready != 0) return ready;
+    void* progMan = ResolveObject(gNative.gProgMan);
+    auto map = *reinterpret_cast<unsigned char**>(gNative.gMap);
+    if (!PlausibleOmsiObject(progMan) || !PlausibleOmsiObject(map) || !Readable(map + gNative.oMapTimeline, sizeof(void*))) return 1;
+    auto timeline = *reinterpret_cast<unsigned char**>(map + gNative.oMapTimeline);
+    if (!Readable(timeline, gNative.oTimelineChanged + 1) || !Readable(reinterpret_cast<void*>(gNative.gTimeHold), 1)) return 1;
+    if (*reinterpret_cast<unsigned char*>(gNative.gTimeHold) != 0) return 2;
+    __try {
+        timeline[gNative.oTimelineChanged] = 0;
+        *reinterpret_cast<float*>(gNative.gTimeSecond) = second;
+        *reinterpret_cast<unsigned char*>(gNative.gTimeMinute) = static_cast<unsigned char>(minute);
+        *reinterpret_cast<unsigned char*>(gNative.gTimeHour) = static_cast<unsigned char>(hour);
+        *reinterpret_cast<int*>(gNative.gTimeDayOfYear) = dayOfYear;
+        *reinterpret_cast<int*>(gNative.gTimeYear) = year;
+        NativeWorldSetTime(progMan);
+        // The player keeps the timetable of the trip in progress.
+        if (PlayerTripActive()) timeline[gNative.oTimelineChanged] = 0;
+        NativeWorldInitializeScheduledAi(progMan);
+        *reinterpret_cast<unsigned char*>(gNative.gPlayerVehicleChanged) = 1;
+    } __except (GetExceptionCode() == DelphiExceptionCode ? EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH) { return 5; }
+    return 0;
+}
+
+// OMSI's "search for bus" dialog, then its "take this vehicle" item when the
+// vehicle is under AI control. 0 done; 1 unavailable; 2 not in OMSI's list;
+// 3 not at message level; 4 the player drives a timetable trip; 5 OMSI raised.
+extern "C" __declspec(dllexport) int __cdecl NativeTakeOverVehicle(void* vehicle) {
+    if (!Have({ gNative.gProgManLive, gNative.gMap, gNative.gRoadVehicles, gNative.gPlayerVehicleIndex, gNative.gPlayerVehicleChanged, gNative.gCameraFamily, gNative.vmtRoadVehicleInst, gNative.refreshSoundpacks,
+                gNative.releaseFromAi, gNative.setHelperPos, gNative.oProgManHelper, gNative.oVehicleAiEnabled, gNative.oVehiclePreviousPart, gNative.oVehicleNextPart })) return 1;
+    const int ready = WorldActionReady();
+    if (ready != 0) return ready;
+    if (PlayerTripActive()) return 4;
+    auto progMan = *reinterpret_cast<unsigned char**>(gNative.gProgManLive);
+    void* map = *reinterpret_cast<void**>(gNative.gMap);
+    if (!PlausibleOmsiObject(progMan) || !PlausibleOmsiObject(map) || !Readable(progMan + gNative.oProgManHelper, sizeof(void*))) return 1;
+    void* helper = *reinterpret_cast<void**>(progMan + gNative.oProgManHelper);
+    if (!PlausibleOmsiObject(helper) || !LiveRoadVehicle(vehicle)) return 1;
+    uintptr_t* list = nullptr;
+    int count = 0;
+    if (!SnapshotRoadVehicles(*reinterpret_cast<void**>(gNative.gRoadVehicles), &list, &count)) return 1;
+    int found = -1;
+    for (int index = 0; index < count; ++index) if (list[index] == reinterpret_cast<uintptr_t>(vehicle)) found = index;
+    delete[] list;
+    if (found < 0) return 2;
+    __try {
+        *reinterpret_cast<int*>(gNative.gPlayerVehicleIndex) = found;
+        *reinterpret_cast<int*>(gNative.gCameraFamily) = 2;
+        BorlandFastCall(static_cast<int>(gNative.refreshSoundpacks), 1, 1, progMan);
+        *reinterpret_cast<unsigned char*>(gNative.gPlayerVehicleChanged) = 1;
+        BorlandFastCall(static_cast<int>(gNative.setHelperPos), 2, 2, helper, map);
+        if (static_cast<unsigned char*>(vehicle)[gNative.oVehicleAiEnabled] != 0) {
+            // This part and the ones before it, then the ones after it.
+            const uint32_t links[2] = { gNative.oVehiclePreviousPart, gNative.oVehicleNextPart };
+            for (int direction = 0; direction < 2; ++direction) {
+                auto part = static_cast<unsigned char*>(vehicle);
+                for (int guard = 0; guard < 64 && LiveRoadVehicle(part); ++guard) {
+                    if (direction == 0 || guard > 0) ReleasePartFromAi(part, vehicle);
+                    part = *reinterpret_cast<unsigned char**>(part + links[direction]);
+                }
+            }
+        }
+    } __except (GetExceptionCode() == DelphiExceptionCode ? EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH) { return 5; }
+    return 0;
+}
+
+// OMSI's entrypoint dialog, filled and confirmed by its own handlers without
+// being shown: it leaves out the entrypoints another vehicle stands on, moves
+// every part of the vehicle to the chosen tile and stops it.
+// 0 done; 1 unavailable; 2 no such entrypoint, or it is taken; 3 not at message
+// level; 4 the player drives a timetable trip; 5 OMSI raised; 6 ambiguous name.
+extern "C" __declspec(dllexport) int __cdecl NativeMovePlayerVehicle(const wchar_t* entrypoint) {
+    if (entrypoint == nullptr || *entrypoint == L'\0' || !Have({ gNative.gSetposForm, gNative.vmtSetpos, gNative.setposFormShow, gNative.setposButton1Click, gNative.oSetposChooseOnly, gNative.oSetposAskForPosition })) return 1;
+    const int ready = WorldActionReady();
+    if (ready != 0) return ready;
+    if (PlayerTripActive()) return 4;
+    auto form = reinterpret_cast<unsigned char*>(ResolveObject(gNative.gSetposForm));
+    if (form == nullptr || !Readable(form, gNative.oSetposChooseOnly + 1) || *reinterpret_cast<uint32_t*>(form) != gNative.vmtSetpos) return 1;
+    EntrypointDiagnostics diagnostics{};
+    bool applied = false;
+    // As OMSI's menu item does before it opens the dialog. The mode is only read:
+    // OMSI sets it to 1 right before its start dialog and back to 0 right after, so
+    // anything but 0 means that a situation is still starting.
+    form[gNative.oSetposChooseOnly] = 0;
+    gRequestedEntrypointIdentity = entrypoint;
+    __try {
+        applied = ApplySelectedEntrypoint(form, &diagnostics, -1, 0);
+    } __except (GetExceptionCode() == DelphiExceptionCode ? EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH) { gRequestedEntrypointIdentity = nullptr; return 5; }
+    gRequestedEntrypointIdentity = nullptr;
+    if (applied) return 0;
+    return diagnostics.status == 19 ? 6 : diagnostics.status == 20 ? 2 : 1;
 }
 
 // 1 set; 3 invalid name or value; 0 unavailable. An empty value clears it.

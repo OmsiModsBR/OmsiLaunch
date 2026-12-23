@@ -185,7 +185,7 @@ A module id that is not `[a-z0-9][a-z0-9-]{1,47}`, an `enabled` other than `true
 
 ## Settings
 
-`settings` keys are the semantic names of `ConfigurationCatalog` (`src/OmsiLaunch.Configuration/ConfigurationCatalog.cs`). The compiler accepts a key only if it exists (`OL_E_SESSION_PROFILE_SETTING_UNKNOWN`) and is writable (`OL_E_SESSION_PROFILE_SETTING_NOT_WRITABLE`). Values are stored as strings and converted into an `options.cfg` patch when the session builds its overlays; an invalid value is therefore detected at `StartSessionAsync`, not at profile load, and fails the session with `OL_E_START_SESSION` whose message carries `OL_E_INVALID_SETTING_VALUE: <key>`. Every setting below writes `options.cfg`; all of them are session-scoped and restored exactly after the session.
+`settings` keys are the semantic names of `ConfigurationCatalog` (`src/OmsiLaunch.Configuration/ConfigurationCatalog.cs`). The compiler accepts a key only if it exists (`OL_E_SESSION_PROFILE_SETTING_UNKNOWN`) and is writable (`OL_E_SESSION_PROFILE_SETTING_NOT_WRITABLE`). Values are stored as strings and converted into an `options.cfg` patch when the session builds its overlays; an invalid value is therefore detected at `StartSessionAsync`, not at profile load, and fails the session with `OL_E_START_SESSION` whose message carries `OL_E_INVALID_SETTING_VALUE: <key>`. Every setting below writes `options.cfg`; all of them are session-scoped and restored exactly after the session. Single keys and controller buttons are settings too (see [launchspec](launchspec.md#environmentspec)); they write OMSI's input files instead.
 
 Value forms:
 

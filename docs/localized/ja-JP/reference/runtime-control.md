@@ -1,6 +1,6 @@
 # ランタイム制御
 
-<!-- l10n: source=reference/runtime-control.md source-sha256=e8b256f68150462c808334ff3c5d59833f123a36212f93c3b0713654e1bb4c99 -->
+<!-- l10n: source=reference/runtime-control.md source-sha256=df2af82153ddf88a3e57d25c97f52d1f16394e117324934f240dda210fbcb9dc -->
 > このページは OmsiLaunch 0.1.0-beta5 の[英語版の原文ページ](../../../reference/runtime-control.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
 
 ランタイム制御とは、OmsiLaunch が実行中の OMSI セッション内で実行する読み取り・書き込み・アクション操作の集合です。このページでは、ランタイム制御に到達する 3 つの方法（オーナー API、CLI クライアント、ローカルコントロールプレーン）、要求が呼び出し元からプラグインへ届き、戻ってくるまでの流れ、ハンドルと要求 ID の仕組み、適用されるタイムアウト、意図的にジャーナルに記録しないもの、引数と結果の規約を、ファミリーごとの実例とともに説明します。引数、結果キー、エラーを含む操作の一覧そのものは[ケイパビリティ](capabilities.md)にあります。ソース: `OmsiLaunchService.ExecuteRuntimeAsync`、`CurrentRuntimeCommandStore`（`src/OmsiLaunch.Process/RuntimeDeployment.cs`）、`CurrentRuntimeCommandMailbox` と `CurrentRuntimeControl`（`src/OmsiLaunch.Plugin/CurrentRuntimeControl.cs`）、`LocalControlPlane` と `CliInput`（`tools/OmsiLaunch.Cli/`）。
@@ -63,7 +63,7 @@ CLI クライアントとコントロールプレーンは、オーナーに接�
 <a id="what-is-not-journaled"></a>
 ## ジャーナルに記録されないもの
 
-ランタイムでの変更は OMSI のメモリだけを変更します。**これらはトランザクションジャーナルに記録されず、セッション終了時に復元されません**: `time.set`、`camera.set`、`camera.lock`（ポリシーはプラグインのシャットダウン時に停止します）、`vehicle.variable.set`、`road-vehicles.spawn`、`road-vehicles.place-random`、およびすべての `d3d.texture.*` リソース。これらは OMSI プロセスとともに消えます。OmsiLaunch はセッション終了時に、OMSI に何も永続化させずにこのプロセスを終了させます（[トランザクションとリカバリ](../concepts/transactions-and-recovery.md)を参照）。ランタイム系の操作はいずれもファイルシステムに触れません。
+ランタイムでの変更は OMSI のメモリだけを変更します。**これらはトランザクションジャーナルに記録されず、セッション終了時に復元されません**: `time.set`、`calendar.set`、`player-vehicle.*`、`camera.set`、`camera.lock`（ポリシーはプラグインのシャットダウン時に停止します）、`vehicle.variable.set`、`road-vehicles.spawn`、`road-vehicles.place-random`、およびすべての `d3d.texture.*` リソース。これらは OMSI プロセスとともに消えます。OmsiLaunch はセッション終了時に、OMSI に何も永続化させずにこのプロセスを終了させます（[トランザクションとリカバリ](../concepts/transactions-and-recovery.md)を参照）。ランタイム系の操作はいずれもファイルシステムに触れません。
 
 <a id="argument-and-result-conventions"></a>
 ## 引数と結果の規約
@@ -116,6 +116,7 @@ else Console.WriteLine(result.Values!["value"]);
 | --- | --- | --- |
 | セッション | `OmsiLaunch.exe session status --json` | `SessionId`、`State`、診断情報、上限付きのランタイムイベント一覧を読み取ります。 |
 | 時刻 | `OmsiLaunch.exe time get` の後に `OmsiLaunch.exe time set --hour=7 --minute=30` | 時計を読み取り、プロファイル済みの `SetTime` で設定して読み戻し値を返します。 |
+| 時刻 | `OmsiLaunch.exe time date set --date=2026-07-14` | 日付を変更します。時計は進み続けます。 |
 | 天候 | `OmsiLaunch.exe weather get` と `OmsiLaunch.exe weather actual get` | 現在の天候状態と actual/ICAO の天候状態を読み取ります。`OmsiLaunch.exe weather set --wind_speed=5` は手動の天候（OMSI のソースレコード。ライブ METAR は停止します）を設定し、`OmsiLaunch.exe weather metar set --icao=EDDF` はライブ METAR 天候に切り替えます。どちらもランタイム検証されるまで EXPERIMENTAL です。 |
 | マップ | `OmsiLaunch.exe map get` | マップの識別情報、名前、説明、タイル数、年の範囲、通行方向。 |
 | カメラ | `OmsiLaunch.exe camera set --field_of_view=50` の後に `OmsiLaunch.exe camera lock --family=0 --preset=1` と `OmsiLaunch.exe camera unlock` | FOV を書き込み、運転士ファミリーをプリセット 1 で固定し（プレイヤー車両が必要です。例: 保存済みシチュエーション）、ポリシーを解除します。 |
@@ -123,6 +124,7 @@ else Console.WriteLine(result.Values!["value"]);
 | 車両 | `OmsiLaunch.exe vehicles summary`、`OmsiLaunch.exe vehicles list`、`OmsiLaunch.exe vehicles get --handle=rv-000001` | 件数、ハンドル、1 台のスナップショット。 |
 | スポーン | `OmsiLaunch.exe vehicles spawn --model=Vehicles\MAN_SD200\MAN_SD77.bus` | AI の RoadVehicle を 1 台作成し（タイムアウト 30 s）、`created_handle` を返します。`OmsiLaunch.exe vehicles place-random --group=1` は `PlaceRandomBus` を呼び出します。 |
 | プレイヤー | `OmsiLaunch.exe player get` | ヘッドレス開始では `present=false`、それ以外ではプレイヤーのスナップショット。 |
+| プレイヤー | `OmsiLaunch.exe player take-over --handle=rv-000002`, `OmsiLaunch.exe player move --entrypoint="Nordspitze Bauernhof"` | マップ上の車両をプレイヤーに渡し、エントリポイントに配置します。 |
 | 人物オブジェクト | `OmsiLaunch.exe humans summary`、`OmsiLaunch.exe humans list`、`OmsiLaunch.exe humans get --handle=hb-000001` | 件数、ハンドル、1 体のスナップショット。 |
 | 時刻表 | `OmsiLaunch.exe timetable get`、`OmsiLaunch.exe timetable tracks list`、`OmsiLaunch.exe timetable logs list` | マネージャーの件数、上限付きの track 行、時刻表のログ。 |
 | スクリプト | `OmsiLaunch.exe scripts variable list --handle=rv-000001`、`OmsiLaunch.exe scripts variable get --handle=rv-000001 --name=Refresh_Strings`、`OmsiLaunch.exe scripts variable set --handle=rv-000001 --name=Refresh_Strings --value=1`、`OmsiLaunch.exe scripts string get --handle=rv-000001 --name=act_route`、`OmsiLaunch.exe scripts string set --handle=rv-000001 --name=act_route --value=110`、`OmsiLaunch.exe scripts trigger --handle=rv-000001 --name=bus_doorfront0 --value=1` | 数値変数の一覧/読み取り/書き込み、文字列変数の読み取り/書き込み、スクリプトトリガーとサウンドトリガー（文字列の書き込みとトリガーは、ランタイム検証されるまで EXPERIMENTAL です）。 |

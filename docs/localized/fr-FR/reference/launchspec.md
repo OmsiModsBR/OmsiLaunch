@@ -1,6 +1,6 @@
 # Référence de LaunchSpec
 
-<!-- l10n: source=reference/launchspec.md source-sha256=302ffd4209fb5c47a540dfe9f52e017e5f835b75f1be5347f6cfc1870aac0d28 -->
+<!-- l10n: source=reference/launchspec.md source-sha256=74860e34b2120d5b76d4125a9576e8bd01d97f1a86c556be1f455109068d4093 -->
 > Traduction de la [page originale en anglais](../../../reference/launchspec.md) d’OmsiLaunch 0.1.0-beta5. La page anglaise fait foi : en cas de divergence, la page anglaise et le code prévalent.
 
 Cette page est la référence normative de `LaunchSpec`, l'enregistrement de requête qui décrit une session OmsiLaunch : sa forme C# (`OmsiLaunch.Api`), sa forme de fichier JSON telle que chargée par la CLI (`/spec:<path>`, `tools/OmsiLaunch.Cli/LaunchSpecJson.cs`), chaque propriété avec son type, sa valeur par défaut, sa règle de validation et son effet actuel, les règles de validation qui rendent un plan non exécutable, et la priorité entre les options de la CLI, les fichiers de spécification et les profils de session. Seul ce que fait le code actuel est documenté.
@@ -174,7 +174,7 @@ Un `PlayerVehicle` avec `Presence` 1 et tous les champs non définis est accept�
 | --- | --- | --- | --- | --- |
 | `General`, `Advanced`, `Graphics`, `AdvancedGraphics`, `Sound`, `AiPassengers`, `Keyboard`, `Controllers` | `IReadOnlyDictionary<string, OptionalValue<string>>` chacune, obligatoire (`{}` si vide) | aucune | oui | `STABLE_BETA` |
 
-Les huit groupes sont concaténés ; le groupe dans lequel une clé est placée n'a aucun effet. Chaque entrée avec `Presence` 1 est un paramètre sémantique de `ConfigurationCatalog` (`src/OmsiLaunch.Configuration/ConfigurationCatalog.cs`) ; la clé sélectionne le fichier cible (`options.cfg` pour toutes les clés actuelles) et le jeton. La planification vérifie que la clé existe (`OL_E_UNKNOWN_SETTING`) et qu'elle est accessible en écriture (`OL_E_SETTING_NOT_WRITABLE`) ; la valeur n'est validée qu'au démarrage (`OL_E_INVALID_SETTING_VALUE`, signalé comme une session `Failed` avec `OL_E_START_SESSION`). Les clés sont insensibles à la casse. Les entrées non définies sont ignorées. L'option de la CLI `/set:<key>=<value>` écrit dans `General` ; les `settings` des profils de session sont également fusionnés dans `General`.
+Les huit groupes sont concaténés ; le groupe dans lequel une clé est placée n'a aucun effet. Chaque entrée avec `Presence` 1 est un paramètre sémantique de `ConfigurationCatalog` (`src/OmsiLaunch.Configuration/ConfigurationCatalog.cs`) ; la clé sélectionne le fichier cible (`options.cfg`, sauf pour les touches et boutons individuels ci-dessous) et le jeton. La planification vérifie que la clé existe (`OL_E_UNKNOWN_SETTING`) et qu'elle est accessible en écriture (`OL_E_SETTING_NOT_WRITABLE`) ; la valeur n'est validée qu'au démarrage (`OL_E_INVALID_SETTING_VALUE`, signalé comme une session `Failed` avec `OL_E_START_SESSION`). Les clés sont insensibles à la casse. Les entrées non définies sont ignorées. L'option de la CLI `/set:<key>=<value>` écrit dans `General` ; les `settings` des profils de session sont également fusionnés dans `General`.
 
 | Clé | Valeur | Remarques |
 | --- | --- | --- |
@@ -209,6 +209,15 @@ Les huit groupes sont concaténés ; le groupe dans lequel une clé est placée 
 | `sound.maxSimultaneousSounds` | nombre 5..1000 | |
 | `sound.masterVolume` | nombre 0..1 | |
 | `advanced.multithreadingCalculate`, `advanced.multithreadingTextureLoad`, `graphics.texture`, `graphics.textureFilter` | rejetées | connues mais non accessibles en écriture → `OL_E_SETTING_NOT_WRITABLE` |
+
+Deux autres types de clé modifient une seule entrée des fichiers d'entrée d'OMSI pour la session. Toutes les autres entrées restent telles quelles, et le fichier est restauré octet par octet à la fin. Ils s'appliquent par-dessus un document [`InputSpec`](#inputspec) s'il y en a un. La planification vérifie leurs valeurs (`OL_E_INVALID_SETTING_VALUE`) et l'existence du contrôleur et du bouton (`OL_E_INVALID_ARGUMENT`).
+
+| Clé | Valeur | Remarques |
+| --- | --- | --- |
+| `keyboard.<section>.<action>` | `[Ctrl+][Shift+]<key>`, `none` | `<section>` est `vehicles` ou `game` ; `<action>` est le nom de l'action dans `Inputs\keyboard.cfg`. `<key>` est l'un de ces noms : `A`..`Z`, `0`..`9`, `F1`..`F12`, `Up`, `Down`, `Left`, `Right`, `Home`, `End`, `PageUp`, `PageDown`, `Insert`, `Delete`, `Space`, `Enter`, `Tab`, `Backspace`, `Escape`, `Pause`, `CapsLock`, `NumLock`, `ScrollLock`, `LeftAlt`, `RightAlt`, `Minus`, `Equals`, `LeftBracket`, `RightBracket`, `Semicolon`, `Apostrophe`, `Grave`, `Backslash`, `Comma`, `Period`, `Slash`, `Oem102`, `Numpad0`..`Numpad9`, `NumpadPlus`, `NumpadMinus`, `NumpadMultiply`, `NumpadDivide`, `NumpadDecimal`, `NumpadEnter`, selon la position sur un clavier américain, ou `#` et un code de balayage DirectInput en décimal. |
+| `controller.<device>.button.<n>` | `<action>`, `none` | `<device>` est le nom du contrôleur dans `Inputs\gamectrler.cfg` ; `<n>` est le bouton, compté à partir de 1. |
+
+Ajoutez ` repeat` à la valeur pour qu'OMSI répète l'action tant que la touche ou le bouton est maintenu, ou ` once` pour l'empêcher. Sans l'un ni l'autre, l'entrée garde son propre réglage.
 
 Les fichiers modifiés conservent leur encodage (octets Windows-1252 préservés ; UTF-8/UTF-16 marqués par une BOM respectés) et leurs fins de ligne.
 

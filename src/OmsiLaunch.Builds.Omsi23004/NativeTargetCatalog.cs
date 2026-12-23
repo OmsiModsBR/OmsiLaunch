@@ -102,6 +102,11 @@ public static partial class NativeTargetCatalog
         F("progman.MakeVehicle", 0x0070A250),
         F("progman.PlaceRandomBus", 0x00708F8C),
         F("progman.SetBusPosition", 0x007099F4),
+        // The two steps of OMSI's own "take this vehicle" menu item: a part of a
+        // vehicle leaves AI control (called for every part), and the driver-aid
+        // markers are placed again for the new player vehicle.
+        F("progman.ReleaseFromAi", 0x0070D8C8),
+        F("helper.SetHelperPos", 0x00617800),
         F("progman.CopyTempListIntoMainList", 0x0074A240),
         F("progman.DownloadInternetTextures", 0x006E7164),
         // What OMSI's own vehicle dialog calls after it creates the player's
@@ -179,6 +184,10 @@ public static partial class NativeTargetCatalog
         // filled) and the flag OMSI raises when the player's vehicle changes.
         G("global.CreatedVehicleIndex", 0x00861748),
         G("global.PlayerVehicleChanged", 0x0086152C),
+        // True while the player drives a vehicle with a valid timetable trip:
+        // OMSI's menus then refuse another vehicle or position, and its date
+        // dialog refuses to go back in time.
+        G("global.PlayerTripActive", 0x00861735),
         G("global.D3DDevice", 0x008627D0),
 
         // Field offsets used by the native boundary.
@@ -201,7 +210,13 @@ public static partial class NativeTargetCatalog
         O("field.Tform_setpos.SelectedText", 0x3A4),
         O("field.TCustomForm.ModalResult", 0x2C0),
         new("field.TCustomForm.Visible", NativeTargetKind.FieldOffset, 0x61, ClassName: "TForm", RttiProperty: "Visible.get"),
+        O("field.Tform_setpos.ChooseOnly", 0x3A1),
         O("field.TProgMan.CriticalSection", 0x1B4),
+        O("field.TProgMan.Helper", 0x174),
+        // The map's timeline and its "the timetable of the date changed" flag,
+        // which makes InitializeScheduledAI load the timetable again.
+        O("field.TMap.Timeline", 0x28),
+        O("field.TTimeline.Changed", 0x0C),
         // The pause menu form (same report, sections 1 and 3): the five panels,
         // the first-key swallow flag and the main form's "inside the frame" byte.
         O("field.Tform_menu2.Panel1", 0x390, "Tform_menu2", "Panel1"),
@@ -272,6 +287,15 @@ public static partial class NativeTargetCatalog
             "global.RawEntrypoints", "global.RawEntrypointIndex", "vmt.TTempRVList", "vmt.TRoadVehicleInst", "TTempRVList.Create", "progman.MakeVehicle", "progman.CopyTempListIntoMainList", "progman.RefreshSoundpacksAISwitch",
             "complmapobjinst.SetStringVariable", "complobjinst.CreateTextTextures", "roadvehicleinst.InitScript", "rtl.GetMem", "field.TProgMan.CriticalSection", "field.RoadVehicleList.Items", "field.MemArrayList.Data", "field.MemArrayList.Count",
             "layout.RoadVehicleList", "layout.RoadVehicle", "layout.RoadVehicleDefinition", "layout.ScriptVariables" }),
+        // OMSI's own dialogs for the date and time, the search for a bus and the entrypoints, during the game.
+        new NativeCapabilitySpec("calendar.set", Time.Concat(new[] { "global.ProgMan", "global.Map", "global.TimeDayOfYear", "global.TimeHold", "global.PlayerTripActive", "global.PlayerVehicleChanged", "global.MainForm", "vmt.TForm_main",
+            "progman.SetTime", "progman.InitializeScheduledAI", "field.TMap.Timeline", "field.TTimeline.Changed", "field.TForm_main.InIdleFrame" }).ToArray()),
+        new NativeCapabilitySpec("player-vehicle.take-over", new[] { "global.ProgManLiveObject", "global.Map", "global.RoadVehicles", "global.PlayerVehicleIndex", "global.PlayerVehicleChanged", "global.PlayerTripActive", "global.CameraFamily",
+            "global.MainForm", "vmt.TForm_main", "vmt.TRoadVehicleInst", "progman.RefreshSoundpacksAISwitch", "progman.ReleaseFromAi", "helper.SetHelperPos", "field.TProgMan.Helper", "field.RoadVehicleList.Items",
+            "field.MemArrayList.Data", "field.MemArrayList.Count", "field.TForm_main.InIdleFrame", "layout.RoadVehicleList", "layout.RoadVehicle", "layout.RoadVehicleDefinition" }),
+        new NativeCapabilitySpec("player-vehicle.move", new[] { "global.SetPosForm", "global.RawEntrypoints", "global.RawEntrypointIndex", "global.RoadVehicles", "global.PlayerVehicleIndex", "global.PlayerTripActive", "global.MainForm", "vmt.TForm_main",
+            "vmt.Tform_setpos", "vmt.TListBox", "setpos.FormShow", "setpos.Button1Click", "slot.TListBox.GetItemIndex", "slot.TListBox.SetItemIndex", "field.Tform_setpos.ListBox", "field.Tform_setpos.Button", "field.Tform_setpos.AskForPosition",
+            "field.Tform_setpos.ChooseOnly", "field.Tform_setpos.SelectedText", "field.TListBox.Items", "field.TForm_main.InIdleFrame", "layout.RoadVehicleList", "layout.RoadVehicle" }),
         new NativeCapabilitySpec("vehicles.place-random", new[] { "global.ProgManLiveObject", "global.RoadVehicles", "progman.PlaceRandomBus", "field.TProgMan.CriticalSection", "field.RoadVehicleList.Items", "field.MemArrayList.Data", "field.MemArrayList.Count", "layout.RoadVehicleList" }),
         new NativeCapabilitySpec("player.read", new[] { "global.PlayerVehicleIndex", "global.RoadVehicles", "layout.RoadVehicleList", "layout.RoadVehicle" }),
         new NativeCapabilitySpec("trip.read", new[] { "global.PlayerVehicleIndex", "global.RoadVehicles", "global.TimeTableManager", "layout.RoadVehicleList", "layout.RoadVehicle", "layout.TimeTable" }),
@@ -307,7 +331,7 @@ public static partial class NativeTargetCatalog
         ["RawEntrypoints"] = "global.RawEntrypoints", ["RawEntrypointIndex"] = "global.RawEntrypointIndex", ["StartTransition"] = "global.StartTransition",
         ["AiConfig"] = "global.AiConfig", ["TimeHour"] = "global.TimeHour", ["TimeMinute"] = "global.TimeMinute", ["TimeSecond"] = "global.TimeSecond",
         ["TimeDay"] = "global.TimeDay", ["TimeMonth"] = "global.TimeMonth", ["TimeYear"] = "global.TimeYear", ["RoadVehicles"] = "global.RoadVehicles",
-        ["RoadVehicleTypes"] = "global.RoadVehicleTypes", ["ProgManLiveObject"] = "global.ProgManLiveObject", ["PlayerVehicleIndex"] = "global.PlayerVehicleIndex",
+        ["RoadVehicleTypes"] = "global.RoadVehicleTypes", ["ProgManLiveObject"] = "global.ProgManLiveObject", ["PlayerVehicleIndex"] = "global.PlayerVehicleIndex", ["PlayerTripActive"] = "global.PlayerTripActive", ["TimeHold"] = "global.TimeHold",
         ["Weather"] = "global.Weather", ["ActualWeather"] = "global.ActualWeather", ["Humans"] = "global.Humans", ["TimeTableManager"] = "global.TimeTableManager",
         ["Drivers"] = "global.Drivers", ["SelectedDriver"] = "global.SelectedDriver", ["TicketPack"] = "global.TicketPack", ["TimeTableLogs"] = "global.TimeTableLogs",
         ["Camera"] = "global.Camera", ["CameraFamily"] = "global.CameraFamily", ["ActiveCameraFamily"] = "global.ActiveCameraFamily", ["D3DDevice"] = "global.D3DDevice",

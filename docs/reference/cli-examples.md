@@ -89,6 +89,11 @@ OmsiLaunch.exe /new /map:maps\Grundorf\global.cfg /entrypoint-index:1 /set:traff
 Exit `0`. Mutates: `options.cfg` (session overlay, semantic token/vector patch; CP1252 bytes preserved) plus the splash overlays. Restored: `options.cfg` and the splash files exactly (RV-005, RV-006). `/set:graphics.texture=...` exits `2` (`OL_E_SETTING_NOT_WRITABLE`); `/set:foo=1` exits `2` (`OL_E_UNKNOWN_SETTING`).
 
 ```text
+OmsiLaunch.exe /new /map:maps\Grundorf\global.cfg /entrypoint-index:1 /set:keyboard.game.quicksave=Shift+F6
+```
+Exit `0`. Mutates: one entry of `Inputs\keyboard.cfg` (session overlay) plus the splash overlays. Restored: all of them exactly.
+
+```text
 OmsiLaunch.exe /new /map:maps\Grundorf\global.cfg /entrypoint-index:1 /splash:Unset
 ```
 Exit `0`. Mutates: no splash overlay; only the startup handoff and `closecheck` handling. Restored: nothing to restore for the splash.
@@ -244,6 +249,13 @@ OmsiLaunch.exe camera driver set --field_of_view=60 --pitch=-5
 OmsiLaunch.exe language get
 ```
 Exit `0`. The first two read and change the driver camera in use (`--preset=<n>` selects another) and need a player vehicle; the last reads the language OMSI started with. Not reverted at stop.
+
+```text
+OmsiLaunch.exe time date set --date=2026-07-14 --hour=8 --minute=0
+OmsiLaunch.exe player take-over --handle=rv-000002
+OmsiLaunch.exe player move --entrypoint="Nordspitze Bauernhof"
+```
+Exit `0`. The commands change the date, give the player a vehicle that is already on the map and place it at an entrypoint. The last two fail during a timetable trip (`OL_E_RUNTIME_TRIP_ACTIVE`). Not reverted at stop.
 
 ```text
 OmsiLaunch.exe scripts variable set --handle=rv-000001 --name=Refresh_Strings --value=1

@@ -1,6 +1,6 @@
 # LaunchSpec-referentie
 
-<!-- l10n: source=reference/launchspec.md source-sha256=302ffd4209fb5c47a540dfe9f52e017e5f835b75f1be5347f6cfc1870aac0d28 -->
+<!-- l10n: source=reference/launchspec.md source-sha256=74860e34b2120d5b76d4125a9576e8bd01d97f1a86c556be1f455109068d4093 -->
 > Vertaling van de [oorspronkelijke Engelse pagina](../../../reference/launchspec.md) voor OmsiLaunch 0.1.0-beta5. De Engelse pagina is normatief: bij verschillen gelden de Engelse pagina en de code.
 
 Deze pagina is de normatieve referentie voor `LaunchSpec`, het aanvraagrecord dat één OmsiLaunch-sessie beschrijft: de C#-vorm (`OmsiLaunch.Api`), de JSON-bestandsvorm zoals de CLI die laadt (`/spec:<path>`, `tools/OmsiLaunch.Cli/LaunchSpecJson.cs`), elke eigenschap met type, standaardwaarde, validatieregel en huidig effect, de validatieregels die een plan niet uitvoerbaar maken, en de voorrang tussen CLI-vlaggen, spec-bestanden en sessieprofielen. Alleen wat de huidige code doet, is gedocumenteerd.
@@ -174,7 +174,7 @@ Een `PlayerVehicle` met `Presence` 1 en alle velden niet ingesteld wordt geaccep
 | --- | --- | --- | --- | --- |
 | `General`, `Advanced`, `Graphics`, `AdvancedGraphics`, `Sound`, `AiPassengers`, `Keyboard`, `Controllers` | elk `IReadOnlyDictionary<string, OptionalValue<string>>`, verplicht (`{}` wanneer leeg) | geen | ja | `STABLE_BETA` |
 
-De acht groepen worden samengevoegd; de groep waarin een sleutel staat, heeft geen effect. Elke vermelding met `Presence` 1 is een semantische instelling uit `ConfigurationCatalog` (`src/OmsiLaunch.Configuration/ConfigurationCatalog.cs`); de sleutel bepaalt het doelbestand (`options.cfg` voor elke huidige sleutel) en het token. Bij het plannen wordt gecontroleerd of de sleutel bestaat (`OL_E_UNKNOWN_SETTING`) en schrijfbaar is (`OL_E_SETTING_NOT_WRITABLE`); de waarde wordt pas bij de start gevalideerd (`OL_E_INVALID_SETTING_VALUE`, gemeld als een `Failed`-sessie met `OL_E_START_SESSION`). Sleutels zijn niet hoofdlettergevoelig. Niet-ingestelde vermeldingen worden genegeerd. De CLI-vlag `/set:<key>=<value>` schrijft naar `General`; `settings` uit sessieprofielen worden eveneens samengevoegd in `General`.
+De acht groepen worden samengevoegd; de groep waarin een sleutel staat, heeft geen effect. Elke vermelding met `Presence` 1 is een semantische instelling uit `ConfigurationCatalog` (`src/OmsiLaunch.Configuration/ConfigurationCatalog.cs`); de sleutel bepaalt het doelbestand (`options.cfg`, behalve voor de afzonderlijke toetsen en knoppen hieronder) en het token. Bij het plannen wordt gecontroleerd of de sleutel bestaat (`OL_E_UNKNOWN_SETTING`) en schrijfbaar is (`OL_E_SETTING_NOT_WRITABLE`); de waarde wordt pas bij de start gevalideerd (`OL_E_INVALID_SETTING_VALUE`, gemeld als een `Failed`-sessie met `OL_E_START_SESSION`). Sleutels zijn niet hoofdlettergevoelig. Niet-ingestelde vermeldingen worden genegeerd. De CLI-vlag `/set:<key>=<value>` schrijft naar `General`; `settings` uit sessieprofielen worden eveneens samengevoegd in `General`.
 
 | Sleutel | Waarde | Opmerkingen |
 | --- | --- | --- |
@@ -209,6 +209,15 @@ De acht groepen worden samengevoegd; de groep waarin een sleutel staat, heeft ge
 | `sound.maxSimultaneousSounds` | getal 5..1000 | |
 | `sound.masterVolume` | getal 0..1 | |
 | `advanced.multithreadingCalculate`, `advanced.multithreadingTextureLoad`, `graphics.texture`, `graphics.textureFilter` | geweigerd | bekend maar niet schrijfbaar → `OL_E_SETTING_NOT_WRITABLE` |
+
+Twee andere soorten sleutels wijzigen voor de sessie één vermelding in de invoerbestanden van OMSI. Alle andere vermeldingen blijven zoals ze zijn, en het bestand wordt aan het einde byte voor byte hersteld. Ze gelten boven op een [`InputSpec`](#inputspec)-document als dat er is. Bij het plannen wordt gecontroleerd of de waarden kloppen (`OL_E_INVALID_SETTING_VALUE`) en of de controller en de knop bestaan (`OL_E_INVALID_ARGUMENT`).
+
+| Sleutel | Waarde | Opmerkingen |
+| --- | --- | --- |
+| `keyboard.<section>.<action>` | `[Ctrl+][Shift+]<key>`, `none` | `<section>` is `vehicles` of `game`; `<action>` is de naam van de actie in `Inputs\keyboard.cfg`. `<key>` is een van deze namen: `A`..`Z`, `0`..`9`, `F1`..`F12`, `Up`, `Down`, `Left`, `Right`, `Home`, `End`, `PageUp`, `PageDown`, `Insert`, `Delete`, `Space`, `Enter`, `Tab`, `Backspace`, `Escape`, `Pause`, `CapsLock`, `NumLock`, `ScrollLock`, `LeftAlt`, `RightAlt`, `Minus`, `Equals`, `LeftBracket`, `RightBracket`, `Semicolon`, `Apostrophe`, `Grave`, `Backslash`, `Comma`, `Period`, `Slash`, `Oem102`, `Numpad0`..`Numpad9`, `NumpadPlus`, `NumpadMinus`, `NumpadMultiply`, `NumpadDivide`, `NumpadDecimal`, `NumpadEnter`, naar de positie op een Amerikaans toetsenbord, of `#` en een decimale DirectInput-scancode. |
+| `controller.<device>.button.<n>` | `<action>`, `none` | `<device>` is de naam van de controller in `Inputs\gamectrler.cfg`; `<n>` is de knop, geteld vanaf 1. |
+
+Voeg ` repeat` toe aan de waarde om OMSI de actie te laten herhalen zolang de toets of knop wordt ingedrukt, of ` once` om dat uit te zetten. Zonder een van beide behoudt de vermelding haar eigen instelling.
 
 Gepatchte bestanden behouden hun codering (Windows-1252-bytes blijven behouden; UTF-8/UTF-16 met BOM wordt gerespecteerd) en regeleinden.
 

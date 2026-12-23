@@ -1,6 +1,6 @@
 # ランタイム検証ステータス
 
-<!-- l10n: source=status/runtime-validation-status.md source-sha256=afcccbccf1335395344c9e4c759079060574c6e89edd80ab12e716603ecfbec2 -->
+<!-- l10n: source=status/runtime-validation-status.md source-sha256=4ef6c442148265da2a8e811d3f7acb70835a42b1c1100024ec67f649000f0cca -->
 > このページは OmsiLaunch 0.1.0-beta5 の[英語版の原文ページ](../../../status/runtime-validation-status.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
 
 このページは、OmsiLaunch 0.1.0-beta5 の唯一のエビデンス表です。各行はケイパビリティまたは機能と、そのエビデンスの状態を示します。`RUNTIME_VALIDATED` の根拠として引用できるのは、`research/reports/OMSILAUNCH-RUNTIME-VALIDATION-MATRIX.md`（マトリクス ID RV-nnn、ブロッカー BI-nnn、および 2026-09-20 の実行表に記載されたセッション ID）、または Fable 後の Round A レポート `research/reports/OMSILAUNCH-RUNTIME-VALIDATION-ROUND-A-001.md`（RA-nnn）です。それ以外はすべてコードとオフラインテストスイートから導かれたものです。2026-09-21 の堅牢化ラウンド（`research/reports/OMSILAUNCH-SECURITY-ROBUSTNESS-REVIEW-001.md`、指摘事項 S-01 〜 S-34）では、復元、リカバリ、コントロールプレーン、境界の動作が変更されましたが、これらの変更にはオフラインのエビデンスしかありませんでした。2026-09-23 の最終ランタイムクロージャーラウンド（`research/reports/runtime-closure/FINAL-RUNTIME-VALIDATION-REPORT.md`、`F01`、`S05`、`T01` などのシナリオ ID、候補 2 および 3）では、承認済みのインストール環境上の実セッションでこれらを実行しました。このラウンドで昇格した行には、そのシナリオ ID とセッション ID を記載しています。したがって、`RUNTIME_VALIDATED` はこのレポートを引用することもできます。
@@ -120,7 +120,8 @@
 | Internet Textures の `Override` | RUNTIME_VALIDATED | ランタイムクロージャーラウンド（`research/reports/runtime-closure/FINAL-RUNTIME-VALIDATION-REPORT.md`）: `I01` セッション `6eac2dac-c7e9-49a1-acbf-2a5d59c1c0d3`: OMSI のダウンローダーが既存のターゲットと元々存在しなかったターゲットについてループバックサーバーに `HEAD` と `GET` を送信し、両方を書き込みました。正規の停止後、存在しなかったターゲットは削除され、既存のターゲットはバイト単位で正確に復元されました。`I02` セッション `a8f2b720-e41a-4e34-86bf-125bf519a5bd`: オーナーと OMSI を強制終了した後、`/recover` によって同じ結果になりました。 |
 | `/date`、`/time`、`/year`、天候フラグ、プレイヤー車両フラグ、`/entrypoint:<identity>`、`/last` | RUNTIME_VALIDATION_REQUIRED | 静的解析により完了。オフラインゲートのみ。|
 | `InputSpec` のキーボード/コントローラーのオーバーレイ（BI-005） | STATICALLY_VALIDATED | ファイル全体がセッションの間だけ置き換えられ、復元されます（`input-documents.planned-as-overlays`） |
-| タイルをまたぐ車両の移動（BI-008）、すでにマップ上にある車両の引き継ぎ（BI-007） | UNAVAILABLE | 安全なネイティブ手順は知られていません |
+| `keyboard.<section>.<action>`, `controller.<device>.button.<n>` | STATICALLY_VALIDATED | `configuration.input-bindings`, `input-documents.planned-as-overlays` |
+| `calendar.set`, `player-vehicle.take-over`, `player-vehicle.move` | RUNTIME_VALIDATION_REQUIRED | 静的解析により完了。オフラインゲートのみ。 |
 | `/list` による検出（`content.*`） | STATICALLY_VALIDATED、ランタイムで観測済み | `discovery.fixture`。ランタイムクロージャーでは、承認済みのインストール環境に対して `/list:situations` を使用しました（非 ASCII の `situations\Nur für Fortgeschrittene.osn` を含む識別子） |
 | 診断フラグ（`/log`、`/logall`、`/omsi-logall`、`/verbose`、`/trace*`） | STATICALLY_VALIDATED | `session.diagnostics-switches` |
 | ランタイムモジュール、プロトコル 2 と 3 | RUNTIME_VALIDATION_REQUIRED | 静的解析により完了。オフラインゲートのみ。|
@@ -182,7 +183,7 @@
 
 1. RV-002 の RoadVehicle と Human の削除: 安全な削除を発生させる手段がありません（上の行は `PARTIAL`）。
 
-そのラウンド以降に追加され、実際のセッションではまだ実行されていないもの: `trip.read`, `trip.stops.list`, `d3d.hooks.restored`, `weather.set`, `weather.metar.set`, `vehicle.string-variable.set`, `vehicle.trigger`, `vehicle.sound-trigger`, `ui.pause.*`, `camera.driver.*`, `language.read`, `entity.removed`, `/date`, `/time`, `/year`, `/weather*`, `/last`, `/entrypoint:<identity>`, `/vehicle`, `/cooperative-shutdown`; およびモジュールプロトコル 2 と 3。
+そのラウンド以降に追加され、実際のセッションではまだ実行されていないもの: `trip.read`, `trip.stops.list`, `d3d.hooks.restored`, `weather.set`, `weather.metar.set`, `vehicle.string-variable.set`, `vehicle.trigger`, `vehicle.sound-trigger`, `ui.pause.*`, `camera.driver.*`, `language.read`, `calendar.set`, `player-vehicle.take-over`, `player-vehicle.move`, `entity.removed`, `/date`, `/time`, `/year`, `/weather*`, `/last`, `/entrypoint:<identity>`, `/vehicle`, `/cooperative-shutdown`; およびモジュールプロトコル 2 と 3。
 
 製品の外部から発生させることができないためオフラインのままとなる項目は、それぞれの行に記載されており、キューには含まれません: メールボックス応答の破損、サイズ超過の応答、イベント履歴の切り詰め、D3D の `lost` 遷移、ログオフ、シムの終了コード 100-106、フィンガープリント前の遅延リカバリ分岐。
 

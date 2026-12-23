@@ -1,6 +1,6 @@
 # CLI-voorbeelden
 
-<!-- l10n: source=reference/cli-examples.md source-sha256=dc18c14d0f1c84a221c169a4214a5058a080589b8470b78d653b884684f7c9de -->
+<!-- l10n: source=reference/cli-examples.md source-sha256=adfeea6239ce811230ee569d07fb950bf1997a9413c690182576d27239bd25ec -->
 > Vertaling van de [oorspronkelijke Engelse pagina](../../../reference/cli-examples.md) voor OmsiLaunch 0.1.0-beta5. De Engelse pagina is normatief: bij verschillen gelden de Engelse pagina en de code.
 
 Minimale, correcte aanroepen van `OmsiLaunch.exe` voor OmsiLaunch `0.1.0-beta5`, elk met de verwachte exitcode van het proces en een opmerking over wat wordt gewijzigd en hersteld. Elk voorbeeld wordt uitgevoerd vanuit de OMSI-installatiemap (`<OMSI_PATH>`), tenzij anders vermeld; de syntaxis is gedefinieerd in de [CLI-referentie](cli.md) en de exitcodes in [exitcodes](exit-codes.md). Aan elke opdracht kan `--json` worden toegevoegd om de gestructureerde envelope te krijgen.
@@ -94,6 +94,11 @@ Exit `0`/`1`. SAVED_SITUATION: kaart, tijd en positie komen uit het `.osn`-besta
 OmsiLaunch.exe /new /map:maps\Grundorf\global.cfg /entrypoint-index:1 /set:traffic.randomVehicles=150 /set:traffic.humans=200 /set:graphics.maxFPS=60
 ```
 Exit `0`. Wijzigt: `options.cfg` (sessie-overlay, semantische token-/vectorpatch; CP1252-bytes blijven behouden) plus de overlays van het opstartscherm. Hersteld: `options.cfg` en de opstartschermbestanden exact (RV-005, RV-006). `/set:graphics.texture=...` eindigt met exit `2` (`OL_E_SETTING_NOT_WRITABLE`); `/set:foo=1` eindigt met exit `2` (`OL_E_UNKNOWN_SETTING`).
+
+```text
+OmsiLaunch.exe /new /map:maps\Grundorf\global.cfg /entrypoint-index:1 /set:keyboard.game.quicksave=Shift+F6
+```
+Exit `0`. Wijzigt: één vermelding in `Inputs\keyboard.cfg` (sessie-overlay) en de splash-overlays. Hersteld: allemaal exact.
 
 ```text
 OmsiLaunch.exe /new /map:maps\Grundorf\global.cfg /entrypoint-index:1 /splash:Unset
@@ -257,6 +262,13 @@ OmsiLaunch.exe camera driver set --field_of_view=60 --pitch=-5
 OmsiLaunch.exe language get
 ```
 Exit `0`. De eerste twee lezen en wijzigen de bestuurderscamera die in gebruik is (`--preset=<n>` kiest een andere) en vereisen een spelersvoertuig; de laatste leest de taal waarmee OMSI is gestart. Wordt bij het stoppen niet teruggedraaid.
+
+```text
+OmsiLaunch.exe time date set --date=2026-07-14 --hour=8 --minute=0
+OmsiLaunch.exe player take-over --handle=rv-000002
+OmsiLaunch.exe player move --entrypoint="Nordspitze Bauernhof"
+```
+Exit `0`. De opdrachten wijzigen de datum, geven de speler een voertuig dat al op de kaart staat en plaatsen het op een startpunt. De laatste twee mislukken tijdens een rit van de dienstregeling (`OL_E_RUNTIME_TRIP_ACTIVE`). Niet teruggedraaid bij het stoppen.
 
 ```text
 OmsiLaunch.exe scripts variable set --handle=rv-000001 --name=Refresh_Strings --value=1

@@ -29,8 +29,17 @@ fails with `OL_E_PLAYER_VEHICLE_APPLY_FAILED` and the files are restored.
 The native targets are resolved per capability (`player-vehicle.create`). On a
 build where they cannot be verified, the start is refused before any hook.
 
-## Not offered
+## During a session
 
-Taking over a vehicle that is already on the map has no known safe native
-sequence (`player.assign-headless`). `road-vehicles.spawn` creates AI vehicles
-only.
+`player-vehicle.take-over` gives the player a vehicle that is already on the map,
+through the state changes of OMSI's own "search for bus" list: every coupled part
+leaves AI control, the vehicle becomes the player's and the view goes to its
+outside camera. Only vehicles OMSI would list are accepted.
+
+`player-vehicle.move` places the player's vehicle at an entrypoint of the map, on
+any tile, through OMSI's own position dialog, which is never shown. An occupied
+entrypoint is not offered. There is no move to free coordinates.
+
+OMSI allows neither while the player drives a timetable trip; the operations are
+refused then. Both await runtime validation. `road-vehicles.spawn` still creates
+AI vehicles only.

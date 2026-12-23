@@ -111,6 +111,8 @@ public sealed class SessionPlanner
             required.Add(new(document.Capability, true, PublicCapabilityRegistry.Get(document.Capability).RuntimeValidation, "replaces " + document.Target + " for the session"));
             mutations.Add(new(document.Target, document.Capability, document.Source, "exact-file-overlay"));
         }
+        if (inputError is null && InputDocuments.CheckBindings(spec, inputDocuments, AllSettings(spec)) is { } bindingError)
+            diagnostics.Add(new(PublicErrorCodes.FromMessage(bindingError) ?? "OL_E_INVALID_ARGUMENT", bindingError));
         foreach (var setting in AllSettings(spec))
         {
             if (!ConfigurationCatalog.TryGet(setting.Key, out var definition)) { diagnostics.Add(new("OL_E_UNKNOWN_SETTING", "Unknown semantic setting: " + setting.Key)); continue; }

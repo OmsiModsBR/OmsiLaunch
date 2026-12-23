@@ -1,6 +1,6 @@
 # 執行階段驗證狀態
 
-<!-- l10n: source=status/runtime-validation-status.md source-sha256=afcccbccf1335395344c9e4c759079060574c6e89edd80ab12e716603ecfbec2 -->
+<!-- l10n: source=status/runtime-validation-status.md source-sha256=4ef6c442148265da2a8e811d3f7acb70835a42b1c1100024ec67f649000f0cca -->
 > 本頁為 OmsiLaunch 0.1.0-beta5 [英文原始頁面](../../../status/runtime-validation-status.md) 的翻譯。英文頁面為規範版本：若有出入，以英文頁面與程式碼為準。
 
 本頁是 OmsiLaunch 0.1.0-beta5 唯一的證據總表。每一列列出一項功能（capability）或特性及其證據狀態。`RUNTIME_VALIDATED` 可引用 `research/reports/OMSILAUNCH-RUNTIME-VALIDATION-MATRIX.md`（矩陣 id RV-nnn、阻礙項 BI-nnn，以及其 2026-09-20 執行表中的工作階段 id），或引用 post-Fable Round A 報告 `research/reports/OMSILAUNCH-RUNTIME-VALIDATION-ROUND-A-001.md`（RA-nnn）；其餘一切皆由程式碼與離線測試套件推導而來。2026-09-21 的強化回合（`research/reports/OMSILAUNCH-SECURITY-ROBUSTNESS-REVIEW-001.md`，發現項目 S-01 至 S-34）變更了還原、復原、控制平面與邊界行為；這些變更當時只有離線證據。2026-09-23 的最終執行階段收尾回合（`research/reports/runtime-closure/FINAL-RUNTIME-VALIDATION-REPORT.md`，情境 id 例如 `F01`、`S05`、`T01`，候選版本 2 與 3）在經授權的安裝上以實際工作階段執行了這些變更；由該回合提升狀態的列會引用其情境 id 與工作階段 id。因此 `RUNTIME_VALIDATED` 也可以引用該報告。
@@ -120,7 +120,8 @@
 | Internet Textures `Override` | RUNTIME_VALIDATED | 執行階段收尾回合（`research/reports/runtime-closure/FINAL-RUNTIME-VALIDATION-REPORT.md`）：`I01` 工作階段 `6eac2dac-c7e9-49a1-acbf-2a5d59c1c0d3`：OMSI 的下載器針對一個既有目標與一個原本不存在的目標，向回送（loopback）伺服器送出 `HEAD` 與 `GET`，並寫入兩者；標準停止後，原本不存在的目標被移除，既有目標逐位元組精確還原；`I02` 工作階段 `a8f2b720-e41a-4e34-86bf-125bf519a5bd`：在擁有者與 OMSI 都被終止後，透過 `/recover` 得到相同結果。 |
 | `/date`、`/time`、`/year`、天氣旗標、玩家車輛旗標、`/entrypoint:<identity>`、`/last` | RUNTIME_VALIDATION_REQUIRED | 已透過靜態分析完成；僅離線關卡。|
 | `InputSpec` 鍵盤／控制器 overlay（BI-005） | STATICALLY_VALIDATED | 整個檔案在工作階段期間被取代，之後還原（`input-documents.planned-as-overlays`） |
-| 跨圖磚的車輛遷移（BI-008），接管地圖上已有的車輛（BI-007） | UNAVAILABLE | 尚無已知的安全原生呼叫序列 |
+| `keyboard.<section>.<action>`, `controller.<device>.button.<n>` | STATICALLY_VALIDATED | `configuration.input-bindings`, `input-documents.planned-as-overlays` |
+| `calendar.set`, `player-vehicle.take-over`, `player-vehicle.move` | RUNTIME_VALIDATION_REQUIRED | 已透過靜態分析完成；僅離線關卡。 |
 | `/list` 探索（`content.*`） | STATICALLY_VALIDATED；已於執行階段觀察到 | `discovery.fixture`；執行階段收尾對經授權的安裝使用了 `/list:situations`（識別包括非 ASCII 的 `situations\Nur für Fortgeschrittene.osn`） |
 | 診斷旗標（`/log`、`/logall`、`/omsi-logall`、`/verbose`、`/trace*`） | STATICALLY_VALIDATED | `session.diagnostics-switches` |
 | 執行階段模組，協定 2 和 3 | RUNTIME_VALIDATION_REQUIRED | 已透過靜態分析完成；僅離線關卡。|
@@ -184,7 +185,7 @@
 
 1. RV-002 RoadVehicle 與 Human 的移除：沒有安全的移除產生方式（上方對應列為 `PARTIAL`）。
 
-該輪次之後新增、尚未在真實工作階段中執行的內容： `trip.read`, `trip.stops.list`, `d3d.hooks.restored`, `weather.set`, `weather.metar.set`, `vehicle.string-variable.set`, `vehicle.trigger`, `vehicle.sound-trigger`, `ui.pause.*`, `camera.driver.*`, `language.read`, `entity.removed`, `/date`, `/time`, `/year`, `/weather*`, `/last`, `/entrypoint:<identity>`, `/vehicle`, `/cooperative-shutdown`; 以及模組協定 2 和 3。
+該輪次之後新增、尚未在真實工作階段中執行的內容： `trip.read`, `trip.stops.list`, `d3d.hooks.restored`, `weather.set`, `weather.metar.set`, `vehicle.string-variable.set`, `vehicle.trigger`, `vehicle.sound-trigger`, `ui.pause.*`, `camera.driver.*`, `language.read`, `calendar.set`, `player-vehicle.take-over`, `player-vehicle.move`, `entity.removed`, `/date`, `/time`, `/year`, `/weather*`, `/last`, `/entrypoint:<identity>`, `/vehicle`, `/cooperative-shutdown`; 以及模組協定 2 和 3。
 
 因無法從產品外部產生而維持離線的項目，已在各自的列中標註，不屬於此佇列：信箱回應損毀、超大回覆、事件歷程截斷、D3D 的 `lost` 轉換、登出、shim 結束代碼 100-106，以及延後的 pre-fingerprint 復原分支。
 

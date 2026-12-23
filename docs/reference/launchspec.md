@@ -165,7 +165,7 @@ A `PlayerVehicle` with `Presence` 1 and all fields unset is accepted and has no 
 | --- | --- | --- | --- | --- |
 | `General`, `Advanced`, `Graphics`, `AdvancedGraphics`, `Sound`, `AiPassengers`, `Keyboard`, `Controllers` | `IReadOnlyDictionary<string, OptionalValue<string>>` each, required (`{}` when empty) | none | yes | `STABLE_BETA` |
 
-The eight groups are concatenated; the group a key is placed in has no effect. Each entry with `Presence` 1 is a semantic setting from `ConfigurationCatalog` (`src/OmsiLaunch.Configuration/ConfigurationCatalog.cs`); the key selects the target file (`options.cfg` for every current key) and token. Planning checks that the key exists (`OL_E_UNKNOWN_SETTING`) and is writable (`OL_E_SETTING_NOT_WRITABLE`); the value is validated only at start (`OL_E_INVALID_SETTING_VALUE`, reported as a `Failed` session with `OL_E_START_SESSION`). Keys are case-insensitive. Unset entries are ignored. The CLI `/set:<key>=<value>` flag writes into `General`; session-profile `settings` are merged into `General` as well.
+The eight groups are concatenated; the group a key is placed in has no effect. Each entry with `Presence` 1 is a semantic setting from `ConfigurationCatalog` (`src/OmsiLaunch.Configuration/ConfigurationCatalog.cs`); the key selects the target file (`options.cfg`, except for the single keys and buttons below) and token. Planning checks that the key exists (`OL_E_UNKNOWN_SETTING`) and is writable (`OL_E_SETTING_NOT_WRITABLE`); the value is validated only at start (`OL_E_INVALID_SETTING_VALUE`, reported as a `Failed` session with `OL_E_START_SESSION`). Keys are case-insensitive. Unset entries are ignored. The CLI `/set:<key>=<value>` flag writes into `General`; session-profile `settings` are merged into `General` as well.
 
 | Key | Value | Notes |
 | --- | --- | --- |
@@ -200,6 +200,15 @@ The eight groups are concatenated; the group a key is placed in has no effect. E
 | `sound.maxSimultaneousSounds` | number 5..1000 | |
 | `sound.masterVolume` | number 0..1 | |
 | `advanced.multithreadingCalculate`, `advanced.multithreadingTextureLoad`, `graphics.texture`, `graphics.textureFilter` | rejected | known but not writable → `OL_E_SETTING_NOT_WRITABLE` |
+
+Two more kinds of key change one entry of OMSI's input files for the session. Every other entry stays as it is, and the file is restored byte for byte at the end. They apply on top of an [`InputSpec`](#inputspec) document when there is one. Planning checks their values (`OL_E_INVALID_SETTING_VALUE`) and that the controller and the button exist (`OL_E_INVALID_ARGUMENT`).
+
+| Key | Value | Notes |
+| --- | --- | --- |
+| `keyboard.<section>.<action>` | `[Ctrl+][Shift+]<key>`, `none` | `<section>` is `vehicles` or `game`; `<action>` is the action's name in `Inputs\keyboard.cfg`. `<key>` is one of `A`..`Z`, `0`..`9`, `F1`..`F12`, `Up`, `Down`, `Left`, `Right`, `Home`, `End`, `PageUp`, `PageDown`, `Insert`, `Delete`, `Space`, `Enter`, `Tab`, `Backspace`, `Escape`, `Pause`, `CapsLock`, `NumLock`, `ScrollLock`, `LeftAlt`, `RightAlt`, `Minus`, `Equals`, `LeftBracket`, `RightBracket`, `Semicolon`, `Apostrophe`, `Grave`, `Backslash`, `Comma`, `Period`, `Slash`, `Oem102`, `Numpad0`..`Numpad9`, `NumpadPlus`, `NumpadMinus`, `NumpadMultiply`, `NumpadDivide`, `NumpadDecimal`, `NumpadEnter`, by position on a US keyboard, or `#` and a DirectInput scan code in decimal. |
+| `controller.<device>.button.<n>` | `<action>`, `none` | `<device>` is the controller's name in `Inputs\gamectrler.cfg`; `<n>` is the button, counted from 1. |
+
+Add ` repeat` to the value to make OMSI repeat the action while the key or button is held, or ` once` to stop that. Without either, the entry keeps its own setting.
 
 Patched files keep their encoding (Windows-1252 bytes preserved; BOM-marked UTF-8/UTF-16 respected) and line endings.
 

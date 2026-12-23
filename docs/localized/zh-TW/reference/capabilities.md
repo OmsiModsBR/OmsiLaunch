@@ -1,6 +1,6 @@
 # 功能
 
-<!-- l10n: source=reference/capabilities.md source-sha256=f8c3d8f6198b649e43c907537c0e757ee372716dd02ad76d66fddb168f6e702a -->
+<!-- l10n: source=reference/capabilities.md source-sha256=527afc20f33226162292f0de9450cd5ec31d5129bf8b334f67944f110a12f6e0 -->
 > 本頁為 OmsiLaunch 0.1.0-beta5 [英文原始頁面](../../../reference/capabilities.md) 的翻譯。英文頁面為規範版本：若有出入，以英文頁面與程式碼為準。
 
 本頁記載 OmsiLaunch 能做什麼。其來源是標準功能目錄 `PublicCapabilityRegistry`（`src/OmsiLaunch.Api/PublicCapabilityRegistry.cs`）：每項功能、每個公開執行階段操作（含其參數、CLI 路由與原生功能），以及每項功能的一個證據狀態，都只在該處宣告一次。執行階段操作集合、參數驗證、CLI 命令路由、外掛程式的各操作原生閘門、`GetCapabilitiesAsync`，以及下方的[功能目錄表](#capability-catalog)，皆由它衍生。對每個執行階段操作，本頁列出參數、結果鍵與錯誤。如何叫用操作（CLI 路由、API 封套、逾時、handle）請見[執行階段控制](runtime-control.md)；各工作階段的證據請見[執行階段驗證狀態](../status/runtime-validation-status.md)。
@@ -85,11 +85,14 @@
 | `player-vehicle.fleet-number` | `PublicExperimental` | Action | 否 |  | `player-vehicle.create` | RUNTIME_VALIDATION_REQUIRED | `/fleet:<n>` | Beta 5：OMSI 的指令碼字串 'number'。執行階段驗證待完成。 |
 | `player-vehicle.registration` | `PublicExperimental` | Action | 否 |  | `player-vehicle.create` | RUNTIME_VALIDATION_REQUIRED | `/registration:<r>` | Beta 5：OMSI 的指令碼字串 'ident'。執行階段驗證待完成。 |
 | `player.read` | `PublicStableBeta` | Read | Running | `player-vehicle.read` | `player.read` | RUNTIME_VALIDATED | `player get` | 無介面啟動時為 present=false；搭配已儲存情境時為完整快照。 |
+| `player-vehicle.take-over` | `PublicExperimental` | Action | Running | `player-vehicle.take-over` (omsi-state) | `player-vehicle.take-over` | RUNTIME_VALIDATION_REQUIRED | `player take-over --handle=<rv-...>` | 僅限 OMSI 提供給玩家的車輛；由 AI 控制的車輛不再由 AI 駕駛。玩家執行時刻表班次時會被拒絕。已靜態確認；執行階段驗證待完成。 |
+| `player-vehicle.move` | `PublicExperimental` | Action | Running | `player-vehicle.move` (omsi-state) | `player-vehicle.move` | RUNTIME_VALIDATION_REQUIRED | `player move --entrypoint=<name>` | 車輛的所有部分都會移動並停下。玩家執行時刻表班次時會被拒絕。已靜態確認；執行階段驗證待完成。 |
 | `trip.read` | `PublicExperimental` | Read | Running | `trip.read`, `trip.stops.list` (paged) | `trip.read` | RUNTIME_VALIDATION_REQUIRED | `player trip get`, `player trip stops list` | Beta 5：唯讀，已靜態確認；尚未在真實工作階段中觀察到任何值。 |
-| `player.assign-headless` | `Unsupported` | Action | Running |  |  | UNAVAILABLE |  | 玩家的車輛在啟動時選擇（player-vehicle.model）。接管地圖上已有的車輛沒有安全的原生呼叫序列。 |
 | `configuration.options.semantic` | `PublicStableBeta` | Write | 否 |  |  | RUNTIME_VALIDATED | `/set:<key>=<value>` | RV-005. |
 | `input.keyboard` | `PublicExperimental` | Write | 否 |  |  | STATICALLY_VALIDATED |  | Beta 4：交易式 overlay，離線驗證。 |
 | `input.controller` | `PublicExperimental` | Write | 否 |  |  | STATICALLY_VALIDATED |  | Beta 4：交易式 overlay，離線驗證。 |
+| `input.keyboard.binding` | `PublicExperimental` | Write | 否 |  |  | STATICALLY_VALIDATED | `/set:keyboard.<section>.<action>=<key>` | 交易式 overlay，離線驗證。 |
+| `input.controller.button` | `PublicExperimental` | Write | 否 |  |  | STATICALLY_VALIDATED | `/set:controller.<device>.button.<n>=<action>` | 交易式 overlay，離線驗證。 |
 | `presentation.splash` | `PublicStableBeta` | Write | 否 |  |  | RUNTIME_VALIDATED | `/splash:Managed`, `/splash:Unset` |  |
 | `internet-textures.disabled` | `PublicExperimental` | Action | 否 |  | `internet-textures.disabled` | RUNTIME_VALIDATED | `/internet-textures:Disabled` | Beta 4 第 B 輪：抑制已套用並回報（internet-textures.suppressed），經由遙測環狀緩衝區。 |
 | `internet-textures.override` | `PublicExperimental` | Write | 否 |  |  | RUNTIME_VALIDATED | `/internet-textures:Override` | 執行階段收尾 I01。 |
@@ -105,7 +108,7 @@
 | `content.hof` | `PublicStableBeta` | Read | 否 |  |  | STATICALLY_VALIDATED |  |  |
 | `time.read` | `PublicStableBeta` | Read | Running | `time.read` | `time.read` | RUNTIME_VALIDATED | `time get` |  |
 | `time.set` | `PublicExperimental` | Write | Running | `time.set` (omsi-state) | `time.set` | RUNTIME_VALIDATED | `time set` |  |
-| `calendar.set-actual-date-time` | `Unsupported` | Write | Running |  |  | UNAVAILABLE |  | OMSI 自身的日期常式只會把電腦時鐘複製到啟動時鐘，因此沒有可以提供的執行中日曆寫入；啟動日期使用 world.explicit-date。 |
+| `calendar.set` | `PublicExperimental` | Write | Running | `calendar.set` (omsi-state) | `calendar.set` | RUNTIME_VALIDATION_REQUIRED | `time date set --date=<yyyy-mm-dd> [--hour=<h> --minute=<m> --second=<s>] [--confirm=true]` | 季節、假日與時刻表交通隨日期改變；等候的乘客會被重設。在時刻表班次期間，OMSI 不會讓時間倒退。已靜態確認；執行階段驗證待完成。 |
 | `language.read` | `PublicExperimental` | Read | Running | `language.read` |  | RUNTIME_VALIDATION_REQUIRED | `language get` | Beta 5：OMSI 啟動時的 options.cfg（包括工作階段自身的覆疊），例如 ENG、DEU、FRA 或 PTB；檔案未註明時為空。|
 | `weather.read` | `PublicStableBeta` | Read | Running | `weather.read` | `weather.read` | RUNTIME_VALIDATED | `weather get` |  |
 | `weather.set` | `PublicExperimental` | Write | Running | `weather.set` (omsi-state), `weather.metar.set` (omsi-state) | `weather.set`, `weather.metar.set` | RUNTIME_VALIDATION_REQUIRED | `weather set` | Beta 4：寫入 actWeather（Weather+0x08），即 OMSI 天氣更新週期所推導的記錄；已靜態收尾。衍生值（濕度、光線係數、實際風）保持唯讀（OL_E_RUNTIME_SETTING_NOT_PERSISTENT）。執行階段驗證待完成。 |
@@ -172,6 +175,7 @@ cursor 是穩定的索引鍵，而非位置。對於記錄陣列（時刻表、�
 | --- | --- | --- | --- | --- |
 | `time.read` | Read | 無 | `hour`、`minute`、`second`、`day`、`month`、`year` | |
 | `time.set` | Write | 選用 `hour`（0..23）、`minute`（0..59）、`second`（0..59.999，小數）；至少一項 | 經設定檔定義之 `SetTime` 後的 `time.read` 鍵 | `OL_E_RUNTIME_ARGUMENT_REQUIRED`、`OL_E_RUNTIME_VALUE_OUT_OF_RANGE`、`OL_E_TIME_APPLY_FAILED` |
+| `calendar.set` | Write | 必要 `date`（`yyyy-MM-dd`）；選用 `hour`（0..23）、`minute`（0..59）、`second`（0..59.999），省略時維持執行中的時鐘；選用 `confirm`（`true`、`false`） | `time.read` 的鍵 | `OL_E_RUNTIME_ARGUMENT_REQUIRED`, `OL_E_RUNTIME_VALUE_INVALID`, `OL_E_RUNTIME_VALUE_OUT_OF_RANGE`, `OL_E_RUNTIME_TRIP_ACTIVE`, `OL_E_TIME_APPLY_FAILED`, `OL_E_UI_BUSY` |
 
 <a id="weather"></a>
 ### 天氣
@@ -223,6 +227,8 @@ cursor 是穩定的索引鍵，而非位置。對於記錄陣列（時刻表、�
 | `road-vehicles.list` | Read | 選用 `cursor`、`limit` | 頁面欄位；`vehicle.<n>.handle` (`rv-NNNNNN`；`<n>` is OMSI's list position) | `OL_E_RUNTIME_CURSOR_INVALID` |
 | `road-vehicle.read` | Read | 必要 `handle` | `handle`、`runtime_index`、`tile`、`marked_for_killing`、`traffic_type`、`position_x`、`position_y`、`position_z`、`rotation_x`、`rotation_y`、`rotation_z`、`rotation_w`、`steering`、`tacho`、`ground_speed`、`kilometres`、`throttle`、`brake`、`clutch`、`ai_enabled`、`ai_mode`、`ai_light`、`ai_interior_light`、`ai_indicator_left`、`ai_indicator_right`、`ai_brake_light` | `OL_E_RUNTIME_OBJECT_HANDLE_REQUIRED`、`OL_E_RUNTIME_OBJECT_HANDLE_STALE` |
 | `player-vehicle.read` | Read | 無 | `present`（OMSI 沒有玩家車輛時為 `false`）；為 `true` 時：`player_index` 加上所有 `road-vehicle.read` 的鍵 | |
+| `player-vehicle.take-over` | Action | 必要 `handle` | `player-vehicle.read` 的鍵 | `OL_E_RUNTIME_ARGUMENT_REQUIRED`, `OL_E_RUNTIME_OBJECT_HANDLE_STALE`, `OL_E_RUNTIME_VEHICLE_NOT_DRIVABLE`, `OL_E_RUNTIME_TRIP_ACTIVE`, `OL_E_UI_BUSY` |
+| `player-vehicle.move` | Action | 必要 `entrypoint` | `player-vehicle.read` 的鍵 | `OL_E_RUNTIME_ARGUMENT_REQUIRED`, `OL_E_RUNTIME_VALUE_INVALID`, `OL_E_RUNTIME_PLAYER_VEHICLE_UNAVAILABLE`, `OL_E_RUNTIME_ENTRYPOINT_UNAVAILABLE`, `OL_E_RUNTIME_VEHICLE_NOT_DRIVABLE`, `OL_E_RUNTIME_TRIP_ACTIVE`, `OL_E_UI_BUSY` |
 | `trip.read` | Read | 無 | `present`（OMSI 沒有玩家車輛時為 `false`）、`active`（沒有時刻表車次時為 `false`）；有效時：`handle`, `valid`, `line_index`, `line`, `tour_index`, `tour`, `tour_entry_index`, `tour_entries`, `start_time`, `end_time`, `trip_index`, `trip`, `trip_line`, `target`, `profile_index`, `profile`, `service_trip`, `stops`, `previous_stop_index`；`valid` 為 `true` 期間：`delay`（整數秒，誤點時為正）、`next_stop_index`, `next_stop_name`, `next_stop_id`, `next_stop_arrival`, `next_stop_departure`, `next_stop_distance`（直線距離，單位為公尺）、`next_stop_state`（`approaching`, `at-stop`, `served`）。時間是從班次開始當天午夜起算的秒數（隔日午夜之後大於 86400）。沒有值的鍵不會出現，例如站點未載入時的 `next_stop_distance`。靜態分析；執行階段驗證待完成。 | |
 | `trip.stops.list` | Read | 選用 `cursor`、`limit` | 頁面欄位；`present`, `active`, `line_index`, `tour_index`, `tour_entry_index`, `next_stop_index`；`stop.<n>.name`, `stop.<n>.supplement`, `stop.<n>.id`, `stop.<n>.arrival`, `stop.<n>.departure`（時間與 `trip.read` 相同）、`stop.<n>.served`（`false`：車次經過該站點但不停靠）。沒有有效車次時不會傳回資料列。車次可能在兩頁之間改變：請比較索引。每頁最多 128 筆。靜態分析；執行階段驗證待完成。 | `OL_E_RUNTIME_CURSOR_INVALID` |
 | `road-vehicles.spawn` | Action | 必要 `model`（標準形式 `Vehicles\...\*.bus`，最多 240 個字元，不可含 `..`，必須存在於安裝目錄之下） | `bus`、`created_handle`、`before_count`、`after_count`、`delta_count`、`raw_native_return`、`identity_validation` | `OL_E_RUNTIME_ARGUMENT_REQUIRED`、`OL_E_RUNTIME_BUS_IDENTITY_INVALID`、`OL_E_MAKEVEHICLE_BUS_NOT_FOUND`、`OL_E_MAKEVEHICLE_DELTA_ZERO`、`OL_E_MAKEVEHICLE_DELTA_MULTIPLE`、`OL_E_MAKEVEHICLE_NATIVE_FAILED`、`OL_E_RUNTIME_CREATED_OBJECT_INVALID`、`OL_E_RUNTIME_CREATED_OBJECT_NOT_IN_COLLECTION`。不會指派 PlayerVehicle。需要數秒；請使用 30 s 的用戶端逾時。 |
@@ -309,4 +315,4 @@ D3D 操作失敗時會回傳 `detail` 與 `native_status` 值。`D3DRuntimeApi` 
 
 - Handle 以工作階段為範圍，其物件消失後會回報為 `OL_E_RUNTIME_OBJECT_HANDLE_STALE`。車輛 handle 綁定其 VMT、其定義與 OMSI 的 `IDCode`（每個地圖物件在建構時取得、處理程序內唯一且絕不重複使用的編號），因此在相同位址重新建立的物件一定能被區分。人物是在整個地圖工作階段中存活的集區槽位：當人物消失（`RenderMe` 為 0）或該槽位被再次生成（新的目標站或發車）時，人物 handle 便不再解析。
 - 結果受限於 64 KiB 信箱；每個清單都是分頁的（請參閱[分頁](#pagination)）。
-- 沒有跨圖磚的車輛遷移，沒有日曆寫入，也不能接管地圖上已有的車輛。字串變數寫入、指令碼觸發與天氣寫入為 `EXPERIMENTAL`（執行階段驗證待完成）。請參閱[已知限制](known-limitations.md)。
+- 日期、玩家車輛及其位置只能依照 OMSI 自己的對話方塊的方式變更；無法移動到任意座標。字串變數寫入、指令碼觸發與天氣寫入為 `EXPERIMENTAL`（執行階段驗證待完成）。請參閱[已知限制](known-limitations.md)。

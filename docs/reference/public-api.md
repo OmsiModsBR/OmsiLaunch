@@ -362,11 +362,11 @@ All records below are documented property by property in the [LaunchSpec referen
 | `LaunchSpec` | Root request record with `EffectiveYear`, `EffectiveWeather`, `EffectiveInput`, `EffectiveDiagnostics`, `EffectivePresentation`, `EffectiveInternetTextures` accessors that substitute defaults for `null` optional members. | `STABLE_BETA` |
 | `InstallationSpec` | `RootPath`, `ExpectedExecutableSha256` (optional pin of `Omsi.exe`, checked when planning). | `STABLE_BETA` |
 | `WorldSpec`, `WorldMode`, `EntrypointSpec`, `EntrypointMode` | World selection. `WorldMode`: `NewMap` = 0, `SavedSituation` = 1, `LastMapState` = 2, `LastSituation` = 2 (obsolete alias of `LastMapState`; never "the newest .osn"). `EntrypointMode`: `Unset`, `PresentedIndex`, `Identity` (computed from `WorldSpec.Entrypoint`). | `NewMap`, `SavedSituation`: `STABLE_BETA`; `LastMapState`: `UNAVAILABLE`; `EntrypointMode.Identity`: `PARTIAL` |
-| `DateSpec`, `TimeSpec`, `YearSpec`, `DateTimeMode` | `DateTimeMode`: `Unset`, `Explicit`, `System`. Any mode other than `Unset` makes the plan non-runnable. | `PARTIAL` (plan evidence `UNAVAILABLE`) |
-| `WeatherSpec`, `WeatherMode` | `WeatherMode`: `Unset`, `Preset`, `Icao`, `RealCurrent`. Any mode other than `Unset` makes the plan non-runnable. | `PARTIAL` |
+| `DateSpec`, `TimeSpec`, `YearSpec`, `DateTimeMode` | `DateTimeMode`: `Unset`, `Explicit`, `System`. NEW_MAP only. | `EXPERIMENTAL` |
+| `WeatherSpec`, `WeatherMode` | `WeatherMode`: `Unset`, `Preset`, `Icao`, `RealCurrent`. Applied right after the world starts. | `EXPERIMENTAL` |
 | `PlayerVehicleSpec` | `Model`, `Repaint`, `Hof`, `FleetNumber`, `Registration`, `Enabled`. NEW_MAP only; every other field needs `Model`. | `EXPERIMENTAL` |
 | `EnvironmentSpec` | Eight `IReadOnlyDictionary<string, OptionalValue<string>>` groups of semantic `options.cfg` settings. | `STABLE_BETA` |
-| `InputSpec` | `KeyboardDocument`, `ControllerDocument`; any set value makes the plan non-runnable. | `PARTIAL` |
+| `InputSpec` | `KeyboardDocument`, `ControllerDocument`: files used in place of OMSI's own for the session. | `EXPERIMENTAL` |
 | `DiagnosticsSpec` | Six booleans; carried, not consumed. | `PARTIAL` |
 | `SessionPresentationSpec`, `SplashMode` | `SplashMode`: `Unset` = 0, `Native` = 0 (alias), `Managed` = 1. | `STABLE_BETA` |
 | `InternetTexturesSpec`, `InternetTexturesMode` | `InternetTexturesMode`: `Native`, `Disabled`, `Override`. | `STABLE_BETA` (`Native`), `EXPERIMENTAL` (`Disabled`, `Override`) |

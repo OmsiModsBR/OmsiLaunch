@@ -1,6 +1,6 @@
 # Справочник по CLI
 
-<!-- l10n: source=reference/cli.md source-sha256=d46ae86e215fc05972cb0f23c799f0e7ae19a48978c9fc585b4e4421a9ffce91 -->
+<!-- l10n: source=reference/cli.md source-sha256=a05cb86526756b83f853db7170623a11833a5bdc5878ecbd0c3ded93f27b67b4 -->
 > Перевод [исходной страницы на английском языке](../../../reference/cli.md) для OmsiLaunch 0.1.0-beta5. Нормативной является английская страница: при расхождениях приоритет имеют английская страница и код.
 
 Эта страница — полный нормативный справочник по командной строке OmsiLaunch `0.1.0-beta5`: три исполняемых файла, грамматика аргументов, порядок диспетчеризации, все командные слова, все иерархические маршруты, все флаги, выходные конверты и поведение каждой команды при ошибках. Она составлена на основе `tools\OmsiLaunch.Cli\Program.cs` (`CliProgram.RunAsync`, `OwnerSession.RunAsync`, `CliInput.Parse`, `CliInput.KnownFlags`, `CliInput.AcceptedNoEffectFlags`, `CliInput.CommandWordsAccepted`, `CliInput.HierarchicalRoutes`, `CliInput.BuildSpecAsync`, `CliEventWatch`), `tools\OmsiLaunch.Cli\LaunchSpecJson.cs` и двух нативных shim-обёрток в `tools\OmsiLaunch.Bootstrapper`. Результаты процесса перечислены в разделе [коды выхода](exit-codes.md), коды ошибок — в разделе [ошибки](errors.md), готовые примеры вызовов — в разделе [примеры CLI](cli-examples.md).
@@ -90,13 +90,13 @@
 | `help` | Справка об использовании и каталог публичных команд | Локально, без сеанса | `help <family>` фильтрует по семейству возможностей (`session`, `time`, `weather`, `map`, `camera`, `vehicles`, `player`, `humans`, `timetable`, `scripts`, `constants`, `curves`, `hof`, `drivers`, `tickets`, `d3d`, `events`). |
 | `session` | `session status`, `session stop` | Клиент | Ровно одно последующее слово; всё остальное выводит справку, код выхода `2`. `session plan`/`session start` — это имена маршрутов API, а не слова CLI: используйте `/plan` и `/new`. |
 | `events` | `events read`, `events watch` | Клиент | `read` один раз возвращает ограниченный список событий; `watch` каждые 250 ms выводит каждое новое событие (по `Sequence`) в виде конверта `events.watch` до нажатия Ctrl+C (код выхода `0`), `4`, если владелец не отвечает, `7` при ошибке управления. |
-| `time` | `time get`, `time set` | Клиентский маршрут | |
+| `time` | `time get`, `time set`, `time date set` | Клиентский маршрут | |
 | `weather` | `weather get`, `weather set`, `weather metar set`, `weather actual get` | Клиентский маршрут | |
 | `map` | `map get` | Клиентский маршрут | |
 | `camera` | `camera get`, `camera set`, `camera lock`, `camera unlock` | Клиентский маршрут | |
 | `ui` | `ui pause-state`, `ui pause-take-over`, `ui pause-restore`, `ui pause-action` | Клиентский маршрут | |
 | `vehicles` | `vehicles list`, `vehicles get`, `vehicles summary`, `vehicles spawn`, `vehicles place-random` | Клиентский маршрут | |
-| `player` | `player get`, `player trip get`, `player trip stops list` | Клиентский маршрут | |
+| `player` | `player get`, `player take-over`, `player move`, `player trip get`, `player trip stops list` | Клиентский маршрут | |
 | `humans` | `humans list`, `humans get`, `humans summary` | Клиентский маршрут | |
 | `timetable` | `timetable get`, `timetable <table> list`, `timetable logs list` | Клиентский маршрут | |
 | `scripts` | `scripts variable list|get|set`, `scripts string list|get|set`, `scripts trigger`, `scripts sound-trigger` | Клиентский маршрут | |
@@ -116,6 +116,7 @@
 |---|---|---|---|---|---|---|---|
 | `time get` | `time.read` | Read | Да | Нет | Нет | STABLE_BETA | Поля часов и календаря. |
 | `time set` | `time.set` | Write | Да | Да (часы в памяти) | Нет, не откатывается | EXPERIMENTAL | Например, `--minute=<0..59>`; запись, обратное чтение и восстановление проверены 2026-09-20. |
+| `time date set` | `calendar.set` | Write | Да | Да | Нет, не откатывается | EXPERIMENTAL | Требуется `--date=<yyyy-mm-dd>`; `--hour`, `--minute` и `--second` необязательны. Во время рейса по расписанию никогда не возвращается назад во времени; чтобы пропустить более трёх часов рейса, нужен `--confirm=true`. Runtime-проверка ещё не выполнена. |
 | `weather get` | `weather.read` | Read | Да | Нет | Нет | STABLE_BETA | |
 | `weather set` | `weather.set` | Write | Да | Да (погода в памяти) | Нет, не откатывается | EXPERIMENTAL | Например, `--wind_speed=5 --cloud_type="Cumulus 1"`. Ручная погода: обновления живой METAR прекращаются. Проверка в runtime ожидается. |
 | `weather metar set` | `weather.metar.set` | Write | Да | Да (погода в памяти; OMSI сохраняет ICAO в `options.cfg`, а сеанс его восстанавливает) | Нет, не откатывается | EXPERIMENTAL | `--icao=<ICAO>`. Живая погода METAR, как её задаёт диалог погоды OMSI. Проверка в runtime ожидается. |
@@ -137,6 +138,8 @@
 | `vehicles spawn` | `road-vehicles.spawn` | Action | Да | Да (добавляет один RoadVehicle) | Нет, не удаляется | EXPERIMENTAL | Требует `--model=Vehicles\...\*.bus`. Тайм-аут клиента 30 s, тайм-аут владельца 15 s. Не назначает транспортное средство игрока. RV-003 `RUNTIME_VALIDATED`. |
 | `vehicles place-random` | `road-vehicles.place-random` | Action | Да | Да | Нет | EXPERIMENTAL | Профилированный `PlaceRandomBus`. |
 | `player get` | `player-vehicle.read` | Read | Да | Нет | Нет | STABLE_BETA | Семантический null, если транспортного средства игрока нет. |
+| `player take-over` | `player-vehicle.take-over` | Action | Да | Да | Нет, не откатывается | EXPERIMENTAL | Требуется `--handle=`. Игрок получает транспортное средство, а вид переключается на его внешнюю камеру. Отклоняется во время рейса по расписанию. Runtime-проверка ещё не выполнена. |
+| `player move` | `player-vehicle.move` | Action | Да | Да | Нет, не откатывается | EXPERIMENTAL | Требуется `--entrypoint=<name>`, точное имя, которое показывает OMSI, на любом тайле. Отклоняется во время рейса по расписанию или если там стоит другое транспортное средство. Runtime-проверка ещё не выполнена. |
 | `player trip get` | `trip.read` | Read | Да | Нет | Нет | EXPERIMENTAL | Поездка транспортного средства игрока по расписанию: линия, рейс, следующая остановка и опоздание. |
 | `player trip stops list` | `trip.stops.list` | Read | Да | Нет | Нет | EXPERIMENTAL | Остановки этой поездки с их временем. Постраничный список (`cursor`, `limit`, не более 128 на страницу). |
 | `humans list` | `humans.list` | Read | Да | Нет | Нет | EXPERIMENTAL | Возвращает handle вида `hb-NNNNNN`. |
@@ -267,7 +270,7 @@
 
 | Флаг | Синтаксис и значения | По умолчанию | Фаза | Стабильность | Поведение |
 |---|---|---|---|---|---|
-| `/set` | `/set:<key>=<value>` (можно повторять; ключи нечувствительны к регистру) | нет | launch-time | STABLE_BETA | Семантический overlay (временная замена файла на время сеанса) для `options.cfg` из `ConfigurationCatalog` (например, `graphics.maxFPS=60`, `traffic.randomVehicles=150`). Неизвестный ключ: `OL_E_UNKNOWN_SETTING` (код выхода `2`); ключ только для чтения (`advanced.multithreadingCalculate`, `advanced.multithreadingTextureLoad`, `graphics.texture`, `graphics.textureFilter`): `OL_E_SETTING_NOT_WRITABLE` (код выхода `2`); значение вне диапазона или с неверным форматом: `OL_E_INVALID_SETTING_VALUE` при построении overlay. Overlay — это изменение в рамках сеанса: для него создаётся снимок (snapshot), он применяется до запуска OMSI и побайтово восстанавливается при остановке (RV-005 `RUNTIME_VALIDATED`). Конфликт с ключом, которым владеет пресет выбранного профиля: `OL_E_SESSION_PROFILE_OVERRIDE_CONFLICT`. |
+| `/set` | `/set:<key>=<value>` (можно повторять; ключи нечувствительны к регистру) | нет | launch-time | STABLE_BETA | Семантический overlay (временная замена файла на время сеанса) для `options.cfg` из `ConfigurationCatalog` (например, `graphics.maxFPS=60`, `traffic.randomVehicles=150`). Неизвестный ключ: `OL_E_UNKNOWN_SETTING` (код выхода `2`); ключ только для чтения (`advanced.multithreadingCalculate`, `advanced.multithreadingTextureLoad`, `graphics.texture`, `graphics.textureFilter`): `OL_E_SETTING_NOT_WRITABLE` (код выхода `2`); значение вне диапазона или с неверным форматом: `OL_E_INVALID_SETTING_VALUE` при построении overlay. Overlay — это изменение в рамках сеанса: для него создаётся снимок (snapshot), он применяется до запуска OMSI и побайтово восстанавливается при остановке (RV-005 `RUNTIME_VALIDATED`). Конфликт с ключом, которым владеет пресет выбранного профиля: `OL_E_SESSION_PROFILE_OVERRIDE_CONFLICT`. Отдельные клавиши и кнопки контроллера тоже являются настройками, например `/set:keyboard.game.quicksave=Shift+F6` (см. [launchspec](launchspec.md#environmentspec)). |
 
 <a id="splash-presentation"></a>
 ### Отображение заставки

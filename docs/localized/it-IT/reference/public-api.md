@@ -1,6 +1,6 @@
 # Riferimento dell'API pubblica (`OmsiLaunch.Api`)
 
-<!-- l10n: source=reference/public-api.md source-sha256=ea84fa52f04f0d0cca1224929ebb37edb990b47da454be2ed31f565a439ca0bf -->
+<!-- l10n: source=reference/public-api.md source-sha256=2cdd71930db521c8423296f8274c1ceb3a6c8c7a7d6f2cb380f6637b15f9cd3c -->
 > Traduzione della [pagina originale in inglese](../../../reference/public-api.md) di OmsiLaunch 0.1.0-beta5. La pagina inglese è normativa: in caso di differenze prevalgono la pagina inglese e il codice.
 
 Questa pagina è il riferimento normativo per l'API pubblica gestita di OmsiLaunch 0.1.0-beta5: l'assembly `OmsiLaunch.Api` (contratti) e il punto di ingresso per gli integratori `OmsiLaunchService` in `OmsiLaunch.Core`. Documenta soltanto ciò che fa il codice attuale. Tutto ciò che un integratore può chiamare, ricevere oppure osservare è elencato qui con il relativo livello di stabilità; ciò che non è elencato non è una superficie di integrazione.
@@ -373,11 +373,11 @@ Tutti i record seguenti sono documentati proprietà per proprietà nel [riferime
 | `LaunchSpec` | Record radice della richiesta, con gli accessori `EffectiveYear`, `EffectiveWeather`, `EffectiveInput`, `EffectiveDiagnostics`, `EffectivePresentation`, `EffectiveInternetTextures` che sostituiscono i valori predefiniti ai membri facoltativi `null`. | `STABLE_BETA` |
 | `InstallationSpec` | `RootPath`, `ExpectedExecutableSha256` (pin facoltativo di `Omsi.exe`, controllato durante la pianificazione). | `STABLE_BETA` |
 | `WorldSpec`, `WorldMode`, `EntrypointSpec`, `EntrypointMode` | Selezione del mondo. `WorldMode`: `NewMap` = 0, `SavedSituation` = 1, `LastMapState` = 2, `LastSituation` = 2 (alias obsoleto di `LastMapState`; non significa mai «il .osn più recente»). `EntrypointMode`: `Unset`, `PresentedIndex`, `Identity` (calcolato da `WorldSpec.Entrypoint`). | `NewMap`, `SavedSituation`: `STABLE_BETA`; `LastMapState`: `UNAVAILABLE`; `EntrypointMode.Identity`: `PARTIAL` |
-| `DateSpec`, `TimeSpec`, `YearSpec`, `DateTimeMode` | `DateTimeMode`: `Unset`, `Explicit`, `System`. Qualsiasi modalità diversa da `Unset` rende il piano non eseguibile. | `PARTIAL` (evidenza del piano `UNAVAILABLE`) |
-| `WeatherSpec`, `WeatherMode` | `WeatherMode`: `Unset`, `Preset`, `Icao`, `RealCurrent`. Qualsiasi modalità diversa da `Unset` rende il piano non eseguibile. | `PARTIAL` |
+| `DateSpec`, `TimeSpec`, `YearSpec`, `DateTimeMode` | `DateTimeMode`: `Unset`, `Explicit`, `System`. Solo NEW_MAP. | `EXPERIMENTAL` |
+| `WeatherSpec`, `WeatherMode` | `WeatherMode`: `Unset`, `Preset`, `Icao`, `RealCurrent`. Applicato subito dopo l'avvio del mondo. | `EXPERIMENTAL` |
 | `PlayerVehicleSpec` | `Model`, `Repaint`, `Hof`, `FleetNumber`, `Registration`, `Enabled`. Solo NEW_MAP; tutti gli altri campi richiedono `Model`. | `EXPERIMENTAL` |
 | `EnvironmentSpec` | Otto gruppi `IReadOnlyDictionary<string, OptionalValue<string>>` di impostazioni semantiche di `options.cfg`. | `STABLE_BETA` |
-| `InputSpec` | `KeyboardDocument`, `ControllerDocument`; qualsiasi valore impostato rende il piano non eseguibile. | `PARTIAL` |
+| `InputSpec` | `KeyboardDocument`, `ControllerDocument`: file usati al posto di quelli di OMSI per la sessione. | `EXPERIMENTAL` |
 | `DiagnosticsSpec` | Sei valori booleani; trasportati, non utilizzati. | `PARTIAL` |
 | `SessionPresentationSpec`, `SplashMode` | `SplashMode`: `Unset` = 0, `Native` = 0 (alias), `Managed` = 1. | `STABLE_BETA` |
 | `InternetTexturesSpec`, `InternetTexturesMode` | `InternetTexturesMode`: `Native`, `Disabled`, `Override`. | `STABLE_BETA` (`Native`), `EXPERIMENTAL` (`Disabled`, `Override`) |

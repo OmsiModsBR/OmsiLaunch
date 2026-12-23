@@ -154,6 +154,42 @@ public sealed class KeyboardDocument
         else { lines[index + 2] = binding.Key.ToString(System.Globalization.CultureInfo.InvariantCulture); var prior = int.TryParse(lines[index + 3], out var value) ? value : 0; lines[index + 3] = ((prior & ~6) | flags).ToString(System.Globalization.CultureInfo.InvariantCulture); }
         changed = true;
     }
+    // One action of one section ("vehicles" or "game"). OMSI writes [game] first
+    // and [vehicles] after it, loads every entry it finds, and takes the default
+    // of an action that has none. repeat: null keeps the entry's own (a new entry
+    // does not repeat).
+    public void SetBinding(string section, KeyboardBinding binding, bool? repeat)
+    {
+        const string Quicksave = "quicksave"; // OMSI moves it to [game], wherever it is.
+        var modifiers = (binding.Ctrl ? 4 : 0) | (binding.Shift ? 2 : 0);
+        var current = ""; int last = -1, first = -1;
+        for (var index = 0; index < lines.Count; index++)
+        {
+            var line = lines[index].Trim();
+            if (line is "[game]" or "[vehicles]") { current = line[1..^1]; if (current == section) last = index; continue; }
+            if (line != "[entry]" || index + 3 >= lines.Count) continue;
+            var same = string.Equals(lines[index + 1], binding.OmsiEventId, StringComparison.OrdinalIgnoreCase);
+            if (same && (current == section || section == "game" && string.Equals(binding.OmsiEventId, Quicksave, StringComparison.OrdinalIgnoreCase)))
+            {
+                if (first >= 0) { lines.RemoveRange(index, 4); index--; continue; } // A second key of the same action.
+                first = index;
+                var prior = int.TryParse(lines[index + 3], out var value) ? value : 0;
+                var flags = prior & ~6 | modifiers;
+                if (repeat is { } wanted) flags = wanted ? flags | 1 : flags & ~1;
+                lines[index + 2] = binding.Key.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                lines[index + 3] = flags.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            }
+            if (current == section) last = index + 3;
+            index += 3;
+        }
+        changed = true;
+        if (first >= 0) return;
+        var entry = new[] { "", "[entry]", binding.OmsiEventId, binding.Key.ToString(System.Globalization.CultureInfo.InvariantCulture), (modifiers | (repeat == true ? 1 : 0)).ToString(System.Globalization.CultureInfo.InvariantCulture) };
+        if (last >= 0) { lines.InsertRange(last + 1, entry); return; }
+        while (lines.Count > 0 && lines[^1].Length == 0) lines.RemoveAt(lines.Count - 1);
+        if (lines.Count > 0) lines.Add("");
+        lines.Add("[" + section + "]"); lines.AddRange(entry); lines.Add("");
+    }
     public byte[] Serialize() { if (!changed) return original; var body = encoding.GetBytes(string.Join(newline, lines)); var bom = encoding.GetPreamble(); return bom.Length == 0 ? body : bom.Concat(body).ToArray(); }
     public byte[] SerializeNoOp() => original;
     private IEnumerable<KeyboardBinding> ReadBindings()
@@ -177,6 +213,21 @@ public sealed class GameControllerDocument
     }
     public IReadOnlyList<ControllerDevice> Devices => ReadDevices().ToArray();
     public void SetActive(string name, bool active) { var ctrl = FindController(name); if (ctrl < 0) throw new KeyNotFoundException("Controller not found: " + name); lines[ctrl + 2] = active ? "1" : "0"; changed = true; }
+    // The buttons are numbered from 1; an empty action leaves the button without
+    // one. repeat: null keeps the button's own.
+    public void SetButton(string name, int button, string action, bool? repeat)
+    {
+        var ctrl = FindController(name);
+        if (ctrl < 0) throw new KeyNotFoundException("OL_E_INVALID_ARGUMENT: OMSI's controller file has no device named '" + name + "'.");
+        var buttons = FindSection(ctrl, "[buttons]");
+        if (buttons < 0 || buttons + 1 >= lines.Count || !int.TryParse(lines[buttons + 1], out var count) || count < 0 || buttons + 1 + count * 2L >= lines.Count)
+            throw new InvalidDataException("OL_E_INVALID_ARGUMENT: the device '" + name + "' has no valid [buttons] block.");
+        if (button < 1 || button > count) throw new InvalidDataException("OL_E_INVALID_ARGUMENT: the device '" + name + "' has " + count.ToString(System.Globalization.CultureInfo.InvariantCulture) + " buttons.");
+        var line = buttons + 2 + (button - 1) * 2;
+        lines[line] = action;
+        if (repeat is { } wanted) lines[line + 1] = wanted ? "1" : "0";
+        changed = true;
+    }
     public void SetForceFeedback(string name, string scale, string centering)
     {
         var ctrl = FindController(name); if (ctrl < 0) throw new KeyNotFoundException("Controller not found: " + name); var ff = FindSection(ctrl, "[FFScale]"); if (ff < 0 || ff + 2 >= lines.Count) throw new InvalidDataException("Controller has no valid FFScale block: " + name); lines[ff + 1] = scale; lines[ff + 2] = centering; changed = true;

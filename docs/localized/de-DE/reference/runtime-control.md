@@ -1,6 +1,6 @@
 # Runtime-Steuerung
 
-<!-- l10n: source=reference/runtime-control.md source-sha256=e8b256f68150462c808334ff3c5d59833f123a36212f93c3b0713654e1bb4c99 -->
+<!-- l10n: source=reference/runtime-control.md source-sha256=df2af82153ddf88a3e57d25c97f52d1f16394e117324934f240dda210fbcb9dc -->
 > Übersetzung der [englischen Originalseite](../../../reference/runtime-control.md) für OmsiLaunch 0.1.0-beta5. Maßgeblich ist die englische Seite: Bei Abweichungen gelten die englische Seite und der Code.
 
 Die Runtime-Steuerung umfasst die Lese-, Schreib- und Aktionsoperationen, die OmsiLaunch innerhalb einer laufenden OMSI-Sitzung ausführt. Diese Seite erklärt die drei Zugangswege (Eigentümer-API, CLI-Client, lokale Steuerungsebene), wie Anfragen vom Aufrufer zum Plugin und zurück gelangen, wie Handles und Anfrageidentitäten funktionieren, welche Timeouts gelten, was bewusst nicht im Journal erfasst wird, sowie die Konventionen für Argumente und Ergebnisse, jeweils mit einem ausgearbeiteten Beispiel pro Familie. Das Verzeichnis der Operationen selbst, mit Argumenten, Ergebnisschlüsseln und Fehlern, steht unter [Capabilities](capabilities.md). Quellen: `OmsiLaunchService.ExecuteRuntimeAsync`, `CurrentRuntimeCommandStore` (`src/OmsiLaunch.Process/RuntimeDeployment.cs`), `CurrentRuntimeCommandMailbox` und `CurrentRuntimeControl` (`src/OmsiLaunch.Plugin/CurrentRuntimeControl.cs`), `LocalControlPlane` und `CliInput` (`tools/OmsiLaunch.Cli/`).
@@ -63,7 +63,7 @@ Runtime-Nachweis: Ein freigegebenes D3D-Handle bleibt abgelehnt, nachdem neue Te
 <a id="what-is-not-journaled"></a>
 ## Was nicht im Journal erfasst wird
 
-Runtime-Änderungen verändern nur OMSIs Speicher. **Sie werden nicht im Transaktionsjournal erfasst und nicht wiederhergestellt**, wenn die Sitzung endet: `time.set`, `camera.set`, `camera.lock` (die Richtlinie endet, wenn das Plugin herunterfährt), `vehicle.variable.set`, `road-vehicles.spawn`, `road-vehicles.place-random` und jede `d3d.texture.*`-Ressource. Sie verschwinden mit dem OMSI-Prozess, den OmsiLaunch am Ende der Sitzung beendet, ohne OMSI etwas speichern zu lassen (siehe [Transaktionen und Recovery](../concepts/transactions-and-recovery.md)). Nichts in der Runtime-Familie berührt das Dateisystem.
+Runtime-Änderungen verändern nur OMSIs Speicher. **Sie werden nicht im Transaktionsjournal erfasst und nicht wiederhergestellt**, wenn die Sitzung endet: `time.set`, `calendar.set`, `player-vehicle.*`, `camera.set`, `camera.lock` (die Richtlinie endet, wenn das Plugin herunterfährt), `vehicle.variable.set`, `road-vehicles.spawn`, `road-vehicles.place-random` und jede `d3d.texture.*`-Ressource. Sie verschwinden mit dem OMSI-Prozess, den OmsiLaunch am Ende der Sitzung beendet, ohne OMSI etwas speichern zu lassen (siehe [Transaktionen und Recovery](../concepts/transactions-and-recovery.md)). Nichts in der Runtime-Familie berührt das Dateisystem.
 
 <a id="argument-and-result-conventions"></a>
 ## Konventionen für Argumente und Ergebnisse
@@ -114,6 +114,7 @@ Alle CLI-Beispiele setzen voraus, dass für die Installation, die `OmsiLaunch.ex
 | --- | --- | --- |
 | Sitzung | `OmsiLaunch.exe session status --json` | Liest `SessionId`, `State`, Diagnosen und die begrenzte Liste der Runtime-Ereignisse. |
 | Zeit | `OmsiLaunch.exe time get`, danach `OmsiLaunch.exe time set --hour=7 --minute=30` | Liest die Uhr; stellt sie über das profilierte `SetTime` und gibt den zurückgelesenen Wert zurück. |
+| Zeit | `OmsiLaunch.exe time date set --date=2026-07-14` | Ändert das Datum; die Uhr läuft weiter. |
 | Wetter | `OmsiLaunch.exe weather get` und `OmsiLaunch.exe weather actual get` | Liest den aktuellen Wetterzustand und den Echtwetter-/ICAO-Zustand. `OmsiLaunch.exe weather set --wind_speed=5` setzt manuelles Wetter (der Quelldatensatz von OMSI; Live-METAR endet) und `OmsiLaunch.exe weather metar set --icao=EDDF` wechselt zu Live-METAR-Wetter. Beides ist EXPERIMENTAL, bis es zur Laufzeit validiert ist. |
 | Karte | `OmsiLaunch.exe map get` | Kartenidentität, Name, Beschreibung, Kachelanzahl, Jahresbereich und Verkehrsseite. |
 | Kamera | `OmsiLaunch.exe camera set --field_of_view=50`, danach `OmsiLaunch.exe camera lock --family=0 --preset=1` und `OmsiLaunch.exe camera unlock` | Schreibt das FOV; fixiert die Fahrerfamilie mit Preset 1 (erfordert ein Spielerfahrzeug, z. B. aus einer gespeicherten Situation); gibt die Richtlinie frei. |
@@ -121,6 +122,7 @@ Alle CLI-Beispiele setzen voraus, dass für die Installation, die `OmsiLaunch.ex
 | Fahrzeuge | `OmsiLaunch.exe vehicles summary`, `OmsiLaunch.exe vehicles list`, `OmsiLaunch.exe vehicles get --handle=rv-000001` | Anzahlen; Handles; ein Snapshot. |
 | Spawn | `OmsiLaunch.exe vehicles spawn --model=Vehicles\MAN_SD200\MAN_SD77.bus` | Erzeugt ein KI-RoadVehicle (Timeout 30 s); gibt `created_handle` zurück. `OmsiLaunch.exe vehicles place-random --group=1` ruft `PlaceRandomBus` auf. |
 | Spieler | `OmsiLaunch.exe player get` | `present=false` bei einem Headless-Start, andernfalls der Snapshot des Spielers. |
+| Spieler | `OmsiLaunch.exe player take-over --handle=rv-000002`, `OmsiLaunch.exe player move --entrypoint="Nordspitze Bauernhof"` | Gibt dem Spieler ein Fahrzeug der Karte; setzt es auf einen Einstiegspunkt. |
 | Menschen | `OmsiLaunch.exe humans summary`, `OmsiLaunch.exe humans list`, `OmsiLaunch.exe humans get --handle=hb-000001` | Anzahlen; Handles; ein Snapshot. |
 | Fahrplan | `OmsiLaunch.exe timetable get`, `OmsiLaunch.exe timetable tracks list`, `OmsiLaunch.exe timetable logs list` | Anzahlen des Managers; begrenzte Track-Zeilen; Fahrplan-Logs. |
 | Skripte | `OmsiLaunch.exe scripts variable list --handle=rv-000001`, `OmsiLaunch.exe scripts variable get --handle=rv-000001 --name=Refresh_Strings`, `OmsiLaunch.exe scripts variable set --handle=rv-000001 --name=Refresh_Strings --value=1`, `OmsiLaunch.exe scripts string get --handle=rv-000001 --name=act_route`, `OmsiLaunch.exe scripts string set --handle=rv-000001 --name=act_route --value=110`, `OmsiLaunch.exe scripts trigger --handle=rv-000001 --name=bus_doorfront0 --value=1` | Numerische Variablen auflisten/lesen/schreiben; String-Variable lesen/schreiben; Skript- und Sound-Trigger (Schreibzugriffe auf Strings und Trigger sind EXPERIMENTAL, bis sie zur Laufzeit validiert sind). |
