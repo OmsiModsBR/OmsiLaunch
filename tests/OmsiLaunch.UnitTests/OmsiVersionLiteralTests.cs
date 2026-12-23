@@ -48,10 +48,12 @@ internal static class OmsiVersionLiteralTests
     private static void AmbiguityIsUnknown() =>
         Require(OmsiVersionLiteral.Find(Image(DelphiString("Version: 2.3.004"), DelphiString("Version: 2.2.032"))) is null, "two different versions are not guessed");
 
-    // Optional: runs only where the reference installation exists (read only).
+    // Optional: runs only where the reference executable exists (read only).
+    // OMSILAUNCH_REFERENCE_EXE names it for every suite; the older
+    // OMSILAUNCH_TEST_OMSI_EXE is still honoured.
     private static void ReferenceExecutableReportsTheProductVersionNotTheFileVersion()
     {
-        var path = Environment.GetEnvironmentVariable("OMSILAUNCH_TEST_OMSI_EXE") ?? @"D:\BBF2024\OMSI2 - Clean\Omsi.exe";
+        var path = Environment.GetEnvironmentVariable("OMSILAUNCH_REFERENCE_EXE") ?? Environment.GetEnvironmentVariable("OMSILAUNCH_TEST_OMSI_EXE") ?? @"D:\BBF2024\OMSI2 - Clean\Omsi.exe";
         if (!File.Exists(path)) { Console.WriteLine("SKIP omsi-version.reference-executable (no Omsi.exe at " + path + ")"); return; }
         var bytes = File.ReadAllBytes(path);
         var fileVersion = FileVersionInfo.GetVersionInfo(path).FileVersion;

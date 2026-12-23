@@ -1,6 +1,6 @@
 # 会话生命周期
 
-<!-- l10n: source=concepts/session-lifecycle.md source-sha256=17700c9e44da7c288003c88f490d16d8ac191c8a4a16db97cb4cfd74d6f5930b -->
+<!-- l10n: source=concepts/session-lifecycle.md source-sha256=194e5c6b6e898198afc88c5a22d907ae619dcef4d88ed7f5b658adb2cdd11093 -->
 > 本页是 OmsiLaunch 0.1.0-beta4 [英文原始页面](../../../concepts/session-lifecycle.md) 的译文。英文页面为规范文本：如有出入，以英文页面和代码为准。
 
 本页说明 OmsiLaunch 会话如何在 `SessionState` 中从 `Created` 推进到 `Completed` 或 `Failed`：哪个组件设置每个状态、哪些插件遥测事件驱动状态转换、启动超时如何工作、停止意味着什么（强制终止）、`WaitForAsync` 返回什么、哪些状态是终止状态、哪些状态从不可见或几乎不可见，以及 CLI 所有者提供哪些保证。本页所有内容均取自 `OmsiLaunchService.StartAsync`、`SuperviseAsync` 和 `ApplyTelemetry`（`src/OmsiLaunch.Core/OmsiLaunchService.cs`）、`PluginRuntime`（`src/OmsiLaunch.Plugin/PluginRuntime.cs`）以及 `OwnerSession`（`tools/OmsiLaunch.Cli/Program.cs`）。
@@ -111,6 +111,7 @@ SuperviseAsync ─ background task ───────────────
 | `world.situation.failed`（`native_status`、`situation`） | SAVED_SITUATION：原生启动返回失败 | `Fail(OL_E_SITUATION_LOAD_FAILED)` |
 | `gameplay.entered`（NEW_MAP：入口点选择字段或 `entrypoint_diagnostics = unavailable`；SAVED_SITUATION：`situation`） | 世界启动结束时 | `Move(Running)` |
 | `d3d.ready`、`d3d.lost`、`d3d.resetting`、`d3d.restored`、`d3d.stopped`（`state`、`generation`、`execution_thread_id`、`live_textures`） | `CurrentRuntimeControl.PollLifecycle`，在任一 `d3d.*` 操作激活探针之后 | 仅记录 |
+| `d3d.hooks.restored`（`hooks`、`total`） | `CurrentRuntimeControl.PollLifecycle`，当设备的方法表恢复了原始方法之后，桥接层重新写入了 Direct3D 设备方法上的钩子时（前五次立即报告，之后最多每十秒报告一次） | 仅记录 |
 | `camera.lock.degraded`（`code`） | `CurrentRuntimeControl.PollLifecycle`，当重新应用处于活动状态的 `camera.lock` 抛出异常时（每种不同错误只报告一次） | 仅记录 |
 | 无效 JSON | 任意 | `Fail(OL_E_PLUGIN_PROTOCOL_MISMATCH)` |
 

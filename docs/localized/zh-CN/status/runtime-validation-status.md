@@ -1,6 +1,6 @@
 # 运行时验证状态
 
-<!-- l10n: source=status/runtime-validation-status.md source-sha256=fe88f9c85e5cd7a0aa631f130cdbfa8a372574da34981c410f63e36322f3d7a3 -->
+<!-- l10n: source=status/runtime-validation-status.md source-sha256=c789535a45c77027a6019a24ed56d3ec2969c8446d84981a1ce2902ace3adfe5 -->
 > 本页是 OmsiLaunch 0.1.0-beta4 [英文原始页面](../../../status/runtime-validation-status.md) 的译文。英文页面为规范文本：如有出入，以英文页面和代码为准。
 
 本页是 OmsiLaunch 0.1.0-beta4 唯一的证据表。每一行列出一项能力或功能及其证据状态。`RUNTIME_VALIDATED` 可以引用 `research/reports/OMSILAUNCH-RUNTIME-VALIDATION-MATRIX.md`（矩阵编号 RV-nnn、阻塞项 BI-nnn，以及其 2026-09-20 执行表中的会话 ID），也可以引用 Fable 之后的 Round A 报告 `research/reports/OMSILAUNCH-RUNTIME-VALIDATION-ROUND-A-001.md`（RA-nnn）；其余所有内容均由代码和离线测试套件推导得出。2026-09-21 的加固轮次（`research/reports/OMSILAUNCH-SECURITY-ROBUSTNESS-REVIEW-001.md`，发现项 S-01 至 S-34）改变了还原、恢复、控制平面和边界行为；这些更改当时只有离线证据。2026-09-23 的最终运行时收尾轮次（`research/reports/runtime-closure/FINAL-RUNTIME-VALIDATION-REPORT.md`，场景编号如 `F01`、`S05`、`T01`，候选版本 2 和 3）在已授权的安装实例上以真实会话运行了这些更改；由该轮次提升状态的行会引用其场景编号和会话 ID。因此，`RUNTIME_VALIDATED` 也可以引用该报告。
@@ -171,7 +171,7 @@
 | 规范能力目录与安装上的 `GetCapabilitiesAsync` | RUNTIME_VALIDATED | B 轮，已安装候选版本 `1355c928` 上的 B01：53 个目录条目，带有操作、原生能力、分页和修改策略；`GetCapabilitiesAsync` 评估了 68 个条目（`time.read`：`native: RESOLVED_KNOWN_LAYOUT`）；B02 会话 `d875a24e-8154-4774-93b3-83567a90dbf1` 通过派生的 CLI 路由运行了每个客户端示例。 |
 | 运行时模块 v1：信任、规划、内容激活、生命周期、操作、`disable-module` | RUNTIME_VALIDATED | B05（安装上的信任与计划）；B06 会话 `f231ab2a-5b0d-40e6-a21d-085e061f1de8` 和 `227d35a3-7e3d-4fcb-9013-f129840c49a7`：三个模块已加载、已就绪并处于待命状态（其中一个通过内容激活），通过 CLI 执行操作并返回带类型的错误，一个失败的模块被禁用并释放，而 OMSI 继续运行。 |
 | 运行时模块 v1：`fail-session` | RUNTIME_VALIDATED | B07 会话 `59324c59-c3bc-4118-9fe9-57fbdc26f353`：一次操作失败使会话在 185 ms 后以 `OL_E_MODULE_SESSION_FAILED` 结束，OMSI 停止且文件被还原；加载时的情形见会话 `8b1d392f-4453-4e88-9231-d41a8fff1829`。 |
-| 原生模块组件与钩子注册表 | PARTIAL | 会话 `f231ab2a-5b0d-40e6-a21d-085e061f1de8`、`227d35a3-7e3d-4fcb-9013-f129840c49a7` 和 `dfbd70a5-11a9-401d-967c-a9d154e15129`：已安装、链接并移除对 `Omsi.exe` 某个导入的 IAT 钩子；未知目标被拒绝；已安装设备的 `Present` 和 `Reset` 钩子（`Reset` 叠加在产品自己的钩子之上）。未决：在该安装上，注册表之外的某个组件在游戏开始后不久把运行时原始的 `Present` 和 `Reset` 写回了设备的 vtable，因此设备钩子没有持续生效（该模块的 `Present` 绕行从未运行）；注册表报告这两处均已被更改（`OL_E_MODULE_CLEANUP_INCOMPLETE`），且没有覆盖它们。属于 E 阶段事项。 |
+| 原生模块组件与钩子注册表 | PARTIAL | 会话 `f231ab2a-5b0d-40e6-a21d-085e061f1de8`、`227d35a3-7e3d-4fcb-9013-f129840c49a7` 和 `dfbd70a5-11a9-401d-967c-a9d154e15129`：已安装、链接并移除对 `Omsi.exe` 某个导入的 IAT 钩子；未知目标被拒绝；已安装设备的 `Present` 和 `Reset` 钩子（`Reset` 叠加在产品自己的钩子之上）。未决：在该安装上，注册表之外的某个组件在游戏开始后不久把运行时原始的 `Present` 和 `Reset` 写回了设备的 vtable，因此设备钩子没有持续生效（该模块的 `Present` 绕行从未运行）；注册表报告这两处均已被更改（`OL_E_MODULE_CLEANUP_INCOMPLETE`），且没有覆盖它们。此后，桥接层会在设备重置之后以及在其定期设备检查时重新写入它的设备钩子（`d3d.hooks.restored`）；这已离线验证（`native-hooks.self-check`），尚未在 OMSI 中运行。 |
 | 运行时列表的统一分页 | RUNTIME_VALIDATED | B04 会话 `8a45e79c-37c2-4f66-a3a3-b536a00a2421`（Berlin-Spandau）：20 个列表被分页到恰好等于其计数，没有重复行，其中包括按邮箱容量分页的 4747 个班次条目和 825 个线路轨迹条目；游标和限制错误均带类型。 |
 | 网络纹理（Internet Textures）`Disabled` | RUNTIME_VALIDATED | B03 会话 `0c5ae237-c587-47b4-a409-a55989e7e38b`：已应用原生抑制（`internet-textures.suppressed`，没有 `internet-textures.suppression.failed`），会话正常运行并结束。 |
 

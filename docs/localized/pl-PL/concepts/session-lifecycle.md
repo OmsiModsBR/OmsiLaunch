@@ -1,6 +1,6 @@
 # Cykl życia sesji
 
-<!-- l10n: source=concepts/session-lifecycle.md source-sha256=17700c9e44da7c288003c88f490d16d8ac191c8a4a16db97cb4cfd74d6f5930b -->
+<!-- l10n: source=concepts/session-lifecycle.md source-sha256=194e5c6b6e898198afc88c5a22d907ae619dcef4d88ed7f5b658adb2cdd11093 -->
 > Tłumaczenie [oryginalnej strony w języku angielskim](../../../concepts/session-lifecycle.md) dla OmsiLaunch 0.1.0-beta4. Wiążąca jest strona angielska: w razie rozbieżności obowiązują strona angielska i kod.
 
 Ta strona opisuje, jak sesja OmsiLaunch przechodzi przez stany `SessionState` od `Created` do `Completed` lub `Failed`: który komponent ustawia każdy stan, które zdarzenia telemetrii wtyczki wyzwalają przejścia, jak działa limit czasu uruchamiania, co oznacza zatrzymanie (wymuszone zakończenie procesu), co zwraca `WaitForAsync`, które stany są końcowe, które stany nigdy nie są lub prawie nie są obserwowalne oraz jakie gwarancje daje właściciel w CLI. Wszystkie informacje pochodzą z `OmsiLaunchService.StartAsync`, `SuperviseAsync` i `ApplyTelemetry` (`src/OmsiLaunch.Core/OmsiLaunchService.cs`), `PluginRuntime` (`src/OmsiLaunch.Plugin/PluginRuntime.cs`) oraz `OwnerSession` (`tools/OmsiLaunch.Cli/Program.cs`).
@@ -111,6 +111,7 @@ Wtyczka publikuje w slocie telemetrii próbki JSON `{ "name": ..., "data": {...}
 | `world.situation.failed` (`native_status`, `situation`) | SAVED_SITUATION: natywny start zwrócił błąd | `Fail(OL_E_SITUATION_LOAD_FAILED)` |
 | `gameplay.entered` (NEW_MAP: pola wyboru punktu wejścia lub `entrypoint_diagnostics = unavailable`; SAVED_SITUATION: `situation`) | koniec startu świata | `Move(Running)` |
 | `d3d.ready`, `d3d.lost`, `d3d.resetting`, `d3d.restored`, `d3d.stopped` (`state`, `generation`, `execution_thread_id`, `live_textures`) | `CurrentRuntimeControl.PollLifecycle`, gdy dowolna operacja `d3d.*` aktywowała sondę | tylko rejestrowane |
+| `d3d.hooks.restored` (`hooks`, `total`) | `CurrentRuntimeControl.PollLifecycle`, gdy mostek ponownie zapisał hooki na metodach urządzenia Direct3D, po tym jak tablica metod urządzenia odzyskała oryginalne metody (raportowane od razu przez pierwsze pięć razy, potem najwyżej co dziesięć sekund) | tylko rejestrowane |
 | `camera.lock.degraded` (`code`) | `CurrentRuntimeControl.PollLifecycle`, gdy ponowne zastosowanie aktywnego `camera.lock` zgłasza wyjątek (raportowane raz dla każdego odrębnego błędu) | tylko rejestrowane |
 | Nieprawidłowy JSON | dowolne | `Fail(OL_E_PLUGIN_PROTOCOL_MISMATCH)` |
 

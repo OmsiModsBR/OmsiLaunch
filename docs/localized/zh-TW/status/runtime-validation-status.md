@@ -1,6 +1,6 @@
 # 執行階段驗證狀態
 
-<!-- l10n: source=status/runtime-validation-status.md source-sha256=fe88f9c85e5cd7a0aa631f130cdbfa8a372574da34981c410f63e36322f3d7a3 -->
+<!-- l10n: source=status/runtime-validation-status.md source-sha256=c789535a45c77027a6019a24ed56d3ec2969c8446d84981a1ce2902ace3adfe5 -->
 > 本頁為 OmsiLaunch 0.1.0-beta4 [英文原始頁面](../../../status/runtime-validation-status.md) 的翻譯。英文頁面為規範版本：若有出入，以英文頁面與程式碼為準。
 
 本頁是 OmsiLaunch 0.1.0-beta4 唯一的證據總表。每一列列出一項功能（capability）或特性及其證據狀態。`RUNTIME_VALIDATED` 可引用 `research/reports/OMSILAUNCH-RUNTIME-VALIDATION-MATRIX.md`（矩陣 id RV-nnn、阻礙項 BI-nnn，以及其 2026-09-20 執行表中的工作階段 id），或引用 post-Fable Round A 報告 `research/reports/OMSILAUNCH-RUNTIME-VALIDATION-ROUND-A-001.md`（RA-nnn）；其餘一切皆由程式碼與離線測試套件推導而來。2026-09-21 的強化回合（`research/reports/OMSILAUNCH-SECURITY-ROBUSTNESS-REVIEW-001.md`，發現項目 S-01 至 S-34）變更了還原、復原、控制平面與邊界行為；這些變更當時只有離線證據。2026-09-23 的最終執行階段收尾回合（`research/reports/runtime-closure/FINAL-RUNTIME-VALIDATION-REPORT.md`，情境 id 例如 `F01`、`S05`、`T01`，候選版本 2 與 3）在經授權的安裝上以實際工作階段執行了這些變更；由該回合提升狀態的列會引用其情境 id 與工作階段 id。因此 `RUNTIME_VALIDATED` 也可以引用該報告。
@@ -171,7 +171,7 @@
 | 標準功能目錄與針對某個安裝的 `GetCapabilitiesAsync` | RUNTIME_VALIDATED | 第 B 輪，已安裝候選版 `1355c928` 上的 B01：53 個目錄項目，含操作、原生功能、分頁與變更原則；`GetCapabilitiesAsync` 評估了 68 個項目（`time.read`：`native: RESOLVED_KNOWN_LAYOUT`）；B02 工作階段 `d875a24e-8154-4774-93b3-83567a90dbf1` 透過衍生的 CLI 路由執行了每個用戶端範例。 |
 | 執行階段模組 v1：信任、規劃、內容啟用、生命週期、操作、`disable-module` | RUNTIME_VALIDATED | B05（安裝上的信任與計畫）；B06 工作階段 `f231ab2a-5b0d-40e6-a21d-085e061f1de8` 與 `227d35a3-7e3d-4fcb-9013-f129840c49a7`：三個模組已載入、已啟動並就緒（其中一個由內容啟用），操作與具型別錯誤經由 CLI 傳達，失敗的模組被停用並釋放，而 OMSI 持續執行。 |
 | 執行階段模組 v1：`fail-session` | RUNTIME_VALIDATED | B07 工作階段 `59324c59-c3bc-4118-9fe9-57fbdc26f353`：某個操作失敗後，工作階段在 185 ms 後以 `OL_E_MODULE_SESSION_FAILED` 結束，OMSI 停止且檔案已還原；載入階段的情形見工作階段 `8b1d392f-4453-4e88-9231-d41a8fff1829`。 |
-| 原生模組元件與 hook 登錄 | PARTIAL | 工作階段 `f231ab2a-5b0d-40e6-a21d-085e061f1de8`、`227d35a3-7e3d-4fcb-9013-f129840c49a7` 與 `dfbd70a5-11a9-401d-967c-a9d154e15129`：`Omsi.exe` 匯入的 IAT hook 已安裝、串接並移除；未知目標被拒絕；裝置 `Present` 與 `Reset` hook 已安裝（`Reset` 疊加在產品自己的 hook 之上）。未解決：在此安裝上，登錄之外的某個元件在遊戲過程開始後不久，把 runtime 原本的 `Present` 與 `Reset` 寫回裝置的 vtable，因此裝置 hook 並未持續存在（模組的 `Present` detour 從未執行）；登錄將兩個位置都回報為已變更（`OL_E_MODULE_CLEANUP_INCOMPLETE`）且未覆寫它們。屬於 Stage E 的項目。 |
+| 原生模組元件與 hook 登錄 | PARTIAL | 工作階段 `f231ab2a-5b0d-40e6-a21d-085e061f1de8`、`227d35a3-7e3d-4fcb-9013-f129840c49a7` 與 `dfbd70a5-11a9-401d-967c-a9d154e15129`：`Omsi.exe` 匯入的 IAT hook 已安裝、串接並移除；未知目標被拒絕；裝置 `Present` 與 `Reset` hook 已安裝（`Reset` 疊加在產品自己的 hook 之上）。未解決：在此安裝上，登錄之外的某個元件在遊戲過程開始後不久，把 runtime 原本的 `Present` 與 `Reset` 寫回裝置的 vtable，因此裝置 hook 並未持續存在（模組的 `Present` detour 從未執行）；登錄將兩個位置都回報為已變更（`OL_E_MODULE_CLEANUP_INCOMPLETE`）且未覆寫它們。此後，橋接層會在裝置重設之後以及在其定期裝置檢查時重新寫入它的裝置 hook（`d3d.hooks.restored`）；這已離線驗證（`native-hooks.self-check`），尚未在 OMSI 中執行。 |
 | 執行階段清單的統一分頁 | RUNTIME_VALIDATED | B04 工作階段 `8a45e79c-37c2-4f66-a3a3-b536a00a2421`（Berlin-Spandau）：20 個清單分頁後恰好等於其數量，沒有任何資料列重複，包括以符合信箱大小的頁面取得的 4747 個班次項目與 825 個路線軌跡項目；cursor 與 limit 錯誤皆為具型別。 |
 | Internet Textures `Disabled` | RUNTIME_VALIDATED | B03 工作階段 `0c5ae237-c587-47b4-a409-a55989e7e38b`：原生抑制已套用（`internet-textures.suppressed`，沒有 `internet-textures.suppression.failed`），工作階段正常執行並結束。 |
 
