@@ -1,6 +1,6 @@
 # Public API Inventory
 
-<!-- l10n: source=reference/public-api-inventory.md source-sha256=47ee6a0192455eefb03f295e44558983e882d11f370737ef1e21759340b40e6b -->
+<!-- l10n: source=reference/public-api-inventory.md source-sha256=cb127e7bfc3a14d33a87522a0a51685329e912d953f65f4e33a23bffa32ef50d -->
 > British English edition of the [canonical page](../../../reference/public-api-inventory.md) for OmsiLaunch 0.1.0-beta5. The US English page is normative: where the two differ, it and the code take precedence.
 
 This page is generated from the compiled assemblies by `tests/OmsiLaunch.DocumentationTests` (`dotnet run --project tests/OmsiLaunch.DocumentationTests -- --write-inventory`); the documentation gate fails when it no longer matches the code. It lists every exported type of `OmsiLaunch.Api`, `OmsiLaunch.Core` and `OmsiLaunch.Process` with its stability and the signature of every public member. Semantics, preconditions, errors and examples are documented on the page named in each heading (default: [public API](public-api.md)). Stability vocabulary: `STABLE_BETA`, `EXPERIMENTAL`, `PARTIAL`, `INTERNAL` (public for technical reasons, not an integration surface), `UNAVAILABLE` (see [public API](public-api.md#stability-vocabulary)). Compiler-generated record members (`Equals`, `GetHashCode`, `ToString`, `Deconstruct`, `<Clone>$`, `EqualityContract`) are omitted.
@@ -683,6 +683,9 @@ Static class in `OmsiLaunch.Api`. Stability: `STABLE_BETA`. Semantics: [errors](
 | constant | `string RUNTIME_OPERATION_UNAVAILABLE = "OL_E_RUNTIME_OPERATION_UNAVAILABLE"` |
 | constant | `string RUNTIME_OPERATION_UNKNOWN = "OL_E_RUNTIME_OPERATION_UNKNOWN"` |
 | constant | `string RUNTIME_DRIVER_CAMERA_UNAVAILABLE = "OL_E_RUNTIME_DRIVER_CAMERA_UNAVAILABLE"` |
+| constant | `string RUNTIME_ENTRYPOINT_UNAVAILABLE = "OL_E_RUNTIME_ENTRYPOINT_UNAVAILABLE"` |
+| constant | `string RUNTIME_TRIP_ACTIVE = "OL_E_RUNTIME_TRIP_ACTIVE"` |
+| constant | `string RUNTIME_VEHICLE_NOT_DRIVABLE = "OL_E_RUNTIME_VEHICLE_NOT_DRIVABLE"` |
 | constant | `string PLAYER_VEHICLE_APPLY_FAILED = "OL_E_PLAYER_VEHICLE_APPLY_FAILED"` |
 | constant | `string RUNTIME_PLAYER_VEHICLE_UNAVAILABLE = "OL_E_RUNTIME_PLAYER_VEHICLE_UNAVAILABLE"` |
 | constant | `string RUNTIME_PROTOCOL_MISMATCH = "OL_E_RUNTIME_PROTOCOL_MISMATCH"` |

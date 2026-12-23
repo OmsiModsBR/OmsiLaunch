@@ -197,8 +197,8 @@ These are the most important limitations. The complete list is in
   statically and await runtime validation.
 - **Runtime writes are limited.** `weather.set`, `weather.metar.set`,
   string-variable writes and script triggers are experimental until runtime
-  validated; calendar writes and vehicle relocation are unavailable. Runtime
-  changes are not journaled and are not restored.
+  validated; changes to the date, to the player's vehicle and to its position
+  are experimental too. Runtime changes are not journaled and are not restored.
 - **Handle lifetime.** Stale detection for road vehicles and humans that
   disappear naturally (RV-002) has no safe runtime producer and is validated
   offline only.

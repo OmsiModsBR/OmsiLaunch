@@ -1,6 +1,6 @@
 # Référence de la CLI
 
-<!-- l10n: source=reference/cli.md source-sha256=d46ae86e215fc05972cb0f23c799f0e7ae19a48978c9fc585b4e4421a9ffce91 -->
+<!-- l10n: source=reference/cli.md source-sha256=a05cb86526756b83f853db7170623a11833a5bdc5878ecbd0c3ded93f27b67b4 -->
 > Traduction de la [page originale en anglais](../../../reference/cli.md) d’OmsiLaunch 0.1.0-beta5. La page anglaise fait foi : en cas de divergence, la page anglaise et le code prévalent.
 
 Cette page est la référence complète et normative de la ligne de commande d'OmsiLaunch `0.1.0-beta5` : les trois exécutables, la grammaire des arguments, l'ordre de dispatch, chaque mot de commande, chaque route hiérarchique, chaque option, les enveloppes de sortie et le comportement en cas d'erreur de chaque commande. Elle est générée à partir de `tools\OmsiLaunch.Cli\Program.cs` (`CliProgram.RunAsync`, `OwnerSession.RunAsync`, `CliInput.Parse`, `CliInput.KnownFlags`, `CliInput.AcceptedNoEffectFlags`, `CliInput.CommandWordsAccepted`, `CliInput.HierarchicalRoutes`, `CliInput.BuildSpecAsync`, `CliEventWatch`), de `tools\OmsiLaunch.Cli\LaunchSpecJson.cs` et des deux shims natifs situés sous `tools\OmsiLaunch.Bootstrapper`. Les résultats de processus sont listés dans [codes de sortie](exit-codes.md) ; les codes d'erreur dans [erreurs](errors.md) ; des invocations commentées dans [exemples de CLI](cli-examples.md).
@@ -90,13 +90,13 @@ Chaque mot accepté en première position (`CliInput.CommandWordsAccepted`) :
 | `help` | Utilisation et catalogue public des commandes | Local, sans session | `help <family>` filtre par famille de capacités (`session`, `time`, `weather`, `map`, `camera`, `vehicles`, `player`, `humans`, `timetable`, `scripts`, `constants`, `curves`, `hof`, `drivers`, `tickets`, `d3d`, `events`). |
 | `session` | `session status`, `session stop` | Client | Exactement un mot à la suite ; toute autre forme affiche l'utilisation, sortie `2`. `session plan`/`session start` sont des noms de routes de l'API, pas des mots de la CLI : utilisez `/plan` et `/new`. |
 | `events` | `events read`, `events watch` | Client | `read` renvoie une fois la liste bornée des événements ; `watch` affiche chaque nouvel événement (selon `Sequence`) sous forme d'enveloppe `events.watch` toutes les 250 ms jusqu'à Ctrl+C (sortie `0`), `4` lorsqu'aucun propriétaire ne répond, `7` en cas d'erreur de contrôle. |
-| `time` | `time get`, `time set` | Route client | |
+| `time` | `time get`, `time set`, `time date set` | Route client | |
 | `weather` | `weather get`, `weather set`, `weather metar set`, `weather actual get` | Route client | |
 | `map` | `map get` | Route client | |
 | `camera` | `camera get`, `camera set`, `camera lock`, `camera unlock` | Route client | |
 | `ui` | `ui pause-state`, `ui pause-take-over`, `ui pause-restore`, `ui pause-action` | Route client | |
 | `vehicles` | `vehicles list`, `vehicles get`, `vehicles summary`, `vehicles spawn`, `vehicles place-random` | Route client | |
-| `player` | `player get`, `player trip get`, `player trip stops list` | Route client | |
+| `player` | `player get`, `player take-over`, `player move`, `player trip get`, `player trip stops list` | Route client | |
 | `humans` | `humans list`, `humans get`, `humans summary` | Route client | |
 | `timetable` | `timetable get`, `timetable <table> list`, `timetable logs list` | Route client | |
 | `scripts` | `scripts variable list|get|set`, `scripts string list|get|set`, `scripts trigger`, `scripts sound-trigger` | Route client | |
@@ -116,6 +116,7 @@ Chaque mot accepté en première position (`CliInput.CommandWordsAccepted`) :
 |---|---|---|---|---|---|---|---|
 | `time get` | `time.read` | Read | Oui | Non | Aucune | STABLE_BETA | Champs d'horloge et de calendrier. |
 | `time set` | `time.set` | Write | Oui | Oui (horloge en mémoire) | Aucune, non annulée | EXPERIMENTAL | Par exemple `--minute=<0..59>` ; écriture, relecture et restauration validées le 2026-09-20. |
+| `time date set` | `calendar.set` | Write | Oui | Oui | Aucune, non annulée | EXPERIMENTAL | Exige `--date=<yyyy-mm-dd>` ; `--hour`, `--minute` et `--second` sont facultatifs. Ne revient jamais en arrière pendant un trajet de l'horaire ; en sauter plus de trois heures exige `--confirm=true`. Validation à l'exécution en attente. |
 | `weather get` | `weather.read` | Read | Oui | Non | Aucune | STABLE_BETA | |
 | `weather set` | `weather.set` | Write | Oui | Oui (météo en mémoire) | Aucune, non annulé | EXPERIMENTAL | Par exemple `--wind_speed=5 --cloud_type="Cumulus 1"`. Météo manuelle : les mises à jour METAR en direct s'arrêtent. Validation à l'exécution en attente. |
 | `weather metar set` | `weather.metar.set` | Write | Oui | Oui (météo en mémoire ; OMSI enregistre l'ICAO dans `options.cfg`, que la session restaure) | Aucune, non annulé | EXPERIMENTAL | `--icao=<ICAO>`. Météo METAR en direct, comme la définit la boîte de dialogue météo d'OMSI. Validation à l'exécution en attente. |
@@ -137,6 +138,8 @@ Chaque mot accepté en première position (`CliInput.CommandWordsAccepted`) :
 | `vehicles spawn` | `road-vehicles.spawn` | Action | Oui | Oui (ajoute un RoadVehicle) | Aucune, non supprimé | EXPERIMENTAL | Nécessite `--model=Vehicles\...\*.bus`. Timeout client de 30 s, timeout propriétaire de 15 s. N'attribue pas le véhicule du joueur. RV-003 `RUNTIME_VALIDATED`. |
 | `vehicles place-random` | `road-vehicles.place-random` | Action | Oui | Oui | Aucune | EXPERIMENTAL | `PlaceRandomBus` profilé. |
 | `player get` | `player-vehicle.read` | Read | Oui | Non | Aucune | STABLE_BETA | Null sémantique lorsqu'il n'y a pas de véhicule du joueur. |
+| `player take-over` | `player-vehicle.take-over` | Action | Oui | Oui | Aucune, non annulée | EXPERIMENTAL | Exige `--handle=`. Le joueur reçoit le véhicule et la vue passe à sa caméra extérieure. Refusé pendant un trajet de l'horaire. Validation à l'exécution en attente. |
+| `player move` | `player-vehicle.move` | Action | Oui | Oui | Aucune, non annulée | EXPERIMENTAL | Exige `--entrypoint=<name>`, le nom exact affiché par OMSI, sur n'importe quelle tuile. Refusé pendant un trajet de l'horaire ou quand un autre véhicule s'y trouve. Validation à l'exécution en attente. |
 | `player trip get` | `trip.read` | Read | Oui | Non | Aucune | EXPERIMENTAL | La course d'horaire du véhicule du joueur : ligne, service, prochain arrêt et retard. |
 | `player trip stops list` | `trip.stops.list` | Read | Oui | Non | Aucune | EXPERIMENTAL | Les arrêts de cette course avec leurs heures. Paginé (`cursor`, `limit`, au plus 128 par page). |
 | `humans list` | `humans.list` | Read | Oui | Non | Aucune | EXPERIMENTAL | Renvoie des handles `hb-NNNNNN`. |
@@ -267,7 +270,7 @@ Le véhicule du joueur d'une session `/new`, créé à l'entrypoint juste après
 
 | Option | Syntaxe et valeurs | Défaut | Phase | Stabilité | Comportement |
 |---|---|---|---|---|---|
-| `/set` | `/set:<key>=<value>` (répétable ; clés insensibles à la casse) | aucune | lancement | STABLE_BETA | Overlay sémantique de `options.cfg` issu de `ConfigurationCatalog` (par exemple `graphics.maxFPS=60`, `traffic.randomVehicles=150`). Clé inconnue : `OL_E_UNKNOWN_SETTING` (sortie `2`) ; clé en lecture seule (`advanced.multithreadingCalculate`, `advanced.multithreadingTextureLoad`, `graphics.texture`, `graphics.textureFilter`) : `OL_E_SETTING_NOT_WRITABLE` (sortie `2`) ; valeur hors plage ou mal formée : `OL_E_INVALID_SETTING_VALUE` lors de la construction de l'overlay. L'overlay est une mutation de session : capturé dans un instantané, appliqué avant le démarrage d'OMSI, restauré octet pour octet à l'arrêt (RV-005 `RUNTIME_VALIDATED`). Conflit avec une clé détenue par le préréglage d'un profil sélectionné : `OL_E_SESSION_PROFILE_OVERRIDE_CONFLICT`. |
+| `/set` | `/set:<key>=<value>` (répétable ; clés insensibles à la casse) | aucune | lancement | STABLE_BETA | Overlay sémantique de `options.cfg` issu de `ConfigurationCatalog` (par exemple `graphics.maxFPS=60`, `traffic.randomVehicles=150`). Clé inconnue : `OL_E_UNKNOWN_SETTING` (sortie `2`) ; clé en lecture seule (`advanced.multithreadingCalculate`, `advanced.multithreadingTextureLoad`, `graphics.texture`, `graphics.textureFilter`) : `OL_E_SETTING_NOT_WRITABLE` (sortie `2`) ; valeur hors plage ou mal formée : `OL_E_INVALID_SETTING_VALUE` lors de la construction de l'overlay. L'overlay est une mutation de session : capturé dans un instantané, appliqué avant le démarrage d'OMSI, restauré octet pour octet à l'arrêt (RV-005 `RUNTIME_VALIDATED`). Conflit avec une clé détenue par le préréglage d'un profil sélectionné : `OL_E_SESSION_PROFILE_OVERRIDE_CONFLICT`. Les touches et boutons de contrôleur individuels sont aussi des paramètres, par exemple `/set:keyboard.game.quicksave=Shift+F6` (voir [launchspec](launchspec.md#environmentspec)). |
 
 <a id="splash-presentation"></a>
 ### Présentation de l'écran de démarrage

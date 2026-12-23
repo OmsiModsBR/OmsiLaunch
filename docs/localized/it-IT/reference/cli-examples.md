@@ -1,6 +1,6 @@
 # Esempi CLI
 
-<!-- l10n: source=reference/cli-examples.md source-sha256=dc18c14d0f1c84a221c169a4214a5058a080589b8470b78d653b884684f7c9de -->
+<!-- l10n: source=reference/cli-examples.md source-sha256=adfeea6239ce811230ee569d07fb950bf1997a9413c690182576d27239bd25ec -->
 > Traduzione della [pagina originale in inglese](../../../reference/cli-examples.md) di OmsiLaunch 0.1.0-beta5. La pagina inglese è normativa: in caso di differenze prevalgono la pagina inglese e il codice.
 
 Invocazioni minime e corrette di `OmsiLaunch.exe` per OmsiLaunch `0.1.0-beta5`, ciascuna con il codice di uscita del processo atteso e una nota su ciò che viene modificato e ripristinato. Ogni esempio viene eseguito dalla radice dell'installazione di OMSI (`<OMSI_PATH>`), salvo indicazione contraria; la sintassi è definita nel [riferimento CLI](cli.md) e i codici di uscita in [codici di uscita](exit-codes.md). `--json` può essere aggiunto a qualsiasi comando per ottenere l'envelope strutturato.
@@ -94,6 +94,11 @@ Uscita `0`/`1`. SAVED_SITUATION: mappa, ora e posizione provengono dal file `.os
 OmsiLaunch.exe /new /map:maps\Grundorf\global.cfg /entrypoint-index:1 /set:traffic.randomVehicles=150 /set:traffic.humans=200 /set:graphics.maxFPS=60
 ```
 Uscita `0`. Modifica: `options.cfg` (overlay di sessione, patch semantica di token/vettori; byte CP1252 preservati) più gli overlay dello splash. Ripristinato: `options.cfg` e i file dello splash esattamente (RV-005, RV-006). `/set:graphics.texture=...` esce con `2` (`OL_E_SETTING_NOT_WRITABLE`); `/set:foo=1` esce con `2` (`OL_E_UNKNOWN_SETTING`).
+
+```text
+OmsiLaunch.exe /new /map:maps\Grundorf\global.cfg /entrypoint-index:1 /set:keyboard.game.quicksave=Shift+F6
+```
+Uscita `0`. Modifica: una voce di `Inputs\keyboard.cfg` (overlay di sessione) e gli overlay dello splash. Ripristinato: tutto, esattamente.
 
 ```text
 OmsiLaunch.exe /new /map:maps\Grundorf\global.cfg /entrypoint-index:1 /splash:Unset
@@ -257,6 +262,13 @@ OmsiLaunch.exe camera driver set --field_of_view=60 --pitch=-5
 OmsiLaunch.exe language get
 ```
 Uscita `0`. I primi due leggono e modificano la telecamera del conducente in uso (`--preset=<n>` ne seleziona un'altra) e richiedono un veicolo del giocatore; l'ultimo legge la lingua con cui OMSI è stato avviato. Non viene annullato all'arresto.
+
+```text
+OmsiLaunch.exe time date set --date=2026-07-14 --hour=8 --minute=0
+OmsiLaunch.exe player take-over --handle=rv-000002
+OmsiLaunch.exe player move --entrypoint="Nordspitze Bauernhof"
+```
+Uscita `0`. I comandi cambiano la data, danno al giocatore un veicolo già presente sulla mappa e lo collocano in un punto di ingresso. Gli ultimi due falliscono durante una corsa dell'orario (`OL_E_RUNTIME_TRIP_ACTIVE`). Non annullati all'arresto.
 
 ```text
 OmsiLaunch.exe scripts variable set --handle=rv-000001 --name=Refresh_Strings --value=1

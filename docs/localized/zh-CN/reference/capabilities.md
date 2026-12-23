@@ -1,6 +1,6 @@
 # 能力
 
-<!-- l10n: source=reference/capabilities.md source-sha256=f8c3d8f6198b649e43c907537c0e757ee372716dd02ad76d66fddb168f6e702a -->
+<!-- l10n: source=reference/capabilities.md source-sha256=527afc20f33226162292f0de9450cd5ec31d5129bf8b334f67944f110a12f6e0 -->
 > 本页是 OmsiLaunch 0.1.0-beta5 [英文原始页面](../../../reference/capabilities.md) 的译文。英文页面为规范文本：如有出入，以英文页面和代码为准。
 
 本页记录 OmsiLaunch 能做什么。其来源是规范能力目录 `PublicCapabilityRegistry`（`src/OmsiLaunch.Api/PublicCapabilityRegistry.cs`）：每项能力、每个公开的运行时操作（连同其参数、CLI 路由和原生能力），以及每项能力的一个证据状态，都只在那里声明一次。运行时操作集、参数校验、CLI 命令路由、插件按操作设置的原生门禁、`GetCapabilitiesAsync` 以及下面的[目录表](#capability-catalog)都由它派生。对每个运行时操作，本页给出参数、结果键和错误。如何调用某个操作（CLI 路由、API 信封、超时、句柄）见[运行时控制](runtime-control.md)；各会话的证据见[运行时验证状态](../status/runtime-validation-status.md)。
@@ -85,11 +85,14 @@
 | `player-vehicle.fleet-number` | `PublicExperimental` | Action | 否 |  | `player-vehicle.create` | RUNTIME_VALIDATION_REQUIRED | `/fleet:<n>` | Beta 5：OMSI 的脚本字符串 'number'。运行时验证待完成。 |
 | `player-vehicle.registration` | `PublicExperimental` | Action | 否 |  | `player-vehicle.create` | RUNTIME_VALIDATION_REQUIRED | `/registration:<r>` | Beta 5：OMSI 的脚本字符串 'ident'。运行时验证待完成。 |
 | `player.read` | `PublicStableBeta` | Read | Running | `player-vehicle.read` | `player.read` | RUNTIME_VALIDATED | `player get` | headless 启动时 present=false；使用已保存情景时返回完整快照。 |
+| `player-vehicle.take-over` | `PublicExperimental` | Action | Running | `player-vehicle.take-over` (omsi-state) | `player-vehicle.take-over` | RUNTIME_VALIDATION_REQUIRED | `player take-over --handle=<rv-...>` | 仅限 OMSI 提供给玩家的车辆；由 AI 控制的车辆不再由 AI 驾驶。玩家执行时刻表班次时会被拒绝。已静态确认；运行时验证待完成。 |
+| `player-vehicle.move` | `PublicExperimental` | Action | Running | `player-vehicle.move` (omsi-state) | `player-vehicle.move` | RUNTIME_VALIDATION_REQUIRED | `player move --entrypoint=<name>` | 车辆的所有部分都会移动并停下。玩家执行时刻表班次时会被拒绝。已静态确认；运行时验证待完成。 |
 | `trip.read` | `PublicExperimental` | Read | Running | `trip.read`, `trip.stops.list` (paged) | `trip.read` | RUNTIME_VALIDATION_REQUIRED | `player trip get`, `player trip stops list` | Beta 5：只读，已静态确认；尚未在真实会话中观察到任何值。 |
-| `player.assign-headless` | `Unsupported` | Action | Running |  |  | UNAVAILABLE |  | 玩家的车辆在启动时选择（player-vehicle.model）。接管地图上已有的车辆没有安全的原生调用序列。 |
 | `configuration.options.semantic` | `PublicStableBeta` | Write | 否 |  |  | RUNTIME_VALIDATED | `/set:<key>=<value>` | RV-005。 |
 | `input.keyboard` | `PublicExperimental` | Write | 否 |  |  | STATICALLY_VALIDATED |  | Beta 4：事务覆盖层，经离线验证。 |
 | `input.controller` | `PublicExperimental` | Write | 否 |  |  | STATICALLY_VALIDATED |  | Beta 4：事务覆盖层，经离线验证。 |
+| `input.keyboard.binding` | `PublicExperimental` | Write | 否 |  |  | STATICALLY_VALIDATED | `/set:keyboard.<section>.<action>=<key>` | 事务覆盖层，经离线验证。 |
+| `input.controller.button` | `PublicExperimental` | Write | 否 |  |  | STATICALLY_VALIDATED | `/set:controller.<device>.button.<n>=<action>` | 事务覆盖层，经离线验证。 |
 | `presentation.splash` | `PublicStableBeta` | Write | 否 |  |  | RUNTIME_VALIDATED | `/splash:Managed`, `/splash:Unset` |  |
 | `internet-textures.disabled` | `PublicExperimental` | Action | 否 |  | `internet-textures.disabled` | RUNTIME_VALIDATED | `/internet-textures:Disabled` | Beta 4 B 轮：抑制已应用，并通过遥测环报告（internet-textures.suppressed）。 |
 | `internet-textures.override` | `PublicExperimental` | Write | 否 |  |  | RUNTIME_VALIDATED | `/internet-textures:Override` | 运行时收尾验证 I01。 |
@@ -105,7 +108,7 @@
 | `content.hof` | `PublicStableBeta` | Read | 否 |  |  | STATICALLY_VALIDATED |  |  |
 | `time.read` | `PublicStableBeta` | Read | Running | `time.read` | `time.read` | RUNTIME_VALIDATED | `time get` |  |
 | `time.set` | `PublicExperimental` | Write | Running | `time.set` (omsi-state) | `time.set` | RUNTIME_VALIDATED | `time set` |  |
-| `calendar.set-actual-date-time` | `Unsupported` | Write | Running |  |  | UNAVAILABLE |  | OMSI 自身的日期例程只会把电脑时钟复制到启动时钟，因此没有可以提供的运行中日历写入；启动日期使用 world.explicit-date。 |
+| `calendar.set` | `PublicExperimental` | Write | Running | `calendar.set` (omsi-state) | `calendar.set` | RUNTIME_VALIDATION_REQUIRED | `time date set --date=<yyyy-mm-dd> [--hour=<h> --minute=<m> --second=<s>] [--confirm=true]` | 季节、节假日和时刻表交通随日期变化；等候的乘客会被重置。在时刻表班次期间，OMSI 不会让时间倒退。已静态确认；运行时验证待完成。 |
 | `language.read` | `PublicExperimental` | Read | Running | `language.read` |  | RUNTIME_VALIDATION_REQUIRED | `language get` | Beta 5：OMSI 启动时的 options.cfg（包括会话自身的覆盖），例如 ENG、DEU、FRA 或 PTB；文件未注明时为空。|
 | `weather.read` | `PublicStableBeta` | Read | Running | `weather.read` | `weather.read` | RUNTIME_VALIDATED | `weather get` |  |
 | `weather.set` | `PublicExperimental` | Write | Running | `weather.set` (omsi-state), `weather.metar.set` (omsi-state) | `weather.set`, `weather.metar.set` | RUNTIME_VALIDATION_REQUIRED | `weather set` | Beta 4：写入 actWeather（Weather+0x08），即 OMSI 的天气刻据以推导的记录；已通过静态分析确定。派生值（湿度、光照系数、实际风）保持只读（OL_E_RUNTIME_SETTING_NOT_PERSISTENT）。运行时验证待完成。 |
@@ -172,6 +175,7 @@
 | --- | --- | --- | --- | --- |
 | `time.read` | Read | 无 | `hour`、`minute`、`second`、`day`、`month`、`year` | |
 | `time.set` | Write | 可选 `hour`（0..23）、`minute`（0..59）、`second`（0..59.999，小数）；至少一个 | 经过配置化的 `SetTime` 之后的 `time.read` 键 | `OL_E_RUNTIME_ARGUMENT_REQUIRED`、`OL_E_RUNTIME_VALUE_OUT_OF_RANGE`、`OL_E_TIME_APPLY_FAILED` |
+| `calendar.set` | Write | 必需 `date`（`yyyy-MM-dd`）；可选 `hour`（0..23）、`minute`（0..59）、`second`（0..59.999），省略时保持正在运行的时钟；可选 `confirm`（`true`、`false`） | `time.read` 的键 | `OL_E_RUNTIME_ARGUMENT_REQUIRED`, `OL_E_RUNTIME_VALUE_INVALID`, `OL_E_RUNTIME_VALUE_OUT_OF_RANGE`, `OL_E_RUNTIME_TRIP_ACTIVE`, `OL_E_TIME_APPLY_FAILED`, `OL_E_UI_BUSY` |
 
 <a id="weather"></a>
 ### 天气
@@ -224,6 +228,8 @@
 | `road-vehicles.list` | Read | 可选 `cursor`、`limit` | 页字段；`vehicle.<n>.handle`（`rv-NNNNNN`；`<n>` 是 OMSI 列表中的位置） | `OL_E_RUNTIME_CURSOR_INVALID` |
 | `road-vehicle.read` | Read | 必需 `handle` | `handle`、`runtime_index`、`tile`、`marked_for_killing`、`traffic_type`、`position_x`、`position_y`、`position_z`、`rotation_x`、`rotation_y`、`rotation_z`、`rotation_w`、`steering`、`tacho`、`ground_speed`、`kilometres`、`throttle`、`brake`、`clutch`、`ai_enabled`、`ai_mode`、`ai_light`、`ai_interior_light`、`ai_indicator_left`、`ai_indicator_right`、`ai_brake_light` | `OL_E_RUNTIME_OBJECT_HANDLE_REQUIRED`、`OL_E_RUNTIME_OBJECT_HANDLE_STALE` |
 | `player-vehicle.read` | Read | 无 | `present`（OMSI 没有玩家车辆时为 `false`）；为 `true` 时：`player_index` 加上 `road-vehicle.read` 的全部键 | |
+| `player-vehicle.take-over` | Action | 必需 `handle` | `player-vehicle.read` 的键 | `OL_E_RUNTIME_ARGUMENT_REQUIRED`, `OL_E_RUNTIME_OBJECT_HANDLE_STALE`, `OL_E_RUNTIME_VEHICLE_NOT_DRIVABLE`, `OL_E_RUNTIME_TRIP_ACTIVE`, `OL_E_UI_BUSY` |
+| `player-vehicle.move` | Action | 必需 `entrypoint` | `player-vehicle.read` 的键 | `OL_E_RUNTIME_ARGUMENT_REQUIRED`, `OL_E_RUNTIME_VALUE_INVALID`, `OL_E_RUNTIME_PLAYER_VEHICLE_UNAVAILABLE`, `OL_E_RUNTIME_ENTRYPOINT_UNAVAILABLE`, `OL_E_RUNTIME_VEHICLE_NOT_DRIVABLE`, `OL_E_RUNTIME_TRIP_ACTIVE`, `OL_E_UI_BUSY` |
 | `trip.read` | Read | 无 | `present`（OMSI 没有玩家车辆时为 `false`）、`active`（没有时刻表车次时为 `false`）；有效时：`handle`, `valid`, `line_index`, `line`, `tour_index`, `tour`, `tour_entry_index`, `tour_entries`, `start_time`, `end_time`, `trip_index`, `trip`, `trip_line`, `target`, `profile_index`, `profile`, `service_trip`, `stops`, `previous_stop_index`；`valid` 为 `true` 期间：`delay`（整秒，晚点时为正）、`next_stop_index`, `next_stop_name`, `next_stop_id`, `next_stop_arrival`, `next_stop_departure`, `next_stop_distance`（直线距离，单位为米）、`next_stop_state`（`approaching`, `at-stop`, `served`）。时间是从班次开始当天午夜起的秒数（次日午夜之后大于 86400）。没有值的键不会出现，例如站点未加载时的 `next_stop_distance`。静态分析；运行时验证待完成。 | |
 | `trip.stops.list` | Read | 可选 `cursor`、`limit` | 页字段；`present`, `active`, `line_index`, `tour_index`, `tour_entry_index`, `next_stop_index`；`stop.<n>.name`, `stop.<n>.supplement`, `stop.<n>.id`, `stop.<n>.arrival`, `stop.<n>.departure`（时间与 `trip.read` 相同）、`stop.<n>.served`（`false`：车次经过该站点但不停靠）。没有有效车次时不返回行。车次可能在两页之间改变：请比较索引。每页最多 128 个。静态分析；运行时验证待完成。 | `OL_E_RUNTIME_CURSOR_INVALID` |
 | `road-vehicles.spawn` | Action | 必需 `model`（规范形式 `Vehicles\...\*.bus`，最多 240 个字符，不含 `..`，必须存在于安装目录之下） | `bus`、`created_handle`、`before_count`、`after_count`、`delta_count`、`raw_native_return`、`identity_validation` | `OL_E_RUNTIME_ARGUMENT_REQUIRED`、`OL_E_RUNTIME_BUS_IDENTITY_INVALID`、`OL_E_MAKEVEHICLE_BUS_NOT_FOUND`、`OL_E_MAKEVEHICLE_DELTA_ZERO`、`OL_E_MAKEVEHICLE_DELTA_MULTIPLE`、`OL_E_MAKEVEHICLE_NATIVE_FAILED`、`OL_E_RUNTIME_CREATED_OBJECT_INVALID`、`OL_E_RUNTIME_CREATED_OBJECT_NOT_IN_COLLECTION`。不会分配 PlayerVehicle。耗时数秒；请使用 30 s 的客户端超时。 |
@@ -310,4 +316,4 @@ D3D 操作通过原生桥在 OMSI 的主线程/渲染线程上执行。纹理句
 
 - 句柄的作用域为会话，其对象消失后会报告为 `OL_E_RUNTIME_OBJECT_HANDLE_STALE`。车辆句柄绑定到其 VMT、其定义以及 OMSI 的 `IDCode`（每个地图对象在构造时获得、进程内唯一且从不复用的编号），因此在同一地址重新创建的对象总能被区分开来。人物对象是在整个地图会话期间存在的池化槽位：当人物对象消失（`RenderMe` 为 0）或该槽位被重新生成（新的目标车站或出发时间）时，其句柄不再能被解析。
 - 结果受 64 KiB 邮箱限制；每个列表都是分页的（参见[分页](#pagination)）。
-- 没有跨图块的车辆迁移，没有日历写入，也不能接管地图上已有的车辆。字符串变量写入、脚本触发器和天气写入为 `EXPERIMENTAL`（运行时验证待完成）。见[已知限制](known-limitations.md)。
+- 日期、玩家车辆及其位置只能按 OMSI 自己的对话框的方式更改；不能移动到任意坐标。字符串变量写入、脚本触发器和天气写入为 `EXPERIMENTAL`（运行时验证待完成）。见[已知限制](known-limitations.md)。

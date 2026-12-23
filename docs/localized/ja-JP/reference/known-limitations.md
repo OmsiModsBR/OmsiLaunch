@@ -1,6 +1,6 @@
 # 既知の制限事項
 
-<!-- l10n: source=reference/known-limitations.md source-sha256=2c86e65c250ac5b16a0e2fbacb07ce5445549f63604f25e6c37b2c2f47bbc756 -->
+<!-- l10n: source=reference/known-limitations.md source-sha256=7c7daa0d4f017204bf1b0a3e9daea047340544bedb6cf87a0fe3559821a72466 -->
 > このページは OmsiLaunch 0.1.0-beta5 の[英語版の原文ページ](../../../reference/known-limitations.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
 
 このページでは、OmsiLaunch 0.1.0-beta5 において `UNAVAILABLE`、`PARTIAL`、または受容済みリスクであるものをすべて、コードに基づいて列挙します。これは、利用者やインテグレーターが、製品が提供しない動作を前提に構築してしまうことを防ぐためです。各行には、制限事項、その安定性、それが存在する理由、および詳細が記載されている場所を示します。英語のドキュメントが規範です。`docs/localized/` 配下のローカライズ版は同じ水準では保守されておらず、内容が遅れている場合があります（最後のセクションを参照）。
@@ -23,9 +23,9 @@
 | `LAST_MAP_STATE`（`/last /map:<identity>`）は、OMSI の last-state 分岐の静的解析から実装されており、オフラインでのみ検証されています | `EXPERIMENTAL` | [CLI](cli.md) |
 | 明示的な日付・時刻・年、またはシステムの日付・時刻・年（`/date`、`/time`、`/year`、プロファイルの `new.date`/`new.time`/`new.year`）は NEW_MAP の開始にのみ適用され、オフラインで検証されています。ランタイム検証は保留中です。うるう年の 12 月 31 日は要求できません（OMSI のカレンダーは 366 日目で折り返します） | `EXPERIMENTAL` | [launchspec](launchspec.md#datespec-timespec-yearspec) |
 | 開始時の天候プリセット、ICAO、現在の実天候（`/weather*`、`new.weather`）は、ワールドの開始直後に OMSI 自身の天候読み込みと METAR フラグを通じて適用されます（静的に確定済み、BI-003）。ランタイム検証は保留中です。最初のフレームで OMSI が表示する天候は、マップの既定のままである可能性があります | `EXPERIMENTAL` | [CLI](cli.md) |
-| 開始時のプレイヤー車両（`/vehicle` 系、`PlayerVehicleSpec`）は NEW_MAP でのみ機能し、オフラインで検証済みです。ランタイム検証待ちです。すでにマップ上にある車両を、セッション中にプレイヤーの車両にすることはできません | `EXPERIMENTAL` | [CLI](cli.md) |
+| 開始時のプレイヤー車両（`/vehicle` 系、`PlayerVehicleSpec`）は NEW_MAP でのみ機能し、オフラインで検証済みです。ランタイム検証待ちです | `EXPERIMENTAL` | [CLI](cli.md) |
 | ID によるエントリポイント指定（`/entrypoint:<identity>`）は、OMSI が提示する正確なラベルを選択します（静的に確定済み、BI-001）。ラベルを共有する後続のレコードは、OMSI 自身のダイアログと同様に選択できません。ランタイム検証は保留中です | `EXPERIMENTAL` | プランのケイパビリティ `world.entrypoint-identity` |
-| キーによるキーボードおよびコントローラーの設定（`Environment.Keyboard`、`Environment.Controllers`）にはカタログ化されたキーがありません。代わりに `InputSpec` でファイル全体が置き換えられます | `UNAVAILABLE` | [launchspec](launchspec.md#inputspec) |
+| 個々のキーとコントローラーボタン（`keyboard.*` と `controller.*` の設定）はオフラインでのみ検証済みです。OMSI は起動時に入力ファイルを読み込むため、変更には新しいセッションが必要です。OMSI が知らないアクション名は効果がなく、報告もされません | `EXPERIMENTAL` | [launchspec](launchspec.md#environmentspec) |
 
 | 協調的なシャットダウン（`/cooperative-shutdown`、`Behavior.CooperativeShutdown`）はオプトインで、オフラインでのみ検証されています。既定では、セッション終了時に OMSI は強制終了され、`ShutdownTimeoutSeconds` は効果を持ちません | `EXPERIMENTAL` | [CLI](cli.md) |
 
@@ -57,11 +57,11 @@
 | 制限事項 | 安定性 | 詳細 |
 | --- | --- | --- |
 | `weather.set` と `weather.metar.set` は OMSI のソース天候レコードに書き込みます（静的に確定済み）。天候ティックをまたぐ永続性、雲の種類の解決、METAR のダウンロードは、ランタイム検証を待っています。導出される値（湿度、光の係数、実際の風）は設定できません。OMSI が一時停止している間は、一時停止を解除した後にのみ更新されます | `EXPERIMENTAL` | [ケイパビリティ](capabilities.md) |
-| `SetActualDateTime` は PC のクロックを OMSI の開始クロックにコピーするだけです（静的解析）。OmsiLaunch はこれを呼び出さず、開始クロックを自ら設定します | 設計上の仕様 | `calendar.set-actual-date-time` |
+| `calendar.set` は OMSI 自身の日付ダイアログと同じ方法で日付を変更します。季節、祝日、時刻表の交通は日付に従い、待っている乗客はリセットされます。日付に依存するマップオブジェクトは、マップを再度読み込むまで変わらないことがあります。ランタイム検証待ちです | `EXPERIMENTAL` | `calendar.set` |
 | 文字列変数の書き込み、名前付きトリガー、サウンドトリガーは OMSI 自身のメソッドを通じて行われます（静的に確定済み、BI-004）。車両スクリプトへの影響は、ランタイム検証を待っています。対象は道路車両のみです | `EXPERIMENTAL` | `scripts.string.write`、`scripts.trigger` |
-| 車両の再配置、タイルをまたいだ空間的な再バインド、ODE に対して安全な変換権限はいずれもありません。位置フィールドは読み取り専用です | `UNAVAILABLE`（BI-008） | `road-vehicle.read` |
+| `player-vehicle.move` はプレイヤー車両をマップのエントリポイントにのみ配置し、`player-vehicle.take-over` は OMSI 自身が提示する車両のみを受け付けます。どちらも時刻表の便の運行中は拒否されます。任意の座標への移動はなく、位置フィールドは読み取り専用です。ランタイム検証待ちです | `EXPERIMENTAL` | `player-vehicle.move`, `player-vehicle.take-over` |
 | `camera.lock`、`camera.unlock`、`camera.driver.*` にはプレイヤー車両が必要です（保存済みシチュエーション、または開始時の `/vehicle` による） | 設計上の仕様（BI-007） | RV-004 |
-| ランタイムでの変更（`time.set`、`camera.set`、`camera.lock`、`vehicle.variable.set`、スポーン、ランダム配置、D3D テクスチャ）はジャーナルに記録されず、復元もされません | 設計上の仕様 | [ランタイム制御](runtime-control.md) |
+| ランタイムでの変更（`time.set`、`calendar.set`、`player-vehicle.*`、`camera.set`、`camera.lock`、`vehicle.variable.set`、スポーン、ランダム配置、D3D テクスチャ）はジャーナルに記録されず、復元もされません | 設計上の仕様 | [ランタイム制御](runtime-control.md) |
 | ハンドルの失効は、OMSI 自身の再利用されないインスタンス番号（`IDCode`）と、人物については消滅と再出現から判定され、オフラインで検証されています。`entity.removed` を発行する自然な削除（RV-002: 読み込まれたパス網を離れる AI 車両）は、まだランタイムで観測する必要があります | `PARTIAL` | [ランタイム制御](runtime-control.md) |
 | 結果は 64 KiB のメールボックスによって上限が設けられます。長いリストは切り詰められます（`truncated=true`）。ピクセルペイロードは `d3d.texture.update` 1 回あたり 48 KiB に制限されます | 設計上の仕様 | [ケイパビリティ](capabilities.md) |
 | シングルフライトのチャネル: セッションごとに一度に 1 リクエストのみです。スロットがビジーの場合は `OL_E_RUNTIME_CHANNEL_BUSY` になります。リクエスト ID を再利用してはなりません | 設計上の仕様 | [ランタイム制御](runtime-control.md) |

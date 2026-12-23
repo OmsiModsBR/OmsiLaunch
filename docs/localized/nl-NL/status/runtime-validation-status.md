@@ -1,6 +1,6 @@
 # Status van de runtimevalidatie
 
-<!-- l10n: source=status/runtime-validation-status.md source-sha256=afcccbccf1335395344c9e4c759079060574c6e89edd80ab12e716603ecfbec2 -->
+<!-- l10n: source=status/runtime-validation-status.md source-sha256=4ef6c442148265da2a8e811d3f7acb70835a42b1c1100024ec67f649000f0cca -->
 > Vertaling van de [oorspronkelijke Engelse pagina](../../../status/runtime-validation-status.md) voor OmsiLaunch 0.1.0-beta5. De Engelse pagina is normatief: bij verschillen gelden de Engelse pagina en de code.
 
 Deze pagina is de enige bewijstabel voor OmsiLaunch 0.1.0-beta5. Elke rij noemt een capability of functie en de bewijsstatus ervan. `RUNTIME_VALIDATED` kan verwijzen naar `research/reports/OMSILAUNCH-RUNTIME-VALIDATION-MATRIX.md` (matrix-id's RV-nnn, blockers BI-nnn, sessie-id's uit de uitvoeringstabel van 2026-09-20) of naar het post-Fable Round A-rapport `research/reports/OMSILAUNCH-RUNTIME-VALIDATION-ROUND-A-001.md` (RA-nnn); al het andere is afgeleid uit de code en de offline testsuites. De hardeningronde van 2026-09-21 (`research/reports/OMSILAUNCH-SECURITY-ROBUSTNESS-REVIEW-001.md`, bevindingen S-01 tot en met S-34) wijzigde het gedrag van herstel, recovery, control plane en grenzen; voor die wijzigingen bestond alleen offline bewijs. De afsluitende runtimeronde van 2026-09-23 (`research/reports/runtime-closure/FINAL-RUNTIME-VALIDATION-REPORT.md`, scenario-id's zoals `F01`, `S05`, `T01`, kandidaten 2 en 3) heeft ze in echte sessies op de geautoriseerde installatie uitgevoerd; rijen die door die ronde zijn gepromoveerd, verwijzen naar de scenario-id's en sessie-id's daarvan. `RUNTIME_VALIDATED` kan dus ook naar dat rapport verwijzen.
@@ -120,7 +120,8 @@ Bewijsstatussen:
 | Internettextures `Override` | RUNTIME_VALIDATED | Afsluitende runtimeronde (`research/reports/runtime-closure/FINAL-RUNTIME-VALIDATION-REPORT.md`): `I01` sessie `6eac2dac-c7e9-49a1-acbf-2a5d59c1c0d3`: de downloader van OMSI stuurde `HEAD` en `GET` naar een loopbackserver voor een bestaand en een oorspronkelijk afwezig doel, schreef beide, en na de canonieke stop werd het afwezige doel verwijderd en het bestaande byte-exact hersteld; `I02` sessie `a8f2b720-e41a-4e34-86bf-125bf519a5bd`: hetzelfde nadat eigenaar en OMSI waren beëindigd, via `/recover`. |
 | `/date`, `/time`, `/year`, de weervlaggen, de vlaggen voor het spelersvoertuig, `/entrypoint:<identity>`, `/last` | RUNTIME_VALIDATION_REQUIRED | Afgesloten met statische analyse; alleen offline gates. |
 | Toetsenbord-/controlleroverlays van `InputSpec` (BI-005) | STATICALLY_VALIDATED | Het hele bestand wordt voor de sessie vervangen en hersteld (`input-documents.planned-as-overlays`) |
-| Verplaatsing van voertuigen tussen tiles (BI-008), overname van een voertuig dat al op de kaart staat (BI-007) | UNAVAILABLE | Er is geen veilige native reeks bekend |
+| `keyboard.<section>.<action>`, `controller.<device>.button.<n>` | STATICALLY_VALIDATED | `configuration.input-bindings`, `input-documents.planned-as-overlays` |
+| `calendar.set`, `player-vehicle.take-over`, `player-vehicle.move` | RUNTIME_VALIDATION_REQUIRED | Afgesloten met statische analyse; alleen offline gates. |
 | Detectie met `/list` (`content.*`) | STATICALLY_VALIDATED; runtime waargenomen | `discovery.fixture`; de afsluitende runtimeronde gebruikte `/list:situations` op de geautoriseerde installatie (identiteiten inclusief niet-ASCII `situations\Nur für Fortgeschrittene.osn`) |
 | Diagnostiekvlaggen (`/log`, `/logall`, `/omsi-logall`, `/verbose`, `/trace*`) | STATICALLY_VALIDATED | `session.diagnostics-switches` |
 | Runtimemodules, protocollen 2 en 3 | RUNTIME_VALIDATION_REQUIRED | Afgesloten met statische analyse; alleen offline gates. |
@@ -184,7 +185,7 @@ De afsluitende runtimeronde van 2026-09-23 heeft de vorige wachtrij afgesloten. 
 
 1. RV-002, verwijdering van RoadVehicle en Human: geen veilige producent voor verwijdering (de rij hierboven is `PARTIAL`).
 
-Toegevoegd na die ronde en nog niet in een echte sessie uitgevoerd: `trip.read`, `trip.stops.list`, `d3d.hooks.restored`, `weather.set`, `weather.metar.set`, `vehicle.string-variable.set`, `vehicle.trigger`, `vehicle.sound-trigger`, `ui.pause.*`, `camera.driver.*`, `language.read`, `entity.removed`, `/date`, `/time`, `/year`, `/weather*`, `/last`, `/entrypoint:<identity>`, `/vehicle`, `/cooperative-shutdown`; en moduleprotocollen 2 en 3.
+Toegevoegd na die ronde en nog niet in een echte sessie uitgevoerd: `trip.read`, `trip.stops.list`, `d3d.hooks.restored`, `weather.set`, `weather.metar.set`, `vehicle.string-variable.set`, `vehicle.trigger`, `vehicle.sound-trigger`, `ui.pause.*`, `camera.driver.*`, `language.read`, `calendar.set`, `player-vehicle.take-over`, `player-vehicle.move`, `entity.removed`, `/date`, `/time`, `/year`, `/weather*`, `/last`, `/entrypoint:<identity>`, `/vehicle`, `/cooperative-shutdown`; en moduleprotocollen 2 en 3.
 
 Items die offline blijven omdat ze niet van buiten het product kunnen worden geproduceerd, zijn in hun rijen gemarkeerd en maken geen deel uit van de wachtrij: beschadiging van mailboxantwoorden, te grote antwoorden, afkapping van de eventgeschiedenis, de D3D-overgang `lost`, afmelden, shim-exitcodes 100-106 en de uitgestelde recoverytak van vóór de vingerafdrukken.
 

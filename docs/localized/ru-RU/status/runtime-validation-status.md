@@ -1,6 +1,6 @@
 # Статус проверки в runtime
 
-<!-- l10n: source=status/runtime-validation-status.md source-sha256=afcccbccf1335395344c9e4c759079060574c6e89edd80ab12e716603ecfbec2 -->
+<!-- l10n: source=status/runtime-validation-status.md source-sha256=4ef6c442148265da2a8e811d3f7acb70835a42b1c1100024ec67f649000f0cca -->
 > Перевод [исходной страницы на английском языке](../../../status/runtime-validation-status.md) для OmsiLaunch 0.1.0-beta5. Нормативной является английская страница: при расхождениях приоритет имеют английская страница и код.
 
 Эта страница — единая таблица подтверждений для OmsiLaunch 0.1.0-beta5. В каждой строке указаны возможность или функция и состояние её подтверждения. Для `RUNTIME_VALIDATED` может приводиться ссылка либо на `research/reports/OMSILAUNCH-RUNTIME-VALIDATION-MATRIX.md` (идентификаторы матрицы RV-nnn, блокеры BI-nnn, идентификаторы сеансов из её таблицы выполнения от 2026-09-20), либо на отчёт Round A после Fable `research/reports/OMSILAUNCH-RUNTIME-VALIDATION-ROUND-A-001.md` (RA-nnn); всё остальное выведено из кода и наборов офлайн-тестов. Раунд усиления защиты от 2026-09-21 (`research/reports/OMSILAUNCH-SECURITY-ROBUSTNESS-REVIEW-001.md`, находки с S-01 по S-34) изменил поведение восстановления, восстановления после сбоя (recovery), плоскости управления и границ; для этих изменений были только офлайн-подтверждения. Финальный раунд закрытия проверки в runtime от 2026-09-23 (`research/reports/runtime-closure/FINAL-RUNTIME-VALIDATION-REPORT.md`, идентификаторы сценариев, например `F01`, `S05`, `T01`, кандидаты 2 и 3) выполнил их в реальных сеансах на авторизованной установке; строки, повышенные в этом раунде, ссылаются на его идентификаторы сценариев и сеансов. Поэтому `RUNTIME_VALIDATED` может ссылаться и на этот отчёт.
@@ -120,7 +120,8 @@
 | Интернет-текстуры `Override` | RUNTIME_VALIDATED | Раунд закрытия проверки в runtime (`research/reports/runtime-closure/FINAL-RUNTIME-VALIDATION-REPORT.md`): `I01` сеанс `6eac2dac-c7e9-49a1-acbf-2a5d59c1c0d3`: загрузчик OMSI отправил `HEAD` и `GET` на loopback-сервер для существующей и изначально отсутствовавшей цели, записал обе, и после канонической остановки отсутствовавшая цель была удалена, а существующая восстановлена побайтово точно; `I02` сеанс `a8f2b720-e41a-4e34-86bf-125bf519a5bd`: то же самое после того, как владелец и OMSI были убиты, через `/recover`. |
 | `/date`, `/time`, `/year`, флаги погоды, флаги транспортного средства игрока, `/entrypoint:<identity>`, `/last` | RUNTIME_VALIDATION_REQUIRED | Закрыто статическим анализом; только офлайн-проверки. |
 | Overlay клавиатуры/контроллера `InputSpec` (BI-005) | STATICALLY_VALIDATED | Файл целиком заменяется на время сеанса и восстанавливается (`input-documents.planned-as-overlays`) |
-| Перемещение транспортных средств между тайлами (BI-008), захват транспортного средства, уже находящегося на карте (BI-007) | UNAVAILABLE | Безопасная нативная последовательность неизвестна |
+| `keyboard.<section>.<action>`, `controller.<device>.button.<n>` | STATICALLY_VALIDATED | `configuration.input-bindings`, `input-documents.planned-as-overlays` |
+| `calendar.set`, `player-vehicle.take-over`, `player-vehicle.move` | RUNTIME_VALIDATION_REQUIRED | Закрыто статическим анализом; только офлайн-проверки. |
 | Обнаружение через `/list` (`content.*`) | STATICALLY_VALIDATED; наблюдалось в runtime | `discovery.fixture`; в раунде закрытия `/list:situations` применялся к авторизованной установке (идентичности, включая не-ASCII `situations\Nur für Fortgeschrittene.osn`) |
 | Флаги диагностики (`/log`, `/logall`, `/omsi-logall`, `/verbose`, `/trace*`) | STATICALLY_VALIDATED | `session.diagnostics-switches` |
 | Модули runtime, протоколы 2 и 3 | RUNTIME_VALIDATION_REQUIRED | Закрыто статическим анализом; только офлайн-проверки. |
@@ -184,7 +185,7 @@
 
 1. Удаление RoadVehicle и Human для RV-002: нет безопасного способа воспроизвести удаление (строка выше имеет статус `PARTIAL`).
 
-Добавлено после этого раунда и ещё не запускалось в реальном сеансе: `trip.read`, `trip.stops.list`, `d3d.hooks.restored`, `weather.set`, `weather.metar.set`, `vehicle.string-variable.set`, `vehicle.trigger`, `vehicle.sound-trigger`, `ui.pause.*`, `camera.driver.*`, `language.read`, `entity.removed`, `/date`, `/time`, `/year`, `/weather*`, `/last`, `/entrypoint:<identity>`, `/vehicle`, `/cooperative-shutdown`; и протоколы модулей 2 и 3.
+Добавлено после этого раунда и ещё не запускалось в реальном сеансе: `trip.read`, `trip.stops.list`, `d3d.hooks.restored`, `weather.set`, `weather.metar.set`, `vehicle.string-variable.set`, `vehicle.trigger`, `vehicle.sound-trigger`, `ui.pause.*`, `camera.driver.*`, `language.read`, `calendar.set`, `player-vehicle.take-over`, `player-vehicle.move`, `entity.removed`, `/date`, `/time`, `/year`, `/weather*`, `/last`, `/entrypoint:<identity>`, `/vehicle`, `/cooperative-shutdown`; и протоколы модулей 2 и 3.
 
 Пункты, которые остаются проверенными только офлайн-тестами, поскольку их невозможно воспроизвести извне продукта, отмечены в своих строках и не входят в очередь: повреждение ответа в почтовом ящике, слишком большие ответы, усечение истории событий, переход D3D `lost`, выход из системы, коды выхода shim 100-106 и ветвь отложенного восстановления без отпечатка.
 

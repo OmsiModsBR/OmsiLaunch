@@ -1,6 +1,6 @@
 # 執行階段控制
 
-<!-- l10n: source=reference/runtime-control.md source-sha256=e8b256f68150462c808334ff3c5d59833f123a36212f93c3b0713654e1bb4c99 -->
+<!-- l10n: source=reference/runtime-control.md source-sha256=df2af82153ddf88a3e57d25c97f52d1f16394e117324934f240dda210fbcb9dc -->
 > 本頁為 OmsiLaunch 0.1.0-beta5 [英文原始頁面](../../../reference/runtime-control.md) 的翻譯。英文頁面為規範版本：若有出入，以英文頁面與程式碼為準。
 
 執行階段控制是 OmsiLaunch 在執行中的 OMSI 工作階段內所執行之讀取、寫入與動作操作的集合。本頁說明存取它的三種方式（擁有者 API、CLI 用戶端、本機控制平面）、要求如何從呼叫端傳送到外掛程式再傳回、handle 與要求識別如何運作、適用哪些逾時、哪些內容刻意不記入日誌，以及參數與結果的慣例，並為每個系列提供實作範例。操作清單本身（含參數、結果鍵與錯誤）請參閱[功能](capabilities.md)。來源：`OmsiLaunchService.ExecuteRuntimeAsync`、`CurrentRuntimeCommandStore`（`src/OmsiLaunch.Process/RuntimeDeployment.cs`）、`CurrentRuntimeCommandMailbox` 與 `CurrentRuntimeControl`（`src/OmsiLaunch.Plugin/CurrentRuntimeControl.cs`）、`LocalControlPlane` 與 `CliInput`（`tools/OmsiLaunch.Cli/`）。
@@ -63,7 +63,7 @@ Handle 絕不是原生位址，絕不可剖析、以數值比較、跨工作階�
 <a id="what-is-not-journaled"></a>
 ## 哪些內容不記入日誌
 
-執行階段變更只會改變 OMSI 的記憶體。**它們不會記錄在交易日誌中，也不會被還原**（在工作階段結束時）：`time.set`、`camera.set`、`camera.lock`（外掛程式關閉時原則即停止）、`vehicle.variable.set`、`road-vehicles.spawn`、`road-vehicles.place-random` 以及所有 `d3d.texture.*` 資源。它們會隨 OMSI 處理程序一起消失；OmsiLaunch 在工作階段結束時會終止該處理程序，不讓 OMSI 保存任何內容（請參閱[交易與復原](../concepts/transactions-and-recovery.md)）。執行階段系列中沒有任何操作會觸及檔案系統。
+執行階段變更只會改變 OMSI 的記憶體。**它們不會記錄在交易日誌中，也不會被還原**（在工作階段結束時）：`time.set`、`calendar.set`、`player-vehicle.*`、`camera.set`、`camera.lock`（外掛程式關閉時原則即停止）、`vehicle.variable.set`、`road-vehicles.spawn`、`road-vehicles.place-random` 以及所有 `d3d.texture.*` 資源。它們會隨 OMSI 處理程序一起消失；OmsiLaunch 在工作階段結束時會終止該處理程序，不讓 OMSI 保存任何內容（請參閱[交易與復原](../concepts/transactions-and-recovery.md)）。執行階段系列中沒有任何操作會觸及檔案系統。
 
 <a id="argument-and-result-conventions"></a>
 ## 參數與結果慣例
@@ -116,6 +116,7 @@ else Console.WriteLine(result.Values!["value"]);
 | --- | --- | --- |
 | 工作階段 | `OmsiLaunch.exe session status --json` | 讀取 `SessionId`、`State`、診斷訊息與有界的執行階段事件清單。 |
 | 時間 | `OmsiLaunch.exe time get`，接著 `OmsiLaunch.exe time set --hour=7 --minute=30` | 讀取時鐘；透過經設定檔定義的 `SetTime` 設定時間並回傳回讀值。 |
+| 時間 | `OmsiLaunch.exe time date set --date=2026-07-14` | 變更日期；時鐘繼續執行。 |
 | 天氣 | `OmsiLaunch.exe weather get` 與 `OmsiLaunch.exe weather actual get` | 讀取目前天氣與實際／ICAO 天氣狀態。`OmsiLaunch.exe weather set --wind_speed=5` 會設定手動天氣（OMSI 的來源記錄；即時 METAR 停止），`OmsiLaunch.exe weather metar set --icao=EDDF` 則切換為即時 METAR 天氣。兩者在完成執行階段驗證之前皆為 EXPERIMENTAL。 |
 | 地圖 | `OmsiLaunch.exe map get` | 地圖識別、名稱、說明、圖塊數、年份範圍與行車方向。 |
 | 攝影機 | `OmsiLaunch.exe camera set --field_of_view=50`，接著 `OmsiLaunch.exe camera lock --family=0 --preset=1` 與 `OmsiLaunch.exe camera unlock` | 寫入 FOV；以預設組合（preset）1 固定駕駛員 family（需要玩家車輛，例如已儲存情境）；解除原則。 |
@@ -123,6 +124,7 @@ else Console.WriteLine(result.Values!["value"]);
 | 車輛 | `OmsiLaunch.exe vehicles summary`、`OmsiLaunch.exe vehicles list`、`OmsiLaunch.exe vehicles get --handle=rv-000001` | 數量；handle；單一快照。 |
 | 生成 | `OmsiLaunch.exe vehicles spawn --model=Vehicles\MAN_SD200\MAN_SD77.bus` | 建立一輛 AI RoadVehicle（30 s 逾時）；回傳 `created_handle`。`OmsiLaunch.exe vehicles place-random --group=1` 會呼叫 `PlaceRandomBus`。 |
 | 玩家 | `OmsiLaunch.exe player get` | 無頭啟動時為 `present=false`，否則為玩家快照。 |
+| 玩家 | `OmsiLaunch.exe player take-over --handle=rv-000002`, `OmsiLaunch.exe player move --entrypoint="Nordspitze Bauernhof"` | 把地圖上的車輛交給玩家；將其放到進入點。 |
 | 人物 | `OmsiLaunch.exe humans summary`、`OmsiLaunch.exe humans list`、`OmsiLaunch.exe humans get --handle=hb-000001` | 數量；handle；單一快照。 |
 | 時刻表 | `OmsiLaunch.exe timetable get`、`OmsiLaunch.exe timetable tracks list`、`OmsiLaunch.exe timetable logs list` | 管理器計數；有界的路線資料列；時刻表記錄。 |
 | 腳本 | `OmsiLaunch.exe scripts variable list --handle=rv-000001`、`OmsiLaunch.exe scripts variable get --handle=rv-000001 --name=Refresh_Strings`、`OmsiLaunch.exe scripts variable set --handle=rv-000001 --name=Refresh_Strings --value=1`、`OmsiLaunch.exe scripts string get --handle=rv-000001 --name=act_route`、`OmsiLaunch.exe scripts string set --handle=rv-000001 --name=act_route --value=110`、`OmsiLaunch.exe scripts trigger --handle=rv-000001 --name=bus_doorfront0 --value=1` | 數值變數的列出／讀取／寫入；字串變數讀取／寫入；指令碼與音效 trigger（字串寫入與 trigger 在完成執行階段驗證之前為 EXPERIMENTAL）。 |

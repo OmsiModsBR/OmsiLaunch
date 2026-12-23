@@ -112,7 +112,8 @@ Evidence states:
 | Internet textures `Override` | RUNTIME_VALIDATED | Runtime closure round (`research/reports/runtime-closure/FINAL-RUNTIME-VALIDATION-REPORT.md`): `I01` session `6eac2dac-c7e9-49a1-acbf-2a5d59c1c0d3`: OMSI's downloader sent `HEAD` and `GET` to a loopback server for an existing and an originally absent target, wrote both, and after the canonical stop the absent target was removed and the existing one restored byte-exact; `I02` session `a8f2b720-e41a-4e34-86bf-125bf519a5bd`: the same after owner and OMSI were killed, via `/recover`. |
 | `/date`, `/time`, `/year`, the weather flags, the player-vehicle flags, `/entrypoint:<identity>`, `/last` | RUNTIME_VALIDATION_REQUIRED | Closed by static analysis; offline gates only. |
 | `InputSpec` keyboard/controller overlays (BI-005) | STATICALLY_VALIDATED | The whole file is replaced for the session and restored (`input-documents.planned-as-overlays`) |
-| Vehicle relocation across tiles (BI-008), taking over a vehicle already on the map (BI-007) | UNAVAILABLE | No safe native sequence is known |
+| `keyboard.<section>.<action>`, `controller.<device>.button.<n>` | STATICALLY_VALIDATED | `configuration.input-bindings`, `input-documents.planned-as-overlays` |
+| `calendar.set`, `player-vehicle.take-over`, `player-vehicle.move` | RUNTIME_VALIDATION_REQUIRED | Closed by static analysis; offline gates only. |
 | `/list` discovery (`content.*`) | STATICALLY_VALIDATED; runtime observed | `discovery.fixture`; runtime closure used `/list:situations` against the authorized installation (identities including non-ASCII `situations\Nur für Fortgeschrittene.osn`) |
 | Diagnostics flags (`/log`, `/logall`, `/omsi-logall`, `/verbose`, `/trace*`) | STATICALLY_VALIDATED | `session.diagnostics-switches` |
 | Runtime modules, protocols 2 and 3 | RUNTIME_VALIDATION_REQUIRED | Closed by static analysis; offline gates only. |
@@ -171,7 +172,7 @@ The runtime closure round of 2026-09-23 closed the previous queue. It remains em
 
 1. RV-002 RoadVehicle and Human removal: no safe removal producer (row above is `PARTIAL`).
 
-Added since that round and not run in a real session yet: `trip.read`, `trip.stops.list`, `d3d.hooks.restored`, `weather.set`, `weather.metar.set`, `vehicle.string-variable.set`, `vehicle.trigger`, `vehicle.sound-trigger`, `ui.pause.*`, `camera.driver.*`, `language.read`, `entity.removed`, `/date`, `/time`, `/year`, `/weather*`, `/last`, `/entrypoint:<identity>`, `/vehicle`, `/cooperative-shutdown`; and module protocols 2 and 3.
+Added since that round and not run in a real session yet: `trip.read`, `trip.stops.list`, `d3d.hooks.restored`, `weather.set`, `weather.metar.set`, `vehicle.string-variable.set`, `vehicle.trigger`, `vehicle.sound-trigger`, `ui.pause.*`, `camera.driver.*`, `language.read`, `calendar.set`, `player-vehicle.take-over`, `player-vehicle.move`, `entity.removed`, `/date`, `/time`, `/year`, `/weather*`, `/last`, `/entrypoint:<identity>`, `/vehicle`, `/cooperative-shutdown`; and module protocols 2 and 3.
 
 Items that stay offline because they cannot be produced from outside the product are marked in their rows and are not part of the queue: mailbox response corruption, oversized replies, event-history truncation, the `lost` D3D transition, logoff, shim exit codes 100-106, and the deferred pre-fingerprint recovery branch.
 

@@ -1,6 +1,6 @@
 # Inwentarz publicznego API
 
-<!-- l10n: source=reference/public-api-inventory.md source-sha256=47ee6a0192455eefb03f295e44558983e882d11f370737ef1e21759340b40e6b -->
+<!-- l10n: source=reference/public-api-inventory.md source-sha256=cb127e7bfc3a14d33a87522a0a51685329e912d953f65f4e33a23bffa32ef50d -->
 > Tłumaczenie [oryginalnej strony w języku angielskim](../../../reference/public-api-inventory.md) dla OmsiLaunch 0.1.0-beta5. Wiążąca jest strona angielska: w razie rozbieżności obowiązują strona angielska i kod.
 
 Ta strona jest generowana z skompilowanych assembly przez `tests/OmsiLaunch.DocumentationTests` (`dotnet run --project tests/OmsiLaunch.DocumentationTests -- --write-inventory`); kontrola dokumentacji kończy się błędem, gdy strona przestaje odpowiadać kodowi. Wymienia każdy eksportowany typ z `OmsiLaunch.Api`, `OmsiLaunch.Core` i `OmsiLaunch.Process` wraz z jego stabilnością i sygnaturą każdej publicznej składowej. Semantyka, warunki wstępne, błędy i przykłady są opisane na stronie wskazanej w każdym nagłówku (domyślnie: [publiczne API](public-api.md)). Słownik stabilności: `STABLE_BETA`, `EXPERIMENTAL`, `PARTIAL`, `INTERNAL` (publiczne z przyczyn technicznych, nie jest powierzchnią integracji), `UNAVAILABLE` (zob. [publiczne API](public-api.md#stability-vocabulary)). Składowe rekordów generowane przez kompilator (`Equals`, `GetHashCode`, `ToString`, `Deconstruct`, `<Clone>$`, `EqualityContract`) zostały pominięte.
@@ -683,6 +683,9 @@ Klasa statyczna w `OmsiLaunch.Api`. Stabilność: `STABLE_BETA`. Semantyka: [err
 | stała | `string RUNTIME_OPERATION_UNAVAILABLE = "OL_E_RUNTIME_OPERATION_UNAVAILABLE"` |
 | stała | `string RUNTIME_OPERATION_UNKNOWN = "OL_E_RUNTIME_OPERATION_UNKNOWN"` |
 | stała | `string RUNTIME_DRIVER_CAMERA_UNAVAILABLE = "OL_E_RUNTIME_DRIVER_CAMERA_UNAVAILABLE"` |
+| stała | `string RUNTIME_ENTRYPOINT_UNAVAILABLE = "OL_E_RUNTIME_ENTRYPOINT_UNAVAILABLE"` |
+| stała | `string RUNTIME_TRIP_ACTIVE = "OL_E_RUNTIME_TRIP_ACTIVE"` |
+| stała | `string RUNTIME_VEHICLE_NOT_DRIVABLE = "OL_E_RUNTIME_VEHICLE_NOT_DRIVABLE"` |
 | stała | `string PLAYER_VEHICLE_APPLY_FAILED = "OL_E_PLAYER_VEHICLE_APPLY_FAILED"` |
 | stała | `string RUNTIME_PLAYER_VEHICLE_UNAVAILABLE = "OL_E_RUNTIME_PLAYER_VEHICLE_UNAVAILABLE"` |
 | stała | `string RUNTIME_PROTOCOL_MISMATCH = "OL_E_RUNTIME_PROTOCOL_MISMATCH"` |

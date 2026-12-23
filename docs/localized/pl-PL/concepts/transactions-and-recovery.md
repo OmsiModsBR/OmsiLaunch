@@ -1,6 +1,6 @@
 # Transakcje i odzyskiwanie
 
-<!-- l10n: source=concepts/transactions-and-recovery.md source-sha256=cc2e7f493ee6d112a3d5326be020b81beb67a1002aa25b6042e982b0b3d9bb9c -->
+<!-- l10n: source=concepts/transactions-and-recovery.md source-sha256=184adc915d96eaeb98379c419941f1af290efd781f99680afc68657f1230a2d8 -->
 > Tłumaczenie [oryginalnej strony w języku angielskim](../../../concepts/transactions-and-recovery.md) dla OmsiLaunch 0.1.0-beta5. Wiążąca jest strona angielska: w razie rozbieżności obowiązują strona angielska i kod.
 
 Każda sesja OmsiLaunch, która modyfikuje plik OMSI, robi to wewnątrz trwałej transakcji zapisywanej w dzienniku: oryginalne bajty są kopiowane do kopii zapasowej, zanim zostaną zastąpione, dziennik rejestruje, jak daleko doszła sesja, a przywracanie weryfikuje każdą kopię zapasową przed jej ponownym zapisaniem. Ta strona opisuje tę transakcję w postaci zaimplementowanej przez `FileConfigurationTransaction` (`src/OmsiLaunch.Configuration/ConfigurationTransaction.cs`) i sterowanej przez `OmsiLaunchService.StartAsync`, `SuperviseAsync` i `RecoverPendingAsync` (`src/OmsiLaunch.Core/OmsiLaunchService.cs`), wraz z plikami wejściowymi obliczanymi przez `SessionVisualAssets` (`src/OmsiLaunch.Core/SessionVisualAssets.cs`). Jest przeznaczona dla użytkowników, którzy muszą wiedzieć, co zmienia sesja i co robi odzyskiwanie, oraz dla integratorów, którzy potrzebują dokładnych gwarancji.
@@ -179,7 +179,7 @@ Zaakceptowane ograniczenia (udokumentowane, bez planowanej zmiany):
 <a id="runtime-mutations-are-not-journaled"></a>
 ## Zmiany runtime nie są zapisywane w dzienniku
 
-Operacje sterowania runtime (`time.set`, `camera.set`, `camera.lock`, `vehicle.variable.set`, `road-vehicles.spawn`, `road-vehicles.place-random`, tekstury D3D) zmieniają wyłącznie stan OMSI w pamięci. Nie są rejestrowane w dzienniku i nie są przywracane; znikają wraz z procesem. Zob. [sterowanie runtime](../reference/runtime-control.md).
+Operacje sterowania runtime (`time.set`, `calendar.set`, `player-vehicle.*`, `camera.set`, `camera.lock`, `vehicle.variable.set`, `road-vehicles.spawn`, `road-vehicles.place-random`, tekstury D3D) zmieniają wyłącznie stan OMSI w pamięci. Nie są rejestrowane w dzienniku i nie są przywracane; znikają wraz z procesem. Zob. [sterowanie runtime](../reference/runtime-control.md).
 
 <a id="failure-modes-and-error-codes"></a>
 ## Tryby awarii i kody błędów

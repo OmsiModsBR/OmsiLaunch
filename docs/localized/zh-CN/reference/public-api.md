@@ -1,6 +1,6 @@
 # 公共 API 参考（`OmsiLaunch.Api`）
 
-<!-- l10n: source=reference/public-api.md source-sha256=ea84fa52f04f0d0cca1224929ebb37edb990b47da454be2ed31f565a439ca0bf -->
+<!-- l10n: source=reference/public-api.md source-sha256=2cdd71930db521c8423296f8274c1ceb3a6c8c7a7d6f2cb380f6637b15f9cd3c -->
 > 本页是 OmsiLaunch 0.1.0-beta5 [英文原始页面](../../../reference/public-api.md) 的译文。英文页面为规范文本：如有出入，以英文页面和代码为准。
 
 本页是 OmsiLaunch 0.1.0-beta5 托管公共 API 的规范性参考：包括 `OmsiLaunch.Api` 程序集（契约）以及 `OmsiLaunch.Core` 中面向集成方的入口点 `OmsiLaunchService`。本页只记录当前代码的实际行为。集成方可以调用、接收或观察到的一切内容都连同其稳定性级别列于此处；未列出的内容均不属于集成接口。
@@ -373,11 +373,11 @@ finally
 | `LaunchSpec` | 根请求记录，带有 `EffectiveYear`、`EffectiveWeather`、`EffectiveInput`、`EffectiveDiagnostics`、`EffectivePresentation`、`EffectiveInternetTextures` 访问器，它们会为值为 `null` 的可选成员代入默认值。 | `STABLE_BETA` |
 | `InstallationSpec` | `RootPath`、`ExpectedExecutableSha256`（对 `Omsi.exe` 的可选固定，规划时检查）。 | `STABLE_BETA` |
 | `WorldSpec`、`WorldMode`、`EntrypointSpec`、`EntrypointMode` | 世界选择。`WorldMode`：`NewMap` = 0，`SavedSituation` = 1，`LastMapState` = 2，`LastSituation` = 2（`LastMapState` 的已过时别名；绝不表示“最新的 .osn”）。`EntrypointMode`：`Unset`、`PresentedIndex`、`Identity`（由 `WorldSpec.Entrypoint` 计算得出）。 | `NewMap`、`SavedSituation`：`STABLE_BETA`；`LastMapState`：`UNAVAILABLE`；`EntrypointMode.Identity`：`PARTIAL` |
-| `DateSpec`、`TimeSpec`、`YearSpec`、`DateTimeMode` | `DateTimeMode`：`Unset`、`Explicit`、`System`。`Unset` 以外的任何模式都会使计划不可运行。 | `PARTIAL`（计划证据 `UNAVAILABLE`） |
-| `WeatherSpec`、`WeatherMode` | `WeatherMode`：`Unset`、`Preset`、`Icao`、`RealCurrent`。`Unset` 以外的任何模式都会使计划不可运行。 | `PARTIAL` |
+| `DateSpec`、`TimeSpec`、`YearSpec`、`DateTimeMode` | `DateTimeMode`：`Unset`、`Explicit`、`System`。仅限 NEW_MAP。 | `EXPERIMENTAL` |
+| `WeatherSpec`、`WeatherMode` | `WeatherMode`：`Unset`、`Preset`、`Icao`、`RealCurrent`。在世界启动后立即应用。 | `EXPERIMENTAL` |
 | `PlayerVehicleSpec` | `Model`、`Repaint`、`Hof`、`FleetNumber`、`Registration`、`Enabled`。仅 NEW_MAP；其他每个字段都需要 `Model`。 | `EXPERIMENTAL` |
 | `EnvironmentSpec` | 八组 `IReadOnlyDictionary<string, OptionalValue<string>>`，包含语义化的 `options.cfg` 设置项。 | `STABLE_BETA` |
-| `InputSpec` | `KeyboardDocument`、`ControllerDocument`；设置任何值都会使计划不可运行。 | `PARTIAL` |
+| `InputSpec` | `KeyboardDocument`、`ControllerDocument`：会话期间代替 OMSI 自己的文件使用的文件。 | `EXPERIMENTAL` |
 | `DiagnosticsSpec` | 六个布尔值；会被携带，但不被使用。 | `PARTIAL` |
 | `SessionPresentationSpec`、`SplashMode` | `SplashMode`：`Unset` = 0，`Native` = 0（别名），`Managed` = 1。 | `STABLE_BETA` |
 | `InternetTexturesSpec`、`InternetTexturesMode` | `InternetTexturesMode`：`Native`、`Disabled`、`Override`。 | `STABLE_BETA`（`Native`），`EXPERIMENTAL`（`Disabled`、`Override`） |

@@ -1,6 +1,6 @@
 # Runtime-управление
 
-<!-- l10n: source=reference/runtime-control.md source-sha256=e8b256f68150462c808334ff3c5d59833f123a36212f93c3b0713654e1bb4c99 -->
+<!-- l10n: source=reference/runtime-control.md source-sha256=df2af82153ddf88a3e57d25c97f52d1f16394e117324934f240dda210fbcb9dc -->
 > Перевод [исходной страницы на английском языке](../../../reference/runtime-control.md) для OmsiLaunch 0.1.0-beta5. Нормативной является английская страница: при расхождениях приоритет имеют английская страница и код.
 
 Runtime-управление — это набор операций чтения, записи и действий, которые OmsiLaunch выполняет внутри запущенного сеанса OMSI. На этой странице описаны три способа доступа к нему (API владельца, клиент CLI, локальная плоскость управления), путь запроса от вызывающей стороны до плагина и обратно, устройство handle и идентификаторов запросов, действующие тайм-ауты, что намеренно не записывается в журнал, а также соглашения об аргументах и результатах, с разобранным примером для каждого семейства операций. Сам перечень операций с аргументами, ключами результата и ошибками приведён на странице [возможности](capabilities.md). Источники: `OmsiLaunchService.ExecuteRuntimeAsync`, `CurrentRuntimeCommandStore` (`src/OmsiLaunch.Process/RuntimeDeployment.cs`), `CurrentRuntimeCommandMailbox` и `CurrentRuntimeControl` (`src/OmsiLaunch.Plugin/CurrentRuntimeControl.cs`), `LocalControlPlane` и `CliInput` (`tools/OmsiLaunch.Cli/`).
@@ -63,7 +63,7 @@ Handle никогда не являются нативными адресами,
 <a id="what-is-not-journaled"></a>
 ## Что не записывается в журнал
 
-Runtime-изменения затрагивают только память OMSI. **Они не записываются в журнал транзакции и не восстанавливаются** при завершении сеанса: `time.set`, `camera.set`, `camera.lock` (политика прекращает действовать, когда плагин завершает работу), `vehicle.variable.set`, `road-vehicles.spawn`, `road-vehicles.place-random` и все ресурсы `d3d.texture.*`. Они исчезают вместе с процессом OMSI, который OmsiLaunch принудительно завершает в конце сеанса, не давая OMSI ничего сохранить (см. [транзакции и восстановление после сбоя](../concepts/transactions-and-recovery.md)). Ничто в семействе runtime-операций не затрагивает файловую систему.
+Runtime-изменения затрагивают только память OMSI. **Они не записываются в журнал транзакции и не восстанавливаются** при завершении сеанса: `time.set`, `calendar.set`, `player-vehicle.*`, `camera.set`, `camera.lock` (политика прекращает действовать, когда плагин завершает работу), `vehicle.variable.set`, `road-vehicles.spawn`, `road-vehicles.place-random` и все ресурсы `d3d.texture.*`. Они исчезают вместе с процессом OMSI, который OmsiLaunch принудительно завершает в конце сеанса, не давая OMSI ничего сохранить (см. [транзакции и восстановление после сбоя](../concepts/transactions-and-recovery.md)). Ничто в семействе runtime-операций не затрагивает файловую систему.
 
 <a id="argument-and-result-conventions"></a>
 ## Соглашения об аргументах и результатах
@@ -116,6 +116,7 @@ else Console.WriteLine(result.Values!["value"]);
 | --- | --- | --- |
 | Сеанс | `OmsiLaunch.exe session status --json` | Читает `SessionId`, `State`, диагностику и ограниченный список runtime-событий. |
 | Время | `OmsiLaunch.exe time get`, затем `OmsiLaunch.exe time set --hour=7 --minute=30` | Читает часы; устанавливает время через профилированный `SetTime` и возвращает результат обратного чтения. |
+| Время | `OmsiLaunch.exe time date set --date=2026-07-14` | Меняет дату; часы продолжают идти. |
 | Погода | `OmsiLaunch.exe weather get` и `OmsiLaunch.exe weather actual get` | Читает текущее состояние погоды и состояние актуальной погоды / ICAO. `OmsiLaunch.exe weather set --wind_speed=5` задаёт ручную погоду (исходная запись OMSI; живая METAR прекращается), а `OmsiLaunch.exe weather metar set --icao=EDDF` переключает на живую погоду METAR. Обе команды имеют статус EXPERIMENTAL, пока не проверены в runtime. |
 | Карта | `OmsiLaunch.exe map get` | Идентификация карты, название, описание, число тайлов, диапазон лет и сторона движения. |
 | Камера | `OmsiLaunch.exe camera set --field_of_view=50`, затем `OmsiLaunch.exe camera lock --family=0 --preset=1` и `OmsiLaunch.exe camera unlock` | Записывает FOV; фиксирует семейство камер водителя с пресетом 1 (требуется транспортное средство игрока, например из сохранённой ситуации); снимает политику. |
@@ -123,6 +124,7 @@ else Console.WriteLine(result.Values!["value"]);
 | ТС | `OmsiLaunch.exe vehicles summary`, `OmsiLaunch.exe vehicles list`, `OmsiLaunch.exe vehicles get --handle=rv-000001` | Счётчики; handle; один снимок. |
 | Создание (spawn) | `OmsiLaunch.exe vehicles spawn --model=Vehicles\MAN_SD200\MAN_SD77.bus` | Создаёт одно RoadVehicle под управлением ИИ (тайм-аут 30 s); возвращает `created_handle`. `OmsiLaunch.exe vehicles place-random --group=1` вызывает `PlaceRandomBus`. |
 | Игрок | `OmsiLaunch.exe player get` | `present=false` при headless-запуске, иначе снимок ТС игрока. |
+| Игрок | `OmsiLaunch.exe player take-over --handle=rv-000002`, `OmsiLaunch.exe player move --entrypoint="Nordspitze Bauernhof"` | Даёт игроку транспортное средство с карты; ставит его в точку входа. |
 | Люди | `OmsiLaunch.exe humans summary`, `OmsiLaunch.exe humans list`, `OmsiLaunch.exe humans get --handle=hb-000001` | Счётчики; handle; один снимок. |
 | Расписание | `OmsiLaunch.exe timetable get`, `OmsiLaunch.exe timetable tracks list`, `OmsiLaunch.exe timetable logs list` | Счётчики менеджера; ограниченный список строк tracks; логи расписания. |
 | Скрипты | `OmsiLaunch.exe scripts variable list --handle=rv-000001`, `OmsiLaunch.exe scripts variable get --handle=rv-000001 --name=Refresh_Strings`, `OmsiLaunch.exe scripts variable set --handle=rv-000001 --name=Refresh_Strings --value=1`, `OmsiLaunch.exe scripts string get --handle=rv-000001 --name=act_route`, `OmsiLaunch.exe scripts string set --handle=rv-000001 --name=act_route --value=110`, `OmsiLaunch.exe scripts trigger --handle=rv-000001 --name=bus_doorfront0 --value=1` | Список, чтение и запись числовых переменных; чтение и запись строковой переменной; триггеры скриптов и звуков (запись строк и триггеры имеют статус EXPERIMENTAL, пока не проверены в runtime). |

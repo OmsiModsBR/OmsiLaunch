@@ -207,11 +207,12 @@ Dies sind die wichtigsten Einschränkungen. Die vollständige Liste finden Sie u
   (`/last`) sowie ein ausdrücklich angegebenes Datum, eine Uhrzeit, ein Jahr,
   ein Wetter oder ein Spielerfahrzeug beim Start sind statisch abgeschlossen
   und warten auf die Runtime-Validierung.
-- **Runtime-Schreibzugriffe sind begrenzt.** `weather.set`, `weather.metar.set`,
-  Schreibzugriffe auf String-Variablen und Skript-Trigger sind experimentell, bis
-  sie zur Laufzeit validiert sind; Schreibzugriffe auf den Kalender und das
-  Versetzen von Fahrzeugen sind nicht verfügbar. Runtime-Änderungen werden nicht
-  im Journal protokolliert und nicht wiederhergestellt.
+- **Runtime-Schreibzugriffe sind begrenzt.** `weather.set`,
+  `weather.metar.set`, Schreibzugriffe auf String-Variablen und Skript-Trigger
+  sind experimentell, bis sie zur Laufzeit validiert sind; auch Änderungen des
+  Datums, des Spielerfahrzeugs und seiner Position sind experimentell.
+  Runtime-Änderungen werden nicht im Journal protokolliert und nicht
+  wiederhergestellt.
 - **Lebensdauer von Handles.** Die Erkennung veralteter Handles für
   Straßenfahrzeuge und Menschen, die auf natürliche Weise verschwinden (RV-002),
   hat keinen sicheren Runtime-Auslöser und ist nur offline validiert.

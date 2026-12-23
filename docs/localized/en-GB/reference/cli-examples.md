@@ -1,6 +1,6 @@
 # CLI Examples
 
-<!-- l10n: source=reference/cli-examples.md source-sha256=dc18c14d0f1c84a221c169a4214a5058a080589b8470b78d653b884684f7c9de -->
+<!-- l10n: source=reference/cli-examples.md source-sha256=adfeea6239ce811230ee569d07fb950bf1997a9413c690182576d27239bd25ec -->
 > British English edition of the [canonical page](../../../reference/cli-examples.md) for OmsiLaunch 0.1.0-beta5. The US English page is normative: where the two differ, it and the code take precedence.
 
 Minimal, correct invocations of `OmsiLaunch.exe` for OmsiLaunch `0.1.0-beta5`, each with its expected process exit code and a note of what is mutated and restored. Every example runs from the OMSI installation root (`<OMSI_PATH>`) unless stated otherwise; the syntax is defined in the [CLI reference](cli.md) and the exit codes in [exit codes](exit-codes.md). `--json` may be added to any command to obtain the structured envelope.
@@ -90,6 +90,11 @@ Exit `0`/`1`. SAVED_SITUATION: map, time and position come from the `.osn` (`sit
 OmsiLaunch.exe /new /map:maps\Grundorf\global.cfg /entrypoint-index:1 /set:traffic.randomVehicles=150 /set:traffic.humans=200 /set:graphics.maxFPS=60
 ```
 Exit `0`. Mutates: `options.cfg` (session overlay, semantic token/vector patch; CP1252 bytes preserved) plus the splash overlays. Restored: `options.cfg` and the splash files exactly (RV-005, RV-006). `/set:graphics.texture=...` exits `2` (`OL_E_SETTING_NOT_WRITABLE`); `/set:foo=1` exits `2` (`OL_E_UNKNOWN_SETTING`).
+
+```text
+OmsiLaunch.exe /new /map:maps\Grundorf\global.cfg /entrypoint-index:1 /set:keyboard.game.quicksave=Shift+F6
+```
+Exit `0`. Mutates: one entry of `Inputs\keyboard.cfg` (session overlay) plus the splash overlays. Restored: all of them exactly.
 
 ```text
 OmsiLaunch.exe /new /map:maps\Grundorf\global.cfg /entrypoint-index:1 /splash:Unset
@@ -247,6 +252,13 @@ OmsiLaunch.exe camera driver set --field_of_view=60 --pitch=-5
 OmsiLaunch.exe language get
 ```
 Exit `0`. The first two read and change the driver camera in use (`--preset=<n>` selects another) and need a player vehicle; the last reads the language OMSI started with. Not reverted at stop.
+
+```text
+OmsiLaunch.exe time date set --date=2026-07-14 --hour=8 --minute=0
+OmsiLaunch.exe player take-over --handle=rv-000002
+OmsiLaunch.exe player move --entrypoint="Nordspitze Bauernhof"
+```
+Exit `0`. The commands change the date, give the player a vehicle that is already on the map and place it at an entrypoint. The last two fail during a timetable trip (`OL_E_RUNTIME_TRIP_ACTIVE`). Not reverted at stop.
 
 ```text
 OmsiLaunch.exe scripts variable set --handle=rv-000001 --name=Refresh_Strings --value=1

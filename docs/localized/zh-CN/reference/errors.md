@@ -1,6 +1,6 @@
 # 错误码与诊断码
 
-<!-- l10n: source=reference/errors.md source-sha256=2292e5886123a0f24e3ca332e543bd687d924bb7cce6621b2c180191f298abd6 -->
+<!-- l10n: source=reference/errors.md source-sha256=fdcdb9c6ea8aa3851130bc03fdc152244602ceb6fa0abc48bce40e7d600327cb -->
 > 本页是 OmsiLaunch 0.1.0-beta5 [英文原始页面](../../../reference/errors.md) 的译文。英文页面为规范文本：如有出入，以英文页面和代码为准。
 
 本页是 `PublicErrorCodes`（`src/OmsiLaunch.Api/PublicErrorCodes.cs`）中每个代码的规范性参考：共 167 个 `OL_E_` 错误码和 4 个 `OL_W_` 警告，按目录类别分组，另附不属于错误的信息性诊断码。对于每个代码，本页说明当前代码在何处引发它、它的含义、它以何种方式到达您（抛出的异常、结果字段、诊断信息、控制平面回复或 CLI 信封）以及应如何处理。含义取自各引发位置；如果某个代码已定义但当前没有引发路径，本页会明确说明。
@@ -175,6 +175,9 @@
 | `OL_E_RUNTIME_OPERATION_UNKNOWN` | `PublicCapabilityRegistry.ValidateRuntimeArguments` | 该操作不在 `PublicRuntimeOperationIds` 中，包括所有 `internal.*` 操作。在查找会话之前检查。 | 运行时结果；控制回复；CLI 退出码 2 | 使用公共操作 ID。 |
 | `OL_E_RUNTIME_PLAYER_VEHICLE_UNAVAILABLE` | `OmsiCameraLockWriter`, `OmsiDriverCamera` | 没有玩家车辆时使用带 `preset` 的 `camera.lock` 或 `camera.driver.*`。重新应用失败时，也会作为 `camera.lock.degraded` 事件的 `code` 报告。 | 运行时详情 / 运行时事件 | 不带预设进行锁定，或使用有玩家车辆的会话。 |
 | `OL_E_RUNTIME_DRIVER_CAMERA_UNAVAILABLE` | `OmsiDriverCamera` | 玩家车辆没有驾驶员摄像机，或 OMSI 尚未加载它。| 运行时详情 | 稍后重试，或使用其他车辆。|
+| `OL_E_RUNTIME_VEHICLE_NOT_DRIVABLE` | `OmsiWorldActions`, `CurrentRuntimeControl` | OMSI 不向玩家提供该车辆、该车辆不在地图的已加载部分，或玩家车辆由 AI 控制。 | 运行时详情 | 从 `road-vehicles.list` 中选择其他车辆。 |
+| `OL_E_RUNTIME_TRIP_ACTIVE` | `OmsiWorldActions`, `CurrentRuntimeControl` | 玩家正在执行时刻表班次。此时 OMSI 不会更改车辆及其位置，也不会让时间倒退；跳过超过三小时需要 `confirm=true`。 | 运行时详情 | 先在 OMSI 中结束班次，或确认跳过。 |
+| `OL_E_RUNTIME_ENTRYPOINT_UNAVAILABLE` | `CurrentRuntimeControl` | OMSI 不提供该入口点：地图中没有这个确切名称的入口点、有多个同名入口点，或有其他车辆停在上面。 | 运行时详情 | 使用 OMSI 显示的名称，或等待该位置空出。 |
 | `OL_E_RUNTIME_PROTOCOL_MISMATCH` | `D3DRuntimeApi` | 某个成功的 D3D 结果没有值，或设备状态字符串未知。 | 抛出（`OmsiRuntimeException`） | 使主机与插件版本一致。 |
 | `OL_E_RUNTIME_REQUEST_ID_REUSED` | `CurrentRuntimeCommandStore.RequestAsync` | 槽中存有一个过期响应，其请求 ID 与新请求相同。该过期响应在引发错误之前被清除。 | 抛出（`InvalidOperationException`） | 使用严格递增的请求 ID。 |
 | `OL_E_RUNTIME_REQUEST_TIMEOUT` | `CurrentRuntimeCommandStore.RequestAsync` | 在 `timeout` 内没有响应；该槽被重置，迟到的响应会被丢弃。 | 抛出（`TimeoutException`）；CLI 退出码 5 | 使用更长的超时重试；检查 OMSI 是否被阻塞（模态对话框、加载中）。 |
@@ -188,7 +191,7 @@
 | `OL_E_RUNTIME_SETTING_NOT_PERSISTENT` | `OmsiWeatherWriter.Prepare` | `weather.set` 的某个键所指的值是 OMSI 在每个天气刻都会推导的值（湿度、光照系数、云透明度、降水标志、潮湿地面）；不会写入任何内容。 | 运行时结果 | 设置 `detail` 中指明的源键（例如用 `dew_point` 代替 `relative_humidity`）。 |
 | `OL_E_RUNTIME_SETTING_UNAVAILABLE` | `OmsiWeatherWriter.Prepare` | 未知的 `weather.set` 键；不会写入任何内容。 | 运行时结果 | 使用[能力](capabilities.md#weather)中列出的键。 |
 | `OL_E_RUNTIME_STRING_VARIABLE_NOT_FOUND` | `OmsiRuntimeReaders` | `name` 不在字符串变量表中。 | 运行时详情 | 先列出字符串变量。 |
-| `OL_E_RUNTIME_VALUE_INVALID` | `OmsiWeatherWriter.ParseBoolean` | 某个天气布尔值不是 `true`/`false`/`1`/`0`。目前无法触发（见上文）。 | 运行时详情（已定义） | 参见源代码。 |
+| `OL_E_RUNTIME_VALUE_INVALID` | `CurrentRuntimeControl`, `OmsiWeatherWriter`, `OmsiDriverCamera`, `OmsiWorldActions` | 参数格式错误或操作不认识该参数，例如不存在的日期或不是 `true`/`false` 的布尔值。 | 运行时详情 | 更正该参数。 |
 | `OL_E_RUNTIME_VALUE_OUT_OF_RANGE` | `CurrentRuntimeControl`、`OmsiCameraWriter`、`OmsiCameraLockWriter`、`OmsiRuntimeReaders`、`OmsiWeatherWriter` | `time.set`：`hour` 0..23、`minute` 0..59、`second` 0..59.999；`camera.set`：`family` 0..3、`field_of_view` 10..170；`camera.lock`：`preset` 不是整数、`family` 0..3、`preset` 0..255；`road-vehicles.place-random`：`ai_type` 0..255、`group`/`type`/`tour`/`line` 0..65535（`type` 可以为 -1）、`scheduled` 0..1；`vehicle.variable.set`：`value` 不是有限值；`vehicle.curve.evaluate`：`x` 不是有限值。 | 运行时详情 | 使用范围内的值。 |
 | `OL_E_RUNTIME_VARIABLE_NOT_FOUND` | `OmsiRuntimeReaders` | `name` 不在数值变量表中。 | 运行时详情 | 先列出变量。 |
 | `OL_E_RUNTIME_VARIABLE_UNAVAILABLE` | `OmsiRuntimeReaders` | 变量槽或值地址为 null。 | 运行时详情 | 该变量未在此车辆上实例化。 |

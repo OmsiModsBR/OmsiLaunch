@@ -1,6 +1,6 @@
 # CLI リファレンス
 
-<!-- l10n: source=reference/cli.md source-sha256=d46ae86e215fc05972cb0f23c799f0e7ae19a48978c9fc585b4e4421a9ffce91 -->
+<!-- l10n: source=reference/cli.md source-sha256=a05cb86526756b83f853db7170623a11833a5bdc5878ecbd0c3ded93f27b67b4 -->
 > このページは OmsiLaunch 0.1.0-beta5 の[英語版の原文ページ](../../../reference/cli.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
 
 このページは、OmsiLaunch `0.1.0-beta5` のコマンドラインに関する完全かつ規範的なリファレンスです。3 つの実行ファイル、引数の文法、ディスパッチ順序、すべてのコマンドワード、すべての階層ルート、すべてのフラグ、出力エンベロープ、および各コマンドのエラー時の動作を扱います。本ページは `tools\OmsiLaunch.Cli\Program.cs`（`CliProgram.RunAsync`、`OwnerSession.RunAsync`、`CliInput.Parse`、`CliInput.KnownFlags`、`CliInput.AcceptedNoEffectFlags`、`CliInput.CommandWordsAccepted`、`CliInput.HierarchicalRoutes`、`CliInput.BuildSpecAsync`、`CliEventWatch`）、`tools\OmsiLaunch.Cli\LaunchSpecJson.cs`、および `tools\OmsiLaunch.Bootstrapper` 配下の 2 つのネイティブシムから生成されています。プロセスの結果は[終了コード](exit-codes.md)に、エラーコードは[エラー](errors.md)に、実際の呼び出し例は [CLI の使用例](cli-examples.md)に記載しています。
@@ -90,13 +90,13 @@
 | `help` | 使用方法と公開コマンドカタログ | ローカル、セッション不要 | `help <family>` はケイパビリティファミリー（`session`、`time`、`weather`、`map`、`camera`、`vehicles`、`player`、`humans`、`timetable`、`scripts`、`constants`、`curves`、`hof`、`drivers`、`tickets`、`d3d`、`events`）で絞り込みます。 |
 | `session` | `session status`、`session stop` | クライアント | 後続の単語はちょうど 1 つです。それ以外は使用方法を出力し、終了コード `2`。`session plan`/`session start` は API のルート名であり、CLI の単語ではありません。`/plan` と `/new` を使用してください。 |
 | `events` | `events read`、`events watch` | クライアント | `read` は上限付きのイベントリストを 1 回返します。`watch` は新しいイベントごとに（`Sequence` に基づき）`events.watch` エンベロープとして 250 ms ごとに Ctrl+C まで出力し（終了コード `0`）、オーナーが応答しない場合は `4`、制御エラーの場合は `7` です。 |
-| `time` | `time get`、`time set` | クライアントルート | |
+| `time` | `time get`、`time set`、`time date set` | クライアントルート | |
 | `weather` | `weather get`、`weather set`、`weather metar set`、`weather actual get` | クライアントルート | |
 | `map` | `map get` | クライアントルート | |
 | `camera` | `camera get`、`camera set`、`camera lock`、`camera unlock` | クライアントルート | |
 | `ui` | `ui pause-state`, `ui pause-take-over`, `ui pause-restore`, `ui pause-action` | クライアントルート | |
 | `vehicles` | `vehicles list`、`vehicles get`、`vehicles summary`、`vehicles spawn`、`vehicles place-random` | クライアントルート | |
-| `player` | `player get`, `player trip get`, `player trip stops list` | クライアントルート | |
+| `player` | `player get`、`player take-over`、`player move`, `player trip get`, `player trip stops list` | クライアントルート | |
 | `humans` | `humans list`、`humans get`、`humans summary` | クライアントルート | |
 | `timetable` | `timetable get`、`timetable <table> list`、`timetable logs list` | クライアントルート | |
 | `scripts` | `scripts variable list|get|set`、`scripts string list|get|set`、`scripts trigger`、`scripts sound-trigger` | クライアントルート | |
@@ -116,6 +116,7 @@
 |---|---|---|---|---|---|---|---|
 | `time get` | `time.read` | Read | はい | いいえ | なし | STABLE_BETA | 時計とカレンダーのフィールド。 |
 | `time set` | `time.set` | Write | はい | はい（メモリ上の時計） | なし、元に戻されない | EXPERIMENTAL | 例: `--minute=<0..59>`。書き込み、読み戻し、復元は 2026-09-20 に検証済み。 |
+| `time date set` | `calendar.set` | Write | はい | はい | なし、元に戻されない | EXPERIMENTAL | `--date=<yyyy-mm-dd>` が必要です。`--hour`、`--minute`、`--second` は省略可能です。時刻表の便の運行中は時間を戻しません。3 時間を超えて飛ばすには `--confirm=true` が必要です。ランタイム検証待ち。 |
 | `weather get` | `weather.read` | Read | はい | いいえ | なし | STABLE_BETA | |
 | `weather set` | `weather.set` | Write | はい | はい（メモリ内の天候） | なし、元に戻されない | EXPERIMENTAL | 例: `--wind_speed=5 --cloud_type="Cumulus 1"`。手動天候: ライブ METAR の更新は停止します。ランタイム検証は保留中です。 |
 | `weather metar set` | `weather.metar.set` | Write | はい | はい（メモリ内の天候。OMSI は ICAO を `options.cfg` に保存し、セッションがそれを復元します） | なし、元に戻されない | EXPERIMENTAL | `--icao=<ICAO>`。OMSI の天候ダイアログが設定するのと同じライブ METAR 天候です。ランタイム検証は保留中です。 |
@@ -137,6 +138,8 @@
 | `vehicles spawn` | `road-vehicles.spawn` | Action | はい | はい（RoadVehicle を 1 台追加） | なし、削除されない | EXPERIMENTAL | `--model=Vehicles\...\*.bus` が必須。クライアントのタイムアウト 30 s、オーナーのタイムアウト 15 s。プレイヤー車両は割り当てません。RV-003 `RUNTIME_VALIDATED`。 |
 | `vehicles place-random` | `road-vehicles.place-random` | Action | はい | はい | なし | EXPERIMENTAL | プロファイル済みの `PlaceRandomBus`。 |
 | `player get` | `player-vehicle.read` | Read | はい | いいえ | なし | STABLE_BETA | プレイヤー車両がない場合はセマンティックな null。 |
+| `player take-over` | `player-vehicle.take-over` | Action | はい | はい | なし、元に戻されない | EXPERIMENTAL | `--handle=` が必要です。プレイヤーは車両を得て、視点はその車外カメラに切り替わります。時刻表の便の運行中は拒否されます。ランタイム検証待ち。 |
+| `player move` | `player-vehicle.move` | Action | はい | はい | なし、元に戻されない | EXPERIMENTAL | `--entrypoint=<name>`（OMSI が表示する正確な名前。どのタイルでも可）が必要です。時刻表の便の運行中、または別の車両がそこにいる場合は拒否されます。ランタイム検証待ち。 |
 | `player trip get` | `trip.read` | Read | はい | いいえ | なし | EXPERIMENTAL | プレイヤー車両の時刻表の便: 路線、ツアー、次の停留所、遅れ。 |
 | `player trip stops list` | `trip.stops.list` | Read | はい | いいえ | なし | EXPERIMENTAL | その便の停留所と時刻。ページング対象（`cursor`、`limit`、1 ページあたり最大 128）。 |
 | `humans list` | `humans.list` | Read | はい | いいえ | なし | EXPERIMENTAL | `hb-NNNNNN` ハンドルを返します。 |
@@ -267,7 +270,7 @@
 
 | フラグ | 構文と値 | デフォルト | フェーズ | 安定性 | 動作 |
 |---|---|---|---|---|---|
-| `/set` | `/set:<key>=<value>`（繰り返し可、キーは大文字と小文字を区別しない） | なし | launch-time | STABLE_BETA | `ConfigurationCatalog` に基づく、セマンティックな `options.cfg` オーバーレイです（例: `graphics.maxFPS=60`、`traffic.randomVehicles=150`）。未知のキー: `OL_E_UNKNOWN_SETTING`（終了コード `2`）。読み取り専用のキー（`advanced.multithreadingCalculate`、`advanced.multithreadingTextureLoad`、`graphics.texture`、`graphics.textureFilter`）: `OL_E_SETTING_NOT_WRITABLE`（終了コード `2`）。範囲外または不正な形式の値: オーバーレイの構築時に `OL_E_INVALID_SETTING_VALUE`。オーバーレイはセッションによる変更です。スナップショットが取られ、OMSI の起動前に適用され、停止時にバイト単位で正確に復元されます（RV-005 `RUNTIME_VALIDATED`）。選択したプロファイルのプリセットが所有するキーと競合する場合: `OL_E_SESSION_PROFILE_OVERRIDE_CONFLICT`。 |
+| `/set` | `/set:<key>=<value>`（繰り返し可、キーは大文字と小文字を区別しない） | なし | launch-time | STABLE_BETA | `ConfigurationCatalog` に基づく、セマンティックな `options.cfg` オーバーレイです（例: `graphics.maxFPS=60`、`traffic.randomVehicles=150`）。未知のキー: `OL_E_UNKNOWN_SETTING`（終了コード `2`）。読み取り専用のキー（`advanced.multithreadingCalculate`、`advanced.multithreadingTextureLoad`、`graphics.texture`、`graphics.textureFilter`）: `OL_E_SETTING_NOT_WRITABLE`（終了コード `2`）。範囲外または不正な形式の値: オーバーレイの構築時に `OL_E_INVALID_SETTING_VALUE`。オーバーレイはセッションによる変更です。スナップショットが取られ、OMSI の起動前に適用され、停止時にバイト単位で正確に復元されます（RV-005 `RUNTIME_VALIDATED`）。選択したプロファイルのプリセットが所有するキーと競合する場合: `OL_E_SESSION_PROFILE_OVERRIDE_CONFLICT`。個々のキーとコントローラーボタンも設定です。例: `/set:keyboard.game.quicksave=Shift+F6`（[launchspec](launchspec.md#environmentspec) を参照）。 |
 
 <a id="splash-presentation"></a>
 ### スプラッシュの表示

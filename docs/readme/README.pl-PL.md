@@ -202,9 +202,10 @@ Poniżej wymieniono najważniejsze ograniczenia. Pełna lista znajduje się w
   (`/last`) oraz jawna data, godzina, rok, pogoda lub pojazd gracza przy
   uruchomieniu są domknięte statycznie i oczekują na weryfikację w runtime.
 - **Zapisy runtime są ograniczone.** `weather.set`, `weather.metar.set`, zapisy
-  zmiennych tekstowych i wyzwalacze skryptów są eksperymentalne do czasu weryfikacji
-  w runtime; zapisy kalendarza i przenoszenie pojazdów są niedostępne. Zmiany runtime
-  nie są zapisywane w dzienniku i nie są przywracane.
+  zmiennych tekstowych i wyzwalacze skryptów są eksperymentalne do czasu
+  weryfikacji w runtime; zmiany daty, pojazdu gracza i jego pozycji także są
+  eksperymentalne. Zmiany runtime nie są zapisywane w dzienniku i nie są
+  przywracane.
 - **Czas życia uchwytów.** Wykrywanie nieaktualnych uchwytów pojazdów drogowych
   i postaci, które znikają w naturalny sposób (RV-002), nie ma bezpiecznego źródła
   w runtime i jest zweryfikowane tylko offline.

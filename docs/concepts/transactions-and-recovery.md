@@ -164,7 +164,7 @@ No data leaves the machine; diagnostics are local files only. See also [`.omsila
 
 ## Runtime mutations are not journaled
 
-Runtime control operations (`time.set`, `camera.set`, `camera.lock`, `vehicle.variable.set`, `road-vehicles.spawn`, `road-vehicles.place-random`, D3D textures) change OMSI's in-memory state only. They are not recorded in the journal and are not restored; they vanish with the process. See [runtime control](../reference/runtime-control.md).
+Runtime control operations (`time.set`, `calendar.set`, `player-vehicle.*`, `camera.set`, `camera.lock`, `vehicle.variable.set`, `road-vehicles.spawn`, `road-vehicles.place-random`, D3D textures) change OMSI's in-memory state only. They are not recorded in the journal and are not restored; they vanish with the process. See [runtime control](../reference/runtime-control.md).
 
 ## Failure modes and error codes
 

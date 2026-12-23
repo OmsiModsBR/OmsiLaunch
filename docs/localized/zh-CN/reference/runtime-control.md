@@ -1,6 +1,6 @@
 # 运行时控制
 
-<!-- l10n: source=reference/runtime-control.md source-sha256=e8b256f68150462c808334ff3c5d59833f123a36212f93c3b0713654e1bb4c99 -->
+<!-- l10n: source=reference/runtime-control.md source-sha256=df2af82153ddf88a3e57d25c97f52d1f16394e117324934f240dda210fbcb9dc -->
 > 本页是 OmsiLaunch 0.1.0-beta5 [英文原始页面](../../../reference/runtime-control.md) 的译文。英文页面为规范文本：如有出入，以英文页面和代码为准。
 
 运行时控制是 OmsiLaunch 在正在运行的 OMSI 会话内部执行的一组读取、写入和动作操作。本页说明访问它的三种途径（所有者 API、CLI 客户端、本地控制平面），请求如何从调用方传到插件再返回，句柄和请求标识如何工作，适用哪些超时，哪些内容有意不记入事务日志，以及参数与结果的约定，并为每个系列给出一个完整示例。操作清单本身（含参数、结果键和错误）见[能力](capabilities.md)。来源：`OmsiLaunchService.ExecuteRuntimeAsync`、`CurrentRuntimeCommandStore`（`src/OmsiLaunch.Process/RuntimeDeployment.cs`）、`CurrentRuntimeCommandMailbox` 和 `CurrentRuntimeControl`（`src/OmsiLaunch.Plugin/CurrentRuntimeControl.cs`）、`LocalControlPlane` 和 `CliInput`（`tools/OmsiLaunch.Cli/`）。
@@ -63,7 +63,7 @@ CLI 客户端和控制平面在联系所有者之前会自行执行第 1 步，�
 <a id="what-is-not-journaled"></a>
 ## 不记入事务日志的内容
 
-运行时修改只改变 OMSI 的内存。**它们不会被记录到事务日志（journal）中，会话结束时也不会被还原**：`time.set`、`camera.set`、`camera.lock`（插件关闭时该策略停止）、`vehicle.variable.set`、`road-vehicles.spawn`、`road-vehicles.place-random` 以及所有 `d3d.texture.*` 资源。它们会随 OMSI 进程一同消失；OmsiLaunch 在会话结束时终止该进程，不让 OMSI 持久保存任何内容（见[事务与恢复](../concepts/transactions-and-recovery.md)）。运行时系列中的任何操作都不会触及文件系统。
+运行时修改只改变 OMSI 的内存。**它们不会被记录到事务日志（journal）中，会话结束时也不会被还原**：`time.set`、`calendar.set`、`player-vehicle.*`、`camera.set`、`camera.lock`（插件关闭时该策略停止）、`vehicle.variable.set`、`road-vehicles.spawn`、`road-vehicles.place-random` 以及所有 `d3d.texture.*` 资源。它们会随 OMSI 进程一同消失；OmsiLaunch 在会话结束时终止该进程，不让 OMSI 持久保存任何内容（见[事务与恢复](../concepts/transactions-and-recovery.md)）。运行时系列中的任何操作都不会触及文件系统。
 
 <a id="argument-and-result-conventions"></a>
 ## 参数与结果约定
@@ -116,6 +116,7 @@ else Console.WriteLine(result.Values!["value"]);
 | --- | --- | --- |
 | 会话 | `OmsiLaunch.exe session status --json` | 读取 `SessionId`、`State`、诊断信息以及有界的运行时事件列表。 |
 | 时间 | `OmsiLaunch.exe time get`，然后 `OmsiLaunch.exe time set --hour=7 --minute=30` | 读取时钟；通过配置化的 `SetTime` 设置时钟并返回回读值。 |
+| 时间 | `OmsiLaunch.exe time date set --date=2026-07-14` | 更改日期；时钟继续运行。 |
 | 天气 | `OmsiLaunch.exe weather get` 和 `OmsiLaunch.exe weather actual get` | 读取当前天气状态和实际/ICAO 天气状态。`OmsiLaunch.exe weather set --wind_speed=5` 设置手动天气（OMSI 的源记录；实时 METAR 停止），`OmsiLaunch.exe weather metar set --icao=EDDF` 切换到实时 METAR 天气。二者在经运行时验证之前均为 EXPERIMENTAL。 |
 | 地图 | `OmsiLaunch.exe map get` | 地图标识、名称、描述、图块数、年份范围和行车方向。 |
 | 摄像机 | `OmsiLaunch.exe camera set --field_of_view=50`，然后 `OmsiLaunch.exe camera lock --family=0 --preset=1` 和 `OmsiLaunch.exe camera unlock` | 写入 FOV；以预设 1 固定司机视角 family（需要玩家车辆，例如已保存情景）；解除该策略。 |
@@ -123,6 +124,7 @@ else Console.WriteLine(result.Values!["value"]);
 | 车辆 | `OmsiLaunch.exe vehicles summary`、`OmsiLaunch.exe vehicles list`、`OmsiLaunch.exe vehicles get --handle=rv-000001` | 计数；句柄；单个快照。 |
 | 生成 | `OmsiLaunch.exe vehicles spawn --model=Vehicles\MAN_SD200\MAN_SD77.bus` | 创建一辆 AI RoadVehicle（30 s 超时）；返回 `created_handle`。`OmsiLaunch.exe vehicles place-random --group=1` 调用 `PlaceRandomBus`。 |
 | 玩家 | `OmsiLaunch.exe player get` | headless 启动时为 `present=false`，否则返回玩家快照。 |
+| 玩家 | `OmsiLaunch.exe player take-over --handle=rv-000002`, `OmsiLaunch.exe player move --entrypoint="Nordspitze Bauernhof"` | 把地图上的车辆交给玩家；将其放到入口点。 |
 | 人物对象 | `OmsiLaunch.exe humans summary`、`OmsiLaunch.exe humans list`、`OmsiLaunch.exe humans get --handle=hb-000001` | 计数；句柄；单个快照。 |
 | 时刻表 | `OmsiLaunch.exe timetable get`、`OmsiLaunch.exe timetable tracks list`、`OmsiLaunch.exe timetable logs list` | 管理器计数；有界的线路轨迹行；时刻表日志。 |
 | 脚本 | `OmsiLaunch.exe scripts variable list --handle=rv-000001`、`OmsiLaunch.exe scripts variable get --handle=rv-000001 --name=Refresh_Strings`、`OmsiLaunch.exe scripts variable set --handle=rv-000001 --name=Refresh_Strings --value=1`、`OmsiLaunch.exe scripts string get --handle=rv-000001 --name=act_route`、`OmsiLaunch.exe scripts string set --handle=rv-000001 --name=act_route --value=110`、`OmsiLaunch.exe scripts trigger --handle=rv-000001 --name=bus_doorfront0 --value=1` | 数值变量的列出/读取/写入；字符串变量读取/写入；脚本和声音触发器（字符串写入和触发器在经运行时验证之前均为 EXPERIMENTAL）。 |

@@ -1,6 +1,6 @@
 # Профили сеанса
 
-<!-- l10n: source=reference/session-profiles.md source-sha256=5bc9beef6e11a8c70d3ea3056678096ccc42321393f0d09fd40217e53c271e4e -->
+<!-- l10n: source=reference/session-profiles.md source-sha256=13e61ffe0f47c027fa46d0ccc7e2ab1fac8333c0c2c1f936d19c8ba942fd1d3e -->
 > Перевод [исходной страницы на английском языке](../../../reference/session-profiles.md) для OmsiLaunch 0.1.0-beta5. Нормативной является английская страница: при расхождениях приоритет имеют английская страница и код.
 
 Профиль сеанса — это декларативный YAML-пакет, который автор контента поставляет вместе с картой или дополнением, чтобы конечные пользователи могли одной командой запустить воспроизводимый сеанс OmsiLaunch (`OmsiLaunch.exe /predefined-profile:<id> /predefined-profile-index:<1..99> /new`). Эта страница — нормативный справочник по формату `omsilaunch.session-profile/v1` в том виде, в каком его реализует `SessionProfileCompiler` в `src/OmsiLaunch.Core/SessionProfiles.cs`, по правилам приоритета, которые применяет CLI (`CliInput.BuildSpecAsync` и `RejectProfileConflicts` в `tools/OmsiLaunch.Cli/Program.cs`), а также по каталогу параметров, которые может записывать профиль (`ConfigurationCatalog`). Всё, что умеет профиль, умеют и флаги CLI, и [LaunchSpec](launchspec.md); профиль лишь упаковывает этот выбор.
@@ -194,7 +194,7 @@ modules:
 <a id="settings"></a>
 ## Параметры
 
-Ключи `settings` — это семантические имена из `ConfigurationCatalog` (`src/OmsiLaunch.Configuration/ConfigurationCatalog.cs`). Компилятор принимает ключ, только если он существует (`OL_E_SESSION_PROFILE_SETTING_UNKNOWN`) и доступен для записи (`OL_E_SESSION_PROFILE_SETTING_NOT_WRITABLE`). Значения хранятся как строки и преобразуются в изменения `options.cfg`, когда сеанс строит свои overlay; поэтому недопустимое значение обнаруживается в `StartSessionAsync`, а не при загрузке профиля, и приводит к сбою сеанса с `OL_E_START_SESSION`, сообщение которого содержит `OL_E_INVALID_SETTING_VALUE: <key>`. Каждый параметр ниже записывает в `options.cfg`; все они действуют только в пределах сеанса и после сеанса точно восстанавливаются.
+Ключи `settings` — это семантические имена из `ConfigurationCatalog` (`src/OmsiLaunch.Configuration/ConfigurationCatalog.cs`). Компилятор принимает ключ, только если он существует (`OL_E_SESSION_PROFILE_SETTING_UNKNOWN`) и доступен для записи (`OL_E_SESSION_PROFILE_SETTING_NOT_WRITABLE`). Значения хранятся как строки и преобразуются в изменения `options.cfg`, когда сеанс строит свои overlay; поэтому недопустимое значение обнаруживается в `StartSessionAsync`, а не при загрузке профиля, и приводит к сбою сеанса с `OL_E_START_SESSION`, сообщение которого содержит `OL_E_INVALID_SETTING_VALUE: <key>`. Каждый параметр ниже записывает в `options.cfg`; все они действуют только в пределах сеанса и после сеанса точно восстанавливаются. Отдельные клавиши и кнопки контроллера тоже являются настройками (см. [launchspec](launchspec.md#environmentspec)); они записываются в файлы ввода OMSI.
 
 Формы значений:
 

@@ -208,9 +208,9 @@ Dit zijn de belangrijkste beperkingen. De volledige lijst staat in
   start zijn statisch afgesloten en wachten op runtimevalidatie.
 - **Runtime-schrijfacties zijn beperkt.** `weather.set`, `weather.metar.set`,
   schrijfacties naar stringvariabelen en scripttriggers zijn experimenteel tot
-  ze runtime-gevalideerd zijn; schrijfacties naar de kalender en het
-  verplaatsen van voertuigen zijn niet beschikbaar. Runtimewijzigingen worden
-  niet in het journal vastgelegd en niet hersteld.
+  ze runtime-gevalideerd zijn; wijzigingen van de datum, het spelersvoertuig en
+  de positie ervan zijn ook experimenteel. Runtimewijzigingen worden niet in
+  het journal vastgelegd en niet hersteld.
 - **Levensduur van handles.** Detectie van verouderde handles voor wegvoertuigen
   en mensen die op natuurlijke wijze verdwijnen (RV-002) heeft geen veilige
   runtimebron en is alleen offline gevalideerd.

@@ -29,6 +29,7 @@ internal sealed class CurrentRuntimeControl : IPluginRuntimeControl
     private readonly OmsiCameraWriter camera;
     private readonly OmsiCameraLockWriter cameraLock;
     private readonly OmsiDriverCamera driverCamera;
+    private readonly OmsiWorldActions world;
     private readonly string sessionTag;
     // As OMSI read it when it started: a change in its options applies to the next start.
     private readonly string language = OmsiLanguage.Read(Environment.ProcessPath is { } executable ? Path.GetDirectoryName(executable)! : Environment.CurrentDirectory);
@@ -60,6 +61,7 @@ internal sealed class CurrentRuntimeControl : IPluginRuntimeControl
         camera = layouts.ContainsKey("Camera") ? new OmsiCameraWriter(memory, globals, layouts) : null!;
         cameraLock = new OmsiCameraLockWriter(memory, globals, layouts);
         driverCamera = new OmsiDriverCamera(memory, globals, layouts);
+        world = new OmsiWorldActions(memory, globals, layouts);
     }
 
     public RuntimeCommandResult Execute(RuntimeCommand command)
@@ -161,6 +163,7 @@ internal sealed class CurrentRuntimeControl : IPluginRuntimeControl
                 "session.close" => RequestCooperativeExit(),
                 "time.read" => ReadTime(),
                 "time.set" => SetTime(command.Arguments),
+                "calendar.set" => SetCalendar(command.Arguments),
                 "map.read" => readers.ReadMapAsync().AsTask().GetAwaiter().GetResult(),
                 "map.tiles.list" => readers.ListMapTilesAsync(ListPage.From(command.Arguments)).AsTask().GetAwaiter().GetResult(),
                 "weather.read" => readers.ReadWeatherAsync().AsTask().GetAwaiter().GetResult(),
@@ -206,6 +209,8 @@ internal sealed class CurrentRuntimeControl : IPluginRuntimeControl
                 "vehicle.curves.list" => ListRoadVehicleConstants(command.Arguments, true),
                 "vehicle.hofs.read" => ReadRoadVehicleHofs(command.Arguments),
                 "player-vehicle.read" => readers.ReadPlayerVehicleAsync().AsTask().GetAwaiter().GetResult(),
+                "player-vehicle.take-over" => TakeOverVehicle(command.Arguments),
+                "player-vehicle.move" => MovePlayerVehicle(command.Arguments),
                 "trip.read" => readers.ReadTripAsync().AsTask().GetAwaiter().GetResult(),
                 "trip.stops.list" => readers.ListTripStopsAsync(ListPage.From(command.Arguments)).AsTask().GetAwaiter().GetResult(),
                 "humans.read" => readers.ReadHumansAsync().AsTask().GetAwaiter().GetResult(),
@@ -362,6 +367,56 @@ internal sealed class CurrentRuntimeControl : IPluginRuntimeControl
         if (NativeRuntimeApplyTime() == 0) throw new InvalidOperationException("OL_E_TIME_APPLY_FAILED");
         return ReadTime();
     }
+
+    // OMSI's date and time dialog: the season, the holidays, the map's timeline
+    // and the scheduled traffic follow the date.
+    private IReadOnlyDictionary<string, string> SetCalendar(IReadOnlyDictionary<string, string>? arguments)
+    {
+        var now = time.ReadAsync().AsTask().GetAwaiter().GetResult();
+        var request = world.PrepareCalendarAsync(arguments, now).AsTask().GetAwaiter().GetResult();
+        ThrowForWorldAction(NativeSetCalendar(request.Year, request.DayOfYear, request.Hour, request.Minute, request.Second), "calendar.set");
+        var after = time.ReadAsync().AsTask().GetAwaiter().GetResult();
+        var expected = new DateTime(request.Year, 1, 1).AddDays(request.DayOfYear - 1);
+        if (after.Year != expected.Year || after.Month != expected.Month || after.Day != expected.Day) throw new InvalidOperationException("OL_E_TIME_APPLY_FAILED");
+        return ReadTime();
+    }
+
+    private IReadOnlyDictionary<string, string> TakeOverVehicle(IReadOnlyDictionary<string, string>? arguments)
+    {
+        if (arguments is null || !arguments.TryGetValue("handle", out var handle) || arguments.Count != 1) throw new InvalidOperationException("OL_E_RUNTIME_ARGUMENT_REQUIRED: handle");
+        var vehicle = readers.ResolveRoadVehicleAsync(handle).AsTask().GetAwaiter().GetResult();
+        world.RequireDrivableAsync(vehicle).AsTask().GetAwaiter().GetResult();
+        ThrowForWorldAction(NativeTakeOverVehicle((nint)vehicle), "player-vehicle.take-over");
+        return readers.ReadPlayerVehicleAsync().AsTask().GetAwaiter().GetResult();
+    }
+
+    private IReadOnlyDictionary<string, string> MovePlayerVehicle(IReadOnlyDictionary<string, string>? arguments)
+    {
+        var player = readers.ResolvePlayerVehicleAsync().AsTask().GetAwaiter().GetResult();
+        var entrypoint = world.PrepareMoveAsync(arguments, player).AsTask().GetAwaiter().GetResult();
+        ThrowForWorldAction(NativeMovePlayerVehicle(entrypoint), "player-vehicle.move");
+        return readers.ReadPlayerVehicleAsync().AsTask().GetAwaiter().GetResult();
+    }
+
+    private static void ThrowForWorldAction(int status, string what)
+    {
+        if (status == 0) return;
+        throw (status, what) switch
+        {
+            (2, "calendar.set") => new RuntimeOperationException(PublicErrorCodes.TIME_APPLY_FAILED, "OMSI holds its clock now."),
+            (2, "player-vehicle.take-over") => new RuntimeOperationException(PublicErrorCodes.RUNTIME_OBJECT_HANDLE_STALE, "The vehicle left the map."),
+            (2, _) => new RuntimeOperationException(PublicErrorCodes.RUNTIME_ENTRYPOINT_UNAVAILABLE, "OMSI does not offer this entrypoint: the map has none with this exact name, or another vehicle stands on it."),
+            (3, _) => new RuntimeOperationException(PublicErrorCodes.UI_BUSY, what + ": OMSI is drawing a frame or runs a menu action; try again."),
+            (4, _) => new RuntimeOperationException(PublicErrorCodes.RUNTIME_TRIP_ACTIVE, "The player drives a timetable trip; end it in OMSI first."),
+            (5, _) => new RuntimeOperationException(PublicErrorCodes.RUNTIME_OPERATION_FAILED, what + ": OMSI raised an exception."),
+            (6, _) => new RuntimeOperationException(PublicErrorCodes.RUNTIME_ENTRYPOINT_UNAVAILABLE, "More than one entrypoint has this name."),
+            _ => new RuntimeOperationException(PublicErrorCodes.RUNTIME_OPERATION_UNAVAILABLE, what + ": OMSI's objects are not ready."),
+        };
+    }
+
+    [DllImport("OmsiLaunch.Native.x86.dll", CallingConvention = CallingConvention.Cdecl)] private static extern int NativeSetCalendar(int year, int dayOfYear, int hour, int minute, float second);
+    [DllImport("OmsiLaunch.Native.x86.dll", CallingConvention = CallingConvention.Cdecl)] private static extern int NativeTakeOverVehicle(nint vehicle);
+    [DllImport("OmsiLaunch.Native.x86.dll", CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Unicode)] private static extern int NativeMovePlayerVehicle(string entrypoint);
 
     // Manual weather: every value is validated before anything is written;
     // live METAR updates stop first, otherwise OMSI replaces the record on its

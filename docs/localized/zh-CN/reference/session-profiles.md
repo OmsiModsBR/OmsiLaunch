@@ -1,6 +1,6 @@
 # 会话配置档
 
-<!-- l10n: source=reference/session-profiles.md source-sha256=5bc9beef6e11a8c70d3ea3056678096ccc42321393f0d09fd40217e53c271e4e -->
+<!-- l10n: source=reference/session-profiles.md source-sha256=13e61ffe0f47c027fa46d0ccc7e2ab1fac8333c0c2c1f936d19c8ba942fd1d3e -->
 > 本页是 OmsiLaunch 0.1.0-beta5 [英文原始页面](../../../reference/session-profiles.md) 的译文。英文页面为规范文本：如有出入，以英文页面和代码为准。
 
 会话配置档是一个声明式的 YAML 包，由内容作者随地图或附加内容一起发布，使最终用户能够用一条命令启动可复现的 OmsiLaunch 会话（`OmsiLaunch.exe /predefined-profile:<id> /predefined-profile-index:<1..99> /new`）。本页是以下内容的规范性参考：由 `src/OmsiLaunch.Core/SessionProfiles.cs` 中的 `SessionProfileCompiler` 实现的 `omsilaunch.session-profile/v1` 格式；CLI 所应用的优先级规则（`tools/OmsiLaunch.Cli/Program.cs` 中的 `CliInput.BuildSpecAsync` 和 `RejectProfileConflicts`）；以及配置档可写入的设置项目录（`ConfigurationCatalog`）。配置档能做的一切，CLI 参数和 [LaunchSpec](launchspec.md) 同样能做；配置档只是把这些选择打包在一起。
@@ -194,7 +194,7 @@ modules:
 <a id="settings"></a>
 ## 设置项
 
-`settings` 的键是 `ConfigurationCatalog`（`src/OmsiLaunch.Configuration/ConfigurationCatalog.cs`）中的语义名称。只有当键存在（`OL_E_SESSION_PROFILE_SETTING_UNKNOWN`）且可写（`OL_E_SESSION_PROFILE_SETTING_NOT_WRITABLE`）时，编译器才会接受。值以字符串形式存储，并在会话构建覆盖层时转换为 `options.cfg` 补丁；因此无效值会在 `StartSessionAsync` 时而不是加载配置档时被检测到，并使会话以 `OL_E_START_SESSION` 失败，其消息中携带 `OL_E_INVALID_SETTING_VALUE: <key>`。下列每个设置项都写入 `options.cfg`；它们全部是会话范围的，并在会话结束后被精确还原。
+`settings` 的键是 `ConfigurationCatalog`（`src/OmsiLaunch.Configuration/ConfigurationCatalog.cs`）中的语义名称。只有当键存在（`OL_E_SESSION_PROFILE_SETTING_UNKNOWN`）且可写（`OL_E_SESSION_PROFILE_SETTING_NOT_WRITABLE`）时，编译器才会接受。值以字符串形式存储，并在会话构建覆盖层时转换为 `options.cfg` 补丁；因此无效值会在 `StartSessionAsync` 时而不是加载配置档时被检测到，并使会话以 `OL_E_START_SESSION` 失败，其消息中携带 `OL_E_INVALID_SETTING_VALUE: <key>`。下列每个设置项都写入 `options.cfg`；它们全部是会话范围的，并在会话结束后被精确还原。单个按键和控制器按钮也是设置（见 [launchspec](launchspec.md#environmentspec)）；它们写入 OMSI 的输入文件。
 
 值的形式：
 

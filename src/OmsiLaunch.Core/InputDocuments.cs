@@ -28,6 +28,27 @@ internal static class InputDocuments
         return documents;
     }
 
+    // Single keys and buttons (InputBindings), applied over the document of the
+    // spec or the installation's own file, as the session will. Returns the first
+    // problem, or null.
+    public static string? CheckBindings(LaunchSpec spec, IReadOnlyList<Document> documents, IEnumerable<KeyValuePair<string, OptionalValue<string>>> settings)
+    {
+        var files = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
+        foreach (var document in documents) files[document.Target] = document.Bytes;
+        foreach (var setting in settings)
+        {
+            if (!setting.Value.IsSet || InputBindings.FileOf(setting.Key) is not { } file) continue;
+            try
+            {
+                var path = Path.Combine(spec.Installation.RootPath, file.Replace('\\', Path.DirectorySeparatorChar));
+                var bytes = files.TryGetValue(file, out var staged) ? staged : File.Exists(path) ? File.ReadAllBytes(path) : Array.Empty<byte>();
+                files[file] = InputBindings.CreatePatch(setting.Key, setting.Value.Value ?? "").Apply(bytes);
+            }
+            catch (Exception exception) when (exception is ArgumentException or KeyNotFoundException or InvalidDataException or IOException or UnauthorizedAccessException) { return exception.Message; }
+        }
+        return null;
+    }
+
     private static byte[]? Read(string root, string? document, bool keyboard, ref string? error)
     {
         var what = keyboard ? "KeyboardDocument" : "ControllerDocument";

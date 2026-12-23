@@ -1,6 +1,6 @@
 # Транзакции и восстановление после сбоя
 
-<!-- l10n: source=concepts/transactions-and-recovery.md source-sha256=cc2e7f493ee6d112a3d5326be020b81beb67a1002aa25b6042e982b0b3d9bb9c -->
+<!-- l10n: source=concepts/transactions-and-recovery.md source-sha256=184adc915d96eaeb98379c419941f1af290efd781f99680afc68657f1230a2d8 -->
 > Перевод [исходной страницы на английском языке](../../../concepts/transactions-and-recovery.md) для OmsiLaunch 0.1.0-beta5. Нормативной является английская страница: при расхождениях приоритет имеют английская страница и код.
 
 Каждый сеанс OmsiLaunch, который затрагивает файл OMSI, делает это внутри надёжной транзакции с журналом: исходные байты сохраняются в резервную копию до замены, журнал фиксирует, как далеко продвинулся сеанс, а восстановление проверяет каждую резервную копию, прежде чем записать её обратно. На этой странице описана эта транзакция в том виде, как она реализована в `FileConfigurationTransaction` (`src/OmsiLaunch.Configuration/ConfigurationTransaction.cs`) и управляется методами `OmsiLaunchService.StartAsync`, `SuperviseAsync` и `RecoverPendingAsync` (`src/OmsiLaunch.Core/OmsiLaunchService.cs`), вместе с входными файлами, которые вычисляет `SessionVisualAssets` (`src/OmsiLaunch.Core/SessionVisualAssets.cs`). Страница предназначена для пользователей, которым нужно знать, что меняет сеанс и что делает восстановление после сбоя, и для интеграторов, которым нужны точные гарантии.
@@ -179,7 +179,7 @@ Overlay, записанный по пути, которого не сущест�
 <a id="runtime-mutations-are-not-journaled"></a>
 ## Изменения в runtime не журналируются
 
-Операции runtime-управления (`time.set`, `camera.set`, `camera.lock`, `vehicle.variable.set`, `road-vehicles.spawn`, `road-vehicles.place-random`, текстуры D3D) меняют только состояние OMSI в памяти. Они не записываются в журнал и не восстанавливаются; они исчезают вместе с процессом. См. [runtime-управление](../reference/runtime-control.md).
+Операции runtime-управления (`time.set`, `calendar.set`, `player-vehicle.*`, `camera.set`, `camera.lock`, `vehicle.variable.set`, `road-vehicles.spawn`, `road-vehicles.place-random`, текстуры D3D) меняют только состояние OMSI в памяти. Они не записываются в журнал и не восстанавливаются; они исчезают вместе с процессом. См. [runtime-управление](../reference/runtime-control.md).
 
 <a id="failure-modes-and-error-codes"></a>
 ## Режимы отказа и коды ошибок

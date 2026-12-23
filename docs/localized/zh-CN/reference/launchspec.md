@@ -1,6 +1,6 @@
 # LaunchSpec 参考
 
-<!-- l10n: source=reference/launchspec.md source-sha256=302ffd4209fb5c47a540dfe9f52e017e5f835b75f1be5347f6cfc1870aac0d28 -->
+<!-- l10n: source=reference/launchspec.md source-sha256=74860e34b2120d5b76d4125a9576e8bd01d97f1a86c556be1f455109068d4093 -->
 > 本页是 OmsiLaunch 0.1.0-beta5 [英文原始页面](../../../reference/launchspec.md) 的译文。英文页面为规范文本：如有出入，以英文页面和代码为准。
 
 本页是 `LaunchSpec` 的规范性参考。`LaunchSpec` 是描述单个 OmsiLaunch 会话的请求记录。本页说明：它的 C# 结构（`OmsiLaunch.Api`）；CLI 加载的 JSON 文件形式（`/spec:<path>`，`tools/OmsiLaunch.Cli/LaunchSpecJson.cs`）；每个属性的类型、默认值、校验规则和当前效果；使计划不可运行的校验规则；以及 CLI 参数、spec 文件和会话配置档之间的优先级。本页只记录当前代码实际执行的行为。
@@ -175,7 +175,7 @@
 | --- | --- | --- | --- | --- |
 | `General`、`Advanced`、`Graphics`、`AdvancedGraphics`、`Sound`、`AiPassengers`、`Keyboard`、`Controllers` | 各为 `IReadOnlyDictionary<string, OptionalValue<string>>`，必需（为空时用 `{}`） | 无 | 是 | `STABLE_BETA` |
 
-八个分组会被合并；键放在哪个分组中没有影响。每个 `Presence` 为 1 的条目都是 `ConfigurationCatalog`（`src/OmsiLaunch.Configuration/ConfigurationCatalog.cs`）中的一个语义设置项；键决定目标文件（当前所有键均为 `options.cfg`）和令牌。规划时会检查键是否存在（`OL_E_UNKNOWN_SETTING`）以及是否可写（`OL_E_SETTING_NOT_WRITABLE`）；值仅在启动时校验（`OL_E_INVALID_SETTING_VALUE`，报告为带 `OL_E_START_SESSION` 的 `Failed` 会话）。键不区分大小写。未设置的条目被忽略。CLI 参数 `/set:<key>=<value>` 写入 `General`；会话配置档的 `settings` 也合并到 `General` 中。
+八个分组会被合并；键放在哪个分组中没有影响。每个 `Presence` 为 1 的条目都是 `ConfigurationCatalog`（`src/OmsiLaunch.Configuration/ConfigurationCatalog.cs`）中的一个语义设置项；键决定目标文件（`options.cfg`，下文的单个按键和按钮除外）和令牌。规划时会检查键是否存在（`OL_E_UNKNOWN_SETTING`）以及是否可写（`OL_E_SETTING_NOT_WRITABLE`）；值仅在启动时校验（`OL_E_INVALID_SETTING_VALUE`，报告为带 `OL_E_START_SESSION` 的 `Failed` 会话）。键不区分大小写。未设置的条目被忽略。CLI 参数 `/set:<key>=<value>` 写入 `General`；会话配置档的 `settings` 也合并到 `General` 中。
 
 | 键 | 值 | 说明 |
 | --- | --- | --- |
@@ -210,6 +210,15 @@
 | `sound.maxSimultaneousSounds` | 数值 5..1000 | |
 | `sound.masterVolume` | 数值 0..1 | |
 | `advanced.multithreadingCalculate`、`advanced.multithreadingTextureLoad`、`graphics.texture`、`graphics.textureFilter` | 拒绝 | 已知但不可写 → `OL_E_SETTING_NOT_WRITABLE` |
+
+另有两类键在会话期间更改 OMSI 输入文件中的一个条目。其他所有条目保持不变，文件在结束时逐字节还原。如果有 [`InputSpec`](#inputspec) 文档，则在其基础上应用。规划时会检查其值（`OL_E_INVALID_SETTING_VALUE`）以及控制器和按钮是否存在（`OL_E_INVALID_ARGUMENT`）。
+
+| 键 | 值 | 说明 |
+| --- | --- | --- |
+| `keyboard.<section>.<action>` | `[Ctrl+][Shift+]<key>`, `none` | `<section>` 为 `vehicles` 或 `game`；`<action>` 是动作在 `Inputs\keyboard.cfg` 中的名称。`<key>` 是以下名称之一（按美式键盘上的位置）：`A`..`Z`, `0`..`9`, `F1`..`F12`, `Up`, `Down`, `Left`, `Right`, `Home`, `End`, `PageUp`, `PageDown`, `Insert`, `Delete`, `Space`, `Enter`, `Tab`, `Backspace`, `Escape`, `Pause`, `CapsLock`, `NumLock`, `ScrollLock`, `LeftAlt`, `RightAlt`, `Minus`, `Equals`, `LeftBracket`, `RightBracket`, `Semicolon`, `Apostrophe`, `Grave`, `Backslash`, `Comma`, `Period`, `Slash`, `Oem102`, `Numpad0`..`Numpad9`, `NumpadPlus`, `NumpadMinus`, `NumpadMultiply`, `NumpadDivide`, `NumpadDecimal`, `NumpadEnter`，或者 `#` 加十进制的 DirectInput 扫描码。 |
+| `controller.<device>.button.<n>` | `<action>`, `none` | `<device>` 是控制器在 `Inputs\gamectrler.cfg` 中的名称；`<n>` 是按钮编号，从 1 开始。 |
+
+在值后加上 ` repeat`，OMSI 会在按住按键或按钮时重复该动作；加上 ` once` 则不重复。两者都没有时，条目保留自己的设置。
 
 被修补的文件保留其编码（保留 Windows-1252 字节；遵循带 BOM 的 UTF-8/UTF-16）和换行符。
 

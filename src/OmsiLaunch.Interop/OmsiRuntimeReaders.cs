@@ -322,6 +322,16 @@ public sealed partial class OmsiRuntimeReaders
         return snapshot;
     }
 
+    // The live object behind a handle, and behind the player's index (null without a player vehicle).
+    public ValueTask<uint> ResolveRoadVehicleAsync(string handle, CancellationToken cancellationToken = default) => ResolveRoadVehicleHandleAsync(handle, cancellationToken);
+
+    public async ValueTask<uint?> ResolvePlayerVehicleAsync(CancellationToken cancellationToken = default)
+    {
+        var index = await memory.ReadValueAsync<int>(globals["PlayerVehicleIndex"], cancellationToken).ConfigureAwait(false);
+        var addresses = await RoadVehicleAddressesAsync(cancellationToken).ConfigureAwait(false);
+        return index >= 0 && index < addresses.Length && addresses[index] != 0 ? addresses[index] : null;
+    }
+
     public async ValueTask<IReadOnlyDictionary<string, string>> ReadRoadVehicleVariableAsync(string handle, string name, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(name)) throw new ArgumentException("A script variable name is required.", nameof(name));

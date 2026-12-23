@@ -1,6 +1,6 @@
 # セッションプロファイル
 
-<!-- l10n: source=reference/session-profiles.md source-sha256=5bc9beef6e11a8c70d3ea3056678096ccc42321393f0d09fd40217e53c271e4e -->
+<!-- l10n: source=reference/session-profiles.md source-sha256=13e61ffe0f47c027fa46d0ccc7e2ab1fac8333c0c2c1f936d19c8ba942fd1d3e -->
 > このページは OmsiLaunch 0.1.0-beta5 の[英語版の原文ページ](../../../reference/session-profiles.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
 
 セッションプロファイルは宣言的な YAML パッケージです。コンテンツ作成者がマップやアドオンと一緒に配布し、エンドユーザーが 1 つのコマンド（`OmsiLaunch.exe /predefined-profile:<id> /predefined-profile-index:<1..99> /new`）で再現可能な OmsiLaunch セッションを開始できるようにします。このページは、`src/OmsiLaunch.Core/SessionProfiles.cs` の `SessionProfileCompiler` が実装する `omsilaunch.session-profile/v1` 形式、CLI が適用する優先順位のルール（`tools/OmsiLaunch.Cli/Program.cs` の `CliInput.BuildSpecAsync` と `RejectProfileConflicts`）、およびプロファイルが書き込める設定カタログ（`ConfigurationCatalog`）についての規範的なリファレンスです。プロファイルでできることはすべて、CLI フラグと [LaunchSpec](launchspec.md) でも行えます。プロファイルはそれらの選択をパッケージにまとめるだけです。
@@ -194,7 +194,7 @@ modules:
 <a id="settings"></a>
 ## 設定
 
-`settings` のキーは `ConfigurationCatalog`（`src/OmsiLaunch.Configuration/ConfigurationCatalog.cs`）のセマンティックな名前です。コンパイラーは、キーが存在し（`OL_E_SESSION_PROFILE_SETTING_UNKNOWN`）、書き込み可能である（`OL_E_SESSION_PROFILE_SETTING_NOT_WRITABLE`）場合にのみ受け付けます。値は文字列として格納され、セッションがオーバーレイを構築するときに `options.cfg` のパッチに変換されます。そのため、無効な値が検出されるのはプロファイル読み込み時ではなく `StartSessionAsync` の時点であり、メッセージに `OL_E_INVALID_SETTING_VALUE: <key>` を含む `OL_E_START_SESSION` でセッションが失敗します。以下の設定はすべて `options.cfg` に書き込みます。いずれもセッションスコープであり、セッション終了後に正確に復元されます。
+`settings` のキーは `ConfigurationCatalog`（`src/OmsiLaunch.Configuration/ConfigurationCatalog.cs`）のセマンティックな名前です。コンパイラーは、キーが存在し（`OL_E_SESSION_PROFILE_SETTING_UNKNOWN`）、書き込み可能である（`OL_E_SESSION_PROFILE_SETTING_NOT_WRITABLE`）場合にのみ受け付けます。値は文字列として格納され、セッションがオーバーレイを構築するときに `options.cfg` のパッチに変換されます。そのため、無効な値が検出されるのはプロファイル読み込み時ではなく `StartSessionAsync` の時点であり、メッセージに `OL_E_INVALID_SETTING_VALUE: <key>` を含む `OL_E_START_SESSION` でセッションが失敗します。以下の設定はすべて `options.cfg` に書き込みます。いずれもセッションスコープであり、セッション終了後に正確に復元されます。個々のキーとコントローラーボタンも設定です（[launchspec](launchspec.md#environmentspec) を参照）。これらは OMSI の入力ファイルに書き込みます。
 
 値の形式:
 

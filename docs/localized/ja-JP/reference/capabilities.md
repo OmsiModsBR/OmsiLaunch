@@ -1,6 +1,6 @@
 # ケイパビリティ
 
-<!-- l10n: source=reference/capabilities.md source-sha256=f8c3d8f6198b649e43c907537c0e757ee372716dd02ad76d66fddb168f6e702a -->
+<!-- l10n: source=reference/capabilities.md source-sha256=527afc20f33226162292f0de9450cd5ec31d5129bf8b334f67944f110a12f6e0 -->
 > このページは OmsiLaunch 0.1.0-beta5 の[英語版の原文ページ](../../../reference/capabilities.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
 
 このページは、OmsiLaunch で何ができるかを示します。その情報源は正規のケイパビリティカタログ `PublicCapabilityRegistry`（`src/OmsiLaunch.Api/PublicCapabilityRegistry.cs`）です。すべてのケイパビリティ、引数・CLI ルート・ネイティブケイパビリティを持つすべての公開ランタイム操作、およびケイパビリティごとの 1 つのエビデンス状態が、そこに一度だけ宣言されています。ランタイム操作の集合、引数の検証、CLI コマンドルート、プラグインの操作ごとのネイティブゲート、`GetCapabilitiesAsync`、および以下の[カタログ表](#capability-catalog)は、そこから導出されます。各ランタイム操作について、このページは引数、結果キー、エラーを示します。操作の呼び出し方法（CLI ルート、API エンベロープ、タイムアウト、ハンドル）は[ランタイム制御](runtime-control.md)に、セッションごとのエビデンスは[ランタイム検証の状況](../status/runtime-validation-status.md)に記載しています。
@@ -85,11 +85,14 @@
 | `player-vehicle.fleet-number` | `PublicExperimental` | Action | 不要 |  | `player-vehicle.create` | RUNTIME_VALIDATION_REQUIRED | `/fleet:<n>` | Beta 5: OMSI のスクリプト文字列 'number'。ランタイム検証待ち。 |
 | `player-vehicle.registration` | `PublicExperimental` | Action | 不要 |  | `player-vehicle.create` | RUNTIME_VALIDATION_REQUIRED | `/registration:<r>` | Beta 5: OMSI のスクリプト文字列 'ident'。ランタイム検証待ち。 |
 | `player.read` | `PublicStableBeta` | Read | Running | `player-vehicle.read` | `player.read` | RUNTIME_VALIDATED | `player get` | ヘッドレス開始では present=false、保存済みシチュエーションでは完全なスナップショット。 |
+| `player-vehicle.take-over` | `PublicExperimental` | Action | Running | `player-vehicle.take-over` (omsi-state) | `player-vehicle.take-over` | RUNTIME_VALIDATION_REQUIRED | `player take-over --handle=<rv-...>` | OMSI がプレイヤーに提示する車両のみ。AI が制御している車両は AI による運転が止まります。プレイヤーが時刻表の便を運行している間は拒否されます。静的解析により完了。ランタイム検証待ち。 |
+| `player-vehicle.move` | `PublicExperimental` | Action | Running | `player-vehicle.move` (omsi-state) | `player-vehicle.move` | RUNTIME_VALIDATION_REQUIRED | `player move --entrypoint=<name>` | 車両のすべての部分が移動して停止します。プレイヤーが時刻表の便を運行している間は拒否されます。静的解析により完了。ランタイム検証待ち。 |
 | `trip.read` | `PublicExperimental` | Read | Running | `trip.read`, `trip.stops.list` (paged) | `trip.read` | RUNTIME_VALIDATION_REQUIRED | `player trip get`, `player trip stops list` | Beta 5: 読み取り専用で、静的に確定済みです。実際のセッションではまだ値が観測されていません。 |
-| `player.assign-headless` | `Unsupported` | Action | Running |  |  | UNAVAILABLE |  | プレイヤーの車両は開始時に選びます（player-vehicle.model）。すでにマップ上にある車両を引き継ぐ安全なネイティブ手順はありません。 |
 | `configuration.options.semantic` | `PublicStableBeta` | Write | 不要 |  |  | RUNTIME_VALIDATED | `/set:<key>=<value>` | RV-005。 |
 | `input.keyboard` | `PublicExperimental` | Write | 不要 |  |  | STATICALLY_VALIDATED |  | Beta 4: トランザクションによるオーバーレイ。オフラインで検証済み。 |
 | `input.controller` | `PublicExperimental` | Write | 不要 |  |  | STATICALLY_VALIDATED |  | Beta 4: トランザクションによるオーバーレイ。オフラインで検証済み。 |
+| `input.keyboard.binding` | `PublicExperimental` | Write | 不要 |  |  | STATICALLY_VALIDATED | `/set:keyboard.<section>.<action>=<key>` | トランザクションによるオーバーレイ。オフラインで検証済み。 |
+| `input.controller.button` | `PublicExperimental` | Write | 不要 |  |  | STATICALLY_VALIDATED | `/set:controller.<device>.button.<n>=<action>` | トランザクションによるオーバーレイ。オフラインで検証済み。 |
 | `presentation.splash` | `PublicStableBeta` | Write | 不要 |  |  | RUNTIME_VALIDATED | `/splash:Managed`, `/splash:Unset` |  |
 | `internet-textures.disabled` | `PublicExperimental` | Action | 不要 |  | `internet-textures.disabled` | RUNTIME_VALIDATED | `/internet-textures:Disabled` | Beta 4 ラウンド B: 抑制が適用され、テレメトリリングを通じて報告されます（internet-textures.suppressed）。 |
 | `internet-textures.override` | `PublicExperimental` | Write | 不要 |  |  | RUNTIME_VALIDATED | `/internet-textures:Override` | ランタイムクロージャー I01。 |
@@ -105,7 +108,7 @@
 | `content.hof` | `PublicStableBeta` | Read | 不要 |  |  | STATICALLY_VALIDATED |  |  |
 | `time.read` | `PublicStableBeta` | Read | Running | `time.read` | `time.read` | RUNTIME_VALIDATED | `time get` |  |
 | `time.set` | `PublicExperimental` | Write | Running | `time.set` (omsi-state) | `time.set` | RUNTIME_VALIDATED | `time set` |  |
-| `calendar.set-actual-date-time` | `Unsupported` | Write | Running |  |  | UNAVAILABLE |  | OMSI 自身の日付ルーチンは PC の時計を開始時計にコピーするだけなので、公開できる実行中カレンダーの書き込みはありません。開始日付には world.explicit-date を使います。 |
+| `calendar.set` | `PublicExperimental` | Write | Running | `calendar.set` (omsi-state) | `calendar.set` | RUNTIME_VALIDATION_REQUIRED | `time date set --date=<yyyy-mm-dd> [--hour=<h> --minute=<m> --second=<s>] [--confirm=true]` | 季節、祝日、時刻表の交通は日付に従い、待っている乗客はリセットされます。時刻表の便の運行中、OMSI は時間を戻しません。静的解析により完了。ランタイム検証待ち。 |
 | `language.read` | `PublicExperimental` | Read | Running | `language.read` |  | RUNTIME_VALIDATION_REQUIRED | `language get` | Beta 5: OMSI 開始時点の options.cfg（セッション自身のオーバーレイを含む）。例: ENG、DEU、FRA、PTB。ファイルに記載がない場合は空です。|
 | `weather.read` | `PublicStableBeta` | Read | Running | `weather.read` | `weather.read` | RUNTIME_VALIDATED | `weather get` |  |
 | `weather.set` | `PublicExperimental` | Write | Running | `weather.set` (omsi-state), `weather.metar.set` (omsi-state) | `weather.set`, `weather.metar.set` | RUNTIME_VALIDATION_REQUIRED | `weather set` | Beta 4: OMSI の天候ティックが導出元とするレコード actWeather（Weather+0x08）に書き込みます。静的に確定済み。導出される値（湿度、光の係数、実際の風）は読み取り専用のままです（OL_E_RUNTIME_SETTING_NOT_PERSISTENT）。ランタイム検証は保留中です。 |
@@ -172,6 +175,7 @@
 | --- | --- | --- | --- | --- |
 | `time.read` | Read | なし | `hour`、`minute`、`second`、`day`、`month`、`year` | |
 | `time.set` | Write | 省略可能な `hour`（0..23）、`minute`（0..59）、`second`（0..59.999、小数）。少なくとも 1 つ | プロファイル済みの `SetTime` 実行後の `time.read` のキー | `OL_E_RUNTIME_ARGUMENT_REQUIRED`、`OL_E_RUNTIME_VALUE_OUT_OF_RANGE`、`OL_E_TIME_APPLY_FAILED` |
+| `calendar.set` | Write | 必須の `date`（`yyyy-MM-dd`）。省略可能な `hour`（0..23）、`minute`（0..59）、`second`（0..59.999）。省略すると進行中の時計を維持します。省略可能な `confirm`（`true`、`false`） | `time.read` のキー | `OL_E_RUNTIME_ARGUMENT_REQUIRED`, `OL_E_RUNTIME_VALUE_INVALID`, `OL_E_RUNTIME_VALUE_OUT_OF_RANGE`, `OL_E_RUNTIME_TRIP_ACTIVE`, `OL_E_TIME_APPLY_FAILED`, `OL_E_UI_BUSY` |
 
 <a id="weather"></a>
 ### 天候
@@ -224,6 +228,8 @@
 | `road-vehicles.list` | Read | 省略可能な `cursor`、`limit` | ページフィールド。`vehicle.<n>.handle`（`rv-NNNNNN`。`<n>` は OMSI のリスト内の位置） | `OL_E_RUNTIME_CURSOR_INVALID` |
 | `road-vehicle.read` | Read | 必須の `handle` | `handle`、`runtime_index`、`tile`、`marked_for_killing`、`traffic_type`、`position_x`、`position_y`、`position_z`、`rotation_x`、`rotation_y`、`rotation_z`、`rotation_w`、`steering`、`tacho`、`ground_speed`、`kilometres`、`throttle`、`brake`、`clutch`、`ai_enabled`、`ai_mode`、`ai_light`、`ai_interior_light`、`ai_indicator_left`、`ai_indicator_right`、`ai_brake_light` | `OL_E_RUNTIME_OBJECT_HANDLE_REQUIRED`、`OL_E_RUNTIME_OBJECT_HANDLE_STALE` |
 | `player-vehicle.read` | Read | なし | `present`（OMSI にプレイヤー車両がない場合は `false`）。`true` の場合: `player_index` とすべての `road-vehicle.read` のキー | |
+| `player-vehicle.take-over` | Action | 必須の `handle` | `player-vehicle.read` のキー | `OL_E_RUNTIME_ARGUMENT_REQUIRED`, `OL_E_RUNTIME_OBJECT_HANDLE_STALE`, `OL_E_RUNTIME_VEHICLE_NOT_DRIVABLE`, `OL_E_RUNTIME_TRIP_ACTIVE`, `OL_E_UI_BUSY` |
+| `player-vehicle.move` | Action | 必須の `entrypoint` | `player-vehicle.read` のキー | `OL_E_RUNTIME_ARGUMENT_REQUIRED`, `OL_E_RUNTIME_VALUE_INVALID`, `OL_E_RUNTIME_PLAYER_VEHICLE_UNAVAILABLE`, `OL_E_RUNTIME_ENTRYPOINT_UNAVAILABLE`, `OL_E_RUNTIME_VEHICLE_NOT_DRIVABLE`, `OL_E_RUNTIME_TRIP_ACTIVE`, `OL_E_UI_BUSY` |
 | `trip.read` | Read | なし | `present`（OMSI にプレイヤー車両がない場合は `false`）、`active`（時刻表の便がない場合は `false`）。有効な場合: `handle`, `valid`, `line_index`, `line`, `tour_index`, `tour`, `tour_entry_index`, `tour_entries`, `start_time`, `end_time`, `trip_index`, `trip`, `trip_line`, `target`, `profile_index`, `profile`, `service_trip`, `stops`, `previous_stop_index`。`valid` が `true` の間: `delay`（整数の秒、遅れている場合は正）、`next_stop_index`, `next_stop_name`, `next_stop_id`, `next_stop_arrival`, `next_stop_departure`, `next_stop_distance`（直線距離、メートル）、`next_stop_state`（`approaching`, `at-stop`, `served`）。時刻は、ツアーが始まった日の午前 0 時からの秒数です（翌日の午前 0 時以降は 86400 を超えます）。値のないキーは含まれません。たとえば、停留所が読み込まれていない間の `next_stop_distance` です。静的解析によるもので、ランタイム検証は保留中です。 | |
 | `trip.stops.list` | Read | 省略可能な `cursor`、`limit` | ページフィールド。`present`, `active`, `line_index`, `tour_index`, `tour_entry_index`, `next_stop_index`。`stop.<n>.name`, `stop.<n>.supplement`, `stop.<n>.id`, `stop.<n>.arrival`, `stop.<n>.departure`（時刻は `trip.read` と同じ）、`stop.<n>.served`（`false`: 便はこの停留所に停車せずに通過します）。有効な便がない場合、行はありません。便は 2 つのページの間で変わることがあるため、インデックスを比較してください。1 ページあたり最大 128。静的解析によるもので、ランタイム検証は保留中です。 | `OL_E_RUNTIME_CURSOR_INVALID` |
 | `road-vehicles.spawn` | Action | 必須の `model`（正規形の `Vehicles\...\*.bus`、240 文字以内、`..` を含まない、インストール環境の配下に存在すること） | `bus`、`created_handle`、`before_count`、`after_count`、`delta_count`、`raw_native_return`、`identity_validation` | `OL_E_RUNTIME_ARGUMENT_REQUIRED`、`OL_E_RUNTIME_BUS_IDENTITY_INVALID`、`OL_E_MAKEVEHICLE_BUS_NOT_FOUND`、`OL_E_MAKEVEHICLE_DELTA_ZERO`、`OL_E_MAKEVEHICLE_DELTA_MULTIPLE`、`OL_E_MAKEVEHICLE_NATIVE_FAILED`、`OL_E_RUNTIME_CREATED_OBJECT_INVALID`、`OL_E_RUNTIME_CREATED_OBJECT_NOT_IN_COLLECTION`。PlayerVehicle は割り当てません。数秒かかるため、クライアントのタイムアウトは 30 s を使用してください。 |
@@ -310,4 +316,4 @@ D3D 操作は、ネイティブブリッジを介して OMSI のメイン/レン
 
 - ハンドルはセッション単位で、そのオブジェクトがなくなると `OL_E_RUNTIME_OBJECT_HANDLE_STALE` として報告されます。車両ハンドルは、その VMT、定義、および OMSI の `IDCode`（構築時にすべてのマップオブジェクトに付与される、プロセス内で一意で再利用されない番号）に結び付けられるため、同じアドレスに再作成されたオブジェクトは常に区別されます。人物オブジェクトはマップセッション全体にわたって存在するプール済みのスロットです。人物ハンドルは、その人物が消滅した場合（`RenderMe` 0）、またはスロットが再びスポーンされた場合（新しい目標停留所または出発）に解決されなくなります。
 - 結果は 64 KiB のメールボックスに制限されます。すべてのリストはページングされます（[ページネーション](#pagination)を参照）。
-- タイルをまたぐ車両の移動、カレンダーの書き込み、すでにマップ上にある車両の引き継ぎはありません。文字列変数の書き込み、スクリプトトリガー、天候の書き込みは `EXPERIMENTAL` です（ランタイム検証は保留中）。[既知の制限事項](known-limitations.md)を参照してください。
+- 日付、プレイヤー車両とその位置は、OMSI 自身のダイアログと同じ方法でのみ変わります。任意の座標への移動はありません。文字列変数の書き込み、スクリプトトリガー、天候の書き込みは `EXPERIMENTAL` です（ランタイム検証は保留中）。[既知の制限事項](known-limitations.md)を参照してください。

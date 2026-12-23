@@ -1,6 +1,6 @@
 # Transacties en recovery
 
-<!-- l10n: source=concepts/transactions-and-recovery.md source-sha256=cc2e7f493ee6d112a3d5326be020b81beb67a1002aa25b6042e982b0b3d9bb9c -->
+<!-- l10n: source=concepts/transactions-and-recovery.md source-sha256=184adc915d96eaeb98379c419941f1af290efd781f99680afc68657f1230a2d8 -->
 > Vertaling van de [oorspronkelijke Engelse pagina](../../../concepts/transactions-and-recovery.md) voor OmsiLaunch 0.1.0-beta5. De Engelse pagina is normatief: bij verschillen gelden de Engelse pagina en de code.
 
 Elke OmsiLaunch-sessie die een OMSI-bestand wijzigt, doet dat binnen een duurzame transactie met journal: van de oorspronkelijke bytes wordt een back-up gemaakt voordat ze worden vervangen, het journal legt vast hoe ver de sessie is gekomen, en bij het herstellen wordt elke back-up geverifieerd voordat deze wordt teruggeschreven. Deze pagina beschrijft die transactie zoals geïmplementeerd door `FileConfigurationTransaction` (`src/OmsiLaunch.Configuration/ConfigurationTransaction.cs`) en aangestuurd door `OmsiLaunchService.StartAsync`, `SuperviseAsync` en `RecoverPendingAsync` (`src/OmsiLaunch.Core/OmsiLaunchService.cs`), samen met de bestandsinvoer die door `SessionVisualAssets` (`src/OmsiLaunch.Core/SessionVisualAssets.cs`) wordt berekend. De pagina is bedoeld voor gebruikers die willen weten wat een sessie wijzigt en wat recovery doet, en voor integrators die de exacte garanties nodig hebben.
@@ -179,7 +179,7 @@ Er verlaten geen gegevens de computer; diagnostiek bestaat alleen uit lokale bes
 <a id="runtime-mutations-are-not-journaled"></a>
 ## Runtimewijzigingen worden niet in het journal vastgelegd
 
-Runtimebesturingsoperaties (`time.set`, `camera.set`, `camera.lock`, `vehicle.variable.set`, `road-vehicles.spawn`, `road-vehicles.place-random`, D3D-textures) wijzigen alleen de toestand van OMSI in het geheugen. Ze worden niet in het journal vastgelegd en niet hersteld; ze verdwijnen met het proces. Zie [runtimebesturing](../reference/runtime-control.md).
+Runtimebesturingsoperaties (`time.set`, `calendar.set`, `player-vehicle.*`, `camera.set`, `camera.lock`, `vehicle.variable.set`, `road-vehicles.spawn`, `road-vehicles.place-random`, D3D-textures) wijzigen alleen de toestand van OMSI in het geheugen. Ze worden niet in het journal vastgelegd en niet hersteld; ze verdwijnen met het proces. Zie [runtimebesturing](../reference/runtime-control.md).
 
 <a id="failure-modes-and-error-codes"></a>
 ## Foutsituaties en foutcodes

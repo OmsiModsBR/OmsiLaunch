@@ -1,6 +1,6 @@
 # LaunchSpec 參考
 
-<!-- l10n: source=reference/launchspec.md source-sha256=302ffd4209fb5c47a540dfe9f52e017e5f835b75f1be5347f6cfc1870aac0d28 -->
+<!-- l10n: source=reference/launchspec.md source-sha256=74860e34b2120d5b76d4125a9576e8bd01d97f1a86c556be1f455109068d4093 -->
 > 本頁為 OmsiLaunch 0.1.0-beta5 [英文原始頁面](../../../reference/launchspec.md) 的翻譯。英文頁面為規範版本：若有出入，以英文頁面與程式碼為準。
 
 本頁是 `LaunchSpec` 的規範性參考。`LaunchSpec` 是描述單一 OmsiLaunch 工作階段的請求記錄，本頁涵蓋：其 C# 結構（`OmsiLaunch.Api`）、由 CLI 載入的 JSON 檔案形式（`/spec:<path>`、`tools/OmsiLaunch.Cli/LaunchSpecJson.cs`）、每個屬性的型別、預設值、驗證規則與目前效果、使計畫不可執行的驗證規則，以及 CLI 旗標、spec 檔案與工作階段設定檔之間的優先順序。本頁只記載目前程式碼實際的行為。
@@ -175,7 +175,7 @@
 | --- | --- | --- | --- | --- |
 | `General`, `Advanced`, `Graphics`, `AdvancedGraphics`, `Sound`, `AiPassengers`, `Keyboard`, `Controllers` | 各為 `IReadOnlyDictionary<string, OptionalValue<string>>`，必要（空的時候為 `{}`） | 無 | 是 | `STABLE_BETA` |
 
-這八個群組會被串接在一起；鍵放在哪個群組中並無影響。每個 `Presence` 為 1 的項目都是來自 `ConfigurationCatalog`（`src/OmsiLaunch.Configuration/ConfigurationCatalog.cs`）的語意設定；鍵決定目標檔案（目前所有鍵皆為 `options.cfg`）與 token。規劃時會檢查鍵是否存在（`OL_E_UNKNOWN_SETTING`）以及是否可寫入（`OL_E_SETTING_NOT_WRITABLE`）；值只在啟動時驗證（`OL_E_INVALID_SETTING_VALUE`，回報為帶有 `OL_E_START_SESSION` 的 `Failed` 工作階段）。鍵不區分大小寫。未設定的項目會被忽略。CLI 的 `/set:<key>=<value>` 旗標會寫入 `General`；工作階段設定檔的 `settings` 也會合併到 `General`。
+這八個群組會被串接在一起；鍵放在哪個群組中並無影響。每個 `Presence` 為 1 的項目都是來自 `ConfigurationCatalog`（`src/OmsiLaunch.Configuration/ConfigurationCatalog.cs`）的語意設定；鍵決定目標檔案（`options.cfg`，下文的單一按鍵與按鈕除外）與 token。規劃時會檢查鍵是否存在（`OL_E_UNKNOWN_SETTING`）以及是否可寫入（`OL_E_SETTING_NOT_WRITABLE`）；值只在啟動時驗證（`OL_E_INVALID_SETTING_VALUE`，回報為帶有 `OL_E_START_SESSION` 的 `Failed` 工作階段）。鍵不區分大小寫。未設定的項目會被忽略。CLI 的 `/set:<key>=<value>` 旗標會寫入 `General`；工作階段設定檔的 `settings` 也會合併到 `General`。
 
 | 鍵 | 值 | 備註 |
 | --- | --- | --- |
@@ -210,6 +210,15 @@
 | `sound.maxSimultaneousSounds` | 數值 5..1000 | |
 | `sound.masterVolume` | 數值 0..1 | |
 | `advanced.multithreadingCalculate`, `advanced.multithreadingTextureLoad`, `graphics.texture`, `graphics.textureFilter` | 拒絕 | 已知但不可寫入 → `OL_E_SETTING_NOT_WRITABLE` |
+
+另有兩類鍵會在工作階段期間變更 OMSI 輸入檔案中的一個項目。其他所有項目維持不變，檔案在結束時逐位元組還原。如果有 [`InputSpec`](#inputspec) 文件，則在其基礎上套用。規劃時會檢查其值（`OL_E_INVALID_SETTING_VALUE`）以及控制器與按鈕是否存在（`OL_E_INVALID_ARGUMENT`）。
+
+| 鍵 | 值 | 備註 |
+| --- | --- | --- |
+| `keyboard.<section>.<action>` | `[Ctrl+][Shift+]<key>`, `none` | `<section>` 為 `vehicles` 或 `game`；`<action>` 是動作在 `Inputs\keyboard.cfg` 中的名稱。`<key>` 是以下名稱之一（依美式鍵盤上的位置）：`A`..`Z`, `0`..`9`, `F1`..`F12`, `Up`, `Down`, `Left`, `Right`, `Home`, `End`, `PageUp`, `PageDown`, `Insert`, `Delete`, `Space`, `Enter`, `Tab`, `Backspace`, `Escape`, `Pause`, `CapsLock`, `NumLock`, `ScrollLock`, `LeftAlt`, `RightAlt`, `Minus`, `Equals`, `LeftBracket`, `RightBracket`, `Semicolon`, `Apostrophe`, `Grave`, `Backslash`, `Comma`, `Period`, `Slash`, `Oem102`, `Numpad0`..`Numpad9`, `NumpadPlus`, `NumpadMinus`, `NumpadMultiply`, `NumpadDivide`, `NumpadDecimal`, `NumpadEnter`，或者 `#` 加上十進位的 DirectInput 掃描碼。 |
+| `controller.<device>.button.<n>` | `<action>`, `none` | `<device>` 是控制器在 `Inputs\gamectrler.cfg` 中的名稱；`<n>` 是按鈕編號，從 1 開始。 |
+
+在值後面加上 ` repeat`，OMSI 會在按住按鍵或按鈕時重複該動作；加上 ` once` 則不重複。兩者皆無時，項目保留自己的設定。
 
 修補後的檔案會保留其編碼（保留 Windows-1252 位元組；遵循帶 BOM 的 UTF-8/UTF-16）與行尾字元。
 

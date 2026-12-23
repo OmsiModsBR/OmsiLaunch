@@ -59,7 +59,7 @@ internal static class PluginNativeTargets
         uint K(string layout, string field) => resolved.KnownIdentity ? Omsi23004.Profile.ObjectLayouts[layout][field] : 0;
         return new NativeTargetTable
         {
-            Version = 5, Size = (uint)Marshal.SizeOf<NativeTargetTable>(), ImageBase = resolved.ImageBase, ImageEnd = resolved.ImageBase + resolved.ImageSize,
+            Version = 6, Size = (uint)Marshal.SizeOf<NativeTargetTable>(), ImageBase = resolved.ImageBase, ImageEnd = resolved.ImageBase + resolved.ImageSize,
             StartFormShow = T("start.FormShow"), StartFormHide = T("start.FormHide"), StartButton1Click = T("start.Button1Click"),
             StartSituationSelectionChanged = T("start.SituationSelectionChanged"), StartButtonDriverNewClick = T("start.ButtonDriverNewClick"),
             SetposFormShow = T("setpos.FormShow"), SetposButton1Click = T("setpos.Button1Click"),
@@ -110,6 +110,9 @@ internal static class PluginNativeTargets
             ODefinitionDefaultPaint = K("RoadVehicleDefinition", "DefaultPaint"), ODefinitionOwnInitScript = K("RoadVehicleDefinition", "OwnInitScript"), ODefinitionPaintSet = K("RoadVehicleDefinition", "PaintSet"),
             ODefinitionHofs = K("RoadVehicleDefinition", "Hofs"), OHofName = K("RoadVehicleDefinition", "HofName"),
             OObjectModel = K("VehicleModel", "Model"), OModelPaintSets = K("VehicleModel", "PaintSets"), OPaintSetNames = K("VehicleModel", "PaintSetNames"),
+            ReleaseFromAi = T("progman.ReleaseFromAi"), SetHelperPos = T("helper.SetHelperPos"), GPlayerTripActive = T("global.PlayerTripActive"), GCameraFamily = T("global.CameraFamily"), GTimeSecond = T("global.TimeSecond"),
+            OSetposChooseOnly = T("field.Tform_setpos.ChooseOnly"), OProgManHelper = T("field.TProgMan.Helper"), OMapTimeline = T("field.TMap.Timeline"), OTimelineChanged = T("field.TTimeline.Changed"),
+            OVehicleAiEnabled = K("RoadVehicle", "AiEnabled"), OVehiclePreviousPart = K("RoadVehicle", "PreviousPart"), OVehicleNextPart = K("RoadVehicle", "NextPart"),
         };
     }
 
@@ -153,6 +156,10 @@ internal static class PluginNativeTargets
         public uint OVehicleObject, OVehiclePaintIndex, OVehicleTextTexturesChanged, OVehicleHofIndex, OVehicleDefinition;
         public uint ODefinitionDefaultPaint, ODefinitionOwnInitScript, ODefinitionPaintSet, ODefinitionHofs, OHofName;
         public uint OObjectModel, OModelPaintSets, OPaintSetNames;
+        // Version 6: the date, the player's vehicle and its position during the game.
+        public uint ReleaseFromAi, SetHelperPos, GPlayerTripActive, GCameraFamily, GTimeSecond;
+        public uint OSetposChooseOnly, OProgManHelper, OMapTimeline, OTimelineChanged;
+        public uint OVehicleAiEnabled, OVehiclePreviousPart, OVehicleNextPart;
     }
 
     [DllImport("OmsiLaunch.Native.x86.dll", CallingConvention = CallingConvention.Cdecl)] private static extern int NativeConfigureTargets(ref NativeTargetTable table);

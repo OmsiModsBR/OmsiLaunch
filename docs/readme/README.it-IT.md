@@ -200,9 +200,10 @@ Queste sono le limitazioni più importanti. L'elenco completo si trova in
   all'avvio sono chiusi tramite analisi statica e attendono la validazione a
   runtime.
 - **Le scritture runtime sono limitate.** `weather.set`, `weather.metar.set`,
-  le scritture delle variabili stringa e i trigger di script sono sperimentali finché non sono
-  validati a runtime; le scritture del calendario e il riposizionamento dei veicoli non sono disponibili. Le modifiche runtime non sono
-  registrate nel journal e non vengono ripristinate.
+  le scritture delle variabili stringa e i trigger di script sono sperimentali
+  finché non sono validati a runtime; anche le modifiche della data, del
+  veicolo del giocatore e della sua posizione sono sperimentali. Le modifiche
+  runtime non sono registrate nel journal e non vengono ripristinate.
 - **Durata degli handle.** Il rilevamento degli handle obsoleti per veicoli stradali e human che
   scompaiono naturalmente (RV-002) non ha un produttore runtime sicuro ed è validato
   solo offline.

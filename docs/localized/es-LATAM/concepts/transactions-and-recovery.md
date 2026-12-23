@@ -1,6 +1,6 @@
 # Transacciones y recuperación
 
-<!-- l10n: source=concepts/transactions-and-recovery.md source-sha256=cc2e7f493ee6d112a3d5326be020b81beb67a1002aa25b6042e982b0b3d9bb9c -->
+<!-- l10n: source=concepts/transactions-and-recovery.md source-sha256=184adc915d96eaeb98379c419941f1af290efd781f99680afc68657f1230a2d8 -->
 > Traducción de la [página original en inglés](../../../concepts/transactions-and-recovery.md) de OmsiLaunch 0.1.0-beta5. La página en inglés es la referencia normativa: si hay diferencias, prevalecen la página en inglés y el código.
 
 Toda sesión de OmsiLaunch que modifica un archivo de OMSI lo hace dentro de una transacción duradera y registrada en un journal: los bytes originales se respaldan antes de reemplazarse, el journal (registro de la transacción) indica hasta dónde llegó la sesión y la restauración verifica cada copia de seguridad antes de volver a escribirla. Esta página describe esa transacción tal como la implementa `FileConfigurationTransaction` (`src/OmsiLaunch.Configuration/ConfigurationTransaction.cs`) y como la conducen `OmsiLaunchService.StartAsync`, `SuperviseAsync` y `RecoverPendingAsync` (`src/OmsiLaunch.Core/OmsiLaunchService.cs`), junto con las entradas de archivos calculadas por `SessionVisualAssets` (`src/OmsiLaunch.Core/SessionVisualAssets.cs`). Está escrita para los usuarios que necesitan saber qué cambia una sesión y qué hace la recuperación, y para los integradores que necesitan las garantías exactas.
@@ -179,7 +179,7 @@ Ningún dato sale de la computadora; los diagnósticos son solo archivos locales
 <a id="runtime-mutations-are-not-journaled"></a>
 ## Las mutaciones de runtime no se registran en el journal
 
-Las operaciones de control de runtime (`time.set`, `camera.set`, `camera.lock`, `vehicle.variable.set`, `road-vehicles.spawn`, `road-vehicles.place-random`, texturas D3D) cambian solo el estado en memoria de OMSI. No se registran en el journal y no se restauran; desaparecen con el proceso. Consulte [control de runtime](../reference/runtime-control.md).
+Las operaciones de control de runtime (`time.set`, `calendar.set`, `player-vehicle.*`, `camera.set`, `camera.lock`, `vehicle.variable.set`, `road-vehicles.spawn`, `road-vehicles.place-random`, texturas D3D) cambian solo el estado en memoria de OMSI. No se registran en el journal y no se restauran; desaparecen con el proceso. Consulte [control de runtime](../reference/runtime-control.md).
 
 <a id="failure-modes-and-error-codes"></a>
 ## Modos de falla y códigos de error

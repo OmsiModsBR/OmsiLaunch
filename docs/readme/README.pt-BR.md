@@ -198,11 +198,11 @@ Estas são as limitações mais importantes. A lista completa está em
 - **Experimental neste beta:** iniciar a partir do último estado do mapa
   (`/last`) e definir data, hora, ano, clima ou veículo do jogador no início
   estão fechados estaticamente e aguardam validação em runtime.
-- **As gravações em runtime são limitadas.** `weather.set`, `weather.metar.set`,
-  gravações de variáveis de string e gatilhos de script são experimentais até serem
-  validados em runtime; gravações de calendário e realocação de veículos estão
-  indisponíveis. Alterações em runtime não são registradas no journal e não são
-  restauradas.
+- **As gravações em runtime são limitadas.** `weather.set`,
+  `weather.metar.set`, gravações de variáveis de string e gatilhos de script
+  são experimentais até serem validados em runtime; alterações da data, do
+  veículo do jogador e da posição dele também são experimentais. Alterações em
+  runtime não são registradas no journal e não são restauradas.
 - **Tempo de vida dos handles.** A detecção de handles obsoletos para veículos rodoviários e humanos que
   desaparecem naturalmente (RV-002) não tem produtor seguro em runtime e é validada
   somente offline.

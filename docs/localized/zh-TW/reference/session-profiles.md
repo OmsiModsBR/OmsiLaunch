@@ -1,6 +1,6 @@
 # 工作階段設定檔
 
-<!-- l10n: source=reference/session-profiles.md source-sha256=5bc9beef6e11a8c70d3ea3056678096ccc42321393f0d09fd40217e53c271e4e -->
+<!-- l10n: source=reference/session-profiles.md source-sha256=13e61ffe0f47c027fa46d0ccc7e2ab1fac8333c0c2c1f936d19c8ba942fd1d3e -->
 > 本頁為 OmsiLaunch 0.1.0-beta5 [英文原始頁面](../../../reference/session-profiles.md) 的翻譯。英文頁面為規範版本：若有出入，以英文頁面與程式碼為準。
 
 工作階段設定檔是一種宣告式 YAML 套件，由內容作者隨地圖或附加元件一起發佈，讓終端使用者只需一個命令（`OmsiLaunch.exe /predefined-profile:<id> /predefined-profile-index:<1..99> /new`）就能啟動可重現的 OmsiLaunch 工作階段。本頁是下列內容的規範性參考：由 `src/OmsiLaunch.Core/SessionProfiles.cs` 中的 `SessionProfileCompiler` 所實作的 `omsilaunch.session-profile/v1` 格式、CLI 套用的優先順序規則（`tools/OmsiLaunch.Cli/Program.cs` 中的 `CliInput.BuildSpecAsync` 與 `RejectProfileConflicts`），以及設定檔可寫入的設定目錄（`ConfigurationCatalog`）。設定檔能做的一切，CLI 旗標與 [LaunchSpec](launchspec.md) 也都能做；設定檔只是將這些選擇打包起來。
@@ -194,7 +194,7 @@ modules:
 <a id="settings"></a>
 ## 設定
 
-`settings` 的鍵是 `ConfigurationCatalog`（`src/OmsiLaunch.Configuration/ConfigurationCatalog.cs`）的語意名稱。編譯器只接受存在（`OL_E_SESSION_PROFILE_SETTING_UNKNOWN`）且可寫入（`OL_E_SESSION_PROFILE_SETTING_NOT_WRITABLE`）的鍵。值以字串儲存，並在工作階段建立其 overlay 時轉換為 `options.cfg` 修補；因此無效值會在 `StartSessionAsync` 時才被偵測到，而非在載入設定檔時，並使工作階段以 `OL_E_START_SESSION` 失敗，其訊息帶有 `OL_E_INVALID_SETTING_VALUE: <key>`。下列每個設定都會寫入 `options.cfg`；它們全都限於工作階段範圍，並在工作階段結束後精確還原。
+`settings` 的鍵是 `ConfigurationCatalog`（`src/OmsiLaunch.Configuration/ConfigurationCatalog.cs`）的語意名稱。編譯器只接受存在（`OL_E_SESSION_PROFILE_SETTING_UNKNOWN`）且可寫入（`OL_E_SESSION_PROFILE_SETTING_NOT_WRITABLE`）的鍵。值以字串儲存，並在工作階段建立其 overlay 時轉換為 `options.cfg` 修補；因此無效值會在 `StartSessionAsync` 時才被偵測到，而非在載入設定檔時，並使工作階段以 `OL_E_START_SESSION` 失敗，其訊息帶有 `OL_E_INVALID_SETTING_VALUE: <key>`。下列每個設定都會寫入 `options.cfg`；它們全都限於工作階段範圍，並在工作階段結束後精確還原。單一按鍵與控制器按鈕也是設定（請參閱 [launchspec](launchspec.md#environmentspec)）；它們寫入 OMSI 的輸入檔案。
 
 值的形式：
 

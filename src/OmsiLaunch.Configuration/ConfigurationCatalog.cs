@@ -63,13 +63,21 @@ public static class ConfigurationCatalog
             ["graphics.textureFilter"] = new("graphics.textureFilter", "options.cfg", "texFilter", false, false, false, "STATICALLY_PARTIAL")
         };
 
-    public static bool TryGet(string key, out ConfigurationSetting setting) => Settings.TryGetValue(key, out setting!);
+    // Besides the options, one key or controller button at a time (InputBindings).
+    public static bool TryGet(string key, out ConfigurationSetting setting)
+    {
+        if (Settings.TryGetValue(key, out setting!)) return true;
+        if (InputBindings.FileOf(key) is not { } file) return false;
+        setting = new(key, file, file == InputBindings.KeyboardFile ? "entry" : "buttons", false, false, true, "STATICALLY_VALIDATED");
+        return true;
+    }
     public static IReadOnlyCollection<ConfigurationSetting> All => Settings.Values.ToArray();
 
     public static IConfigSemanticPatch CreatePatch(string key, string value)
     {
         if (!TryGet(key, out var setting)) throw new ArgumentException("OL_E_UNKNOWN_SETTING: " + key, nameof(key));
         if (!setting.Writable) throw new InvalidOperationException("OL_E_SETTING_NOT_WRITABLE: " + key);
+        if (InputBindings.FileOf(key) is not null) return InputBindings.CreatePatch(key, value);
         if (string.Equals(key, "advanced.reducedMultithreading", StringComparison.OrdinalIgnoreCase))
         {
             if (!bool.TryParse(value, out var reduced)) throw new ArgumentException("OL_E_INVALID_SETTING_VALUE: " + key, nameof(value));

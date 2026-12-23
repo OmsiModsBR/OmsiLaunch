@@ -1,6 +1,6 @@
 # Transactions and Recovery
 
-<!-- l10n: source=concepts/transactions-and-recovery.md source-sha256=cc2e7f493ee6d112a3d5326be020b81beb67a1002aa25b6042e982b0b3d9bb9c -->
+<!-- l10n: source=concepts/transactions-and-recovery.md source-sha256=184adc915d96eaeb98379c419941f1af290efd781f99680afc68657f1230a2d8 -->
 > British English edition of the [canonical page](../../../concepts/transactions-and-recovery.md) for OmsiLaunch 0.1.0-beta5. The US English page is normative: where the two differ, it and the code take precedence.
 
 Every OmsiLaunch session that touches an OMSI file does so inside a durable, journaled transaction: the original bytes are backed up before they are replaced, the journal records how far the session got, and restore verifies each backup before writing it back. This page describes that transaction as implemented by `FileConfigurationTransaction` (`src/OmsiLaunch.Configuration/ConfigurationTransaction.cs`) and driven by `OmsiLaunchService.StartAsync`, `SuperviseAsync` and `RecoverPendingAsync` (`src/OmsiLaunch.Core/OmsiLaunchService.cs`), together with the file inputs computed by `SessionVisualAssets` (`src/OmsiLaunch.Core/SessionVisualAssets.cs`). It is written for users who need to know what a session changes and what recovery does, and for integrators who need the exact guarantees.
@@ -167,7 +167,7 @@ No data leaves the machine; diagnostics are local files only. See also [`.omsila
 
 ## Runtime mutations are not journaled
 
-Runtime control operations (`time.set`, `camera.set`, `camera.lock`, `vehicle.variable.set`, `road-vehicles.spawn`, `road-vehicles.place-random`, D3D textures) change OMSI's in-memory state only. They are not recorded in the journal and are not restored; they vanish with the process. See [runtime control](../reference/runtime-control.md).
+Runtime control operations (`time.set`, `calendar.set`, `player-vehicle.*`, `camera.set`, `camera.lock`, `vehicle.variable.set`, `road-vehicles.spawn`, `road-vehicles.place-random`, D3D textures) change OMSI's in-memory state only. They are not recorded in the journal and are not restored; they vanish with the process. See [runtime control](../reference/runtime-control.md).
 
 ## Failure modes and error codes
 

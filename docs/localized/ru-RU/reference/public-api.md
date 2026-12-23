@@ -1,6 +1,6 @@
 # Справочник публичного API (`OmsiLaunch.Api`)
 
-<!-- l10n: source=reference/public-api.md source-sha256=ea84fa52f04f0d0cca1224929ebb37edb990b47da454be2ed31f565a439ca0bf -->
+<!-- l10n: source=reference/public-api.md source-sha256=2cdd71930db521c8423296f8274c1ceb3a6c8c7a7d6f2cb380f6637b15f9cd3c -->
 > Перевод [исходной страницы на английском языке](../../../reference/public-api.md) для OmsiLaunch 0.1.0-beta5. Нормативной является английская страница: при расхождениях приоритет имеют английская страница и код.
 
 Эта страница — нормативный справочник по управляемому публичному API OmsiLaunch 0.1.0-beta5: сборке `OmsiLaunch.Api` (контракты) и точке входа для интеграторов `OmsiLaunchService` в `OmsiLaunch.Core`. Здесь описано только то, что делает текущий код. Всё, что интегратор может вызвать, получить или наблюдать, перечислено здесь с уровнем стабильности; всё, что не перечислено, не является поверхностью интеграции.
@@ -373,11 +373,11 @@ finally
 | `LaunchSpec` | Корневая запись запроса с методами доступа `EffectiveYear`, `EffectiveWeather`, `EffectiveInput`, `EffectiveDiagnostics`, `EffectivePresentation`, `EffectiveInternetTextures`, которые подставляют значения по умолчанию вместо необязательных членов, равных `null`. | `STABLE_BETA` |
 | `InstallationSpec` | `RootPath`, `ExpectedExecutableSha256` (необязательная привязка `Omsi.exe`, проверяется при планировании). | `STABLE_BETA` |
 | `WorldSpec`, `WorldMode`, `EntrypointSpec`, `EntrypointMode` | Выбор мира. `WorldMode`: `NewMap` = 0, `SavedSituation` = 1, `LastMapState` = 2, `LastSituation` = 2 (устаревший псевдоним `LastMapState`; никогда не означает «самый новый .osn»). `EntrypointMode`: `Unset`, `PresentedIndex`, `Identity` (вычисляется из `WorldSpec.Entrypoint`). | `NewMap`, `SavedSituation`: `STABLE_BETA`; `LastMapState`: `UNAVAILABLE`; `EntrypointMode.Identity`: `PARTIAL` |
-| `DateSpec`, `TimeSpec`, `YearSpec`, `DateTimeMode` | `DateTimeMode`: `Unset`, `Explicit`, `System`. Любой режим, кроме `Unset`, делает план неисполнимым. | `PARTIAL` (подтверждение плана `UNAVAILABLE`) |
-| `WeatherSpec`, `WeatherMode` | `WeatherMode`: `Unset`, `Preset`, `Icao`, `RealCurrent`. Любой режим, кроме `Unset`, делает план неисполнимым. | `PARTIAL` |
+| `DateSpec`, `TimeSpec`, `YearSpec`, `DateTimeMode` | `DateTimeMode`: `Unset`, `Explicit`, `System`. Только NEW_MAP. | `EXPERIMENTAL` |
+| `WeatherSpec`, `WeatherMode` | `WeatherMode`: `Unset`, `Preset`, `Icao`, `RealCurrent`. Применяется сразу после запуска мира. | `EXPERIMENTAL` |
 | `PlayerVehicleSpec` | `Model`, `Repaint`, `Hof`, `FleetNumber`, `Registration`, `Enabled`. Только NEW_MAP; каждое другое поле требует `Model`. | `EXPERIMENTAL` |
 | `EnvironmentSpec` | Восемь групп `IReadOnlyDictionary<string, OptionalValue<string>>` семантических параметров `options.cfg`. | `STABLE_BETA` |
-| `InputSpec` | `KeyboardDocument`, `ControllerDocument`; любое заданное значение делает план неисполнимым. | `PARTIAL` |
+| `InputSpec` | `KeyboardDocument`, `ControllerDocument`: файлы, используемые в сеансе вместо файлов OMSI. | `EXPERIMENTAL` |
 | `DiagnosticsSpec` | Шесть булевых значений; передаются, но не используются. | `PARTIAL` |
 | `SessionPresentationSpec`, `SplashMode` | `SplashMode`: `Unset` = 0, `Native` = 0 (псевдоним), `Managed` = 1. | `STABLE_BETA` |
 | `InternetTexturesSpec`, `InternetTexturesMode` | `InternetTexturesMode`: `Native`, `Disabled`, `Override`. | `STABLE_BETA` (`Native`), `EXPERIMENTAL` (`Disabled`, `Override`) |

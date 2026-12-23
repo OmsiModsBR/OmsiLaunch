@@ -1,6 +1,6 @@
 # Runtime control
 
-<!-- l10n: source=reference/runtime-control.md source-sha256=e8b256f68150462c808334ff3c5d59833f123a36212f93c3b0713654e1bb4c99 -->
+<!-- l10n: source=reference/runtime-control.md source-sha256=df2af82153ddf88a3e57d25c97f52d1f16394e117324934f240dda210fbcb9dc -->
 > Vertaling van de [oorspronkelijke Engelse pagina](../../../reference/runtime-control.md) voor OmsiLaunch 0.1.0-beta5. De Engelse pagina is normatief: bij verschillen gelden de Engelse pagina en de code.
 
 Runtime control is de verzameling lees-, schrijf- en actieoperaties die OmsiLaunch binnen een actieve OMSI-sessie uitvoert. Deze pagina legt uit langs welke drie wegen je deze bereikt (eigenaar-API, CLI-client, lokaal control plane), hoe verzoeken van de aanroeper naar de plugin en terug reizen, hoe handles en verzoekidentiteiten werken, welke timeouts gelden, wat bewust niet in het journal wordt vastgelegd en welke conventies voor argumenten en resultaten gelden, met een uitgewerkt voorbeeld voor elke familie. De inventaris van operaties zelf, met argumenten, resultaatsleutels en fouten, staat in [capabilities](capabilities.md). Bronnen: `OmsiLaunchService.ExecuteRuntimeAsync`, `CurrentRuntimeCommandStore` (`src/OmsiLaunch.Process/RuntimeDeployment.cs`), `CurrentRuntimeCommandMailbox` en `CurrentRuntimeControl` (`src/OmsiLaunch.Plugin/CurrentRuntimeControl.cs`), `LocalControlPlane` en `CliInput` (`tools/OmsiLaunch.Cli/`).
@@ -63,7 +63,7 @@ Runtimebewijs: een vrijgegeven D3D-handle blijft geweigerd nadat nieuwe textures
 <a id="what-is-not-journaled"></a>
 ## Wat niet in het journal wordt vastgelegd
 
-Runtimewijzigingen veranderen alleen het geheugen van OMSI. **Ze worden niet in het transactiejournal vastgelegd en niet hersteld** wanneer de sessie eindigt: `time.set`, `camera.set`, `camera.lock` (het beleid stopt wanneer de plugin afsluit), `vehicle.variable.set`, `road-vehicles.spawn`, `road-vehicles.place-random` en elke `d3d.texture.*`-resource. Ze verdwijnen met het OMSI-proces, dat OmsiLaunch aan het einde van de sessie beëindigt zonder OMSI iets te laten opslaan (zie [transacties en recovery](../concepts/transactions-and-recovery.md)). Niets in de runtimefamilie raakt het bestandssysteem.
+Runtimewijzigingen veranderen alleen het geheugen van OMSI. **Ze worden niet in het transactiejournal vastgelegd en niet hersteld** wanneer de sessie eindigt: `time.set`, `calendar.set`, `player-vehicle.*`, `camera.set`, `camera.lock` (het beleid stopt wanneer de plugin afsluit), `vehicle.variable.set`, `road-vehicles.spawn`, `road-vehicles.place-random` en elke `d3d.texture.*`-resource. Ze verdwijnen met het OMSI-proces, dat OmsiLaunch aan het einde van de sessie beëindigt zonder OMSI iets te laten opslaan (zie [transacties en recovery](../concepts/transactions-and-recovery.md)). Niets in de runtimefamilie raakt het bestandssysteem.
 
 <a id="argument-and-result-conventions"></a>
 ## Conventies voor argumenten en resultaten
@@ -114,6 +114,7 @@ Alle CLI-voorbeelden gaan ervan uit dat er een eigenaar actief is voor de instal
 | --- | --- | --- |
 | Sessie | `OmsiLaunch.exe session status --json` | Leest `SessionId`, `State`, diagnosemeldingen en de begrensde lijst van runtimegebeurtenissen. |
 | Tijd | `OmsiLaunch.exe time get` en daarna `OmsiLaunch.exe time set --hour=7 --minute=30` | Leest de klok; zet deze via de geprofileerde `SetTime` en retourneert de teruggelezen waarde. |
+| Tijd | `OmsiLaunch.exe time date set --date=2026-07-14` | Wijzigt de datum; de klok loopt door. |
 | Weer | `OmsiLaunch.exe weather get` en `OmsiLaunch.exe weather actual get` | Leest de huidige weertoestand en de actuele/ICAO-weertoestand. `OmsiLaunch.exe weather set --wind_speed=5` stelt handmatig weer in (het bronrecord van OMSI; live METAR stopt) en `OmsiLaunch.exe weather metar set --icao=EDDF` schakelt over op live METAR-weer. Beide zijn EXPERIMENTAL totdat ze runtime-gevalideerd zijn. |
 | Kaart | `OmsiLaunch.exe map get` | Identiteit van de kaart, naam, beschrijving, aantal tiles, jaarbereik en verkeerszijde. |
 | Camera | `OmsiLaunch.exe camera set --field_of_view=50` en daarna `OmsiLaunch.exe camera lock --family=0 --preset=1` en `OmsiLaunch.exe camera unlock` | Schrijft de FOV; zet de chauffeursfamilie vast met preset 1 (vereist een spelersvoertuig, bijvoorbeeld uit een opgeslagen situatie); heft het beleid op. |
@@ -121,6 +122,7 @@ Alle CLI-voorbeelden gaan ervan uit dat er een eigenaar actief is voor de instal
 | Voertuigen | `OmsiLaunch.exe vehicles summary`, `OmsiLaunch.exe vehicles list`, `OmsiLaunch.exe vehicles get --handle=rv-000001` | Aantallen; handles; één snapshot. |
 | Spawnen | `OmsiLaunch.exe vehicles spawn --model=Vehicles\MAN_SD200\MAN_SD77.bus` | Maakt één AI-RoadVehicle aan (timeout 30 s); retourneert `created_handle`. `OmsiLaunch.exe vehicles place-random --group=1` roept `PlaceRandomBus` aan. |
 | Speler | `OmsiLaunch.exe player get` | `present=false` bij een headless start, anders de snapshot van de speler. |
+| Speler | `OmsiLaunch.exe player take-over --handle=rv-000002`, `OmsiLaunch.exe player move --entrypoint="Nordspitze Bauernhof"` | Geeft de speler een voertuig van de kaart; plaatst het op een startpunt. |
 | Mensen | `OmsiLaunch.exe humans summary`, `OmsiLaunch.exe humans list`, `OmsiLaunch.exe humans get --handle=hb-000001` | Aantallen; handles; één snapshot. |
 | Dienstregeling | `OmsiLaunch.exe timetable get`, `OmsiLaunch.exe timetable tracks list`, `OmsiLaunch.exe timetable logs list` | Aantallen van de manager; begrensde trackrijen; logs van de dienstregeling. |
 | Scripts | `OmsiLaunch.exe scripts variable list --handle=rv-000001`, `OmsiLaunch.exe scripts variable get --handle=rv-000001 --name=Refresh_Strings`, `OmsiLaunch.exe scripts variable set --handle=rv-000001 --name=Refresh_Strings --value=1`, `OmsiLaunch.exe scripts string get --handle=rv-000001 --name=act_route`, `OmsiLaunch.exe scripts string set --handle=rv-000001 --name=act_route --value=110`, `OmsiLaunch.exe scripts trigger --handle=rv-000001 --name=bus_doorfront0 --value=1` | Numerieke variabelen weergeven/lezen/schrijven; stringvariabele lezen/schrijven; script- en geluidstriggers (het schrijven van strings en triggers zijn EXPERIMENTAL totdat ze runtime-gevalideerd zijn). |
