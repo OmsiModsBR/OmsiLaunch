@@ -35,6 +35,9 @@ internal sealed class CurrentRuntimeControl : IPluginRuntimeControl
     private long nextD3DPoll;
     private bool d3DActivated;
     private PluginRuntimeEvent? pendingD3DEvent;
+    private int reportedDeviceHooksReapplied;
+    private int deviceHookReports;
+    private long nextDeviceHookReport;
 
     public CurrentRuntimeControl()
     {
@@ -291,6 +294,25 @@ internal sealed class CurrentRuntimeControl : IPluginRuntimeControl
                 ["execution_thread_id"] = status.ExecutionThreadId.ToString(System.Globalization.CultureInfo.InvariantCulture),
                 ["live_textures"] = status.LiveTextureCount.ToString(System.Globalization.CultureInfo.InvariantCulture)
             }));
+        // The Direct3D runtime writes its own methods back into the device's
+        // method table (a device reset does); the bridge writes the hooks on
+        // device methods again. Every time that happened is reported, so a
+        // session log shows that module hooks survived a reset.
+        // The first few are reported at once, later ones at most every ten
+        // seconds: a component that keeps rewriting the table must not flood
+        // the event stream.
+        var reapplied = NativeHookD3DReapplied();
+        if (reapplied != reportedDeviceHooksReapplied && (deviceHookReports < 5 || now >= nextDeviceHookReport))
+        {
+            events.Add(new PluginRuntimeEvent("d3d.hooks.restored", new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["hooks"] = (reapplied - reportedDeviceHooksReapplied).ToString(System.Globalization.CultureInfo.InvariantCulture),
+                ["total"] = reapplied.ToString(System.Globalization.CultureInfo.InvariantCulture)
+            }));
+            reportedDeviceHooksReapplied = reapplied;
+            deviceHookReports++;
+            nextDeviceHookReport = now + 10_000;
+        }
         return events;
     }
 
@@ -787,6 +809,8 @@ internal sealed class CurrentRuntimeControl : IPluginRuntimeControl
 
     [DllImport("OmsiLaunch.Native.x86.dll", CallingConvention = CallingConvention.Cdecl)]
     private static extern int NativeD3DProbe(out NativeD3DStatus status);
+    [DllImport("OmsiLaunch.Native.x86.dll", CallingConvention = CallingConvention.Cdecl)]
+    private static extern int NativeHookD3DReapplied();
 
     [DllImport("OmsiLaunch.Native.x86.dll", CallingConvention = CallingConvention.Cdecl)]
     private static extern int NativeD3DTextureCreate(uint width, uint height, uint format, uint levels, out NativeD3DTextureResult result);

@@ -1,6 +1,6 @@
 # 既知の制限事項
 
-<!-- l10n: source=reference/known-limitations.md source-sha256=fe1eccc6b9e4b3d93fff33deeecda6b97abd139d7295dba1d6542fb6e57231a7 -->
+<!-- l10n: source=reference/known-limitations.md source-sha256=4985dfde0b55de7d72c734fb7739c69388b1dc3f502edb390f1ee1081a7a2a47 -->
 > このページは OmsiLaunch 0.1.0-beta4 の[英語版の原文ページ](../../../reference/known-limitations.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
 
 このページでは、OmsiLaunch 0.1.0-beta4 において `UNAVAILABLE`、`PARTIAL`、または受容済みリスクであるものをすべて、コードに基づいて列挙します。これは、利用者やインテグレーターが、製品が提供しない動作を前提に構築してしまうことを防ぐためです。各行には、制限事項、その安定性、それが存在する理由、および詳細が記載されている場所を示します。英語のドキュメントが規範です。`docs/localized/` 配下のローカライズ版は同じ水準では保守されておらず、内容が遅れている場合があります（最後のセクションを参照）。
@@ -68,7 +68,7 @@
 | 結果は 64 KiB のメールボックスによって上限が設けられます。長いリストは切り詰められます（`truncated=true`）。ピクセルペイロードは `d3d.texture.update` 1 回あたり 48 KiB に制限されます | 設計上の仕様 | [ケイパビリティ](capabilities.md) |
 | シングルフライトのチャネル: セッションごとに一度に 1 リクエストのみです。スロットがビジーの場合は `OL_E_RUNTIME_CHANNEL_BUSY` になります。リクエスト ID を再利用してはなりません | 設計上の仕様 | [ランタイム制御](runtime-control.md) |
 | テレメトリは 64 イベントのリングです。64 イベントを超えて遅れたホストは最も古いものを失い、その件数が通知されます（`telemetry.lost`） | `EXPERIMENTAL` | [常駐プラグイン](../concepts/permanent-plugin.md) |
-| モジュールの Direct3D デバイスフックは vtable フックです。別のコンポーネントがデバイスの元のメソッドを書き戻すインストール環境（リグレッション用のインストール環境で、ゲームプレイの開始直後に観測されました）では、呼び出されなくなり、クリーンアップ時にも取り除けません（`OL_E_MODULE_CLEANUP_INCOMPLETE`。コンポーネントは読み込まれたままです） | `PARTIAL` | [ランタイムモジュール](runtime-modules.md#native-components-and-hooks) |
+| モジュールの Direct3D デバイスフックは vtable フックであり、デバイスの元のメソッドはゲームプレイの開始直後にその vtable に戻ります（リグレッション用のインストール環境で、OMSI による最初のデバイスリセットの前後に観測されました）。ブリッジは、デバイスリセットのたびに、また定期的なデバイス確認の際に、フックを書き直します（`d3d.hooks.restored`）。これはオフラインで検証済みで、実際の OMSI セッションでの観測はまだ必要です。別のコンポーネントが自らフックしたメソッドには手を付けません。その場合、モジュールのフックは呼び出されず、クリーンアップ時にも取り除けません（`OL_E_MODULE_CLEANUP_INCOMPLETE`。コンポーネントは読み込まれたままです） | `PARTIAL` | [ランタイムモジュール](runtime-modules.md#native-components-and-hooks) |
 | ランタイムモジュールの読み込みはオープンです。OmsiLaunch はモジュールを誰が作ったかを確認しません。保証するのは、モジュールが OmsiLaunch プロセス内で決して実行されないこと、およびセッションプログラムがそのジョブに閉じ込められること（2 つ目のプロセスなし、セッションとともに終了）だけです | 設計上の仕様（E21） | [ランタイムモジュール](runtime-modules.md#security-boundary) |
 | モジュールプロトコル 2（設定、既定のアクティベーション、設定ファイル、セッションプログラム、プラグインの競合、通知、`get_value`）は、オフラインでのみ検証されています | `EXPERIMENTAL` | [ランタイムモジュール](runtime-modules.md) |
 | D3D のデバイスリセットはランタイムで観測されました（`resetting`、`restored`、世代の無効化）。OMSI のデバイスが直接 `DEVICENOTRESET` に移行したため、独立した `lost` 遷移は発生しませんでした | `PARTIAL`（RV-007） | [ランタイム検証ステータス](../status/runtime-validation-status.md) |

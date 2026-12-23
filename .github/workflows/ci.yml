@@ -19,10 +19,13 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Required status check "validate": managed build and tests, native x86/x64
-  # build, the documentation gates (including the localization parity check)
-  # and the packaging regression (a candidate package under artifacts\candidate;
-  # nothing is published or deployed).
+  # Required status check "validate": managed build, native x86/x64 build, every
+  # offline test suite (the Windows UI and CLI suite included), the
+  # documentation gates (including the localization parity check) and the
+  # packaging regression (a candidate package under artifacts\candidate; nothing
+  # is published or deployed). The script fails when a suite reports no test or
+  # when a test project under tests\ is not run, shows every test that skipped
+  # itself, and writes the per-suite counts to the run's summary page.
   validate:
     name: validate
     runs-on: windows-latest
@@ -56,7 +59,7 @@ jobs:
         shell: pwsh
         env:
           PLATFORM_TOOLSET: ${{ vars.PLATFORM_TOOLSET }}
-        run: ./tools/Invoke-OfflineValidation.ps1 -SkipUi -PlatformToolset "$env:PLATFORM_TOOLSET"
+        run: ./tools/Invoke-OfflineValidation.ps1 -PlatformToolset "$env:PLATFORM_TOOLSET"
 
   # Required status check "commit-policy": no commit of a pull request may name
   # Claude (or an Anthropic address) as an author or co-author.

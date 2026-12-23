@@ -53,7 +53,7 @@ public static class Omsi23004
             ["Map"] = 0x00861588, ["SetPos"] = 0x00859BC8, ["RawEntrypoints"] = 0x00858F34, ["RawEntrypointIndex"] = 0x00858A50,
             ["StartTransition"] = 0x00858DA8, ["AiConfig"] = 0x0085912C,
             // Fixed scalar locations reconciled against the pinned OmsiHook
-            // time wrapper and the matching static extraction.
+            // time wrapper and the static analysis of this build.
             ["TimeHour"] = 0x0086176C, ["TimeMinute"] = 0x0086176D, ["TimeSecond"] = 0x00861770,
             ["TimeDay"] = 0x00861778, ["TimeMonth"] = 0x0086178C, ["TimeYear"] = 0x00861790,
             ["RoadVehicles"] = 0x00861508, ["RoadVehicleTypes"] = 0x008615A8,

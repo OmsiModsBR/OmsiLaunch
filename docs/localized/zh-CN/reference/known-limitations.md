@@ -1,6 +1,6 @@
 # 已知限制
 
-<!-- l10n: source=reference/known-limitations.md source-sha256=fe1eccc6b9e4b3d93fff33deeecda6b97abd139d7295dba1d6542fb6e57231a7 -->
+<!-- l10n: source=reference/known-limitations.md source-sha256=4985dfde0b55de7d72c734fb7739c69388b1dc3f502edb390f1ee1081a7a2a47 -->
 > 本页是 OmsiLaunch 0.1.0-beta4 [英文原始页面](../../../reference/known-limitations.md) 的译文。英文页面为规范文本：如有出入，以英文页面和代码为准。
 
 本页依据代码列出 OmsiLaunch 0.1.0-beta4 中所有 `UNAVAILABLE`、`PARTIAL` 或属于已接受的风险的内容，以免用户和集成方依赖产品并未提供的行为。每一行给出限制内容、其稳定性、存在的原因，以及详细说明所在的位置。英文文档具有规范性；`docs/localized/` 下的本地化副本的维护程度与英文不同，可能会滞后（见最后一节）。
@@ -66,7 +66,7 @@
 | 结果受 64 KiB 邮箱限制：长列表会被截断（`truncated=true`）；每次 `d3d.texture.update` 的像素负载限制为 48 KiB | 设计如此 | [能力](capabilities.md) |
 | 单飞行通道：每个会话同一时间只处理一个请求；槽忙时返回 `OL_E_RUNTIME_CHANNEL_BUSY`；请求 ID 不得重复使用 | 设计如此 | [运行时控制](runtime-control.md) |
 | 遥测是一个 64 事件的环：落后超过 64 个事件的宿主会丢失最旧的事件，并会被告知丢失了多少（`telemetry.lost`） | `EXPERIMENTAL` | [永久插件](../concepts/permanent-plugin.md) |
-| 模块的 Direct3D 设备钩子是 vtable 钩子：在另一个组件会把设备的原始方法写回的安装上（在回归测试安装上于游戏开始后不久观察到），它们不再被调用，并且在清理时无法移除（`OL_E_MODULE_CLEANUP_INCOMPLETE`；该组件保持加载） | `PARTIAL` | [运行时模块](runtime-modules.md#native-components-and-hooks) |
+| 模块的 Direct3D 设备钩子是 vtable 钩子，而设备的原始方法会在游戏开始后不久回到它的 vtable 中（在回归测试安装上观察到，大约在 OMSI 第一次重置设备时）。桥接层会在每次设备重置之后以及在其定期设备检查时重新写入这些钩子（`d3d.hooks.restored`）；这已离线验证，仍需在真实的 OMSI 会话中观察。另一个组件自行挂钩的方法不会被触碰：此时模块的钩子不会被调用，并且在清理时无法移除（`OL_E_MODULE_CLEANUP_INCOMPLETE`；该组件保持加载） | `PARTIAL` | [运行时模块](runtime-modules.md#native-components-and-hooks) |
 | 运行时模块的加载是开放的：OmsiLaunch 不检查模块由谁制作；它只保证模块绝不会在 OmsiLaunch 进程内运行，并且会话程序被限制在其任务范围内（不会有第二个进程，随会话结束而结束） | 设计如此（E21） | [运行时模块](runtime-modules.md#security-boundary) |
 | 模块协议 2（设置、默认激活、设置文件、会话程序、插件冲突、通知、`get_value`）仅经过离线验证 | `EXPERIMENTAL` | [运行时模块](runtime-modules.md) |
 | 已在运行时观察到 D3D 设备重置（`resetting`、`restored`、代次失效）；由于 OMSI 的设备直接进入 `DEVICENOTRESET`，未产生单独的 `lost` 状态转换 | `PARTIAL`（RV-007） | [运行时验证状态](../status/runtime-validation-status.md) |

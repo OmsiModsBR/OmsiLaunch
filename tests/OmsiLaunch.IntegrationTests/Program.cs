@@ -251,7 +251,7 @@ unsafe
     var library = System.Runtime.InteropServices.NativeLibrary.Load(nativePath);
     var selfCheck = (delegate* unmanaged[Cdecl]<int>)System.Runtime.InteropServices.NativeLibrary.GetExport(library, "NativeHookSelfCheck");
     var passed = selfCheck();
-    if (passed != 0x7F) throw new InvalidOperationException("Native hook self-check failed: 0x" + passed.ToString("X2", System.Globalization.CultureInfo.InvariantCulture));
+    if (passed != 0x1FF) throw new InvalidOperationException("Native hook self-check failed: 0x" + passed.ToString("X3", System.Globalization.CultureInfo.InvariantCulture));
     var count = (delegate* unmanaged[Cdecl]<nint, int>)System.Runtime.InteropServices.NativeLibrary.GetExport(library, "NativeHookCount");
     if (count(0) != 0) throw new InvalidOperationException("The self-check left hooks installed.");
 }
