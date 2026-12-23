@@ -1,6 +1,6 @@
 # 永久插件
 
-<!-- l10n: source=concepts/permanent-plugin.md source-sha256=f18a0812b1fa4194aa62d0fa6366ba35b3140f830d4c9b12f57c2f82e2cfb8c3 -->
+<!-- l10n: source=concepts/permanent-plugin.md source-sha256=a69d85f83fe085169568ba28d16fe3df39302a339b4ce15a32a57db25549bb65 -->
 > 本页是 OmsiLaunch 0.1.0-beta4 [英文原始页面](../../../concepts/permanent-plugin.md) 的译文。英文页面为规范文本：如有出入，以英文页面和代码为准。
 
 OmsiLaunch 通过一个插件从 OMSI 进程内部控制 OMSI。该插件作为产品的一部分，只在 `plugins\OmsiLaunch.*` 下安装一次。会话从不对它进行暂存、复制、快照、还原或删除。本页说明插件闭包包含哪些文件、OMSI 如何加载它、主机如何在每次启动前校验它、主机与插件如何通信（交接、遥测、运行时邮箱），以及在未通过 OmsiLaunch 启动 OMSI 时插件会做什么。来源：`src/OmsiLaunch.Process/RuntimeDeployment.cs`（`RuntimeArtifactSet`、`ReleaseManifest`、三个共享内存存储）、`src/OmsiLaunch.Plugin/CurrentDnneAdapter.cs`、`src/OmsiLaunch.Plugin/PluginRuntime.cs`、`src/OmsiLaunch.Plugin/OmsiLaunch.Plugin.opl`、`src/OmsiLaunch.Api/StartupHandoff.cs` 和 `src/OmsiLaunch.Api/RuntimeControlProtocol.cs`。
@@ -107,4 +107,4 @@ OmsiLaunch 通过一个插件从 OMSI 进程内部控制 OMSI。该插件作为�
 <a id="difference-from-omsihook"></a>
 ## 与 OmsiHook 的区别
 
-OmsiLaunch 对 OmsiHook 或任何 OmsiHook 二进制文件**没有运行时依赖**：唯一引用的包是 `DNNE` 2.0.6 和 `YamlDotNet` 15.1.2，产品中任何地方都没有 `using OmsiHook`，也没有对 OmsiHook DLL 的 P/Invoke。OmsiLaunch 与 OmsiHook 共享的是派生知识：对象布局和若干读取包装器是根据固定版本的 OmsiHook 检出（`space928/Omsi-Extensions`，提交 `7687b6623f5f74b4419695257bd2a4eef54dd93e`，LGPL-3.0-only），针对确切的 `Omsi23004_692EBFBF` 可执行文件进行核对得到的。署名和许可条款见 `THIRD-PARTY-NOTICES.md`，逐文件复用矩阵见 `third_party/OMSIHOOK-REUSE-MATRIX.md`。OmsiHook 注入一个独立进程并暴露原始指针；OmsiLaunch 在进程内运行，只暴露不透明的、会话作用域的句柄，并从公共结果中剔除所有原生地址（参见[能力](../reference/capabilities.md)）。
+OmsiLaunch 对 OmsiHook 或任何 OmsiHook 二进制文件**没有运行时依赖**：唯一引用的包是 `DNNE` 2.0.6 和 `YamlDotNet` 18.1.2，产品中任何地方都没有 `using OmsiHook`，也没有对 OmsiHook DLL 的 P/Invoke。OmsiLaunch 与 OmsiHook 共享的是派生知识：对象布局和若干读取包装器是根据固定版本的 OmsiHook 检出（`space928/Omsi-Extensions`，提交 `7687b6623f5f74b4419695257bd2a4eef54dd93e`，LGPL-3.0-only），针对确切的 `Omsi23004_692EBFBF` 可执行文件进行核对得到的。署名和许可条款见 `THIRD-PARTY-NOTICES.md`，逐文件复用矩阵见 `third_party/OMSIHOOK-REUSE-MATRIX.md`。OmsiHook 注入一个独立进程并暴露原始指针；OmsiLaunch 在进程内运行，只暴露不透明的、会话作用域的句柄，并从公共结果中剔除所有原生地址（参见[能力](../reference/capabilities.md)）。
