@@ -50,6 +50,12 @@ internal static class PlayerVehicleTests
             Require(!planned.Diagnostics.Any(x => x.Code is "OL_E_CAPABILITY_UNAVAILABLE" or "OL_E_VEHICLE_NOT_FOUND" or "OL_E_REPAINT_NOT_FOUND" or "OL_E_HOF_NOT_FOUND"), "a valid player vehicle must be planned: " + string.Join("; ", planned.Diagnostics.Select(x => x.Code)));
             var situation = Spec(root, new(Text(Bus), Unset, Unset, Unset, Unset)); situation = situation with { World = situation.World with { Mode = WorldMode.SavedSituation } };
             Require(PlayerVehicleResolver.Resolve(situation, new FileSystemContentCatalog(root)).Vehicle is null && Plan(situation).UnsupportedRequestedFeatures.Any(x => x.Name == "player-vehicle.model"), "a saved situation brings its own vehicle");
+            Require(PlayerVehicleResolver.ResolveForStart(Spec(root, new(Text(Bus), Unset, Unset, Unset, Unset)), new FileSystemContentCatalog(root)) is not null, "a resolved vehicle starts");
+            Require(PlayerVehicleResolver.ResolveForStart(situation with { PlayerVehicle = OptionalValue<PlayerVehicleSpec>.Unset }, new FileSystemContentCatalog(root)) is null, "no request starts without a vehicle");
+            var gone = "";
+            try { PlayerVehicleResolver.ResolveForStart(Spec(root, new(Text(@"Vehicles\SD200\gone.bus"), Unset, Unset, Unset, Unset)), new FileSystemContentCatalog(root)); }
+            catch (InvalidOperationException exception) { gone = exception.Message; }
+            Require(gone.StartsWith("OL_E_VEHICLE_NOT_FOUND: ", StringComparison.Ordinal), "a vehicle gone since the plan must fail the start");
             Console.WriteLine("PASS player-vehicle.resolved");
         }
         finally { if (Directory.Exists(root)) Directory.Delete(root, true); }

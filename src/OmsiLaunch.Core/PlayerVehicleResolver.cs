@@ -71,6 +71,15 @@ public static class PlayerVehicleResolver
         return new(usable ? new StartPlayerVehicle(vehicle.Identity, repaintName, hofName, fleetNumber, registration) : null, resolved, problems, requested, unsupported);
     }
 
+    // The files can change after the plan (a module's session program runs in
+    // between): a request that no longer resolves fails the start, it is never
+    // dropped.
+    public static StartPlayerVehicle? ResolveForStart(LaunchSpec spec, FileSystemContentCatalog catalog)
+    {
+        var result = Resolve(spec, catalog);
+        return result.Problems.Count == 0 ? result.Vehicle : throw new InvalidOperationException(result.Problems[0].Code + ": " + result.Problems[0].Message);
+    }
+
     // The session may write or remove the HOF itself (HofManagement), before
     // OMSI starts; that outcome wins over what is installed now.
     private static string? HofName(LaunchSpec spec, FileSystemContentCatalog catalog, string identity)

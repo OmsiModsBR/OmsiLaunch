@@ -9,6 +9,14 @@ namespace OmsiLaunch.Core;
 // error when no weather is requested.
 public static class StartWeatherResolver
 {
+    // The preset can disappear after the plan: the start then fails instead of
+    // dropping the requested weather.
+    public static StartWeather? ResolveForStart(LaunchSpec spec)
+    {
+        var weather = Resolve(spec, out var error);
+        return error is null ? weather : throw new InvalidOperationException(PublicErrorCodes.WEATHER_INVALID + ": " + error + ".");
+    }
+
     public static StartWeather? Resolve(LaunchSpec spec, out string? error)
     {
         error = null;
