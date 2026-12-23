@@ -12,7 +12,7 @@ provenance header and review. See the repository-level reuse matrix.
 
 ## YamlDotNet
 
-- Package: `YamlDotNet` 15.1.2
+- Package: `YamlDotNet` 18.1.2
 - License: MIT
 - Purpose: strict, non-executable YAML parsing for public Session Profiles.
 
