@@ -45,6 +45,12 @@ written to the run's summary page. The reference executable is not available
 to the workflow, so the two cases that read it are listed as skipped. The
 `commit-policy` job checks the commits of a pull request.
 
+After the suites, `validate` builds the release package from the same binaries
+and keeps it as the `release-package` artifact of the run. To prepare a
+release, run the workflow by hand on `main` with `draft_release`: the
+`draft-release` job checks the package against its `.sha256` file and attaches
+both to a draft prerelease of that commit. Publishing the draft creates the tag.
+
 `tools\Test-CliLifecyclePolicy.ps1` is superseded by the C# CLI tests in
 `tests\OmsiLaunch.WindowsUiTests\CliHardeningTests.cs`. It loads
 `OmsiLaunch.Controller.dll` through `Assembly.LoadFrom` and therefore requires
