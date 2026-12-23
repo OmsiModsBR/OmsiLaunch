@@ -232,7 +232,6 @@ internal static class CliProgram
     {
         var (code, category, exit) = Classify(exception);
         CliInput.WriteError("cli", code, exception.Message, json, category);
-        WindowsHost.ShowFailure(code, WindowsHost.Describe(code, exception.Message));
         return (int)exit;
     }
 
@@ -600,7 +599,7 @@ internal sealed class CliInput
         Console.WriteLine(JsonSerializer.Serialize(result, Json));
         if (metadata is not null && metadata.TryGetValue("events_dropped_count", out var dropped)) Console.WriteLine("Note: " + dropped + " older events were omitted to fit the control frame.");
     }
-    public static void WriteError(string command, string code, string message, bool json, string category = PublicErrorCategory.Runtime) { if (!WindowsHost.SuppressConsole || json) Console.WriteLine(json ? JsonSerializer.Serialize(new { ok = false, command, protocol_version = PublicCapabilityRegistry.ProtocolVersion, error = new { code, category, message } }, Json) : $"{code}: {message}"); WindowsHost.ShowFailure(code, message); }
+    public static void WriteError(string command, string code, string message, bool json, string category = PublicErrorCategory.Runtime) { if (!WindowsHost.SuppressConsole || json) Console.WriteLine(json ? JsonSerializer.Serialize(new { ok = false, command, protocol_version = PublicCapabilityRegistry.ProtocolVersion, error = new { code, category, message } }, Json) : $"{code}: {message}"); WindowsHost.ShowFailure(code, WindowsHost.Describe(code, message)); }
     public static object HelpFor(string? family) => new
     {
         usage = Usage,

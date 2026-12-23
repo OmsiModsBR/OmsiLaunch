@@ -161,7 +161,7 @@ Console.WriteLine("PASS plugin-runtime.modules-lifecycle");
         var worldMode = Enum.ToObject(api.GetType("OmsiLaunch.Api.WorldMode", true)!, 0);
         var dateMode = Enum.ToObject(api.GetType("OmsiLaunch.Api.DateTimeMode", true)!, 0);
         var handoffType = api.GetType("OmsiLaunch.Api.StartupHandoff", true)!;
-        var isolatedHandoff = handoffType.GetConstructors().Single().Invoke(new object?[] { Guid.NewGuid(), "Omsi23004", worldMode, @"maps\Grundorf\global.cfg", 1, true, false, dateMode, dateMode, "", "", null, false, false, null, null });
+        var isolatedHandoff = handoffType.GetConstructors().Single().Invoke(new object?[] { Guid.NewGuid(), "Omsi23004", worldMode, @"maps\Grundorf\global.cfg", 1, true, false, dateMode, dateMode, "", "", null, false, false, null, null, null });
         var environmentType = plugin.GetType("OmsiLaunch.Plugin.PluginModuleEnvironment", true)!;
         Action<string, IReadOnlyDictionary<string, string>> ignore = (_, _) => { };
         var environment = environmentType.GetConstructors(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic).Single().Invoke(new object?[] { isolatedHandoff, ignore, null });

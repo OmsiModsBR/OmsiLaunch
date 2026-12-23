@@ -565,7 +565,7 @@ try
         var modules = new[] { new StartupModule(@"plugins\OmsiLaunch.Modules\a", new string('A', 64), "{}", snapshot), new StartupModule(@"plugins\OmsiLaunch.Modules\b", new string('B', 64)) };
         var handoff = new StartupHandoff(Guid.NewGuid(), "Omsi23004", WorldMode.NewMap, @"maps\Grundorf\global.cfg", 1, true, false, DateTimeMode.Unset, DateTimeMode.Unset, "", "", modules, false, false, null, null);
         var bytes = StartupHandoffWire.Serialize(handoff);
-        Check(BinaryPrimitives.ReadUInt16LittleEndian(bytes.AsSpan(4)) == 8 && StartupHandoffWire.Version == 8, "the wire version is 8");
+        Check(BinaryPrimitives.ReadUInt16LittleEndian(bytes.AsSpan(4)) == StartupHandoffWire.Version && StartupHandoffWire.Version >= 8, "the wire version carries the snapshot");
         Check(StartupHandoffWire.TryDeserialize(bytes, out var read) && read!.Modules!.Count == 2 && read.Modules[0].SnapshotSha256 == snapshot && read.Modules[1].SnapshotSha256 == "", "the snapshot travels with the module and an empty one stays empty");
         Check(read!.Modules![0].Settings == "{}" && read.Modules[1].ManifestSha256 == new string('B', 64), "the rest of the module entry is intact");
     });
@@ -578,9 +578,9 @@ try
         Check(StartupHandoffWire.TryDeserialize(bytes, out var decoded) && decoded is not null && decoded.Modules!.SequenceEqual(modules) && decoded with { Modules = null } == handoff with { Modules = null }, "v5 round trip");
         var none = handoff with { Modules = null };
         Check(StartupHandoffWire.TryDeserialize(StartupHandoffWire.Serialize(none), out var plain) && plain == none, "no modules decodes to null");
-        // A version 4 writer: same payload without the module section (and without the version 7 start block of 21 bytes and empty weather block of 9).
+        // A version 4 writer: same payload without the module section (and without the version 7 start block of 21 bytes and empty weather block of 9, and the version 9 player vehicle count of 1).
         var v5 = StartupHandoffWire.Serialize(none);
-        var payload = v5.AsSpan(64, v5.Length - 64 - 4 - 21 - 9).ToArray();
+        var payload = v5.AsSpan(64, v5.Length - 64 - 4 - 21 - 9 - 1).ToArray();
         var v4 = new byte[64 + payload.Length]; v5.AsSpan(0, 64).CopyTo(v4);
         BinaryPrimitives.WriteUInt16LittleEndian(v4.AsSpan(4), 4); BinaryPrimitives.WriteUInt32LittleEndian(v4.AsSpan(8), (uint)v4.Length); BinaryPrimitives.WriteUInt32LittleEndian(v4.AsSpan(28), (uint)payload.Length);
         SHA256.HashData(payload).CopyTo(v4.AsSpan(32)); payload.CopyTo(v4.AsSpan(64));
@@ -601,7 +601,7 @@ try
         Check(StartupHandoffWire.TryDeserialize(StartupHandoffWire.Serialize(withSettings), out var settingsDecoded) && settingsDecoded!.Modules!.Single() == withSettings.Modules!.Single(), "v6 settings round trip");
         // A version 5 writer: one module, no settings length (4) or snapshot (32, version 8) after its SHA-256.
         var singleV6 = StartupHandoffWire.Serialize(handoff with { Modules = new[] { new StartupModule(@"plugins\OmsiLaunch.Modules\sample", new string('A', 64)) } });
-        var asV5Payload = singleV6.AsSpan(64, singleV6.Length - 64 - 4 - 32 - 21 - 9).ToArray();
+        var asV5Payload = singleV6.AsSpan(64, singleV6.Length - 64 - 4 - 32 - 21 - 9 - 1).ToArray();
         var asV5 = new byte[64 + asV5Payload.Length]; singleV6.AsSpan(0, 64).CopyTo(asV5);
         BinaryPrimitives.WriteUInt16LittleEndian(asV5.AsSpan(4), 5); BinaryPrimitives.WriteUInt32LittleEndian(asV5.AsSpan(8), (uint)asV5.Length); BinaryPrimitives.WriteUInt32LittleEndian(asV5.AsSpan(28), (uint)asV5Payload.Length);
         SHA256.HashData(asV5Payload).CopyTo(asV5.AsSpan(32)); asV5Payload.CopyTo(asV5.AsSpan(64));
