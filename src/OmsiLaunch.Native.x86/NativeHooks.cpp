@@ -20,6 +20,11 @@
 //   with no relative operands (the build's target catalog vouches for both).
 //   Other threads are suspended while the bytes change.
 //
+// A SLOT hook on a method of the Direct3D device is special: the method table
+// belongs to the Direct3D runtime, which writes its own methods back into it
+// (see ReapplyDeviceHooks). Those hooks remember their method index and are
+// written again when that happens.
+//
 // Pointer writes are single aligned 32-bit stores (atomic on x86). All
 // registry changes are serialized by one lock.
 
@@ -43,11 +48,14 @@ struct HookEntry {
     int length;
     unsigned char* trampoline;
     bool active;
+    int deviceMethod;            // SLOT on a Direct3D device method: its index + 1; 0 otherwise
 };
 
 SRWLOCK gHookLock = SRWLOCK_INIT;
 HookEntry gHooks[MaxHooks]{};
 int gNextHookId = 1;
+// How many device-method sites were written again since the process started.
+volatile LONG gDeviceHooksReapplied = 0;
 
 struct Locked {
     Locked() { AcquireSRWLockExclusive(&gHookLock); }
@@ -187,7 +195,7 @@ int FindImports(HMODULE host, const char* importModule, const char* function, vo
 // must hold the same value: `expected`, or the detour of the registry's top
 // hook on that site (the new hook stacks on it). All entries share the id
 // returned (the group).
-int InstallPointers(const char* owner, int kind, void*** slots, int count, void* expected, void* detour, void** original, int* id) {
+int InstallPointers(const char* owner, int kind, void*** slots, int count, void* expected, void* detour, void** original, int* id, int deviceMethod = -1) {
     if (slots == nullptr || count < 1 || count > MaxImportSlots || detour == nullptr || original == nullptr || id == nullptr) return OL_HOOK_E_ARGUMENT;
     for (int index = 0; index < count; ++index) if (slots[index] == nullptr || !Readable(slots[index], sizeof(void*))) return OL_HOOK_E_ARGUMENT;
     Locked lock;
@@ -225,6 +233,7 @@ int InstallPointers(const char* owner, int kind, void*** slots, int count, void*
         entry.original = current;
         entry.detour = detour;
         entry.active = true;
+        entry.deviceMethod = deviceMethod < 0 ? 0 : deviceMethod + 1;
         *entries[index] = entry;
     }
     *original = current;
@@ -232,9 +241,53 @@ int InstallPointers(const char* owner, int kind, void*** slots, int count, void*
     return OL_HOOK_OK;
 }
 
-int InstallPointer(const char* owner, int kind, void** slot, void* expected, void* detour, void** original, int* id) {
+int InstallPointer(const char* owner, int kind, void** slot, void* expected, void* detour, void** original, int* id, int deviceMethod = -1) {
     void** slots[1] = { slot };
-    return InstallPointers(owner, kind, slots, 1, expected, detour, original, id);
+    return InstallPointers(owner, kind, slots, 1, expected, detour, original, id, deviceMethod);
+}
+
+// The Direct3D 9 runtime owns the method table of a device and writes its own
+// methods back into it: a device reset does (OMSI resets its device shortly
+// after gameplay starts, and again whenever the display settings change). A
+// hook written into that table is then gone without anyone having removed it,
+// and its detour is never called again. The registry therefore writes its
+// hooks on device methods again, oldest first, wherever a site holds exactly
+// what the hook replaced: the runtime's method for the lowest hook, the
+// detour below for a stacked one, which rebuilds the chain in its original
+// order. A site that holds anything else belongs to someone outside the
+// registry and is left alone.
+//
+// When the device has another method table (the runtime gave it a new one, or
+// a new device took the place of the old one) and a hook no longer sits where
+// it was installed, the hook follows the device to the new table under the
+// same condition.
+//
+// Called on the thread that renders (OMSI's main thread): after the runtime's
+// own Reset returned, and from the periodic device probe.
+int ReapplyDeviceHooks(void** table) {
+    if (table == nullptr) return 0;
+    Locked lock;
+    int written = 0;
+    int after = 0;
+    for (;;) {
+        HookEntry* next = nullptr;
+        for (auto& entry : gHooks)
+            if (entry.active && entry.kind == OL_HOOK_KIND_SLOT && entry.deviceMethod != 0 && entry.id > after && (next == nullptr || entry.id < next->id)) next = &entry;
+        if (next == nullptr) break;
+        after = next->id;
+        auto** live = table + (next->deviceMethod - 1);
+        if (!Readable(live, sizeof(void*))) continue;
+        if (live != next->slot) {
+            // Still installed where it was requested: the table did not move for this hook.
+            if (Readable(next->slot, sizeof(void*)) && *next->slot == TopOfSlot(next->slot)->detour) continue;
+            if (*live != next->original) continue;
+            next->slot = live;
+        }
+        if (*next->slot != next->original) continue;
+        if (WritePointer(next->slot, next->detour)) ++written;
+    }
+    if (written != 0) InterlockedExchangeAdd(&gDeviceHooksReapplied, written);
+    return written;
 }
 
 // The intact state of a group: 0 when every entry still holds its site,
@@ -322,6 +375,10 @@ SelfCheckFunction gSelfCheckOriginalB = nullptr;
 int __stdcall SelfCheckDetourA(int value) { return gSelfCheckOriginalA(value) + 1; }
 int __stdcall SelfCheckDetourB(int value) { return gSelfCheckOriginalB(value) + 100; }
 void* gSelfCheckTable[2] = { reinterpret_cast<void*>(&SelfCheckSquare), nullptr };
+// Two stand-ins for a device's method table (the hooked method is index 1).
+void* gSelfCheckDeviceTable[2] = { nullptr, reinterpret_cast<void*>(&SelfCheckSquare) };
+void* gSelfCheckMovedTable[2] = { nullptr, reinterpret_cast<void*>(&SelfCheckSquare) };
+int __stdcall SelfCheckForeign(int value) { return value; }
 
 // push ebp; mov ebp, esp; mov eax, [ebp+8]; imul eax, eax; pop ebp; ret 4
 __declspec(naked) int __stdcall SelfCheckPrologue(int) {
@@ -375,6 +432,9 @@ static int InstallD3DDeviceCore(const char* owner, int slotIndex, void* detour, 
     if (device == nullptr) return OL_HOOK_E_NO_DEVICE;
     auto** vtable = *reinterpret_cast<void***>(device);
     if (!Readable(vtable + slotIndex, sizeof(void*))) return OL_HOOK_E_NOT_FOUND;
+    // Hooks the runtime wiped a moment ago are written again first, so the new
+    // one stacks on them instead of being refused as foreign.
+    ReapplyDeviceHooks(vtable);
     auto** slot = vtable + slotIndex;
     void* expected = *slot;
     HMODULE owning = nullptr;
@@ -384,7 +444,7 @@ static int InstallD3DDeviceCore(const char* owner, int slotIndex, void* detour, 
             (!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, reinterpret_cast<LPCWSTR>(expected), &owning) ||
              !IsD3D9Module(owning))) return OL_HOOK_E_FOREIGN;
     }
-    return InstallPointer(owner, OL_HOOK_KIND_SLOT, slot, expected, detour, original, id);
+    return InstallPointer(owner, OL_HOOK_KIND_SLOT, slot, expected, detour, original, id, slotIndex);
 }
 
 static int InstallPrologueCore(const char* owner, void* target, const unsigned char* expected, int length, void* detour, void** original, int* id) {
@@ -512,6 +572,9 @@ extern "C" __declspec(dllexport) int __cdecl NativeHookInstallPrologue(const cha
 
 extern "C" __declspec(dllexport) int __cdecl NativeHookRemoveOwner(const char* owner, int* remaining) {
     int left = 0;
+    // A device hook the runtime wiped a moment ago is written again first:
+    // removal restores a site only while it holds the hook.
+    HookReapplyD3DDevice(HookCurrentD3DDevice());
     const auto result = RemoveOwnerCore(owner, &left);
     if (remaining != nullptr) *remaining = left;
     TraceHook("hook.remove.owner", "owner=%s result=%d remaining=%d", Text(owner), result, left);
@@ -540,11 +603,29 @@ extern "C" __declspec(dllexport) int __cdecl NativeHookSiteOwner(int id, wchar_t
 
 // Is this pointer the game's own Direct3D 9 device? The pointer is only
 // compared. 1 yes, 0 another device (the vehicle selection form creates one),
-// OL_HOOK_E_NO_DEVICE when no device is observed yet.
+// OL_HOOK_E_NO_DEVICE when no device is observed yet. Two pointers name the
+// game's device: the one OMSI holds and calls through, and the one that
+// object answers for IDirect3DDevice9. They are the same object for the
+// Direct3D runtime; a wrapper that replaces d3d9.dll may answer with another
+// one, and a detour sees whichever of the two the caller used.
 extern "C" __declspec(dllexport) int __cdecl NativeIsGameDevice(const void* device) {
     auto* current = HookCurrentD3DDevice();
     if (current == nullptr) return OL_HOOK_E_NO_DEVICE;
-    return device == current ? 1 : 0;
+    if (device == nullptr) return 0;
+    return device == current || device == HookCurrentD3DCandidate() ? 1 : 0;
+}
+
+int HookReapplyD3DDevice(void* device) {
+    if (device == nullptr || !Readable(device, sizeof(void*))) return 0;
+    const auto written = ReapplyDeviceHooks(*reinterpret_cast<void***>(device));
+    if (written != 0) TraceHook("hook.reapply.d3d9", "sites=%d", written);
+    return written;
+}
+
+// How many device-method sites the registry wrote again since the process
+// started (diagnostics; the plugin reports every increase as an event).
+extern "C" __declspec(dllexport) int __cdecl NativeHookD3DReapplied() {
+    return static_cast<int>(InterlockedCompareExchange(&gDeviceHooksReapplied, 0, 0));
 }
 
 // Diagnostics: the module that owns a method of the live Direct3D 9 device.
@@ -566,7 +647,7 @@ extern "C" __declspec(dllexport) int __cdecl NativeHookCount(const char* owner) 
     return count;
 }
 
-int HookAdoptSlot(const char* owner, void** slot, void* original, void* detour, int* id) {
+int HookAdoptSlot(const char* owner, void** slot, void* original, void* detour, int* id, int deviceMethod) {
     if (slot == nullptr || id == nullptr) return OL_HOOK_E_ARGUMENT;
     Locked lock;
     auto* entry = FreeEntry();
@@ -580,9 +661,16 @@ int HookAdoptSlot(const char* owner, void** slot, void* original, void* detour, 
     candidate.original = original;
     candidate.detour = detour;
     candidate.active = true;
+    candidate.deviceMethod = deviceMethod < 0 ? 0 : deviceMethod + 1;
     *entry = candidate;
     *id = candidate.id;
     return OL_HOOK_OK;
+}
+
+void** HookSite(int id) {
+    Locked lock;
+    auto* entry = FindEntry(id);
+    return entry == nullptr || entry->kind == OL_HOOK_KIND_PROLOGUE ? nullptr : entry->slot;
 }
 
 int HookForget(int id) {
@@ -596,7 +684,7 @@ int HookForget(int id) {
 
 // Exercises the engine on fixtures inside this DLL: IAT, slot (with stacking,
 // order and foreign detection) and prologue hooks, each removed afterwards.
-// Returns a bit per passed check; 0x7F when all pass.
+// Returns a bit per passed check; 0x1FF when all pass.
 extern "C" __declspec(dllexport) int __cdecl NativeHookSelfCheck() {
     int passed = 0;
     HMODULE self = nullptr;
@@ -637,5 +725,36 @@ extern "C" __declspec(dllexport) int __cdecl NativeHookSelfCheck() {
     if (NativeHookInstallPrologue("selfcheck", reinterpret_cast<void*>(&SelfCheckPrologue), prologue, 6, reinterpret_cast<void*>(&SelfCheckDetourA), reinterpret_cast<void**>(&gSelfCheckOriginalA), &p) == OL_HOOK_OK &&
         SelfCheckPrologue(4) == 17 && NativeHookVerify(p) == OL_HOOK_OK && NativeHookRemove(p) == OL_HOOK_OK && SelfCheckPrologue(4) == 16 &&
         memcmp(reinterpret_cast<void*>(&SelfCheckPrologue), prologue, 6) == 0) passed |= 0x40;
+
+    // 5: hooks on a device method are written again, oldest first, after the
+    // method table got its own method back (what a device reset does), and
+    // the chain works again.
+    auto** method = &gSelfCheckDeviceTable[1];
+    auto* square = reinterpret_cast<void*>(&SelfCheckSquare);
+    int c = 0, d = 0;
+    const auto reappliedBefore = NativeHookD3DReapplied();
+    if (InstallPointer("selfcheck", OL_HOOK_KIND_SLOT, method, square, reinterpret_cast<void*>(&SelfCheckDetourA), reinterpret_cast<void**>(&gSelfCheckOriginalA), &c, 1) == OL_HOOK_OK &&
+        InstallPointer("selfcheck.b", OL_HOOK_KIND_SLOT, method, square, reinterpret_cast<void*>(&SelfCheckDetourB), reinterpret_cast<void**>(&gSelfCheckOriginalB), &d, 1) == OL_HOOK_OK &&
+        ReapplyDeviceHooks(gSelfCheckDeviceTable) == 0) {
+        *method = square;
+        if (NativeHookVerify(d) == OL_HOOK_E_FOREIGN && ReapplyDeviceHooks(gSelfCheckDeviceTable) == 2 && NativeHookVerify(c) == OL_HOOK_OK && NativeHookVerify(d) == OL_HOOK_OK &&
+            reinterpret_cast<SelfCheckFunction>(*method)(3) == 110 && NativeHookD3DReapplied() == reappliedBefore + 2) passed |= 0x80;
+    }
+
+    // 6: a method someone else hooked is never overwritten; hooks follow the
+    // device to a new method table; removal then restores that table.
+    auto* top = *method;
+    *method = reinterpret_cast<void*>(&SelfCheckForeign);
+    const bool foreignKept = ReapplyDeviceHooks(gSelfCheckDeviceTable) == 0 && *method == reinterpret_cast<void*>(&SelfCheckForeign);
+    *method = top;
+    // The old table lost the hooks, the device now uses another one.
+    *method = square;
+    auto** moved = &gSelfCheckMovedTable[1];
+    const bool followed = ReapplyDeviceHooks(gSelfCheckMovedTable) == 2 && HookSite(c) == moved && HookSite(d) == moved &&
+        reinterpret_cast<SelfCheckFunction>(*moved)(3) == 110 && *method == square;
+    left = -1;
+    const bool removed = NativeHookRemoveOwner("selfcheck.b", &left) == OL_HOOK_OK && left == 0 && NativeHookRemoveOwner("selfcheck", &left) == OL_HOOK_OK && left == 0 &&
+        *moved == square && NativeHookCount("selfcheck") == 0 && NativeHookCount("selfcheck.b") == 0;
+    if (foreignKept && followed && removed) passed |= 0x100;
     return passed;
 }
