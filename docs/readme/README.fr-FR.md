@@ -42,13 +42,9 @@ intégrations communautaires. Ce n'est pas un lanceur graphique.
 
 > **Définissez la session, pas les clics.**
 
-## Statut : 0.1.0-beta5
+## Statut : 0.1.0-beta4
 
-La bêta publique actuelle est **`0.1.0-beta5`**. La bêta 5 ajoute le
-protocole de pont 3 des Runtime Modules et la lecture expérimentale du trajet
-horaire et des arrêts du véhicule du joueur, rétablit les hooks Direct3D après
-une réinitialisation du périphérique et met à jour l'analyseur YAML pour
-corriger une faille de sécurité. La bêta 4 a ajouté la
+La bêta publique actuelle est **`0.1.0-beta4`**. La bêta 4 ajoute la
 compatibilité par capacité, les Runtime Modules, les profils de session 1..99
 et un ensemble de fonctionnalités de démarrage et runtime. La compatibilité, le
 catalogue des capacités, la pagination, les erreurs typées et le pont des
@@ -234,7 +230,7 @@ Voici les limitations les plus importantes. La liste complète figure dans
 
 ## Téléchargement
 
-Téléchargez **`OmsiLaunch-0.1.0-beta5.zip`** et son fichier `.sha256` depuis la
+Téléchargez **`OmsiLaunch-0.1.0-beta4.zip`** et son fichier `.sha256` depuis la
 [page des Releases](https://github.com/OmsiModsBR/OmsiLaunch/releases).
 Extrayez-le directement dans la racine OMSI prise en charge. Le paquet contient
 le contrôleur (`OmsiLaunch.exe`, `OmsiLaunchW.exe`), ses dépendances, la closure

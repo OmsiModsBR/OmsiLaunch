@@ -1,9 +1,9 @@
 # Installatie
 
-<!-- l10n: source=getting-started/installation.md source-sha256=9e61ca92dd8bdff604cde919078a0935b1aeb02bfc3638c58d5c33c858056ced -->
+<!-- l10n: source=getting-started/installation.md source-sha256=a547bd23c9342584c75eb8f54ddbc7a43478458dd0863949b72893826df2e136 -->
 > Vertaling van de [oorspronkelijke Engelse pagina](../../../getting-started/installation.md) voor OmsiLaunch 0.1.0-beta5. De Engelse pagina is normatief: bij verschillen gelden de Engelse pagina en de code.
 
-Deze pagina legt uit wat OmsiLaunch `0.1.0-beta5` vereist, welke OMSI-build het ondersteunt, hoe het releasepakket in de installatiemap van een OMSI-installatie wordt geïnstalleerd en hoe je de installatie met `/version` en `/plan` controleert voordat je een sessie start. De inhoud van het pakket is beschreven in [packaging](../reference/packaging.md); de eerste start staat in [eerste sessie](first-session.md).
+Deze pagina legt uit wat OmsiLaunch `0.1.0-beta4` vereist, welke OMSI-build het ondersteunt, hoe het releasepakket in de installatiemap van een OMSI-installatie wordt geïnstalleerd en hoe je de installatie met `/version` en `/plan` controleert voordat je een sessie start. De inhoud van het pakket is beschreven in [packaging](../reference/packaging.md); de eerste start staat in [eerste sessie](first-session.md).
 
 <a id="requirements"></a>
 ## Vereisten
@@ -34,7 +34,7 @@ De hash moet een van de twee hierboven genoemde zijn. Na de installatie drukt `O
 <a id="install-the-package"></a>
 ## Het pakket installeren
 
-1. Download `OmsiLaunch-0.1.0-beta5.zip` en `OmsiLaunch-0.1.0-beta5.zip.sha256`; controleer de checksum (`Get-FileHash` moet gelijk zijn aan de waarde in het `.sha256`-bestand).
+1. Download `OmsiLaunch-0.1.0-beta4.zip` en `OmsiLaunch-0.1.0-beta4.zip.sha256`; controleer de checksum (`Get-FileHash` moet gelijk zijn aan de waarde in het `.sha256`-bestand).
 2. Pak het archief **rechtstreeks uit in de installatiemap van OMSI** (de map die `Omsi.exe` bevat). Het archief is voor die map ingedeeld:
    - `OmsiLaunch.exe`, `OmsiLaunchW.exe`, `nethost.dll`, `OmsiLaunch.Controller.dll` en de andere `OmsiLaunch.*.dll`-controllerassembly's, `YamlDotNet.dll`, `release-manifest.json`, `LICENSE`, `THIRD-PARTY-NOTICES.md` in de hoofdmap;
    - de permanente plugin-closure `plugins\OmsiLaunch.*` (9 bestanden) naast je bestaande plugins, die nooit worden aangeraakt;
@@ -52,7 +52,7 @@ Voer uit vanuit de OMSI-hoofdmap (het installatieargument is standaard de map di
 ```text
 OmsiLaunch.exe /version
 ```
-Verwacht: `"version": "0.1.0-beta5"`, `"protocol_version": "0.1"`, `"supported_family": "OMSI_2"`; exit `0`. Exit `102`..`106` betekent dat de x64-runtime van .NET 6 ontbreekt of dat het pakket onvolledig is.
+Verwacht: `"version": "0.1.0-beta4"`, `"protocol_version": "0.1"`, `"supported_family": "OMSI_2"`; exit `0`. Exit `102`..`106` betekent dat de x64-runtime van .NET 6 ontbreekt of dat het pakket onvolledig is.
 
 ```text
 OmsiLaunch.exe profiles

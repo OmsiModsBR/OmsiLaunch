@@ -1,9 +1,9 @@
 # インストール
 
-<!-- l10n: source=getting-started/installation.md source-sha256=9e61ca92dd8bdff604cde919078a0935b1aeb02bfc3638c58d5c33c858056ced -->
+<!-- l10n: source=getting-started/installation.md source-sha256=a547bd23c9342584c75eb8f54ddbc7a43478458dd0863949b72893826df2e136 -->
 > このページは OmsiLaunch 0.1.0-beta5 の[英語版の原文ページ](../../../getting-started/installation.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
 
-このページでは、OmsiLaunch `0.1.0-beta5` の要件、対応する OMSI ビルド、リリースパッケージを OMSI のインストールルートにインストールする方法、そしてセッションを開始する前に `/version` と `/plan` でインストールを確認する方法を説明します。パッケージの内容は[パッケージング](../reference/packaging.md)で規定されています。最初の起動については[最初のセッション](first-session.md)で説明します。
+このページでは、OmsiLaunch `0.1.0-beta4` の要件、対応する OMSI ビルド、リリースパッケージを OMSI のインストールルートにインストールする方法、そしてセッションを開始する前に `/version` と `/plan` でインストールを確認する方法を説明します。パッケージの内容は[パッケージング](../reference/packaging.md)で規定されています。最初の起動については[最初のセッション](first-session.md)で説明します。
 
 <a id="requirements"></a>
 ## 要件
@@ -34,7 +34,7 @@ Get-FileHash '<OMSI_PATH>\Omsi.exe' -Algorithm SHA256
 <a id="install-the-package"></a>
 ## パッケージをインストールする
 
-1. `OmsiLaunch-0.1.0-beta5.zip` と `OmsiLaunch-0.1.0-beta5.zip.sha256` をダウンロードし、チェックサムを確認します（`Get-FileHash` の結果が `.sha256` ファイル内の値と一致しなければなりません）。
+1. `OmsiLaunch-0.1.0-beta4.zip` と `OmsiLaunch-0.1.0-beta4.zip.sha256` をダウンロードし、チェックサムを確認します（`Get-FileHash` の結果が `.sha256` ファイル内の値と一致しなければなりません）。
 2. アーカイブを **OMSI のインストールルート（`Omsi.exe` を含むフォルダー）に直接**展開します。アーカイブはそのルートに合わせた構成になっています。
    - ルートには `OmsiLaunch.exe`、`OmsiLaunchW.exe`、`nethost.dll`、`OmsiLaunch.Controller.dll` およびその他の `OmsiLaunch.*.dll` コントローラーアセンブリ、`YamlDotNet.dll`、`release-manifest.json`、`LICENSE`、`THIRD-PARTY-NOTICES.md` が配置されます。
    - 常駐プラグインのクロージャ `plugins\OmsiLaunch.*`（9 ファイル）は既存のプラグインの隣に配置され、既存のプラグインには一切触れません。
@@ -52,7 +52,7 @@ OMSI ルートから実行します（インストール環境の引数は、既
 ```text
 OmsiLaunch.exe /version
 ```
-期待される結果: `"version": "0.1.0-beta5"`、`"protocol_version": "0.1"`、`"supported_family": "OMSI_2"`、終了コード `0`。終了コード `102`..`106` は、x64 の .NET 6 ランタイムが存在しないか、パッケージが不完全であることを意味します。
+期待される結果: `"version": "0.1.0-beta4"`、`"protocol_version": "0.1"`、`"supported_family": "OMSI_2"`、終了コード `0`。終了コード `102`..`106` は、x64 の .NET 6 ランタイムが存在しないか、パッケージが不完全であることを意味します。
 
 ```text
 OmsiLaunch.exe profiles

@@ -1,9 +1,9 @@
 # 安装
 
-<!-- l10n: source=getting-started/installation.md source-sha256=9e61ca92dd8bdff604cde919078a0935b1aeb02bfc3638c58d5c33c858056ced -->
+<!-- l10n: source=getting-started/installation.md source-sha256=a547bd23c9342584c75eb8f54ddbc7a43478458dd0863949b72893826df2e136 -->
 > 本页是 OmsiLaunch 0.1.0-beta5 [英文原始页面](../../../getting-started/installation.md) 的译文。英文页面为规范文本：如有出入，以英文页面和代码为准。
 
-本页说明 OmsiLaunch `0.1.0-beta5` 的运行要求、它支持哪个 OMSI 版本（build）、如何将发行包安装到 OMSI 安装根目录，以及如何在启动会话之前用 `/version` 和 `/plan` 校验安装。包的内容在[打包](../reference/packaging.md)中规定；首次启动在[第一个会话](first-session.md)中说明。
+本页说明 OmsiLaunch `0.1.0-beta4` 的运行要求、它支持哪个 OMSI 版本（build）、如何将发行包安装到 OMSI 安装根目录，以及如何在启动会话之前用 `/version` 和 `/plan` 校验安装。包的内容在[打包](../reference/packaging.md)中规定；首次启动在[第一个会话](first-session.md)中说明。
 
 <a id="requirements"></a>
 ## 要求
@@ -34,7 +34,7 @@ Get-FileHash '<OMSI_PATH>\Omsi.exe' -Algorithm SHA256
 <a id="install-the-package"></a>
 ## 安装包
 
-1. 下载 `OmsiLaunch-0.1.0-beta5.zip` 和 `OmsiLaunch-0.1.0-beta5.zip.sha256`；校验校验和（`Get-FileHash` 的结果必须等于 `.sha256` 文件中的值）。
+1. 下载 `OmsiLaunch-0.1.0-beta4.zip` 和 `OmsiLaunch-0.1.0-beta4.zip.sha256`；校验校验和（`Get-FileHash` 的结果必须等于 `.sha256` 文件中的值）。
 2. 将压缩包**直接解压到 OMSI 安装根目录**（包含 `Omsi.exe` 的文件夹）。压缩包的布局正是针对该根目录的：
    - 根目录下的 `OmsiLaunch.exe`、`OmsiLaunchW.exe`、`nethost.dll`、`OmsiLaunch.Controller.dll` 及其他 `OmsiLaunch.*.dll` 控制器程序集、`YamlDotNet.dll`、`release-manifest.json`、`LICENSE`、`THIRD-PARTY-NOTICES.md`；
    - 永久插件闭包 `plugins\OmsiLaunch.*`（9 个文件），与您现有的插件并列放置，现有插件从不会被触及；
@@ -52,7 +52,7 @@ Get-FileHash '<OMSI_PATH>\Omsi.exe' -Algorithm SHA256
 ```text
 OmsiLaunch.exe /version
 ```
-预期结果：`"version": "0.1.0-beta5"`、`"protocol_version": "0.1"`、`"supported_family": "OMSI_2"`；退出码 `0`。退出码 `102`..`106` 表示缺少 x64 .NET 6 运行时或包不完整。
+预期结果：`"version": "0.1.0-beta4"`、`"protocol_version": "0.1"`、`"supported_family": "OMSI_2"`；退出码 `0`。退出码 `102`..`106` 表示缺少 x64 .NET 6 运行时或包不完整。
 
 ```text
 OmsiLaunch.exe profiles

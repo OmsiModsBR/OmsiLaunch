@@ -1,9 +1,9 @@
 # Установка
 
-<!-- l10n: source=getting-started/installation.md source-sha256=9e61ca92dd8bdff604cde919078a0935b1aeb02bfc3638c58d5c33c858056ced -->
+<!-- l10n: source=getting-started/installation.md source-sha256=a547bd23c9342584c75eb8f54ddbc7a43478458dd0863949b72893826df2e136 -->
 > Перевод [исходной страницы на английском языке](../../../getting-started/installation.md) для OmsiLaunch 0.1.0-beta5. Нормативной является английская страница: при расхождениях приоритет имеют английская страница и код.
 
-На этой странице описано, что требуется для OmsiLaunch `0.1.0-beta5`, какую сборку OMSI он поддерживает, как релизный пакет устанавливается в корневой каталог установки OMSI и как проверить установку с помощью `/version` и `/plan` перед запуском сеанса. Состав пакета описан в разделе [упаковка](../reference/packaging.md); первый запуск описан на странице [первый сеанс](first-session.md).
+На этой странице описано, что требуется для OmsiLaunch `0.1.0-beta4`, какую сборку OMSI он поддерживает, как релизный пакет устанавливается в корневой каталог установки OMSI и как проверить установку с помощью `/version` и `/plan` перед запуском сеанса. Состав пакета описан в разделе [упаковка](../reference/packaging.md); первый запуск описан на странице [первый сеанс](first-session.md).
 
 <a id="requirements"></a>
 ## Требования
@@ -34,7 +34,7 @@ Get-FileHash '<OMSI_PATH>\Omsi.exe' -Algorithm SHA256
 <a id="install-the-package"></a>
 ## Установка пакета
 
-1. Загрузите `OmsiLaunch-0.1.0-beta5.zip` и `OmsiLaunch-0.1.0-beta5.zip.sha256`; проверьте контрольную сумму (результат `Get-FileHash` должен совпадать со значением в файле `.sha256`).
+1. Загрузите `OmsiLaunch-0.1.0-beta4.zip` и `OmsiLaunch-0.1.0-beta4.zip.sha256`; проверьте контрольную сумму (результат `Get-FileHash` должен совпадать со значением в файле `.sha256`).
 2. Распакуйте архив **непосредственно в корневой каталог установки OMSI** (каталог, в котором находится `Omsi.exe`). Структура архива рассчитана на этот корневой каталог:
    - `OmsiLaunch.exe`, `OmsiLaunchW.exe`, `nethost.dll`, `OmsiLaunch.Controller.dll` и остальные сборки контроллера `OmsiLaunch.*.dll`, `YamlDotNet.dll`, `release-manifest.json`, `LICENSE`, `THIRD-PARTY-NOTICES.md` — в корне;
    - замыкание постоянного плагина (набор его файлов) `plugins\OmsiLaunch.*` (9 файлов) — рядом с уже установленными плагинами, которые никогда не затрагиваются;
@@ -52,7 +52,7 @@ Get-FileHash '<OMSI_PATH>\Omsi.exe' -Algorithm SHA256
 ```text
 OmsiLaunch.exe /version
 ```
-Ожидаемый результат: `"version": "0.1.0-beta5"`, `"protocol_version": "0.1"`, `"supported_family": "OMSI_2"`; код выхода `0`. Код выхода `102`..`106` означает, что отсутствует x64-среда выполнения .NET 6 или пакет неполон.
+Ожидаемый результат: `"version": "0.1.0-beta4"`, `"protocol_version": "0.1"`, `"supported_family": "OMSI_2"`; код выхода `0`. Код выхода `102`..`106` означает, что отсутствует x64-среда выполнения .NET 6 или пакет неполон.
 
 ```text
 OmsiLaunch.exe profiles

@@ -41,12 +41,9 @@ integrations. It is not a graphical launcher.
 
 > **Define the session, not the clicks.**
 
-## Status: 0.1.0-beta5
+## Status: 0.1.0-beta4
 
-The current public beta is **`0.1.0-beta5`**. Beta 5 adds Runtime
-Modules bridge protocol 3 and experimental reading of the player vehicle's
-timetable trip and stops, puts Direct3D hooks back after a device reset and
-updates the YAML parser to close a security issue. Beta 4 added per-capability
+The current public beta is **`0.1.0-beta4`**. Beta 4 adds per-capability
 compatibility, Runtime Modules, session profiles 1..99 and a set of start and
 runtime features. Compatibility, the capability catalogue, pagination, typed
 errors and the modules bridge were observed in live OMSI sessions (validation
@@ -185,7 +182,7 @@ The English (US) pages under `docs/` are canonical and normative.
 The documentation is translated into 14 locales under
 [`docs/localized/`](../localized/LOCALIZATION-MANIFEST.md). The translations
 were produced from the canonical English (US) pages and validated mechanically
-against them. Native-speaker editorial review was not part of the Beta 5 release
+against them. Native-speaker editorial review was not part of the Beta 4 release
 and may follow after publication. When a translation and the English page
 disagree, the English page is authoritative.
 
@@ -217,7 +214,7 @@ These are the most important limitations. The complete list is in
 
 ## Download
 
-Download **`OmsiLaunch-0.1.0-beta5.zip`** and its `.sha256` file from the
+Download **`OmsiLaunch-0.1.0-beta4.zip`** and its `.sha256` file from the
 [Releases page](https://github.com/OmsiModsBR/OmsiLaunch/releases). Extract
 it directly into the supported OMSI root. The package contains the controller
 (`OmsiLaunch.exe`, `OmsiLaunchW.exe`), its dependencies, the permanent plugin

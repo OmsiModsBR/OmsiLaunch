@@ -42,13 +42,9 @@ Community-Integrationen. Es ist kein grafischer Launcher.
 
 > **Definieren Sie die Sitzung, nicht die Klicks.**
 
-## Status: 0.1.0-beta5
+## Status: 0.1.0-beta4
 
-Die aktuelle öffentliche Beta ist **`0.1.0-beta5`**. Beta 5 ergänzt das
-Bridge-Protokoll 3 der Runtime Modules und das experimentelle Lesen der
-Fahrplanfahrt und der Haltestellen des Spielerfahrzeugs, setzt Direct3D-Hooks
-nach einem Geräte-Reset wieder ein und aktualisiert den YAML-Parser, um eine
-Sicherheitslücke zu schließen. Beta 4 ergänzte
+Die aktuelle öffentliche Beta ist **`0.1.0-beta4`**. Beta 4 ergänzt
 Compatibility pro Capability, Runtime Modules, Sitzungsprofile 1..99 sowie eine
 Reihe von Start- und Runtime-Funktionen. Compatibility, der Capability-Katalog,
 Paginierung, typisierte Fehler und die Modules-Bridge wurden in echten
@@ -228,7 +224,7 @@ Dies sind die wichtigsten Einschränkungen. Die vollständige Liste finden Sie u
 
 ## Download
 
-Laden Sie **`OmsiLaunch-0.1.0-beta5.zip`** und die zugehörige `.sha256`-Datei von der
+Laden Sie **`OmsiLaunch-0.1.0-beta4.zip`** und die zugehörige `.sha256`-Datei von der
 [Releases-Seite](https://github.com/OmsiModsBR/OmsiLaunch/releases) herunter. Entpacken
 Sie das Archiv direkt in das unterstützte OMSI-Stammverzeichnis. Das Paket enthält den Controller
 (`OmsiLaunch.exe`, `OmsiLaunchW.exe`), seine Abhängigkeiten, die permanente Plugin-Closure

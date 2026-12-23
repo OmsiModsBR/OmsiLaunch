@@ -1,9 +1,9 @@
 # Installation
 
-<!-- l10n: source=getting-started/installation.md source-sha256=9e61ca92dd8bdff604cde919078a0935b1aeb02bfc3638c58d5c33c858056ced -->
+<!-- l10n: source=getting-started/installation.md source-sha256=a547bd23c9342584c75eb8f54ddbc7a43478458dd0863949b72893826df2e136 -->
 > Traduction de la [page originale en anglais](../../../getting-started/installation.md) d’OmsiLaunch 0.1.0-beta5. La page anglaise fait foi : en cas de divergence, la page anglaise et le code prévalent.
 
-Cette page explique ce que requiert OmsiLaunch `0.1.0-beta5`, quel build d'OMSI il prend en charge, comment le paquet de version s'installe dans la racine d'une installation OMSI et comment vérifier l'installation avec `/version` et `/plan` avant de démarrer une session. Le contenu du paquet est spécifié dans [empaquetage](../reference/packaging.md) ; le premier lancement est décrit dans [première session](first-session.md).
+Cette page explique ce que requiert OmsiLaunch `0.1.0-beta4`, quel build d'OMSI il prend en charge, comment le paquet de version s'installe dans la racine d'une installation OMSI et comment vérifier l'installation avec `/version` et `/plan` avant de démarrer une session. Le contenu du paquet est spécifié dans [empaquetage](../reference/packaging.md) ; le premier lancement est décrit dans [première session](first-session.md).
 
 <a id="requirements"></a>
 ## Prérequis
@@ -34,7 +34,7 @@ Le hash doit être l'un des deux indiqués ci-dessus. Après l'installation, `Om
 <a id="install-the-package"></a>
 ## Installer le paquet
 
-1. Téléchargez `OmsiLaunch-0.1.0-beta5.zip` et `OmsiLaunch-0.1.0-beta5.zip.sha256` ; vérifiez la somme de contrôle (`Get-FileHash` doit être égal à la valeur du fichier `.sha256`).
+1. Téléchargez `OmsiLaunch-0.1.0-beta4.zip` et `OmsiLaunch-0.1.0-beta4.zip.sha256` ; vérifiez la somme de contrôle (`Get-FileHash` doit être égal à la valeur du fichier `.sha256`).
 2. Extrayez l'archive **directement dans la racine de l'installation OMSI** (le dossier qui contient `Omsi.exe`). L'archive est organisée pour cette racine :
    - `OmsiLaunch.exe`, `OmsiLaunchW.exe`, `nethost.dll`, `OmsiLaunch.Controller.dll` et les autres assemblys du contrôleur `OmsiLaunch.*.dll`, `YamlDotNet.dll`, `release-manifest.json`, `LICENSE`, `THIRD-PARTY-NOTICES.md` à la racine ;
    - la closure du plugin permanent `plugins\OmsiLaunch.*` (9 fichiers) à côté de vos plugins existants, qui ne sont jamais modifiés ;
@@ -52,7 +52,7 @@ Exécutez depuis la racine OMSI (l'argument d'installation désigne par défaut 
 ```text
 OmsiLaunch.exe /version
 ```
-Résultat attendu : `"version": "0.1.0-beta5"`, `"protocol_version": "0.1"`, `"supported_family": "OMSI_2"` ; sortie `0`. Une sortie `102`..`106` signifie que le runtime .NET 6 x64 est absent ou que le paquet est incomplet.
+Résultat attendu : `"version": "0.1.0-beta4"`, `"protocol_version": "0.1"`, `"supported_family": "OMSI_2"` ; sortie `0`. Une sortie `102`..`106` signifie que le runtime .NET 6 x64 est absent ou que le paquet est incomplet.
 
 ```text
 OmsiLaunch.exe profiles
