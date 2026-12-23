@@ -1395,6 +1395,7 @@ Static class in `OmsiLaunch.Core`. Stability: `STABLE_BETA`. Semantics: [public-
 | --- | --- |
 | constant | `int MaxTextLength = 64` |
 | static method | `Result Resolve(LaunchSpec spec, FileSystemContentCatalog catalog)` |
+| static method | `StartPlayerVehicle ResolveForStart(LaunchSpec spec, FileSystemContentCatalog catalog)` |
 
 ### `ProfileNew`
 
@@ -1492,6 +1493,7 @@ Static class in `OmsiLaunch.Core`. Stability: `STABLE_BETA`. Semantics: [public-
 | Member | Signature |
 | --- | --- |
 | static method | `StartWeather Resolve(LaunchSpec spec, out string error)` |
+| static method | `StartWeather ResolveForStart(LaunchSpec spec)` |
 
 ## `OmsiLaunch.Process`
 

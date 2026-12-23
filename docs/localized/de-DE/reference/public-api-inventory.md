@@ -1,6 +1,6 @@
 # Inventar der öffentlichen API
 
-<!-- l10n: source=reference/public-api-inventory.md source-sha256=314323eaf83acff5dd41dba6b734617ef171ee113f91e71afe1fee6aad6f249a -->
+<!-- l10n: source=reference/public-api-inventory.md source-sha256=47ee6a0192455eefb03f295e44558983e882d11f370737ef1e21759340b40e6b -->
 > Übersetzung der [englischen Originalseite](../../../reference/public-api-inventory.md) für OmsiLaunch 0.1.0-beta5. Maßgeblich ist die englische Seite: Bei Abweichungen gelten die englische Seite und der Code.
 
 Diese Seite wird von `tests/OmsiLaunch.DocumentationTests` aus den kompilierten Assemblies erzeugt (`dotnet run --project tests/OmsiLaunch.DocumentationTests -- --write-inventory`); die Dokumentationsprüfung schlägt fehl, sobald sie nicht mehr zum Code passt. Sie führt jeden exportierten Typ von `OmsiLaunch.Api`, `OmsiLaunch.Core` und `OmsiLaunch.Process` mit seiner Stabilität und der Signatur jedes öffentlichen Members auf. Semantik, Vorbedingungen, Fehler und Beispiele sind auf der Seite dokumentiert, die in der jeweiligen Überschrift genannt ist (Standard: [öffentliche API](public-api.md)). Stabilitätsstufen: `STABLE_BETA`, `EXPERIMENTAL`, `PARTIAL`, `INTERNAL` (aus technischen Gründen öffentlich, keine Integrationsschnittstelle), `UNAVAILABLE` (siehe [öffentliche API](public-api.md#stability-vocabulary)). Vom Compiler erzeugte Record-Member (`Equals`, `GetHashCode`, `ToString`, `Deconstruct`, `<Clone>$`, `EqualityContract`) werden nicht aufgeführt.
@@ -1398,6 +1398,7 @@ Statische Klasse in `OmsiLaunch.Core`. Stabilität: `STABLE_BETA`. Semantik: [pu
 | --- | --- |
 | Konstante | `int MaxTextLength = 64` |
 | statische Methode | `Result Resolve(LaunchSpec spec, FileSystemContentCatalog catalog)` |
+| statische Methode | `StartPlayerVehicle ResolveForStart(LaunchSpec spec, FileSystemContentCatalog catalog)` |
 
 ### `ProfileNew`
 
@@ -1495,6 +1496,7 @@ Statische Klasse in `OmsiLaunch.Core`. Stabilität: `STABLE_BETA`. Semantik: [pu
 | Member | Signatur |
 | --- | --- |
 | statische Methode | `StartWeather Resolve(LaunchSpec spec, out string error)` |
+| statische Methode | `StartWeather ResolveForStart(LaunchSpec spec)` |
 
 ## `OmsiLaunch.Process`
 

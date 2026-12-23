@@ -1,6 +1,6 @@
 # Перечень публичного API
 
-<!-- l10n: source=reference/public-api-inventory.md source-sha256=314323eaf83acff5dd41dba6b734617ef171ee113f91e71afe1fee6aad6f249a -->
+<!-- l10n: source=reference/public-api-inventory.md source-sha256=47ee6a0192455eefb03f295e44558983e882d11f370737ef1e21759340b40e6b -->
 > Перевод [исходной страницы на английском языке](../../../reference/public-api-inventory.md) для OmsiLaunch 0.1.0-beta5. Нормативной является английская страница: при расхождениях приоритет имеют английская страница и код.
 
 Эта страница генерируется из скомпилированных сборок с помощью `tests/OmsiLaunch.DocumentationTests` (`dotnet run --project tests/OmsiLaunch.DocumentationTests -- --write-inventory`); проверка документации завершается ошибкой, если страница перестаёт соответствовать коду. Здесь перечислены все экспортируемые типы `OmsiLaunch.Api`, `OmsiLaunch.Core` и `OmsiLaunch.Process` с уровнем стабильности и сигнатурой каждого публичного члена. Семантика, предусловия, ошибки и примеры описаны на странице, указанной в каждом заголовке (по умолчанию: [публичный API](public-api.md)). Уровни стабильности: `STABLE_BETA`, `EXPERIMENTAL`, `PARTIAL`, `INTERNAL` (публичный по техническим причинам, не является интерфейсом интеграции), `UNAVAILABLE` (см. [публичный API](public-api.md#stability-vocabulary)). Члены записей, сгенерированные компилятором (`Equals`, `GetHashCode`, `ToString`, `Deconstruct`, `<Clone>$`, `EqualityContract`), не приводятся.
@@ -1398,6 +1398,7 @@ Record struct в `OmsiLaunch.Api`. Стабильность: `STABLE_BETA`. Се
 | --- | --- |
 | константа | `int MaxTextLength = 64` |
 | статический метод | `Result Resolve(LaunchSpec spec, FileSystemContentCatalog catalog)` |
+| статический метод | `StartPlayerVehicle ResolveForStart(LaunchSpec spec, FileSystemContentCatalog catalog)` |
 
 ### `ProfileNew`
 
@@ -1495,6 +1496,7 @@ Record struct в `OmsiLaunch.Api`. Стабильность: `STABLE_BETA`. Се
 | Член | Сигнатура |
 | --- | --- |
 | статический метод | `StartWeather Resolve(LaunchSpec spec, out string error)` |
+| статический метод | `StartWeather ResolveForStart(LaunchSpec spec)` |
 
 ## `OmsiLaunch.Process`
 

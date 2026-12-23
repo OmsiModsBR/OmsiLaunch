@@ -1,6 +1,6 @@
 # Inventario dell’API pubblica
 
-<!-- l10n: source=reference/public-api-inventory.md source-sha256=314323eaf83acff5dd41dba6b734617ef171ee113f91e71afe1fee6aad6f249a -->
+<!-- l10n: source=reference/public-api-inventory.md source-sha256=47ee6a0192455eefb03f295e44558983e882d11f370737ef1e21759340b40e6b -->
 > Traduzione della [pagina originale in inglese](../../../reference/public-api-inventory.md) di OmsiLaunch 0.1.0-beta5. La pagina inglese è normativa: in caso di differenze prevalgono la pagina inglese e il codice.
 
 Questa pagina è generata dagli assembly compilati tramite `tests/OmsiLaunch.DocumentationTests` (`dotnet run --project tests/OmsiLaunch.DocumentationTests -- --write-inventory`); il controllo della documentazione fallisce quando non corrisponde più al codice. Elenca ogni tipo esportato da `OmsiLaunch.Api`, `OmsiLaunch.Core` e `OmsiLaunch.Process`, con la sua stabilità e la firma di ogni membro pubblico. Semantica, precondizioni, errori ed esempi sono documentati nella pagina indicata in ciascun titolo (predefinita: [API pubblica](public-api.md)). Vocabolario di stabilità: `STABLE_BETA`, `EXPERIMENTAL`, `PARTIAL`, `INTERNAL` (pubblico per motivi tecnici, non è una superficie di integrazione), `UNAVAILABLE` (vedere [API pubblica](public-api.md#stability-vocabulary)). I membri dei record generati dal compilatore (`Equals`, `GetHashCode`, `ToString`, `Deconstruct`, `<Clone>$`, `EqualityContract`) sono omessi.
@@ -1398,6 +1398,7 @@ Classe statica in `OmsiLaunch.Core`. Stabilità: `STABLE_BETA`. Semantica: [publ
 | --- | --- |
 | costante | `int MaxTextLength = 64` |
 | metodo statico | `Result Resolve(LaunchSpec spec, FileSystemContentCatalog catalog)` |
+| metodo statico | `StartPlayerVehicle ResolveForStart(LaunchSpec spec, FileSystemContentCatalog catalog)` |
 
 ### `ProfileNew`
 
@@ -1495,6 +1496,7 @@ Classe statica in `OmsiLaunch.Core`. Stabilità: `STABLE_BETA`. Semantica: [publ
 | Membro | Firma |
 | --- | --- |
 | metodo statico | `StartWeather Resolve(LaunchSpec spec, out string error)` |
+| metodo statico | `StartWeather ResolveForStart(LaunchSpec spec)` |
 
 ## `OmsiLaunch.Process`
 

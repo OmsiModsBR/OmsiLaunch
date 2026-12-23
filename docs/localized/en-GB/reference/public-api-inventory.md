@@ -1,6 +1,6 @@
 # Public API Inventory
 
-<!-- l10n: source=reference/public-api-inventory.md source-sha256=314323eaf83acff5dd41dba6b734617ef171ee113f91e71afe1fee6aad6f249a -->
+<!-- l10n: source=reference/public-api-inventory.md source-sha256=47ee6a0192455eefb03f295e44558983e882d11f370737ef1e21759340b40e6b -->
 > British English edition of the [canonical page](../../../reference/public-api-inventory.md) for OmsiLaunch 0.1.0-beta5. The US English page is normative: where the two differ, it and the code take precedence.
 
 This page is generated from the compiled assemblies by `tests/OmsiLaunch.DocumentationTests` (`dotnet run --project tests/OmsiLaunch.DocumentationTests -- --write-inventory`); the documentation gate fails when it no longer matches the code. It lists every exported type of `OmsiLaunch.Api`, `OmsiLaunch.Core` and `OmsiLaunch.Process` with its stability and the signature of every public member. Semantics, preconditions, errors and examples are documented on the page named in each heading (default: [public API](public-api.md)). Stability vocabulary: `STABLE_BETA`, `EXPERIMENTAL`, `PARTIAL`, `INTERNAL` (public for technical reasons, not an integration surface), `UNAVAILABLE` (see [public API](public-api.md#stability-vocabulary)). Compiler-generated record members (`Equals`, `GetHashCode`, `ToString`, `Deconstruct`, `<Clone>$`, `EqualityContract`) are omitted.
@@ -1398,6 +1398,7 @@ Static class in `OmsiLaunch.Core`. Stability: `STABLE_BETA`. Semantics: [public-
 | --- | --- |
 | constant | `int MaxTextLength = 64` |
 | static method | `Result Resolve(LaunchSpec spec, FileSystemContentCatalog catalog)` |
+| static method | `StartPlayerVehicle ResolveForStart(LaunchSpec spec, FileSystemContentCatalog catalog)` |
 
 ### `ProfileNew`
 
@@ -1495,6 +1496,7 @@ Static class in `OmsiLaunch.Core`. Stability: `STABLE_BETA`. Semantics: [public-
 | Member | Signature |
 | --- | --- |
 | static method | `StartWeather Resolve(LaunchSpec spec, out string error)` |
+| static method | `StartWeather ResolveForStart(LaunchSpec spec)` |
 
 ## `OmsiLaunch.Process`
 
