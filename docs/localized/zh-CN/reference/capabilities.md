@@ -1,6 +1,6 @@
 # 能力
 
-<!-- l10n: source=reference/capabilities.md source-sha256=e6d9d063c2365c007efc79c0057a4843d1f91b88ba68448cc8b8d7579308de23 -->
+<!-- l10n: source=reference/capabilities.md source-sha256=3d87b1b2cc9a24ba71ed9087aac558a5deddd752a1b833acb243f7905882b130 -->
 > 本页是 OmsiLaunch 0.1.0-beta4 [英文原始页面](../../../reference/capabilities.md) 的译文。英文页面为规范文本：如有出入，以英文页面和代码为准。
 
 本页记录 OmsiLaunch 能做什么。其来源是规范能力目录 `PublicCapabilityRegistry`（`src/OmsiLaunch.Api/PublicCapabilityRegistry.cs`）：每项能力、每个公开的运行时操作（连同其参数、CLI 路由和原生能力），以及每项能力的一个证据状态，都只在那里声明一次。运行时操作集、参数校验、CLI 命令路由、插件按操作设置的原生门禁、`GetCapabilitiesAsync` 以及下面的[目录表](#capability-catalog)都由它派生。对每个运行时操作，本页给出参数、结果键和错误。如何调用某个操作（CLI 路由、API 信封、超时、句柄）见[运行时控制](runtime-control.md)；各会话的证据见[运行时验证状态](../status/runtime-validation-status.md)。
@@ -85,6 +85,7 @@
 | `player-vehicle.fleet-number` | `Unsupported` | Action | 否 |  |  | UNAVAILABLE | `/fleet:<n>` | BI-007。 |
 | `player-vehicle.registration` | `Unsupported` | Action | 否 |  |  | UNAVAILABLE | `/registration:<r>` | BI-007。 |
 | `player.read` | `PublicStableBeta` | Read | Running | `player-vehicle.read` | `player.read` | RUNTIME_VALIDATED | `player get` | headless 启动时 present=false；使用已保存情景时返回完整快照。 |
+| `trip.read` | `PublicExperimental` | Read | Running | `trip.read`, `trip.stops.list` (paged) | `trip.read` | RUNTIME_VALIDATION_REQUIRED | `player trip get`, `player trip stops list` | Beta 5：只读，已静态确认；尚未在真实会话中观察到任何值。 |
 | `player.assign-headless` | `Unsupported` | Action | Running |  |  | UNAVAILABLE |  | BI-007：原生分配序列已通过静态分析确定（research/reports/beta4-static/entrypoint-last-player-vehicle.md 第 3 节），但在运行时验证之前不会实现；计划在后续的 Beta 中提供。 |
 | `configuration.options.semantic` | `PublicStableBeta` | Write | 否 |  |  | RUNTIME_VALIDATED | `/set:<key>=<value>` | RV-005。 |
 | `input.keyboard` | `PublicExperimental` | Write | 否 |  |  | STATICALLY_VALIDATED |  | Beta 4：事务覆盖层，经离线验证。 |
@@ -155,7 +156,7 @@
 
 游标是稳定的键，而不是位置。对于记录数组（时刻表、脚本名称、常量、曲线、HOF、司机、车票、日志），行以记录的绝对索引为键，形式为 `<row>.<n>.<field>`（或 `name.<n>`），游标指明下一个索引，因此第一页等同于 Beta 3 的回复。对于句柄集合（`road-vehicles.list`、`humans.list`），行按句柄顺序返回，游标指明最后返回的句柄：在两页之间出现的对象会得到更靠后的句柄，并出现在更靠后的页中；没有任何对象会重复出现。请将游标值视为不透明的。
 
-最大页大小：`road-vehicles.list` 和 `humans.list` 为 1000；`timetable.track-entries.list`、`vehicle.variables.list`、`vehicle.string-variables.list`、`vehicle.constants.list` 和 `vehicle.curves.list` 为 512；`timetable.tour-entries.list`、`timetable.logs.read` 和 `vehicle.hofs.read` 为 256；其他时刻表列表、`drivers.read` 和 `tickets.read` 为 128。当一页的行仍然超过 64 KiB 邮箱时，插件会丢弃最后的行，直到回复能够放入，`next_cursor` 从第一个被丢弃的行继续，因此没有任何列表会因其大小而失败。
+最大页大小：`road-vehicles.list` 和 `humans.list` 为 1000；`timetable.track-entries.list`、`vehicle.variables.list`、`vehicle.string-variables.list`、`vehicle.constants.list` 和 `vehicle.curves.list` 为 512；`timetable.tour-entries.list`、`timetable.logs.read` 和 `vehicle.hofs.read` 为 256；其他时刻表列表、`trip.stops.list`、`drivers.read` 和 `tickets.read` 为 128。当一页的行仍然超过 64 KiB 邮箱时，插件会丢弃最后的行，直到回复能够放入，`next_cursor` 从第一个被丢弃的行继续，因此没有任何列表会因其大小而失败。
 
 <a id="public-runtime-operations"></a>
 ## 公开运行时操作
@@ -218,6 +219,8 @@
 | `road-vehicles.list` | Read | 可选 `cursor`、`limit` | 页字段；`vehicle.<n>.handle`（`rv-NNNNNN`；`<n>` 是 OMSI 列表中的位置） | `OL_E_RUNTIME_CURSOR_INVALID` |
 | `road-vehicle.read` | Read | 必需 `handle` | `handle`、`runtime_index`、`tile`、`marked_for_killing`、`traffic_type`、`position_x`、`position_y`、`position_z`、`rotation_x`、`rotation_y`、`rotation_z`、`rotation_w`、`steering`、`tacho`、`ground_speed`、`kilometres`、`throttle`、`brake`、`clutch`、`ai_enabled`、`ai_mode`、`ai_light`、`ai_interior_light`、`ai_indicator_left`、`ai_indicator_right`、`ai_brake_light` | `OL_E_RUNTIME_OBJECT_HANDLE_REQUIRED`、`OL_E_RUNTIME_OBJECT_HANDLE_STALE` |
 | `player-vehicle.read` | Read | 无 | `present`（OMSI 没有玩家车辆时为 `false`）；为 `true` 时：`player_index` 加上 `road-vehicle.read` 的全部键 | |
+| `trip.read` | Read | 无 | `present`（OMSI 没有玩家车辆时为 `false`）、`active`（没有时刻表车次时为 `false`）；有效时：`handle`, `valid`, `line_index`, `line`, `tour_index`, `tour`, `tour_entry_index`, `tour_entries`, `start_time`, `end_time`, `trip_index`, `trip`, `trip_line`, `target`, `profile_index`, `profile`, `service_trip`, `stops`, `previous_stop_index`；`valid` 为 `true` 期间：`delay`（整秒，晚点时为正）、`next_stop_index`, `next_stop_name`, `next_stop_id`, `next_stop_arrival`, `next_stop_departure`, `next_stop_distance`（直线距离，单位为米）、`next_stop_state`（`approaching`, `at-stop`, `served`）。时间是从班次开始当天午夜起的秒数（次日午夜之后大于 86400）。没有值的键不会出现，例如站点未加载时的 `next_stop_distance`。静态分析；运行时验证待完成。 | |
+| `trip.stops.list` | Read | 可选 `cursor`、`limit` | 页字段；`present`, `active`, `line_index`, `tour_index`, `tour_entry_index`, `next_stop_index`；`stop.<n>.name`, `stop.<n>.supplement`, `stop.<n>.id`, `stop.<n>.arrival`, `stop.<n>.departure`（时间与 `trip.read` 相同）、`stop.<n>.served`（`false`：车次经过该站点但不停靠）。没有有效车次时不返回行。车次可能在两页之间改变：请比较索引。每页最多 128 个。静态分析；运行时验证待完成。 | `OL_E_RUNTIME_CURSOR_INVALID` |
 | `road-vehicles.spawn` | Action | 必需 `model`（规范形式 `Vehicles\...\*.bus`，最多 240 个字符，不含 `..`，必须存在于安装目录之下） | `bus`、`created_handle`、`before_count`、`after_count`、`delta_count`、`raw_native_return`、`identity_validation` | `OL_E_RUNTIME_ARGUMENT_REQUIRED`、`OL_E_RUNTIME_BUS_IDENTITY_INVALID`、`OL_E_MAKEVEHICLE_BUS_NOT_FOUND`、`OL_E_MAKEVEHICLE_DELTA_ZERO`、`OL_E_MAKEVEHICLE_DELTA_MULTIPLE`、`OL_E_MAKEVEHICLE_NATIVE_FAILED`、`OL_E_RUNTIME_CREATED_OBJECT_INVALID`、`OL_E_RUNTIME_CREATED_OBJECT_NOT_IN_COLLECTION`。不会分配 PlayerVehicle。耗时数秒；请使用 30 s 的客户端超时。 |
 | `road-vehicles.place-random` | Action | 可选 `ai_type`（0..255，默认 0）、`group`（0..65535，默认 1）、`type`（-1..65535，默认 -1）、`scheduled`（0..1，默认 0）、`tour`（0..65535，默认 0）、`line`（0..65535，默认 0） | `raw_return`、`before_count`、`after_count`、`delta_count`、`identity_validation`（`native-placement-return-is-diagnostic-only`） | `OL_E_RUNTIME_VALUE_OUT_OF_RANGE`、`OL_E_PLACE_RANDOM_BUS_FAILED` |
 

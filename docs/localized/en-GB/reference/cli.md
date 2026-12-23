@@ -1,6 +1,6 @@
 # CLI Reference
 
-<!-- l10n: source=reference/cli.md source-sha256=cb5d0ea7b7ffe1315a6690239af6e0ae85d483e06995f7092e4d92cb75af3737 -->
+<!-- l10n: source=reference/cli.md source-sha256=fc9733e70874bc97eee94ac4664c94856145d7cb3952aa7326139cc68041be86 -->
 > British English edition of the [canonical page](../../../reference/cli.md) for OmsiLaunch 0.1.0-beta4. The US English page is normative: where the two differ, it and the code take precedence.
 
 This page is the complete, normative reference for the OmsiLaunch `0.1.0-beta4` command line: the three executables, the argument grammar, the dispatch order, every command word, every hierarchical route, every flag, the output envelopes and the error behaviour of each command. It is generated from `tools\OmsiLaunch.Cli\Program.cs` (`CliProgram.RunAsync`, `OwnerSession.RunAsync`, `CliInput.Parse`, `CliInput.KnownFlags`, `CliInput.AcceptedNoEffectFlags`, `CliInput.CommandWordsAccepted`, `CliInput.HierarchicalRoutes`, `CliInput.BuildSpecAsync`, `CliEventWatch`), `tools\OmsiLaunch.Cli\LaunchSpecJson.cs` and the two native shims under `tools\OmsiLaunch.Bootstrapper`. Process results are listed in [exit codes](exit-codes.md); error codes in [errors](errors.md); worked invocations in [CLI examples](cli-examples.md).
@@ -88,7 +88,7 @@ Every word accepted in the first position (`CliInput.CommandWordsAccepted`):
 | `camera` | `camera get`, `camera set`, `camera lock`, `camera unlock` | Client route | |
 | `ui` | `ui pause-state`, `ui pause-take-over`, `ui pause-restore`, `ui pause-action` | Client route | |
 | `vehicles` | `vehicles list`, `vehicles get`, `vehicles summary`, `vehicles spawn`, `vehicles place-random` | Client route | |
-| `player` | `player get` | Client route | |
+| `player` | `player get`, `player trip get`, `player trip stops list` | Client route | |
 | `humans` | `humans list`, `humans get`, `humans summary` | Client route | |
 | `timetable` | `timetable get`, `timetable <table> list`, `timetable logs list` | Client route | |
 | `scripts` | `scripts variable list|get|set`, `scripts string list|get|set`, `scripts trigger`, `scripts sound-trigger` | Client route | |
@@ -126,6 +126,8 @@ Every word accepted in the first position (`CliInput.CommandWordsAccepted`):
 | `vehicles spawn` | `road-vehicles.spawn` | Action | Yes | Yes (adds one RoadVehicle) | None, not removed | EXPERIMENTAL | Requires `--model=Vehicles\...\*.bus`. 30 s client timeout, 15 s owner timeout. Does not assign the player vehicle. RV-003 `RUNTIME_VALIDATED`. |
 | `vehicles place-random` | `road-vehicles.place-random` | Action | Yes | Yes | None | EXPERIMENTAL | Profiled `PlaceRandomBus`. |
 | `player get` | `player-vehicle.read` | Read | Yes | No | None | STABLE_BETA | Semantic null when there is no player vehicle. |
+| `player trip get` | `trip.read` | Read | Yes | No | None | EXPERIMENTAL | The player vehicle's timetable trip: line, tour, next stop and delay. |
+| `player trip stops list` | `trip.stops.list` | Read | Yes | No | None | EXPERIMENTAL | The stops of that trip with their times. Paged (`cursor`, `limit`, at most 128 per page). |
 | `humans list` | `humans.list` | Read | Yes | No | None | EXPERIMENTAL | Returns `hb-NNNNNN` handles. |
 | `humans get` | `human.read` | Read | Yes | No | None | EXPERIMENTAL | Requires `--handle=`. |
 | `humans summary` | `humans.read` | Read | Yes | No | None | EXPERIMENTAL | Counts only. |

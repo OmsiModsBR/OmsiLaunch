@@ -90,6 +90,7 @@ end with `_address`, `_pointer` or `_vmt` are stripped.
 | Camera | `camera.lock`, `camera.unlock` | runtime validated with a PlayerVehicle (runtime closure `CAM01`) |
 | Road vehicles | `road-vehicles.read`, `road-vehicles.list`, `road-vehicle.read`, `player-vehicle.read` | runtime validated |
 | Road vehicles | `road-vehicles.spawn`, `road-vehicles.place-random` | runtime validated (native world mutation, EXPERIMENTAL) |
+| Trip | `trip.read`, `trip.stops.list` | statically validated, read-only; not yet observed in a real session |
 | Humans | `humans.read`, `humans.list`, `human.read` | runtime validated |
 | Timetable | `timetable.read`, `timetable.tracks.list`, `timetable.trips.list`, `timetable.lines.list`, `timetable.bus-stops.list`, `timetable.station-links.list`, `timetable.tours.list`, `timetable.profiles.list`, `timetable.tour-entries.list`, `timetable.track-entries.list`, `timetable.rv-files.list`, `timetable.logs.read` | runtime validated; bounded and read-only |
 | Vehicle scripts | `vehicle.variables.list`, `vehicle.variable.get`, `vehicle.variable.set`, `vehicle.string-variables.list`, `vehicle.string-variable.get` | runtime validated |

@@ -1,6 +1,6 @@
 # CLI-referentie
 
-<!-- l10n: source=reference/cli.md source-sha256=cb5d0ea7b7ffe1315a6690239af6e0ae85d483e06995f7092e4d92cb75af3737 -->
+<!-- l10n: source=reference/cli.md source-sha256=fc9733e70874bc97eee94ac4664c94856145d7cb3952aa7326139cc68041be86 -->
 > Vertaling van de [oorspronkelijke Engelse pagina](../../../reference/cli.md) voor OmsiLaunch 0.1.0-beta4. De Engelse pagina is normatief: bij verschillen gelden de Engelse pagina en de code.
 
 Deze pagina is de volledige, normatieve referentie voor de opdrachtregel van OmsiLaunch `0.1.0-beta4`: de drie uitvoerbare bestanden, de argumentgrammatica, de dispatchvolgorde, elk opdrachtwoord, elke hiërarchische route, elke vlag, de uitvoer-envelopes en het foutgedrag van elke opdracht. De pagina is gegenereerd uit `tools\OmsiLaunch.Cli\Program.cs` (`CliProgram.RunAsync`, `OwnerSession.RunAsync`, `CliInput.Parse`, `CliInput.KnownFlags`, `CliInput.AcceptedNoEffectFlags`, `CliInput.CommandWordsAccepted`, `CliInput.HierarchicalRoutes`, `CliInput.BuildSpecAsync`, `CliEventWatch`), `tools\OmsiLaunch.Cli\LaunchSpecJson.cs` en de twee native shims onder `tools\OmsiLaunch.Bootstrapper`. Procesresultaten staan in [exitcodes](exit-codes.md), foutcodes in [fouten](errors.md) en uitgewerkte aanroepen in [CLI-voorbeelden](cli-examples.md).
@@ -96,7 +96,7 @@ Elk woord dat op de eerste positie wordt geaccepteerd (`CliInput.CommandWordsAcc
 | `camera` | `camera get`, `camera set`, `camera lock`, `camera unlock` | Clientroute | |
 | `ui` | `ui pause-state`, `ui pause-take-over`, `ui pause-restore`, `ui pause-action` | Clientroute | |
 | `vehicles` | `vehicles list`, `vehicles get`, `vehicles summary`, `vehicles spawn`, `vehicles place-random` | Clientroute | |
-| `player` | `player get` | Clientroute | |
+| `player` | `player get`, `player trip get`, `player trip stops list` | Clientroute | |
 | `humans` | `humans list`, `humans get`, `humans summary` | Clientroute | |
 | `timetable` | `timetable get`, `timetable <table> list`, `timetable logs list` | Clientroute | |
 | `scripts` | `scripts variable list|get|set`, `scripts string list|get|set`, `scripts trigger`, `scripts sound-trigger` | Clientroute | |
@@ -135,6 +135,8 @@ Elk woord dat op de eerste positie wordt geaccepteerd (`CliInput.CommandWordsAcc
 | `vehicles spawn` | `road-vehicles.spawn` | Action | Ja | Ja (voegt één RoadVehicle toe) | Geen, niet verwijderd | EXPERIMENTAL | Vereist `--model=Vehicles\...\*.bus`. Timeout van 30 s voor de client, 15 s voor de eigenaar. Wijst het spelersvoertuig niet toe. RV-003 `RUNTIME_VALIDATED`. |
 | `vehicles place-random` | `road-vehicles.place-random` | Action | Ja | Ja | Geen | EXPERIMENTAL | Geprofileerde `PlaceRandomBus`. |
 | `player get` | `player-vehicle.read` | Read | Ja | Nee | Geen | STABLE_BETA | Semantische null als er geen spelersvoertuig is. |
+| `player trip get` | `trip.read` | Read | Ja | Nee | Geen | EXPERIMENTAL | De rit van het spelersvoertuig volgens de dienstregeling: lijn, omloop, volgende halte en vertraging. |
+| `player trip stops list` | `trip.stops.list` | Read | Ja | Nee | Geen | EXPERIMENTAL | De haltes van die rit met hun tijden. Gepagineerd (`cursor`, `limit`, hoogstens 128 per pagina). |
 | `humans list` | `humans.list` | Read | Ja | Nee | Geen | EXPERIMENTAL | Retourneert `hb-NNNNNN`-handles. |
 | `humans get` | `human.read` | Read | Ja | Nee | Geen | EXPERIMENTAL | Vereist `--handle=`. |
 | `humans summary` | `humans.read` | Read | Ja | Nee | Geen | EXPERIMENTAL | Alleen aantallen. |
