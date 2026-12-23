@@ -2,7 +2,7 @@ namespace OmsiLaunch.Interop;
 
 // Read-only object layouts are supplied by an exact OmsiBuildProfile. This
 // adapter never publishes its object addresses: callers receive semantic data.
-public sealed class OmsiRuntimeReaders
+public sealed partial class OmsiRuntimeReaders
 {
     private readonly IOmsiMemory memory;
     private readonly IReadOnlyDictionary<string, uint> globals;

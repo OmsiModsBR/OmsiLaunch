@@ -117,6 +117,12 @@ public static class Omsi23004
             // IdCode (+0x1E4): process-unique, never reused instance number of every map object
             // (research report beta4-static runtime-map-data-shutdown.md section 1.2).
             ["RoadVehicle"] = new Dictionary<string,uint>(StringComparer.Ordinal) { ["IdCode"] = 0x1E4, ["Position"] = 0x4, ["Rotation"] = 0x50, ["Tile"] = 0x74, ["RuntimeIndex"] = 0x258, ["MarkedForKilling"] = 0x25C, ["Steering"] = 0x268, ["TrafficType"] = 0x3F4, ["Tacho"] = 0x424, ["GroundSpeed"] = 0x428, ["Kilometres"] = 0x430, ["Throttle"] = 0x5DC, ["Brake"] = 0x5E0, ["Clutch"] = 0x5E4, ["ActiveDriverCamera"] = 0x5C0, ["ActivePassengerCamera"] = 0x5C4, ["AiEnabled"] = 0x624, ["AiMode"] = 0x625, ["AiLight"] = 0x634, ["AiInteriorLight"] = 0x638, ["AiIndicatorLeft"] = 0x63C, ["AiIndicatorRight"] = 0x640, ["AiBrakeLight"] = 0x644 },
+            // The timetable assignment of a scheduled vehicle, the player's included
+            // (AI_Scheduled_* of the same object). Indices point into the timetable
+            // manager's records; times are seconds since midnight of the tour's start
+            // day; Delay is whole seconds, positive when late; the next stop's name is
+            // a UnicodeString. The distance is 1,000,000 while the stop is not loaded.
+            ["RoadVehicleSchedule"] = new Dictionary<string,uint>(StringComparer.Ordinal) { ["Valid"] = 0x65C, ["Line"] = 0x660, ["Tour"] = 0x664, ["TourEntry"] = 0x668, ["Trip"] = 0x66C, ["Profile"] = 0x67C, ["NextStop"] = 0x680, ["PreviousStop"] = 0x684, ["NextStopDistance"] = 0x688, ["NextStopDeparture"] = 0x698, ["NextStopArrival"] = 0x69C, ["NextStopName"] = 0x6AC, ["NextStopId"] = 0x6B0, ["Delay"] = 0x6BC, ["NextStopState"] = 0x6C1 },
             ["Human"] = new Dictionary<string,uint>(StringComparer.Ordinal) { ["Position"] = 0x4, ["Tile"] = 0x74, ["RuntimeIndex"] = 0x258, ["MarkedForKilling"] = 0x25C, ["HumanIndex"] = 0x5AC, ["CollisionType"] = 0x5B8, ["RenderMe"] = 0x5BC, ["IdCode"] = 0x1E4, ["Target"] = 0x5BD, ["TargetStation"] = 0x5F4, ["PreTargetStation"] = 0x5FC, ["Departure"] = 0x608, ["EnterBusAt"] = 0x60C, ["SeatBus"] = 0x610, ["SeatStation"] = 0x618, ["TicketType"] = 0x61C, ["TicketIndex"] = 0x61D, ["TicketReady"] = 0x629, ["State"] = 0x64C, ["Speed"] = 0x6A4, ["BusIndex"] = 0x6B0, ["Station"] = 0x6BC, ["AiMode"] = 0x6C4, ["AiModeEx"] = 0x6C5, ["AiSubMode"] = 0x6C6, ["CollisionState"] = 0x6C7 },
             ["ScriptVariables"] = new Dictionary<string,uint>(StringComparer.Ordinal) { ["ComplMapObject"] = 0x210, ["ComplObjectInstance"] = 0x214, ["VariableNames"] = 0x1EC, ["StringVariableNames"] = 0x1F0, ["PublicValues"] = 0x23C, ["StringValues"] = 0x2C, ["SoundPack"] = 0x21C, ["MaximumVariables"] = 16_384 },
             // OmsiComplMapObj -> TConstBlock -> dynamic arrays. These are
@@ -141,6 +147,12 @@ public static class Omsi23004
             ["TimeTableStationLink"] = new Dictionary<string,uint>(StringComparer.Ordinal) { ["Size"] = 0x44, ["TrackEntries"] = 0x0, ["Length"] = 0x4, ["StartBusStopId"] = 0x8, ["EndBusStopId"] = 0xC, ["StartPathDistance"] = 0x10, ["EndPathDistance"] = 0x14, ["NeededChronos"] = 0x18, ["BadChronos"] = 0x1C, ["StartBusStop"] = 0x20, ["EndBusStop"] = 0x24, ["ChronoOrigin"] = 0x28, ["Valid"] = 0x2C, ["StartTrackEntry"] = 0x30, ["EndTrackEntry"] = 0x34, ["StartRelativeDistance"] = 0x38, ["EndRelativeDistance"] = 0x3C, ["Visible"] = 0x40 },
             ["TimeTableTour"] = new Dictionary<string,uint>(StringComparer.Ordinal) { ["Size"] = 0x30, ["Name"] = 0x0, ["AiGroup"] = 0x4, ["AiType"] = 0x8, ["AiGroupIndex"] = 0xC, ["VehicleReservations"] = 0x10, ["VehicleIndices"] = 0x14, ["HasNormalVehicle"] = 0x18, ["CompletedDay"] = 0x1C, ["Invalid"] = 0x2A, ["Entries"] = 0x2C },
             ["TimeTableProfile"] = new Dictionary<string,uint>(StringComparer.Ordinal) { ["Size"] = 0x14, ["Name"] = 0x0, ["TotalTime"] = 0x4, ["StopTimes"] = 0x8, ["TrackEntryTimes"] = 0xC, ["ServiceTrip"] = 0x10 },
+            // A stop of a trip. ListIndex points into the manager's BusStops for a trip
+            // built from station links (TrackIndex below 0) and is -1 otherwise.
+            ["TimeTableTripStop"] = new Dictionary<string,uint>(StringComparer.Ordinal) { ["Size"] = 0x40, ["Name"] = 0x0, ["Supplement"] = 0x4, ["FormalIdCode"] = 0xC, ["IdCode"] = 0x10, ["ListIndex"] = 0x18 },
+            // One record per trip stop, relative to the tour entry's start time.
+            // Stopping 2: the profile passes the stop without serving it.
+            ["TimeTableStopTime"] = new Dictionary<string,uint>(StringComparer.Ordinal) { ["Size"] = 0xC, ["Arrival"] = 0x0, ["Departure"] = 0x4, ["Stopping"] = 0xA },
             ["TimeTableTourEntry"] = new Dictionary<string,uint>(StringComparer.Ordinal) { ["Size"] = 0x18, ["Trip"] = 0x0, ["TripIndex"] = 0x4, ["Profile"] = 0x8, ["StartTime"] = 0xC, ["EndTime"] = 0x10, ["SmoothTransition"] = 0x14 }
         }
     };

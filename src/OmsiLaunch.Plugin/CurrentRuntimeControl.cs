@@ -195,6 +195,8 @@ internal sealed class CurrentRuntimeControl : IPluginRuntimeControl
                 "vehicle.curves.list" => ListRoadVehicleConstants(command.Arguments, true),
                 "vehicle.hofs.read" => ReadRoadVehicleHofs(command.Arguments),
                 "player-vehicle.read" => readers.ReadPlayerVehicleAsync().AsTask().GetAwaiter().GetResult(),
+                "trip.read" => readers.ReadTripAsync().AsTask().GetAwaiter().GetResult(),
+                "trip.stops.list" => readers.ListTripStopsAsync(ListPage.From(command.Arguments)).AsTask().GetAwaiter().GetResult(),
                 "humans.read" => readers.ReadHumansAsync().AsTask().GetAwaiter().GetResult(),
                 "humans.list" => readers.ListHumansAsync(ListPage.From(command.Arguments)).AsTask().GetAwaiter().GetResult(),
                 "human.read" => ReadHuman(command.Arguments),
