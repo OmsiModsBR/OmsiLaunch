@@ -52,6 +52,8 @@ internal static class PlayerVehicleTests
             Require(PlayerVehicleResolver.Resolve(situation, new FileSystemContentCatalog(root)).Vehicle is null && Plan(situation).UnsupportedRequestedFeatures.Any(x => x.Name == "player-vehicle.model"), "a saved situation brings its own vehicle");
             Require(PlayerVehicleResolver.ResolveForStart(Spec(root, new(Text(Bus), Unset, Unset, Unset, Unset)), new FileSystemContentCatalog(root)) is not null, "a resolved vehicle starts");
             Require(PlayerVehicleResolver.ResolveForStart(situation with { PlayerVehicle = OptionalValue<PlayerVehicleSpec>.Unset }, new FileSystemContentCatalog(root)) is null, "no request starts without a vehicle");
+            var applied = Spec(root, new(Text(Bus), Unset, Text(Hof), Unset, Unset)) with { HofManagement = new HofManagementSpec(new[] { new HofOperationSpec(HofSourceKind.Vehicle, @"Vehicles\SD200", new[] { Bus }, HofApplyMode.Mirror) }) };
+            Require(PlayerVehicleResolver.ResolveForStart(applied, new FileSystemContentCatalog(root))?.Hof.Length > 0, "the start reads the HOF from the applied files, not from a rebuilt HOF plan");
             var gone = "";
             try { PlayerVehicleResolver.ResolveForStart(Spec(root, new(Text(@"Vehicles\SD200\gone.bus"), Unset, Unset, Unset, Unset)), new FileSystemContentCatalog(root)); }
             catch (InvalidOperationException exception) { gone = exception.Message; }

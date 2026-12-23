@@ -73,10 +73,12 @@ public static class PlayerVehicleResolver
 
     // The files can change after the plan (a module's session program runs in
     // between): a request that no longer resolves fails the start, it is never
-    // dropped.
+    // dropped. The session's HOF operations are already applied here, so the
+    // installed files are read as they are: rebuilding the HOF plan from them
+    // could name another file when one operation's target is another's source.
     public static StartPlayerVehicle? ResolveForStart(LaunchSpec spec, FileSystemContentCatalog catalog)
     {
-        var result = Resolve(spec, catalog);
+        var result = Resolve(spec with { HofManagement = null }, catalog);
         return result.Problems.Count == 0 ? result.Vehicle : throw new InvalidOperationException(result.Problems[0].Code + ": " + result.Problems[0].Message);
     }
 
