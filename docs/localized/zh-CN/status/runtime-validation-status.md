@@ -1,6 +1,6 @@
 # 运行时验证状态
 
-<!-- l10n: source=status/runtime-validation-status.md source-sha256=c789535a45c77027a6019a24ed56d3ec2969c8446d84981a1ce2902ace3adfe5 -->
+<!-- l10n: source=status/runtime-validation-status.md source-sha256=f3a36139579ce9f14144d10eb22184d6ee37588e9a2fbc3d8852336f7bc3b5f0 -->
 > 本页是 OmsiLaunch 0.1.0-beta4 [英文原始页面](../../../status/runtime-validation-status.md) 的译文。英文页面为规范文本：如有出入，以英文页面和代码为准。
 
 本页是 OmsiLaunch 0.1.0-beta4 唯一的证据表。每一行列出一项能力或功能及其证据状态。`RUNTIME_VALIDATED` 可以引用 `research/reports/OMSILAUNCH-RUNTIME-VALIDATION-MATRIX.md`（矩阵编号 RV-nnn、阻塞项 BI-nnn，以及其 2026-09-20 执行表中的会话 ID），也可以引用 Fable 之后的 Round A 报告 `research/reports/OMSILAUNCH-RUNTIME-VALIDATION-ROUND-A-001.md`（RA-nnn）；其余所有内容均由代码和离线测试套件推导得出。2026-09-21 的加固轮次（`research/reports/OMSILAUNCH-SECURITY-ROBUSTNESS-REVIEW-001.md`，发现项 S-01 至 S-34）改变了还原、恢复、控制平面和边界行为；这些更改当时只有离线证据。2026-09-23 的最终运行时收尾轮次（`research/reports/runtime-closure/FINAL-RUNTIME-VALIDATION-REPORT.md`，场景编号如 `F01`、`S05`、`T01`，候选版本 2 和 3）在已授权的安装实例上以真实会话运行了这些更改；由该轮次提升状态的行会引用其场景编号和会话 ID。因此，`RUNTIME_VALIDATED` 也可以引用该报告。
@@ -92,6 +92,7 @@
 | `player-vehicle.read` | RUNTIME_VALIDATED | Round A RA-002 会话 `9dd62626-94c6-4cd7-bb6f-0288327696f4`（`present=false`）；运行时收尾 `CAM01` 会话 `5dfd9b96-fa94-4060-85af-0c9d19823a73` 从已保存情景中读取到了存在的 PlayerVehicle |
 | `humans.read`、`humans.list`、`human.read` | RUNTIME_VALIDATED | 会话 `e5454061` |
 | `timetable.read`、`timetable.*.list`、`timetable.logs.read` | RUNTIME_VALIDATED | 会话 `e5454061`；线路轨迹条目 91 条记录 |
+| `trip.read`、`trip.stops.list` | RUNTIME_VALIDATION_REQUIRED | 只读，已通过静态分析完成；在模拟内存上的离线门禁 `interop.trip-read`。尚未在真实会话中观察到任何值。 |
 | 有界列表截断，取代 `OL_E_RUNTIME_RESPONSE_TOO_LARGE`（文档审计 BUG-05） | RUNTIME_VALIDATED | 在包 `9F8CC87B...`、已保存情景 `situations\Linie 5.osn`（Berlin-Spandau）上进行的文档审计复测：`timetable.track-entries.list` 返回了 825 个条目中的 137 个，`timetable.tour-entries.list` 返回了 4747 个中的 224 个，并带有 `truncated=true`（会话 `08df97b8-06cc-4faa-be8b-f49ca1538dce` 及文档截取复测）；修复之前两者均以 `OL_E_RUNTIME_RESPONSE_TOO_LARGE` 失败（会话 `f51dcb59-a723-4570-b6c5-b61e628a7993`）。证据：`research/reports/documentation-audit/runtime/`。 |
 | `drivers.read`、`tickets.read` | RUNTIME_VALIDATED | 会话 `e5454061` |
 | `vehicle.variables.list`、`vehicle.variable.get`、`vehicle.variable.set` | RUNTIME_VALIDATED | 在 `research/reports/OmsiHook-Parity-Wave-A-Closure-001.md` 中记录为 Runtime-Proven 的运行时会话里，`Refresh_Strings` 0 -> 1 -> 0（枚举了 1,025 个名称，依据 `OMSILAUNCH-AUTONOMOUS-BUILD-001.md`）；该报告未记录会话 ID |
@@ -181,6 +182,8 @@
 2026-09-23 的运行时收尾轮次清空了之前的队列。除无法在此安装实例上安全制造的项目外，该队列保持为空：
 
 1. RV-002 RoadVehicle 和 Human 的移除：没有安全的移除制造方式（上方对应行为 `PARTIAL`）。
+
+在该轮之后新增、尚未在真实会话中运行的有：`trip.read` 和 `trip.stops.list`（见上面的行），以及 Direct3D 设备钩子的重新写入（`d3d.hooks.restored`，B 轮表格）。
 
 因无法从产品外部制造而保持仅离线的项目已在各自行中标注，不属于该队列：邮箱响应损坏、超大回复、事件历史截断、D3D 的 `lost` 状态转换、注销、shim 退出码 100-106，以及延迟的预指纹恢复分支。
 

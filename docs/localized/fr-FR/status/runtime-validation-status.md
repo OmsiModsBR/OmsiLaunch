@@ -1,6 +1,6 @@
 # État de la validation à l'exécution
 
-<!-- l10n: source=status/runtime-validation-status.md source-sha256=c789535a45c77027a6019a24ed56d3ec2969c8446d84981a1ce2902ace3adfe5 -->
+<!-- l10n: source=status/runtime-validation-status.md source-sha256=f3a36139579ce9f14144d10eb22184d6ee37588e9a2fbc3d8852336f7bc3b5f0 -->
 > Traduction de la [page originale en anglais](../../../status/runtime-validation-status.md) d’OmsiLaunch 0.1.0-beta4. La page anglaise fait foi : en cas de divergence, la page anglaise et le code prévalent.
 
 Cette page est l'unique tableau de preuves d'OmsiLaunch 0.1.0-beta4. Chaque ligne nomme une capacité ou une fonctionnalité et l'état de ses preuves. `RUNTIME_VALIDATED` peut citer soit `research/reports/OMSILAUNCH-RUNTIME-VALIDATION-MATRIX.md` (identifiants de matrice RV-nnn, blocages BI-nnn, identifiants de session issus de son tableau d'exécution du 2026-09-20), soit le rapport post-Fable Round A `research/reports/OMSILAUNCH-RUNTIME-VALIDATION-ROUND-A-001.md` (RA-nnn) ; tout le reste est déduit du code et des suites de tests hors ligne. La campagne de durcissement du 2026-09-21 (`research/reports/OMSILAUNCH-SECURITY-ROBUSTNESS-REVIEW-001.md`, constats S-01 à S-34) a modifié le comportement de la restauration, de la récupération, du plan de contrôle et des frontières ; ces modifications ne disposaient que de preuves hors ligne. La campagne finale de clôture runtime du 2026-09-23 (`research/reports/runtime-closure/FINAL-RUNTIME-VALIDATION-REPORT.md`, identifiants de scénario tels que `F01`, `S05`, `T01`, candidats 2 et 3) les a exécutées dans des sessions réelles sur l'installation autorisée ; les lignes promues par cette campagne citent ses identifiants de scénario et de session. `RUNTIME_VALIDATED` peut donc également citer ce rapport.
@@ -92,6 +92,7 @@ Cette page est l'unique tableau de preuves d'OmsiLaunch 0.1.0-beta4. Chaque lign
 | `player-vehicle.read` | RUNTIME_VALIDATED | Round A RA-002 session `9dd62626-94c6-4cd7-bb6f-0288327696f4` (`present=false`) ; la clôture runtime `CAM01` session `5dfd9b96-fa94-4060-85af-0c9d19823a73` a lu un PlayerVehicle présent à partir d'une situation enregistrée |
 | `humans.read`, `humans.list`, `human.read` | RUNTIME_VALIDATED | Session `e5454061` |
 | `timetable.read`, `timetable.*.list`, `timetable.logs.read` | RUNTIME_VALIDATED | Session `e5454061` ; entrées de trajet : 91 enregistrements |
+| `trip.read`, `trip.stops.list` | RUNTIME_VALIDATION_REQUIRED | Lecture seule, clos par analyse statique ; contrôle hors ligne `interop.trip-read` sur une mémoire simulée. Aucune valeur n'a encore été observée dans une session réelle. |
 | Troncature des listes bornées au lieu de `OL_E_RUNTIME_RESPONSE_TOO_LARGE` (audit de documentation BUG-05) | RUNTIME_VALIDATED | Nouveau test de l'audit de documentation sur le paquet `9F8CC87B...`, situation enregistrée `situations\Linie 5.osn` (Berlin-Spandau) : `timetable.track-entries.list` a renvoyé 137 entrées sur 825 et `timetable.tour-entries.list` 224 sur 4747 avec `truncated=true` (sessions `08df97b8-06cc-4faa-be8b-f49ca1538dce` et le nouveau test de capture de documentation) ; avant le correctif, les deux échouaient avec `OL_E_RUNTIME_RESPONSE_TOO_LARGE` (session `f51dcb59-a723-4570-b6c5-b61e628a7993`). Preuves : `research/reports/documentation-audit/runtime/`. |
 | `drivers.read`, `tickets.read` | RUNTIME_VALIDATED | Session `e5454061` |
 | `vehicle.variables.list`, `vehicle.variable.get`, `vehicle.variable.set` | RUNTIME_VALIDATED | `Refresh_Strings` 0 -> 1 -> 0 dans la session runtime enregistrée comme Runtime-Proven dans `research/reports/OmsiHook-Parity-Wave-A-Closure-001.md` (1,025 noms énumérés, selon `OMSILAUNCH-AUTONOMOUS-BUILD-001.md`) ; le rapport n'enregistre pas l'identifiant de session |
@@ -181,6 +182,8 @@ Candidats de développement `beta4-b2` à `beta4-b5` sur la disposition connue `
 La campagne de clôture runtime du 2026-09-23 a soldé la file précédente. Celle-ci reste vide, à l'exception des éléments qui ne peuvent pas être produits de façon sûre sur cette installation :
 
 1. Suppression de RoadVehicle et de Human pour RV-002 : aucun producteur de suppression sûr (la ligne ci-dessus est `PARTIAL`).
+
+Ajoutés depuis cette série et pas encore exécutés dans une session réelle : `trip.read` et `trip.stops.list` (ligne ci-dessus), ainsi que la réécriture des hooks de périphérique Direct3D (`d3d.hooks.restored`, tableau de la série B).
 
 Les éléments qui restent hors ligne parce qu'ils ne peuvent pas être produits depuis l'extérieur du produit sont signalés dans leurs lignes et ne font pas partie de la file : corruption des réponses de la boîte aux lettres, réponses surdimensionnées, troncature de l'historique des événements, transition D3D `lost`, déconnexion, codes de sortie 100-106 du shim et branche de récupération différée antérieure aux empreintes.
 

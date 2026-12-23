@@ -1,6 +1,6 @@
 # Status der Runtime-Validierung
 
-<!-- l10n: source=status/runtime-validation-status.md source-sha256=c789535a45c77027a6019a24ed56d3ec2969c8446d84981a1ce2902ace3adfe5 -->
+<!-- l10n: source=status/runtime-validation-status.md source-sha256=f3a36139579ce9f14144d10eb22184d6ee37588e9a2fbc3d8852336f7bc3b5f0 -->
 > Übersetzung der [englischen Originalseite](../../../status/runtime-validation-status.md) für OmsiLaunch 0.1.0-beta4. Maßgeblich ist die englische Seite: Bei Abweichungen gelten die englische Seite und der Code.
 
 Diese Seite ist die einzige Nachweistabelle für OmsiLaunch 0.1.0-beta4. Jede Zeile benennt eine Capability oder Funktion und ihren Nachweisstatus. `RUNTIME_VALIDATED` kann entweder auf `research/reports/OMSILAUNCH-RUNTIME-VALIDATION-MATRIX.md` verweisen (Matrix-IDs RV-nnn, Blocker BI-nnn, Sitzungs-IDs aus der Ausführungstabelle vom 2026-09-20) oder auf den Post-Fable-Bericht zu Runde A `research/reports/OMSILAUNCH-RUNTIME-VALIDATION-ROUND-A-001.md` (RA-nnn); alles andere ist aus dem Code und den Offline-Testsuiten abgeleitet. Die Härtungsrunde vom 2026-09-21 (`research/reports/OMSILAUNCH-SECURITY-ROBUSTNESS-REVIEW-001.md`, Befunde S-01 bis S-34) hat das Verhalten von Wiederherstellung, Recovery (Absturzwiederherstellung), Steuerungsebene (Control Plane) und Grenzen geändert; für diese Änderungen gab es nur Offline-Nachweise. Die abschließende Runtime-Closure-Runde vom 2026-09-23 (`research/reports/runtime-closure/FINAL-RUNTIME-VALIDATION-REPORT.md`, Szenario-IDs wie `F01`, `S05`, `T01`, Kandidaten 2 und 3) hat sie in echten Sitzungen auf der autorisierten Installation ausgeführt; Zeilen, die durch diese Runde hochgestuft wurden, verweisen auf deren Szenario-IDs und Sitzungs-IDs. `RUNTIME_VALIDATED` kann daher auch auf diesen Bericht verweisen.
@@ -92,6 +92,7 @@ Nachweisstatus:
 | `player-vehicle.read` | RUNTIME_VALIDATED | Runde A RA-002 Sitzung `9dd62626-94c6-4cd7-bb6f-0288327696f4` (`present=false`); Runtime-Closure `CAM01` Sitzung `5dfd9b96-fa94-4060-85af-0c9d19823a73` las ein vorhandenes PlayerVehicle aus einer gespeicherten Situation |
 | `humans.read`, `humans.list`, `human.read` | RUNTIME_VALIDATED | Sitzung `e5454061` |
 | `timetable.read`, `timetable.*.list`, `timetable.logs.read` | RUNTIME_VALIDATED | Sitzung `e5454061`; Fahrteinträge 91 Datensätze |
+| `trip.read`, `trip.stops.list` | RUNTIME_VALIDATION_REQUIRED | Nur lesend, durch statische Analyse abgeschlossen; Offline-Gate `interop.trip-read` über einem simulierten Speicher. In einer echten Sitzung wurde noch kein Wert beobachtet. |
 | Kürzung begrenzter Listen statt `OL_E_RUNTIME_RESPONSE_TOO_LARGE` (Dokumentationsaudit BUG-05) | RUNTIME_VALIDATED | Erneuter Test des Dokumentationsaudits mit Paket `9F8CC87B...`, gespeicherte Situation `situations\Linie 5.osn` (Berlin-Spandau): `timetable.track-entries.list` lieferte 137 von 825 Einträgen und `timetable.tour-entries.list` 224 von 4747, jeweils mit `truncated=true` (Sitzungen `08df97b8-06cc-4faa-be8b-f49ca1538dce` und der erneute Test für die Dokumentationserfassung); vor dem Fix schlugen beide mit `OL_E_RUNTIME_RESPONSE_TOO_LARGE` fehl (Sitzung `f51dcb59-a723-4570-b6c5-b61e628a7993`). Nachweis: `research/reports/documentation-audit/runtime/`. |
 | `drivers.read`, `tickets.read` | RUNTIME_VALIDATED | Sitzung `e5454061` |
 | `vehicle.variables.list`, `vehicle.variable.get`, `vehicle.variable.set` | RUNTIME_VALIDATED | `Refresh_Strings` 0 -> 1 -> 0 in der Runtime-Sitzung, die in `research/reports/OmsiHook-Parity-Wave-A-Closure-001.md` als Runtime-Proven erfasst ist (1,025 Namen aufgezählt, laut `OMSILAUNCH-AUTONOMOUS-BUILD-001.md`); der Bericht erfasst die Sitzungs-ID nicht |
@@ -181,6 +182,8 @@ Entwicklungskandidaten `beta4-b2` bis `beta4-b5` auf dem bekannten Layout `Omsi2
 Die Runtime-Closure-Runde vom 2026-09-23 hat die bisherige Warteschlange abgeschlossen. Sie bleibt leer, mit Ausnahme von Punkten, die auf dieser Installation nicht sicher erzeugt werden können:
 
 1. RV-002 Entfernen von RoadVehicle- und Human-Objekten: kein sicherer Erzeuger für das Entfernen (die Zeile oben ist `PARTIAL`).
+
+Seit dieser Runde hinzugekommen und noch nicht in einer echten Sitzung ausgeführt: `trip.read` und `trip.stops.list` (Zeile oben) sowie das erneute Schreiben der Direct3D-Device-Hooks (`d3d.hooks.restored`, Tabelle der Runde B).
 
 Punkte, die offline bleiben, weil sie von außerhalb des Produkts nicht erzeugt werden können, sind in ihren Zeilen gekennzeichnet und nicht Teil der Warteschlange: beschädigte Mailbox-Antworten, übergroße Antworten, Kürzung des Ereignisverlaufs, der D3D-Übergang `lost`, Abmeldung, Shim-Exitcodes 100-106 und der Zweig der zurückgestellten Recovery vor dem Fingerprint.
 

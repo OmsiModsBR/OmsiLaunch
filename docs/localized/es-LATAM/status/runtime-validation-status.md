@@ -1,6 +1,6 @@
 # Estado de la validación en runtime
 
-<!-- l10n: source=status/runtime-validation-status.md source-sha256=c789535a45c77027a6019a24ed56d3ec2969c8446d84981a1ce2902ace3adfe5 -->
+<!-- l10n: source=status/runtime-validation-status.md source-sha256=f3a36139579ce9f14144d10eb22184d6ee37588e9a2fbc3d8852336f7bc3b5f0 -->
 > Traducción de la [página original en inglés](../../../status/runtime-validation-status.md) de OmsiLaunch 0.1.0-beta4. La página en inglés es la referencia normativa: si hay diferencias, prevalecen la página en inglés y el código.
 
 Esta página es la tabla única de evidencia de OmsiLaunch 0.1.0-beta4. Cada fila nombra una capacidad o función y su estado de evidencia. `RUNTIME_VALIDATED` puede citar `research/reports/OMSILAUNCH-RUNTIME-VALIDATION-MATRIX.md` (ids de la matriz RV-nnn, bloqueos BI-nnn, ids de sesión de su tabla de ejecución del 2026-09-20) o el informe de la ronda A posterior a Fable `research/reports/OMSILAUNCH-RUNTIME-VALIDATION-ROUND-A-001.md` (RA-nnn); todo lo demás se deriva del código y de las suites de pruebas offline. La ronda de endurecimiento del 2026-09-21 (`research/reports/OMSILAUNCH-SECURITY-ROBUSTNESS-REVIEW-001.md`, hallazgos S-01 a S-34) cambió el comportamiento de la restauración, la recuperación, el plano de control y los límites; esos cambios solo tenían evidencia offline. La ronda final de cierre de runtime del 2026-09-23 (`research/reports/runtime-closure/FINAL-RUNTIME-VALIDATION-REPORT.md`, ids de escenario como `F01`, `S05`, `T01`, candidatos 2 y 3) los ejecutó en sesiones reales sobre la instalación autorizada; las filas promovidas por esa ronda citan sus ids de escenario y de sesión. Por lo tanto, `RUNTIME_VALIDATED` también puede citar ese informe.
@@ -92,6 +92,7 @@ Estados de evidencia:
 | `player-vehicle.read` | RUNTIME_VALIDATED | Ronda A RA-002 sesión `9dd62626-94c6-4cd7-bb6f-0288327696f4` (`present=false`); cierre de runtime `CAM01` sesión `5dfd9b96-fa94-4060-85af-0c9d19823a73` leyó un PlayerVehicle presente a partir de una situación guardada |
 | `humans.read`, `humans.list`, `human.read` | RUNTIME_VALIDATED | Sesión `e5454061` |
 | `timetable.read`, `timetable.*.list`, `timetable.logs.read` | RUNTIME_VALIDATED | Sesión `e5454061`; entradas de trayecto: 91 registros |
+| `trip.read`, `trip.stops.list` | RUNTIME_VALIDATION_REQUIRED | Solo lectura, cerrado por análisis estático; verificación offline `interop.trip-read` sobre una memoria simulada. Todavía no se observó ningún valor en una sesión real. |
 | Truncamiento de listas acotadas en lugar de `OL_E_RUNTIME_RESPONSE_TOO_LARGE` (auditoría de documentación BUG-05) | RUNTIME_VALIDATED | Nueva prueba de la auditoría de documentación sobre el paquete `9F8CC87B...`, situación guardada `situations\Linie 5.osn` (Berlin-Spandau): `timetable.track-entries.list` devolvió 137 de 825 entradas y `timetable.tour-entries.list` 224 de 4747 con `truncated=true` (sesiones `08df97b8-06cc-4faa-be8b-f49ca1538dce` y la nueva prueba de captura de documentación); antes de la corrección, ambas fallaban con `OL_E_RUNTIME_RESPONSE_TOO_LARGE` (sesión `f51dcb59-a723-4570-b6c5-b61e628a7993`). Evidencia: `research/reports/documentation-audit/runtime/`. |
 | `drivers.read`, `tickets.read` | RUNTIME_VALIDATED | Sesión `e5454061` |
 | `vehicle.variables.list`, `vehicle.variable.get`, `vehicle.variable.set` | RUNTIME_VALIDATED | `Refresh_Strings` 0 -> 1 -> 0 en la sesión de runtime registrada como Runtime-Proven en `research/reports/OmsiHook-Parity-Wave-A-Closure-001.md` (1,025 nombres enumerados, según `OMSILAUNCH-AUTONOMOUS-BUILD-001.md`); el informe no registra el id de la sesión |
@@ -181,6 +182,8 @@ Candidatos de desarrollo `beta4-b2` a `beta4-b5` en el diseño conocido `Omsi230
 La ronda de cierre de runtime del 2026-09-23 cerró la cola anterior. Permanece vacía, salvo los elementos que no se pueden producir de forma segura en esta instalación:
 
 1. Eliminación de RoadVehicle y Human de RV-002: no hay un productor seguro de eliminaciones (la fila anterior es `PARTIAL`).
+
+Agregados después de esa ronda y todavía no ejecutados en una sesión real: `trip.read` y `trip.stops.list` (fila anterior) y la reescritura de los hooks de dispositivo Direct3D (`d3d.hooks.restored`, tabla de la ronda B).
 
 Los elementos que siguen siendo offline porque no se pueden producir desde fuera del producto están marcados en sus filas y no forman parte de la cola: corrupción de respuestas del buzón, respuestas de tamaño excesivo, truncamiento del historial de eventos, la transición D3D `lost`, el cierre de sesión de Windows, los códigos de salida 100-106 del shim y la rama diferida de recuperación previa a la huella.
 
