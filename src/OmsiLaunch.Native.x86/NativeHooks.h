@@ -26,9 +26,21 @@ enum OlHookResult : int {
 enum OlHookKind : int { OL_HOOK_KIND_IAT = 1, OL_HOOK_KIND_SLOT = 2, OL_HOOK_KIND_PROLOGUE = 3 };
 
 // Records a pointer-slot hook the product installed itself, so hooks
-// requested later can stack on it and removal order is enforced.
-int HookAdoptSlot(const char* owner, void** slot, void* original, void* detour, int* id);
+// requested later can stack on it and removal order is enforced. deviceMethod
+// is the method index when the slot belongs to the Direct3D device's method
+// table (see HookReapplyD3DDevice), -1 for any other slot.
+int HookAdoptSlot(const char* owner, void** slot, void* original, void* detour, int* id, int deviceMethod = -1);
 // Forgets an adopted hook before its owner restores the slot itself.
 int HookForget(int id);
+// The site a pointer hook currently occupies (it can follow the device to a
+// new method table), or null.
+void** HookSite(int id);
 // The live Direct3D 9 device the bridge observes, or null.
 void* HookCurrentD3DDevice();
+// The pointer OMSI itself holds for that device (the value of its device
+// variable; the object OMSI calls through), or null.
+void* HookCurrentD3DCandidate();
+// Writes the registry's hooks on Direct3D device methods again where the
+// method table holds what a hook replaced (the runtime rewrites that table,
+// for example when the device is reset). Returns how many sites were written.
+int HookReapplyD3DDevice(void* device);

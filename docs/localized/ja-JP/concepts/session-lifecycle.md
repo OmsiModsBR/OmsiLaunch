@@ -1,6 +1,6 @@
 # セッションのライフサイクル
 
-<!-- l10n: source=concepts/session-lifecycle.md source-sha256=17700c9e44da7c288003c88f490d16d8ac191c8a4a16db97cb4cfd74d6f5930b -->
+<!-- l10n: source=concepts/session-lifecycle.md source-sha256=194e5c6b6e898198afc88c5a22d907ae619dcef4d88ed7f5b658adb2cdd11093 -->
 > このページは OmsiLaunch 0.1.0-beta4 の[英語版の原文ページ](../../../concepts/session-lifecycle.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
 
 このページでは、OmsiLaunch のセッションが `SessionState` 上で `Created` から `Completed` または `Failed` へどのように遷移するかを説明します。具体的には、各状態をどのコンポーネントが設定するか、どのプラグインテレメトリイベントが遷移を駆動するか、起動タイムアウトの仕組み、停止が何を意味するか（強制終了）、`WaitForAsync` が何を返すか、どの状態が終端状態か、どの状態がまったく（またはほとんど）観測できないか、そして CLI オーナーがどのような保証を提供するかを扱います。ここに記載する内容はすべて `OmsiLaunchService.StartAsync`、`SuperviseAsync` および `ApplyTelemetry`（`src/OmsiLaunch.Core/OmsiLaunchService.cs`）、`PluginRuntime`（`src/OmsiLaunch.Plugin/PluginRuntime.cs`）、`OwnerSession`（`tools/OmsiLaunch.Cli/Program.cs`）に基づいています。
@@ -111,6 +111,7 @@ SuperviseAsync ─ background task ───────────────
 | `world.situation.failed` (`native_status`, `situation`) | SAVED_SITUATION: ネイティブの開始処理が失敗を返した | `Fail(OL_E_SITUATION_LOAD_FAILED)` |
 | `gameplay.entered`（NEW_MAP: エントリポイント選択のフィールドまたは `entrypoint_diagnostics = unavailable`、SAVED_SITUATION: `situation`） | ワールド開始処理の終わり | `Move(Running)` |
 | `d3d.ready`, `d3d.lost`, `d3d.resetting`, `d3d.restored`, `d3d.stopped` (`state`, `generation`, `execution_thread_id`, `live_textures`) | いずれかの `d3d.*` 操作がプローブを有効化した後の `CurrentRuntimeControl.PollLifecycle` | 記録のみ |
+| `d3d.hooks.restored` (`hooks`, `total`) | デバイスのメソッドテーブルに元のメソッドが戻った後、ブリッジが Direct3D デバイスメソッドのフックを書き直したときの `CurrentRuntimeControl.PollLifecycle`（最初の 5 回は即時に報告、その後は多くても 10 秒に 1 回） | 記録のみ |
 | `camera.lock.degraded` (`code`) | 有効な `camera.lock` の再適用が例外をスローしたときの `CurrentRuntimeControl.PollLifecycle`（異なるエラーごとに 1 回報告） | 記録のみ |
 | 不正な JSON | 任意 | `Fail(OL_E_PLUGIN_PROTOCOL_MISMATCH)` |
 

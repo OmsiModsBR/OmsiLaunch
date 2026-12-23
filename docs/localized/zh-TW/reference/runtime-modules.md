@@ -1,6 +1,6 @@
 # 執行階段模組
 
-<!-- l10n: source=reference/runtime-modules.md source-sha256=242dc9ea597f243b633862d5e39528d52f684968ee8c4f94f8e2cd965ab36323 -->
+<!-- l10n: source=reference/runtime-modules.md source-sha256=aaf75fcde73d063dd4c11b2a3d6363bdf9d09ee9beb92ee7ae0a49504a03fb29 -->
 > 本頁為 OmsiLaunch 0.1.0-beta4 [英文原始頁面](../../../reference/runtime-modules.md) 的翻譯。英文頁面為規範版本：若有出入，以英文頁面與程式碼為準。
 
 執行階段模組（runtime module）為受管理的 OMSI 工作階段增添行為：一項隨工作階段執行的功能（例如地圖的 HUD 或載入最佳化），而不會成為 OmsiLaunch 本身的一部分。橋接層會載入它、只提供它所宣告的內容，並在工作階段結束或模組失敗時移除它持有的一切。本頁是執行階段模組的規範性參考，涵蓋 `src/OmsiLaunch.Runtime.Modules`（資訊清單、設定、資格、生命週期主機）、規劃器、控制器的工作階段程式（`ModuleSessionPrograms`、`ModuleSessionProcess`）、外掛程式的模組環境，以及 [CLI](cli.md) 的模組旗標。
@@ -376,6 +376,6 @@ OmsiLaunch.exe /runtime:module.null-test.ping /runtime-arg:text=hello
 - 原生元件可以 hook `Omsi.exe` 的匯入與 Direct3D 裝置方法；對 OMSI 函式 prologue 與呼叫位置的 hook 目前尚未向模組提供。
 - 暫停選單接管（`ui.pause.*`）與輸入擷取經過靜態設計並於離線驗證；它們尚未在真實的 OMSI 工作階段中觀察到，且 `ui.pause-menu.replace` 僅在已知程式碼身分上解析（其部分欄位沒有與組建無關的推導方式）。
 - 處理程序內的內容繫結檢查使用啟動所要求的地圖（NEW_MAP）；對於已儲存情境，繫結會在規劃時對照該情境的地圖檢查。
-- 裝置 hook 是 vtable hook。當另一個元件將裝置的原始方法寫回時（在迴歸安裝上於遊戲開始後不久觀察到），裝置 hook 會停止被呼叫且無法移除；清理接著會回報 `OL_E_MODULE_CLEANUP_INCOMPLETE`，且元件保持載入。已被登錄以外對象 hook 的裝置方法會被拒絕（4）；拒絕事件會指出擁有該方法的模組。
+- 裝置 hook 是 vtable hook，而裝置的原始方法會在遊戲開始後不久回到它的 vtable 中（在迴歸安裝上觀察到，大約在 OMSI 第一次重設裝置時）。只要某個方法恰好保存著 hook 所取代的內容，橋接層就會依最舊到最新的順序重新寫入它的裝置 hook：在產品的 `Reset` hook 看到的每次裝置重設之後，以及在定期裝置檢查時（每 250 毫秒）。每一次都會回報為 `d3d.hooks.restored`；在此之前 detour 不會被呼叫，最多持續幾個畫格。這已離線驗證，仍需在真實的 OMSI 工作階段中觀察。保存著其他任何內容的方法屬於另一個元件，絕不會被覆寫：此時 hook 會停止被呼叫且無法移除；清理會回報 `OL_E_MODULE_CLEANUP_INCOMPLETE`，且元件保持載入。已被登錄以外對象 hook 的裝置方法會被拒絕（4）；拒絕事件會指出擁有該方法的模組。
 - 模組在 OMSI 正常結束時停止；工作階段停止會終止 OMSI，因此工作階段內的模組清理只會透過失敗原則發生。
 - 通知在系統匣存在之後（即 OMSI 啟動之後）才顯示；工作階段程式對於在此之前必須說的任何內容，會顯示自己的視窗。

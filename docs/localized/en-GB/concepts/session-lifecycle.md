@@ -1,6 +1,6 @@
 # Session lifecycle
 
-<!-- l10n: source=concepts/session-lifecycle.md source-sha256=17700c9e44da7c288003c88f490d16d8ac191c8a4a16db97cb4cfd74d6f5930b -->
+<!-- l10n: source=concepts/session-lifecycle.md source-sha256=194e5c6b6e898198afc88c5a22d907ae619dcef4d88ed7f5b658adb2cdd11093 -->
 > British English edition of the [canonical page](../../../concepts/session-lifecycle.md) for OmsiLaunch 0.1.0-beta4. The US English page is normative: where the two differ, it and the code take precedence.
 
 This page describes how an OmsiLaunch session moves through `SessionState` from `Created` to `Completed` or `Failed`: which component sets each state, which plugin telemetry events drive the transitions, how the startup timeout works, what stopping means (forced termination), what `WaitForAsync` returns, which states are terminal, which states are never or barely observable, and which guarantees the CLI owner gives. Everything here is taken from `OmsiLaunchService.StartAsync`, `SuperviseAsync` and `ApplyTelemetry` (`src/OmsiLaunch.Core/OmsiLaunchService.cs`), `PluginRuntime` (`src/OmsiLaunch.Plugin/PluginRuntime.cs`) and `OwnerSession` (`tools/OmsiLaunch.Cli/Program.cs`).
@@ -106,6 +106,7 @@ The plugin publishes JSON `{ "name": ..., "data": {...} }` samples into the tele
 | `world.situation.failed` (`native_status`, `situation`) | SAVED_SITUATION: native start returned a failure | `Fail(OL_E_SITUATION_LOAD_FAILED)` |
 | `gameplay.entered` (NEW_MAP: entrypoint selection fields or `entrypoint_diagnostics = unavailable`; SAVED_SITUATION: `situation`) | end of the world start | `Move(Running)` |
 | `d3d.ready`, `d3d.lost`, `d3d.resetting`, `d3d.restored`, `d3d.stopped` (`state`, `generation`, `execution_thread_id`, `live_textures`) | `CurrentRuntimeControl.PollLifecycle` once any `d3d.*` operation activated the probe | recorded only |
+| `d3d.hooks.restored` (`hooks`, `total`) | `CurrentRuntimeControl.PollLifecycle` when the bridge wrote hooks on Direct3D device methods again, after the device's method table got its original methods back (reported at once the first five times, then at most every ten seconds) | recorded only |
 | `camera.lock.degraded` (`code`) | `CurrentRuntimeControl.PollLifecycle` when re-applying an active `camera.lock` throws (reported once per distinct error) | recorded only |
 | Invalid JSON | any | `Fail(OL_E_PLUGIN_PROTOCOL_MISMATCH)` |
 

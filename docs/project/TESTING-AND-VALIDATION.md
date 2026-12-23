@@ -13,12 +13,37 @@ that runs without OMSI. It builds `OmsiLaunch.sln` with warnings as errors,
 builds the three native projects (`OmsiLaunch.Native.x86` Win32,
 `OmsiLaunch.Bootstrapper` x64, `OmsiLaunch.WindowsHost` x64; skip with
 `-SkipNative`), then runs each suite executable from `artifacts\bin` and prints
-its `PASS` / `FAIL` lines: `OmsiLaunch.TestHost`, `OmsiLaunch.UnitTests`,
+its `PASS` and `SKIP` lines: `OmsiLaunch.TestHost`, `OmsiLaunch.UnitTests`,
 `OmsiLaunch.IntegrationTests`, `OmsiLaunch.ProfileTests`,
-`OmsiLaunch.WindowsUiTests` and, unless `-SkipDocs` is given,
-`OmsiLaunch.DocumentationTests`. It never launches OMSI and never touches an
-OMSI installation; every fixture is a temporary directory. Exit code 1 means at
-least one step failed.
+`OmsiLaunch.ModuleTests`, `OmsiLaunch.WindowsUiTests` (unless `-SkipUi` is
+given) and, unless `-SkipDocs` is given, `OmsiLaunch.DocumentationTests`,
+followed by the packaging regression. It never launches OMSI and never touches
+an OMSI installation; every fixture is a temporary directory. Exit code 1 means
+at least one step failed.
+
+The script treats these as failures, so that a green result means tests ran:
+
+- a suite that exits with a non-zero code or prints a `FAIL` line (everything
+  the suite wrote is then printed, not only its verdict lines);
+- a suite that reports no test at all;
+- a test project under `tests\` whose name ends in `Tests` and that the script
+  does not run.
+
+It ends with a summary of passed, failed and skipped tests per suite. A test
+that needs something the machine lacks reports `SKIP` with the reason: the two
+cases that read the reference `Omsi.exe` (`OMSILAUNCH_REFERENCE_EXE` names it;
+the file is never part of the repository) and `tray.menu-takes-foreground`,
+which needs an interactive desktop.
+
+## Continuous Integration
+
+`.github/workflows/ci.yml` runs on every pull request to `main`, on every push
+to `main` and on demand. Its `validate` job runs the script above on a hosted
+Windows image with no switch, so every build step and every suite of this page
+runs there, the Windows UI and CLI suite included; the per-suite summary is
+written to the run's summary page. The reference executable is not available
+to the workflow, so the two cases that read it are listed as skipped. The
+`commit-policy` job checks the commits of a pull request.
 
 `tools\Test-CliLifecyclePolicy.ps1` is superseded by the C# CLI tests in
 `tests\OmsiLaunch.WindowsUiTests\CliHardeningTests.cs`. It loads

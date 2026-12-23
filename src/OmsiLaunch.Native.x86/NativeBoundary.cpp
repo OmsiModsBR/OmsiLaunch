@@ -2346,7 +2346,15 @@ HRESULT STDMETHODCALLTYPE D3DResetHook(IDirect3DDevice9* self, D3DPRESENT_PARAME
     if (original == nullptr) return D3DERR_INVALIDCALL;
     const auto result = original(self, parameters);
 
+    // The runtime's Reset puts its own methods back into the device's method
+    // table, which removes this hook and every module hook on the device.
+    // They are written again before anyone renders the next frame.
+    HookReapplyD3DDevice(self);
+
     AcquireSRWLockExclusive(&gD3DLock);
+    if (gD3DResetHookId != 0) {
+        if (auto** site = HookSite(gD3DResetHookId)) gD3DResetSlot = site;
+    }
     if (SUCCEEDED(result)) {
         gD3DState = D3DStateReady;
         QueueTransition(D3DTransitionRestored);
@@ -2373,11 +2381,15 @@ bool InstallD3DResetHook(IDirect3DDevice9* device) {
     VirtualProtect(slot, sizeof(void*), oldProtection, &ignored);
     gD3DOriginalReset = original;
     gD3DResetSlot = slot;
-    HookAdoptSlot("omsilaunch.d3d", slot, reinterpret_cast<void*>(original), reinterpret_cast<void*>(&D3DResetHook), &gD3DResetHookId);
+    HookAdoptSlot("omsilaunch.d3d", slot, reinterpret_cast<void*>(original), reinterpret_cast<void*>(&D3DResetHook), &gD3DResetHookId, 16);
     return true;
 }
 
 void RemoveD3DResetHook() {
+    // The hook may have followed the device to another method table.
+    if (gD3DResetHookId != 0) {
+        if (auto** site = HookSite(gD3DResetHookId)) gD3DResetSlot = site;
+    }
     // A hook stacked on top of ours (a module that has not released it yet)
     // still calls through D3DResetHook: keep the hook and its original then.
     if (gD3DResetHookId != 0 && HookForget(gD3DResetHookId) != 0) return;
@@ -2532,6 +2544,14 @@ void* HookCurrentD3DDevice() {
     return device;
 }
 
+// The value of OMSI's device variable the acquired device came from.
+void* HookCurrentD3DCandidate() {
+    AcquireSRWLockShared(&gD3DLock);
+    void* candidate = gD3DDevice == nullptr ? nullptr : gD3DCandidate;
+    ReleaseSRWLockShared(&gD3DLock);
+    return candidate;
+}
+
 // Acquires and retains exactly one QI reference while initialized. The raw
 // OMSI slot is borrowed and is never AddRef'd or released directly.
 extern "C" __declspec(dllexport) int __cdecl NativeD3DProbe(NativeD3DStatus* result) {
@@ -2549,7 +2569,18 @@ extern "C" __declspec(dllexport) int __cdecl NativeD3DProbe(NativeD3DStatus* res
     result->resetHookInstalled = gD3DOriginalReset != nullptr && gD3DResetSlot != nullptr ? 1 : 0;
     result->lastResetThreadId = gD3DResetThread;
     result->status = gD3DDevice == nullptr ? 5 : 0;
+    void* device = gD3DDevice;
     ReleaseSRWLockExclusive(&gD3DLock);
+    // Safety net for a method table rewritten outside a Reset this bridge saw
+    // (the probe runs on the rendering thread, between frames).
+    if (device != nullptr && HookReapplyD3DDevice(device) != 0) {
+        AcquireSRWLockExclusive(&gD3DLock);
+        if (gD3DResetHookId != 0) {
+            if (auto** site = HookSite(gD3DResetHookId)) gD3DResetSlot = site;
+        }
+        result->resetHookInstalled = gD3DOriginalReset != nullptr && gD3DResetSlot != nullptr ? 1 : 0;
+        ReleaseSRWLockExclusive(&gD3DLock);
+    }
     return result->status;
 }
 

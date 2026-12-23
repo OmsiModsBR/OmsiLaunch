@@ -1,6 +1,6 @@
 # 运行时模块
 
-<!-- l10n: source=reference/runtime-modules.md source-sha256=242dc9ea597f243b633862d5e39528d52f684968ee8c4f94f8e2cd965ab36323 -->
+<!-- l10n: source=reference/runtime-modules.md source-sha256=aaf75fcde73d063dd4c11b2a3d6363bdf9d09ee9beb92ee7ae0a49504a03fb29 -->
 > 本页是 OmsiLaunch 0.1.0-beta4 [英文原始页面](../../../reference/runtime-modules.md) 的译文。英文页面为规范文本：如有出入，以英文页面和代码为准。
 
 运行时模块（runtime module）为受管理的 OMSI 会话增加行为：这是一项随会话运行的功能（例如某张地图的 HUD，或加载优化），但不会成为 OmsiLaunch 自身的一部分。桥接层加载模块，只提供模块所声明的内容，并在会话结束或模块失败时移除模块持有的一切。本页是运行时模块的规范性参考，对应 `src/OmsiLaunch.Runtime.Modules`（清单、设置、资格判定、生命周期宿主）、规划器、控制器的会话程序（`ModuleSessionPrograms`、`ModuleSessionProcess`）、插件的模块环境，以及 [CLI](cli.md) 中与模块相关的参数。
@@ -382,6 +382,6 @@ OmsiLaunch.exe /runtime:module.null-test.ping /runtime-arg:text=hello
 - 原生组件可以挂钩 `Omsi.exe` 的导入和 Direct3D 设备方法；对 OMSI 函数序言和调用点的钩子目前尚未向模块提供。
 - 暂停菜单接管（`ui.pause.*`）和输入捕获经过静态设计并在离线状态下验证；它们尚未在真实的 OMSI 会话中观察到，并且 `ui.pause-menu.replace` 仅在已知代码标识上解析（其某些字段没有与构建无关的推导方式）。
 - 进程内的内容绑定检查使用启动所请求的地图（NEW_MAP）；对于已保存情景，绑定在规划时对照该情景的地图进行检查。
-- 设备钩子是虚表（vtable）钩子。当另一个组件把设备的原始方法写回时（在回归安装实例上于游戏开始后不久观察到），设备钩子会停止被调用且无法移除；此时清理会报告 `OL_E_MODULE_CLEANUP_INCOMPLETE`，且组件保持加载。已被注册表之外的其他方挂钩的设备方法会被拒绝（4）；拒绝事件会指明拥有该方法的模块。
+- 设备钩子是虚表（vtable）钩子，而设备的原始方法会在游戏开始后不久回到它的虚表中（在回归安装实例上观察到，大约在 OMSI 第一次重置设备时）。只要某个方法恰好保存着钩子所替换的内容，桥接层就会按从最早到最新的顺序重新写入它的设备钩子：在产品的 `Reset` 钩子看到的每次设备重置之后，以及在定期设备检查时（每 250 毫秒）。每一次都会报告为 `d3d.hooks.restored`；在此之前绕行不会被调用，最多持续几帧。这已离线验证，仍需在真实的 OMSI 会话中观察。保存着其他任何内容的方法属于另一个组件，绝不会被覆盖：此时钩子会停止被调用且无法移除；清理会报告 `OL_E_MODULE_CLEANUP_INCOMPLETE`，且组件保持加载。已被注册表之外的其他方挂钩的设备方法会被拒绝（4）；拒绝事件会指明拥有该方法的模块。
 - 模块在 OMSI 正常退出时停止；会话停止会终止 OMSI，因此会话内的模块清理只会通过失败策略发生。
 - 通知在托盘存在之后、OMSI 启动之后才显示；会话程序对在此之前必须说明的任何内容，使用其自己的窗口。
