@@ -1,6 +1,6 @@
 # CLI リファレンス
 
-<!-- l10n: source=reference/cli.md source-sha256=9315444199389116f1d99571c639b7f2ccfef86380f1842f90b3e032372b6cdb -->
+<!-- l10n: source=reference/cli.md source-sha256=d46ae86e215fc05972cb0f23c799f0e7ae19a48978c9fc585b4e4421a9ffce91 -->
 > このページは OmsiLaunch 0.1.0-beta5 の[英語版の原文ページ](../../../reference/cli.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
 
 このページは、OmsiLaunch `0.1.0-beta5` のコマンドラインに関する完全かつ規範的なリファレンスです。3 つの実行ファイル、引数の文法、ディスパッチ順序、すべてのコマンドワード、すべての階層ルート、すべてのフラグ、出力エンベロープ、および各コマンドのエラー時の動作を扱います。本ページは `tools\OmsiLaunch.Cli\Program.cs`（`CliProgram.RunAsync`、`OwnerSession.RunAsync`、`CliInput.Parse`、`CliInput.KnownFlags`、`CliInput.AcceptedNoEffectFlags`、`CliInput.CommandWordsAccepted`、`CliInput.HierarchicalRoutes`、`CliInput.BuildSpecAsync`、`CliEventWatch`）、`tools\OmsiLaunch.Cli\LaunchSpecJson.cs`、および `tools\OmsiLaunch.Bootstrapper` 配下の 2 つのネイティブシムから生成されています。プロセスの結果は[終了コード](exit-codes.md)に、エラーコードは[エラー](errors.md)に、実際の呼び出し例は [CLI の使用例](cli-examples.md)に記載しています。
@@ -125,6 +125,8 @@
 | `camera set` | `camera.set` | Write | はい | はい（カメラのスカラー値。例: `--field_of_view=`） | なし、元に戻されない | EXPERIMENTAL | FOV の書き込み/読み戻しは検証済み。 |
 | `camera lock` | `camera.lock` | Action | はい | はい（セッションスコープのポリシー） | なし | EXPERIMENTAL | `--family=<0..3>`（運転席=0、乗客=1、外部=2、マップ=3）が必須、`--preset=<n>` は任意（family 0 または 1）。プレイヤー車両が必要です（例: 保存済みシチュエーション）。ランタイムクロージャ（`CAM01`）でランタイム検証済みですが、レジストリの `RuntimeValidation` 文字列は依然として `STATICALLY_VALIDATED` のままです（[ケイパビリティ](capabilities.md)を参照）。 |
 | `camera unlock` | `camera.unlock` | Action | はい | はい | なし | EXPERIMENTAL | `camera lock` で設定したポリシーを解除します（`CAM01`）。 |
+| `camera driver get` | `camera.driver.read` | Read | はい | いいえ | なし | EXPERIMENTAL | 使用中の運転席カメラ、または `--preset=<n>` で選んだカメラ。プレイヤー車両が必要です。|
+| `camera driver set` | `camera.driver.set` | Write | はい | はい | なし、元に戻されない | EXPERIMENTAL | `--heading`、`--pitch`、`--field_of_view`、`--position_x`、`--position_y`、`--position_z` のうち少なくとも 1 つ。`--preset=<n>` は省略可能です。OMSI 自身の視点リセットコマンドで変更は元に戻ります。ランタイム検証待ち。|
 | `ui pause-state` | `ui.pause.state` | Read | はい | いいえ | なし | EXPERIMENTAL | OMSI のポーズバイトと、ネイティブポーズメニューの状態。 |
 | `ui pause-take-over` | `ui.pause.take-over` | Action | はい | はい（VCL を通じてネイティブポーズメニューを非表示にします。OMSI は一時停止のままです） | なし、元に戻されない | EXPERIMENTAL | OMSI が一時停止しメニューが表示されている必要があります。実際のセッションではまだ観測されていません。 |
 | `ui pause-restore` | `ui.pause.restore-native` | Action | はい | はい（ネイティブポーズメニューを再び表示します） | なし | EXPERIMENTAL | ネイティブメニューを返します。 |
@@ -151,6 +153,7 @@
 | `timetable logs list` | `timetable.logs.read` | Read | はい | いいえ | なし | STABLE_BETA | 同上。 |
 | `timetable no-rv-numbers list` | `timetable.no-rv-numbers.list` | Read | はい | いいえ | なし | EXPERIMENTAL | OMSI が自由な AI の使用から除外している車両番号（時刻表ツアーによって予約されている、または固定の AI リストにあるもの）。ページング対象（`cursor`、`limit`、1 ページあたり最大 256）。 |
 | `map tiles list` | `map.tiles.list` | Read | はい | いいえ | なし | EXPERIMENTAL | マップのタイル: グリッド位置、自身のインデックス、ファイルとロード状態、オブジェクト・パス・スプラインの数。ページング対象（`cursor`、`limit`、1 ページあたり最大 256）。 |
+| `language get` | `language.read` | Read | はい | いいえ | なし | EXPERIMENTAL | OMSI が開始時に使ったインターフェース言語（例: `ENG`）。|
 | `drivers list` | `drivers.read` | Read | はい | いいえ | なし | EXPERIMENTAL | 運転士のレコード。 |
 | `tickets get` | `tickets.read` | Read | はい | いいえ | なし | EXPERIMENTAL | 乗車券パックのレコード。 |
 | `hof get` | `vehicle.hofs.read` | Read | はい | いいえ | なし | STABLE_BETA | `--handle=` が必須。 |
@@ -189,12 +192,12 @@
 | `/quiet` | `/quiet` | オフ | control | STABLE_BETA | 人間が読む成功時の出力を抑制します。JSON 出力（`/json`）とエラーは引き続き書き出され、終了コードは変わりません。 |
 | `/silent` | `/silent`（`--silent` も可） | オフ | control | EXPERIMENTAL | コマンドライン全体を `OmsiLaunchW.exe` に委譲し、ホストプロセスが開始された時点で `0` を返します。セッションの結果は `OmsiLaunchW.exe`（メッセージボックス、トレイアイコン）、`.omsilaunch\diagnostics`、およびローカル制御エンドポイントによって報告されます。委譲とエラーダイアログはランタイム検証済みです（ランタイムクロージャ `T04`）。[OmsiLaunchW.exe](omsilaunchw.md) を参照してください。 |
 | `/serve` | `/serve` | — | control | REMOVED | 0.1.0-beta4 で削除されました。`OL_E_INVALID_ARGUMENT`（終了コード `2`）で拒否されます。セッションオーナーは常にローカル制御エンドポイントを提供します。 |
-| `/verbose` | `/verbose` | オフ | launch-time | PARTIAL | `DiagnosticsSpec.Verbose`。値は spec に保持されますが、その効果は `.omsilaunch\diagnostics` 配下のホストトレースに限られます。 |
-| `/log` | `/log` | オン（`DiagnosticsSpec.Log` のデフォルトは `true`） | launch-time | PARTIAL | `DiagnosticsSpec.Log`。事実上常にオンです。 |
-| `/logall` | `/logall` | オフ | launch-time | PARTIAL | `Verbose`、`ProcessTrace`、`PluginTrace`、`NativeTrace` をまとめて設定します。 |
-| `/omsi-logall` | `/omsi-logall` | オフ | launch-time | PARTIAL | `DiagnosticsSpec.OmsiLogAll`。 |
-| `/trace` | `/trace` | オフ | launch-time | PARTIAL | `/trace-process` の別名です。 |
-| `/trace-process` | `/trace-process` | オフ | launch-time | PARTIAL | `DiagnosticsSpec.ProcessTrace`。 |
+| `/verbose` | `/verbose` | オフ | launch-time | EXPERIMENTAL | `DiagnosticsSpec.Verbose`. プランとすべてのランタイム操作がホストトレースに書き込まれます。 |
+| `/log` | `/log` | オン（`DiagnosticsSpec.Log` のデフォルトは `true`） | launch-time | EXPERIMENTAL | `DiagnosticsSpec.Log`. ホストトレースは、spec が `Log` を `false` に設定しない限り書き込まれます。このフラグは再び有効にします。 |
+| `/logall` | `/logall` | オフ | launch-time | EXPERIMENTAL | `Verbose`、`ProcessTrace`、`PluginTrace`、`NativeTrace` をまとめて設定します。 |
+| `/omsi-logall` | `/omsi-logall` | オフ | launch-time | EXPERIMENTAL | `DiagnosticsSpec.OmsiLogAll`. OMSI は自身のスイッチ `-logall` 付きで開始し、`logfile.txt` がより詳細になります。 |
+| `/trace` | `/trace` | オフ | launch-time | EXPERIMENTAL | `/trace-process` の別名です。 |
+| `/trace-process` | `/trace-process` | オフ | launch-time | EXPERIMENTAL | `DiagnosticsSpec.ProcessTrace`. OMSI のコマンドライン、ディレクトリ、環境変数の名前、プロセス ID、終了コードがホストトレースに書き込まれます。 |
 | `/trace-plugin` | `/trace-plugin` | オフ | launch-time | EXPERIMENTAL | `DiagnosticsSpec.PluginTrace`: プラグインはすべてのランタイム操作（`plugin.trace.operation`: 操作、結果、コード、所要時間）をセッションのホストトレースに報告します。 |
 | `/trace-native` | `/trace-native` | オフ | launch-time | EXPERIMENTAL | `DiagnosticsSpec.NativeTrace`: ネイティブレイヤーはすべてのフックの設置と解除（`native.trace`）をセッションのホストトレースに報告します。 |
 
@@ -240,13 +243,13 @@
 <a id="player-vehicle"></a>
 ### プレイヤー車両
 
-受け付けられ、インストール環境に照らして解決されますが、ランタイムでは適用されません。設定された各フィールドは `UNAVAILABLE` となり、`OL_E_CAPABILITY_UNAVAILABLE` を追加します（プランは NOT RUNNABLE、終了コード `1`）。
+`/new` セッションのプレイヤー車両。ワールドの開始直後に entrypoint で作成されます。その他のフラグには `/vehicle` が必要です。`/saved` または `/last` ではプランが NOT RUNNABLE になります（`OL_E_CAPABILITY_UNAVAILABLE`、終了コード `1`）。ランタイム検証待ち。
 
 | フラグ | 構文と値 | デフォルト | フェーズ | 安定性 | 動作 |
 |---|---|---|---|---|---|
-| `/vehicle` | `/vehicle:<identity>`（`Vehicles\...\*.bus`） | 未設定 | launch-time | UNAVAILABLE | 最初に解決されます（未知の場合は `OL_E_VEHICLE_NOT_FOUND`）。 |
-| `/repaint` | `/repaint:<id>` | 未設定 | launch-time | UNAVAILABLE | `/vehicle` と一緒に指定した場合にのみ解決されます（`OL_E_REPAINT_NOT_FOUND`）。 |
-| `/hof` | `/hof:<id>` | 未設定 | launch-time | UNAVAILABLE | 未知の場合は `OL_E_HOF_NOT_FOUND`。 |
+| `/vehicle` | `/vehicle:<identity>`（`Vehicles\...\*.bus`） | 未設定 | launch-time | EXPERIMENTAL | 最初に解決されます（未知の場合は `OL_E_VEHICLE_NOT_FOUND`）。 |
+| `/repaint` | `/repaint:<id>` | 未設定 | launch-time | EXPERIMENTAL | `/vehicle` と一緒に指定した場合にのみ解決されます（`OL_E_REPAINT_NOT_FOUND`）。 |
+| `/hof` | `/hof:<id>` | 未設定 | launch-time | EXPERIMENTAL | 車両自身のフォルダーにある HOF: 不明な場合は `OL_E_HOF_NOT_FOUND`、別のフォルダーにある場合は `OL_E_HOF_INVALID`。 |
 | `/hof-source` | `/hof-source:<collection\|directory\|vehicle\|file>:<value>` | なし | launch-time | STABLE_BETA | セッションの [HOF 管理](hof-management.md)操作 1 件: `HofSourceKind` と `Source`。少なくとも 1 つの `/hof-target` が必須です。`/spec` の `HofManagement` を置き換えます。`hofs` を持つセッションプロファイルのプリセットとの併用: `OL_E_SESSION_PROFILE_OVERRIDE_CONFLICT`。不正な形式: 終了コード `2`。 |
 | `/hof-target` | `/hof-target:<vehicle identity or folder>`（繰り返し可） | なし | launch-time | STABLE_BETA | `Vehicles\` 配下のターゲット車両です。`/hof-source` がない場合: 終了コード `2`。 |
 | `/hof-file` | `/hof-file:<name.hof>`（繰り返し可） | すべてのファイル | launch-time | STABLE_BETA | ソースをこれらのファイル名に限定します。`/hof-source` がない場合: 終了コード `2`。 |
@@ -255,8 +258,8 @@
 | `/no-module` | `/no-module:<id>`（繰り返し可） | なし | launch-time | EXPERIMENTAL | 既定、そのマップ、または設定ファイルによって読み込まれるモジュールを含め、モジュールをセッションから除外します（`LaunchSpec.Modules.Disable`）。当該モジュールに `enabled: true` を設定するプリセットとの併用: `OL_E_SESSION_PROFILE_OVERRIDE_CONFLICT`。値がない場合: 終了コード `2`。 |
 | `/module-setting` | `/module-setting:<module id>.<key>=<value>`（繰り返し可） | なし | launch-time | EXPERIMENTAL | モジュールの設定を指定します（`LaunchSpec.Modules.Settings`）。`/spec` ファイル、設定ファイル、既定値より優先されます。選択したプリセットも設定しているキー: `OL_E_SESSION_PROFILE_OVERRIDE_CONFLICT`。`<id>.<key>=<value>` の形式でない場合: 終了コード `2`。無効な値または宣言されていないキー: プラン診断 `OL_E_MODULE_SETTING_INVALID`（終了コード `1`）。 |
 | `/<module flag>` | `/<flag>:<value>`。ブール設定では `/<flag>` のみで `true` を意味します | なし | launch-time | EXPERIMENTAL | インストール済みモジュールが自身の設定の 1 つに対して宣言するフラグです（マニフェストの `flag`。`/list:RuntimeModules` で一覧されます）。セッションのプラン作成時に解決され、`/module-setting:<id>.<key>=<value>` と同じ意味になります。どのインストール済みモジュールも宣言していないフラグ、または起動以外で使われたフラグ: `Unknown argument`、終了コード `2`。2 つのモジュールが宣言したフラグ: `OL_E_MODULE_SETTING_INVALID`、終了コード `2`。モジュールのフラグが組み込みフラグを置き換えることはありません。 |
-| `/fleet` | `/fleet:<n>` | 未設定 | launch-time | UNAVAILABLE | 車両番号。 |
-| `/registration` | `/registration:<text>` | 未設定 | launch-time | UNAVAILABLE | 登録番号。 |
+| `/fleet` | `/fleet:<n>` | 未設定 | launch-time | EXPERIMENTAL | 車両番号。1 行で最大 64 文字。それ以外は `OL_E_INVALID_ARGUMENT`。 |
+| `/registration` | `/registration:<text>` | 未設定 | launch-time | EXPERIMENTAL | 登録番号。1 行で最大 64 文字。それ以外は `OL_E_INVALID_ARGUMENT`。 |
 | `/no-vehicle` | `/no-vehicle` | オフ | launch-time | STABLE_BETA | シード（`/spec` またはプロファイル）からプレイヤー車両をすべてクリアします。無害です。 |
 
 <a id="configuration-overlays"></a>

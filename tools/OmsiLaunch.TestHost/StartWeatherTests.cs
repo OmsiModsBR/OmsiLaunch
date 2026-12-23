@@ -19,6 +19,10 @@ internal static class StartWeatherTests
             Require(StartWeatherResolver.Resolve(Spec(root, new(WeatherMode.Preset, OptionalValue<string>.Set("Regen"), OptionalValue<string>.Unset)), out _) == new StartWeather(WeatherMode.Preset, @"weather\Regen.owt"), "a preset name resolves to its file");
             Require(StartWeatherResolver.Resolve(Spec(root, new(WeatherMode.Preset, OptionalValue<string>.Set(@"weather\Regen.owt"), OptionalValue<string>.Unset)), out _) == new StartWeather(WeatherMode.Preset, @"weather\Regen.owt"), "a preset path resolves");
             Require(StartWeatherResolver.Resolve(Spec(root, new(WeatherMode.Preset, OptionalValue<string>.Set("Sturm"), OptionalValue<string>.Unset)), out var missing) is null && missing is not null, "a missing preset is refused");
+            var gone = "";
+            try { StartWeatherResolver.ResolveForStart(Spec(root, new(WeatherMode.Preset, OptionalValue<string>.Set("Sturm"), OptionalValue<string>.Unset))); }
+            catch (InvalidOperationException exception) { gone = exception.Message; }
+            Require(gone.StartsWith(PublicErrorCodes.WEATHER_INVALID + ": ", StringComparison.Ordinal), "a preset gone since the plan must fail the start");
             Require(StartWeatherResolver.Resolve(Spec(root, new(WeatherMode.Preset, OptionalValue<string>.Set(@"..\options.cfg"), OptionalValue<string>.Unset)), out var escape) is null && escape is not null, "a preset outside the weather folder is refused");
             Require(StartWeatherResolver.Resolve(Spec(root, new(WeatherMode.Icao, OptionalValue<string>.Unset, OptionalValue<string>.Set("eddf"))), out _) == new StartWeather(WeatherMode.Icao, Icao: "EDDF"), "an ICAO is normalized");
             Require(StartWeatherResolver.Resolve(Spec(root, new(WeatherMode.Icao, OptionalValue<string>.Unset, OptionalValue<string>.Set("ED-F"))), out var badIcao) is null && badIcao is not null, "an invalid ICAO is refused");

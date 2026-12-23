@@ -1,6 +1,6 @@
 # Постоянный плагин
 
-<!-- l10n: source=concepts/permanent-plugin.md source-sha256=a69d85f83fe085169568ba28d16fe3df39302a339b4ce15a32a57db25549bb65 -->
+<!-- l10n: source=concepts/permanent-plugin.md source-sha256=e6cd4213df5b371175aaf66a617b617bce549132fa2391c874f6eb6df636dab3 -->
 > Перевод [исходной страницы на английском языке](../../../concepts/permanent-plugin.md) для OmsiLaunch 0.1.0-beta5. Нормативной является английская страница: при расхождениях приоритет имеют английская страница и код.
 
 OmsiLaunch управляет OMSI изнутри процесса OMSI с помощью плагина, который устанавливается один раз в `plugins\OmsiLaunch.*` как часть продукта. Сеанс никогда не размещает, не копирует, не включает в снимок, не восстанавливает и не удаляет его. На этой странице объясняется, что входит в замыкание плагина (набор его файлов), как OMSI его загружает, как хост проверяет его перед каждым запуском, как хост и плагин взаимодействуют (handoff, телеметрия, почтовый ящик (mailbox) runtime) и что делает плагин, когда OMSI запускается без OmsiLaunch. Источники: `src/OmsiLaunch.Process/RuntimeDeployment.cs` (`RuntimeArtifactSet`, `ReleaseManifest`, три хранилища в общей памяти), `src/OmsiLaunch.Plugin/CurrentDnneAdapter.cs`, `src/OmsiLaunch.Plugin/PluginRuntime.cs`, `src/OmsiLaunch.Plugin/OmsiLaunch.Plugin.opl`, `src/OmsiLaunch.Api/StartupHandoff.cs` и `src/OmsiLaunch.Api/RuntimeControlProtocol.cs`.
@@ -68,9 +68,9 @@ OmsiLaunch управляет OMSI изнутри процесса OMSI с по�
 <a id="the-startup-handoff"></a>
 ## Startup handoff
 
-Отображаемая в память запись только для чтения с фиксированной раскладкой (`StartupHandoffWire`, сигнатура `OLSH`, версия 4; версия 3 по-прежнему принимается читателем). 64-байтовый заголовок содержит сигнатуру, версию, размер заголовка, общий размер, GUID сеанса, размер полезной нагрузки и SHA-256 полезной нагрузки. Полезная нагрузка содержит `BuildProfileId`, `MapIdentity`, `EntrypointIdentity`, `SituationIdentity` (UTF-8 с префиксом длины), `PresentedEntrypointIndex`, `WorldMode`, флаги (`HeadlessStart`, `PlayerVehicleEnabled`), `DateMode` и `TimeMode`. Плагин заново вычисляет хеш полезной нагрузки и отклоняет любое несовпадение (`plugin.handoff.invalid`, ошибка хоста `OL_E_PLUGIN_PROTOCOL_MISMATCH`). Отображение размером более 1 MiB или с несогласованным размером отклоняется так же.
+Отображаемая в память запись только для чтения (`StartupHandoffWire`, сигнатура `OLSH`, версия 9; читатель принимает версии с 3 по 9). 64-байтовый заголовок содержит сигнатуру, версию, размер заголовка, общий размер, GUID сеанса, размер полезной нагрузки и SHA-256 полезной нагрузки. Полезная нагрузка содержит профиль сборки, запускаемый мир (режим, карта, entrypoint, ситуация), флаги, дату, время, погоду и транспортное средство игрока для запуска, а также запланированные модули с их настройками и снимками файлов. Плагин заново вычисляет хеш полезной нагрузки и отклоняет любое несовпадение (`plugin.handoff.invalid`, ошибка хоста `OL_E_PLUGIN_PROTOCOL_MISMATCH`). Отображение размером более 1 MiB или с несогласованным размером отклоняется так же.
 
-Плагин принимает handoff, только если `WorldMode` равно `NewMap` или `SavedSituation`, `HeadlessStart` установлен, `PlayerVehicleEnabled` сброшен, оба режима даты и времени равны `Unset`, а сохранённая ситуация указывает свой `.osn`. Всё остальное — `plugin.request.unsupported` (ошибка хоста `OL_E_CAPABILITY_UNAVAILABLE`). Хост всегда устанавливает `HeadlessStart`.
+Плагин принимает данные передачи, только если `WorldMode` равен `NewMap`, `SavedSituation` или `LastMapState`, `HeadlessStart` установлен, для сохранённой ситуации указан её `.osn`, а для последнего состояния — его карта; дата, время или транспортное средство игрока для запуска принимаются только с `NewMap`. Всё остальное — `plugin.request.unsupported` (ошибка хоста `OL_E_CAPABILITY_UNAVAILABLE`). Хост всегда устанавливает `HeadlessStart`.
 
 <a id="telemetry-slot"></a>
 ## Слот телеметрии

@@ -1,6 +1,6 @@
 # Référence de OmsiLaunchW.exe
 
-<!-- l10n: source=reference/omsilaunchw.md source-sha256=1d15bd724a02153b5a30cc0d591754f94a1b1d66e7cba64b62501ac037b54622 -->
+<!-- l10n: source=reference/omsilaunchw.md source-sha256=bb9e5fc72776ce859b32f15db73f329a3768beab83e8182ad07686ca3f5d5182 -->
 > Traduction de la [page originale en anglais](../../../reference/omsilaunchw.md) d’OmsiLaunch 0.1.0-beta5. La page anglaise fait foi : en cas de divergence, la page anglaise et le code prévalent.
 
 `OmsiLaunchW.exe` est l'hôte du sous-système Windows (GUI) du contrôleur OmsiLaunch. Il accepte la même ligne de commande que `OmsiLaunch.exe` et exécute le même code de contrôleur (`OmsiLaunch.Controller.dll`). La seule différence réside dans la manière dont il rend compte : il n'y a pas de fenêtre de console, les échecs sont affichés sous forme de boîtes de message et une session en cours n'est visible que par son [icône de la zone de notification](windows-tray.md).
@@ -122,7 +122,7 @@ Code: OL_E_<CODE>
 See .omsilaunch\diagnostics for details.
 ```
 
-`<message>` est le message d'erreur ou, pour un échec de session, le message du dernier diagnostic `OL_E_`. Limitation connue : pour un échec signalé par le plugin, le message est la charge utile brute de l'échec du plugin (par exemple `{"name":"world.failed",...}`) ; la ligne `Code:` est correcte (voir [limitations connues](known-limitations.md)). La boîte de dialogue est modale et le processus se termine après sa fermeture. Preuves d'exécution : erreur d'argument, absence de session active et échec avant le gameplay (clôture runtime `T04`).
+`<message>` est le message d'erreur ou, pour un échec de session, le message du dernier diagnostic `OL_E_`. Un échec signalé par le plugin est expliqué en une phrase, avec les valeurs envoyées par le plugin. Un second lancement alors qu'une session est en cours et toute erreur inattendue affichent aussi cette boîte de dialogue. La boîte de dialogue est modale et le processus se termine après sa fermeture. Preuves d'exécution : erreur d'argument, absence de session active et échec avant le gameplay (clôture runtime `T04`).
 
 <a id="session-tray-and-exit"></a>
 ## Session, zone de notification et sortie

@@ -1,6 +1,6 @@
 # OmsiLaunchW.exe 参考
 
-<!-- l10n: source=reference/omsilaunchw.md source-sha256=1d15bd724a02153b5a30cc0d591754f94a1b1d66e7cba64b62501ac037b54622 -->
+<!-- l10n: source=reference/omsilaunchw.md source-sha256=bb9e5fc72776ce859b32f15db73f329a3768beab83e8182ad07686ca3f5d5182 -->
 > 本页是 OmsiLaunch 0.1.0-beta5 [英文原始页面](../../../reference/omsilaunchw.md) 的译文。英文页面为规范文本：如有出入，以英文页面和代码为准。
 
 `OmsiLaunchW.exe` 是 OmsiLaunch 控制器的 Windows 子系统（GUI）宿主。它接受与 `OmsiLaunch.exe` 相同的命令行，并运行相同的控制器代码（`OmsiLaunch.Controller.dll`）。唯一的区别在于报告方式：没有控制台窗口，失败以消息框形式显示，正在运行的会话只能通过其[托盘图标](windows-tray.md)看到。
@@ -122,7 +122,7 @@ Code: OL_E_<CODE>
 See .omsilaunch\diagnostics for details.
 ```
 
-`<message>` 是错误消息；对于会话失败，则是最后一条 `OL_E_` 诊断信息的消息。已知限制：对于由插件报告的失败，消息是插件的原始失败负载（例如 `{"name":"world.failed",...}`）；`Code:` 行是正确的（见[已知限制](known-limitations.md)）。该对话框是模态的，关闭后进程退出。运行时证据：参数错误、没有活动会话以及进入游戏之前的失败（运行时收尾 `T04`）。
+`<message>` 是错误消息；对于会话失败，则是最后一条 `OL_E_` 诊断信息的消息。插件报告的失败会用一句话说明，并附上插件发送的值。会话运行期间的第二次启动以及任何意外错误也会显示此对话框。该对话框是模态的，关闭后进程退出。运行时证据：参数错误、没有活动会话以及进入游戏之前的失败（运行时收尾 `T04`）。
 
 <a id="session-tray-and-exit"></a>
 ## 会话、托盘与退出

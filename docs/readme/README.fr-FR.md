@@ -209,11 +209,10 @@ anglaise, la page anglaise fait foi.
 Voici les limitations les plus importantes. La liste complète figure dans
 [Limitations connues](../localized/fr-FR/reference/known-limitations.md).
 
-- **Expérimental dans cette bêta :** le démarrage à partir du dernier état de la
-  carte (`/last`) et la date, l'heure, l'année ou la météo explicites au
-  démarrage sont clos statiquement et attendent la validation à l'exécution.
-  **Indisponible :** l'attribution du véhicule du joueur au démarrage ; la
-  demander rend le plan non exécutable au lieu d'être ignorée silencieusement.
+- **Expérimental dans cette bêta :** le démarrage depuis le dernier état de la
+  carte (`/last`) et une date, une heure, une année, une météo ou un véhicule
+  du joueur explicites au démarrage sont clos statiquement et attendent la
+  validation à l'exécution.
 - **Les écritures runtime sont limitées.** `weather.set`, `weather.metar.set`,
   les écritures de variables de type chaîne et les déclencheurs de script sont
   expérimentaux tant qu'ils ne sont pas validés à l'exécution ; les écritures du

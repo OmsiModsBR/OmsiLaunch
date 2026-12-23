@@ -1,6 +1,6 @@
 # Możliwości
 
-<!-- l10n: source=reference/capabilities.md source-sha256=3d87b1b2cc9a24ba71ed9087aac558a5deddd752a1b833acb243f7905882b130 -->
+<!-- l10n: source=reference/capabilities.md source-sha256=f8c3d8f6198b649e43c907537c0e757ee372716dd02ad76d66fddb168f6e702a -->
 > Tłumaczenie [oryginalnej strony w języku angielskim](../../../reference/capabilities.md) dla OmsiLaunch 0.1.0-beta5. Wiążąca jest strona angielska: w razie rozbieżności obowiązują strona angielska i kod.
 
 Ta strona dokumentuje, co potrafi OmsiLaunch. Jej źródłem jest kanoniczny katalog możliwości, `PublicCapabilityRegistry` (`src/OmsiLaunch.Api/PublicCapabilityRegistry.cs`): każda możliwość, każda publiczna operacja runtime wraz z argumentami, ścieżkami CLI i możliwością natywną oraz jeden stan dowodów na możliwość są tam zadeklarowane tylko raz. Zestaw operacji runtime, walidacja argumentów, ścieżki poleceń CLI, bramka natywna wtyczki dla każdej operacji, `GetCapabilitiesAsync` oraz poniższa [tabela katalogu](#capability-catalog) są z niego wyprowadzone. Dla każdej operacji runtime strona podaje argumenty, klucze wyniku i błędy. Sposób wywołania operacji (ścieżki poleceń CLI, koperta API, limity czasu, uchwyty) opisano w [sterowaniu runtime](runtime-control.md); dowody dla poszczególnych sesji znajdują się w [stanie weryfikacji runtime](../status/runtime-validation-status.md).
@@ -79,14 +79,14 @@ Operacja, która coś zmienia, podaje swoją politykę mutacji po swoim identyfi
 | `world.explicit-time` | `PublicExperimental` | Action | nie |  | `world.start-date-time` | RUNTIME_VALIDATION_REQUIRED | `/time:<hh:mm>` | Beta 4: zapisywane do zegara startowego OMSI przed NewSituation (analiza statyczna); weryfikacja w runtime w toku. |
 | `world.explicit-year` | `PublicExperimental` | Action | nie |  | `world.start-date-time` | RUNTIME_VALIDATION_REQUIRED | `/year:<n>` | Beta 4: zapisywane do zegara startowego OMSI przed NewSituation (analiza statyczna); weryfikacja w runtime w toku. |
 | `world.weather` | `PublicExperimental` | Action | nie |  | `world.start-weather` | RUNTIME_VALIDATION_REQUIRED | `/weather:<preset>`, `/weather-icao:<code>`, `/weather-real` | Beta 4 (BI-003): stosowane zaraz po uruchomieniu świata, przez własne loadWeather OMSI lub jego flagi METAR; nadpisuje pogodę zapisanej sytuacji. Zamknięte statycznie; weryfikacja w runtime w toku. |
-| `player-vehicle.model` | `Unsupported` | Action | nie |  |  | UNAVAILABLE | `/vehicle:<identity>` | BI-007; rozwiązywane na potrzeby diagnostyki, nie stosowane. |
-| `player-vehicle.repaint` | `Unsupported` | Action | nie |  |  | UNAVAILABLE | `/repaint:<id>` | BI-007. |
-| `player-vehicle.hof` | `Unsupported` | Action | nie |  |  | UNAVAILABLE | `/hof:<id>` | BI-007. |
-| `player-vehicle.fleet-number` | `Unsupported` | Action | nie |  |  | UNAVAILABLE | `/fleet:<n>` | BI-007. |
-| `player-vehicle.registration` | `Unsupported` | Action | nie |  |  | UNAVAILABLE | `/registration:<r>` | BI-007. |
+| `player-vehicle.model` | `PublicExperimental` | Action | nie |  | `player-vehicle.create` | RUNTIME_VALIDATION_REQUIRED | `/vehicle:<identity>` | Beta 5: tworzony tak, jak robi to okno pojazdów OMSI, w wybranym entrypoincie, kilka taktów interfejsu po uruchomieniu świata. Tylko NEW_MAP (zapisana sytuacja ma własny pojazd). Domknięte statycznie; weryfikacja w runtime w toku. |
+| `player-vehicle.repaint` | `PublicExperimental` | Action | nie |  | `player-vehicle.create` | RUNTIME_VALIDATION_REQUIRED | `/repaint:<id>` | Beta 5: dopasowywane po nazwie malowania, tak jak robi to okno OMSI. Weryfikacja w runtime w toku. |
+| `player-vehicle.hof` | `PublicExperimental` | Action | nie |  | `player-vehicle.create` | RUNTIME_VALIDATION_REQUIRED | `/hof:<id>` | Beta 5: dopasowywany po własnej nazwie HOF w folderze pojazdu. Weryfikacja w runtime w toku. |
+| `player-vehicle.fleet-number` | `PublicExperimental` | Action | nie |  | `player-vehicle.create` | RUNTIME_VALIDATION_REQUIRED | `/fleet:<n>` | Beta 5: zmienna tekstowa skryptu 'number' w OMSI. Weryfikacja w runtime w toku. |
+| `player-vehicle.registration` | `PublicExperimental` | Action | nie |  | `player-vehicle.create` | RUNTIME_VALIDATION_REQUIRED | `/registration:<r>` | Beta 5: zmienna tekstowa skryptu 'ident' w OMSI. Weryfikacja w runtime w toku. |
 | `player.read` | `PublicStableBeta` | Read | Running | `player-vehicle.read` | `player.read` | RUNTIME_VALIDATED | `player get` | present=false przy starcie bez interfejsu; pełna migawka przy zapisanej sytuacji. |
 | `trip.read` | `PublicExperimental` | Read | Running | `trip.read`, `trip.stops.list` (paged) | `trip.read` | RUNTIME_VALIDATION_REQUIRED | `player trip get`, `player trip stops list` | Beta 5: tylko odczyt, zamknięte statycznie; żadnej wartości nie zaobserwowano jeszcze w rzeczywistej sesji. |
-| `player.assign-headless` | `Unsupported` | Action | Running |  |  | UNAVAILABLE |  | BI-007: natywna sekwencja przypisania jest zamknięta statycznie (research/reports/beta4-static/entrypoint-last-player-vehicle.md section 3), ale nie jest zaimplementowana przed weryfikacją w runtime; planowana na późniejszą betę. |
+| `player.assign-headless` | `Unsupported` | Action | Running |  |  | UNAVAILABLE |  | Pojazd gracza wybiera się przy uruchomieniu (player-vehicle.model). Przejęcie pojazdu, który już jest na mapie, nie ma bezpiecznej sekwencji natywnej. |
 | `configuration.options.semantic` | `PublicStableBeta` | Write | nie |  |  | RUNTIME_VALIDATED | `/set:<key>=<value>` | RV-005. |
 | `input.keyboard` | `PublicExperimental` | Write | nie |  |  | STATICALLY_VALIDATED |  | Beta 4: nakładka transakcyjna, zweryfikowana offline. |
 | `input.controller` | `PublicExperimental` | Write | nie |  |  | STATICALLY_VALIDATED |  | Beta 4: nakładka transakcyjna, zweryfikowana offline. |
@@ -105,15 +105,17 @@ Operacja, która coś zmienia, podaje swoją politykę mutacji po swoim identyfi
 | `content.hof` | `PublicStableBeta` | Read | nie |  |  | STATICALLY_VALIDATED |  |  |
 | `time.read` | `PublicStableBeta` | Read | Running | `time.read` | `time.read` | RUNTIME_VALIDATED | `time get` |  |
 | `time.set` | `PublicExperimental` | Write | Running | `time.set` (omsi-state) | `time.set` | RUNTIME_VALIDATED | `time set` |  |
-| `calendar.set-actual-date-time` | `Unsupported` | Write | Running |  |  | UNAVAILABLE |  | BI-002 zamknięte statycznie: SetActualDateTime tylko kopiuje zegar komputera do zegara startowego; daty startu używają world.explicit-date. Zastąpione: natywne ABI i warunki końcowe nie są zamknięte. |
+| `calendar.set-actual-date-time` | `Unsupported` | Write | Running |  |  | UNAVAILABLE |  | Własna procedura daty OMSI kopiuje tylko zegar komputera do zegara startowego, więc nie ma zapisu bieżącego kalendarza, który można by udostępnić; daty startowe używają world.explicit-date. |
+| `language.read` | `PublicExperimental` | Read | Running | `language.read` |  | RUNTIME_VALIDATION_REQUIRED | `language get` | Beta 5: options.cfg w stanie, w jakim jest przy uruchomieniu OMSI (łącznie z nakładką samej sesji), na przykład ENG, DEU, FRA lub PTB; puste, gdy plik tego nie podaje. |
 | `weather.read` | `PublicStableBeta` | Read | Running | `weather.read` | `weather.read` | RUNTIME_VALIDATED | `weather get` |  |
 | `weather.set` | `PublicExperimental` | Write | Running | `weather.set` (omsi-state), `weather.metar.set` (omsi-state) | `weather.set`, `weather.metar.set` | RUNTIME_VALIDATION_REQUIRED | `weather set` | Beta 4: zapisuje actWeather (Weather+0x08), rekord, z którego takt pogody OMSI wyprowadza wartości; zamknięte statycznie. Wartości pochodne (wilgotność, współczynniki światła, rzeczywisty wiatr) pozostają tylko do odczytu (OL_E_RUNTIME_SETTING_NOT_PERSISTENT). Weryfikacja w runtime w toku. |
 | `weather.actual.read` | `PublicExperimental` | Read | Running | `weather.actual.read` | `weather.actual.read` | RUNTIME_VALIDATED | `weather actual get` |  |
 | `map.read` | `PublicStableBeta` | Read | Running | `map.read`, `map.tiles.list` (stronicowane) | `map.read` | RUNTIME_VALIDATED | `map get` |  |
 | `camera.read` | `PublicStableBeta` | Read | Running | `camera.read` | `camera.read` | RUNTIME_VALIDATED | `camera get` |  |
 | `camera.set` | `PublicExperimental` | Write | Running | `camera.set` (omsi-state) | `camera.set` | RUNTIME_VALIDATED | `camera set` |  |
+| `camera.driver` | `PublicExperimental` | Write | Running | `camera.driver.read`, `camera.driver.set` (omsi-state) | `camera.driver` | RUNTIME_VALIDATION_REQUIRED | `camera driver get [--preset=<n>]`, `camera driver set [--preset=<n>] --field_of_view=<degrees>` | Beta 5: zapisuje ustawienie kamery, które OMSI kopiuje do widoku kierowcy w każdej klatce, tak jak robią to jego własne rozglądanie się myszą i zoom; polecenie resetowania widoku w OMSI to cofa. Wymaga pojazdu gracza. Domknięte statycznie; weryfikacja w runtime w toku. |
 | `camera.lock` | `PublicExperimental` | Action | Running | `camera.lock` (session-policy), `camera.unlock` (session-policy) | `camera.lock` | RUNTIME_VALIDATED | `camera lock --family=<0..3> [--preset=<n>]` | Wymaga PlayerVehicle (zapisana sytuacja go zapewnia); OL_E_RUNTIME_PLAYER_VEHICLE_UNAVAILABLE przy NEW_MAP bez interfejsu. |
-| `ui.pause` | `PublicExperimental` | Action | Running | `ui.pause.state`, `ui.pause.take-over` (omsi-state), `ui.pause.restore-native` (omsi-state), `ui.pause.action` (omsi-state) | `ui.pause-menu.replace` | RUNTIME_VALIDATION_REQUIRED | `ui pause-state`, `ui pause-take-over`, `ui pause-restore`, `ui pause-action --action=<resume|new-game|save|options|quit>` | Beta 5: statycznie zweryfikowany projekt (research beta4-static pause-menu-and-input.md); natywne wywołania nie zostały jeszcze zaobserwowane w rzeczywistej sesji. |
+| `ui.pause` | `PublicExperimental` | Action | Running | `ui.pause.state`, `ui.pause.take-over` (omsi-state), `ui.pause.restore-native` (omsi-state), `ui.pause.action` (omsi-state) | `ui.pause-menu.replace` | RUNTIME_VALIDATION_REQUIRED | `ui pause-state`, `ui pause-take-over`, `ui pause-restore`, `ui pause-action --action=<resume|new-game|save|options|quit>` | Beta 5: statycznie zweryfikowany projekt; natywne wywołania nie zostały jeszcze zaobserwowane w rzeczywistej sesji. |
 | `vehicles.list` | `PublicStableBeta` | Read | Running | `road-vehicles.list` (stronicowane) | `vehicles.list` | RUNTIME_VALIDATED | `vehicles list` |  |
 | `vehicles.get` | `PublicStableBeta` | Read | Running | `road-vehicle.read` | `vehicles.get` | RUNTIME_VALIDATED | `vehicles get` | Wykrywanie nieaktualności po naturalnym usunięciu (RV-002) nie ma bezpiecznego producenta w runtime i jest weryfikowane offline. |
 | `vehicles.summary` | `PublicStableBeta` | Read | Running | `road-vehicles.read` | `vehicles.summary` | RUNTIME_VALIDATED | `vehicles summary` |  |
@@ -187,14 +189,17 @@ Jest to dokładna lista identyfikatorów operacji, które publiczny frontend mo�
 | Operacja | Rodzaj | Argumenty | Klucze wyniku | Błędy |
 | --- | --- | --- | --- | --- |
 | `map.read` | Read | brak | `loaded`, `loaded_tiles`, `left_hand_traffic`, `name`, `filename`, `friendly_name`, `description`, `max_speed`, `year_start`, `year_end` | |
+| `language.read` | Read | brak | `language` | |
 
 <a id="camera"></a>
 ### Kamera
 
 | Operacja | Rodzaj | Argumenty | Klucze wyniku | Błędy |
 | --- | --- | --- | --- | --- |
-| `camera.read` | Read | brak | `family` (0 kierowca, 1 pasażer, 2 zewnętrzna, 3 mapa), `name`, `field_of_view`, `normal_field_of_view`, `distance` | |
+| `camera.read` | Read | brak | `family` (0 kierowca, 1 pasażer, 2 zewnętrzna, 3 mapa), `name`, `field_of_view`, `normal_field_of_view`, `distance`, `active_family` | |
 | `camera.set` | Write | opcjonalne `family` (0..3), `field_of_view` (10..170); co najmniej jeden | klucze `camera.read` | `OL_E_RUNTIME_ARGUMENT_REQUIRED`, `OL_E_RUNTIME_VALUE_OUT_OF_RANGE` |
+| `camera.driver.read` | Read | opcjonalny `preset` (domyślnie: używany) | `preset`, `active_preset`, `preset_count`, `in_view`, `heading`, `pitch`, `field_of_view`, `position_x`, `position_y`, `position_z`, `distance`, `normal_*` | `OL_E_RUNTIME_PLAYER_VEHICLE_UNAVAILABLE`, `OL_E_RUNTIME_DRIVER_CAMERA_UNAVAILABLE`, `OL_E_RUNTIME_VALUE_OUT_OF_RANGE` |
+| `camera.driver.set` | Write | opcjonalny `preset`; co najmniej jeden z `heading` (±360), `pitch` (±90), `field_of_view` (10..170), `position_x`, `position_y`, `position_z` (±100) | klucze `camera.driver.read` | `OL_E_RUNTIME_ARGUMENT_REQUIRED`, `OL_E_RUNTIME_VALUE_OUT_OF_RANGE`, `OL_E_RUNTIME_VALUE_INVALID` |
 | `camera.lock` | Action | wymagany `family` (0..3); opcjonalny `preset` (0..255, tylko z rodziną 0 lub 1) | `locked` (`true`), `family`, `preset`, `head_look` (`preserved`), `field_of_view` (`preserved`) | `OL_E_RUNTIME_ARGUMENT_REQUIRED`, `OL_E_RUNTIME_VALUE_OUT_OF_RANGE`, `OL_E_CAMERA_PRESET_FAMILY_UNSUPPORTED`, `OL_E_RUNTIME_PLAYER_VEHICLE_UNAVAILABLE`. Polityka jest ponownie stosowana co 100 ms aż do `camera.unlock`; nieudane ponowne zastosowanie emituje zdarzenie `camera.lock.degraded` raz dla każdego odrębnego błędu. |
 | `camera.unlock` | Action | brak | `locked` (`false`) | |
 
@@ -305,4 +310,4 @@ Planista zgłasza możliwości dla poszczególnych planów w `SessionPlan.Requir
 
 - Uchwyty mają zakres sesji i są zgłaszane jako `OL_E_RUNTIME_OBJECT_HANDLE_STALE`, gdy tylko ich obiekt przestanie istnieć. Uchwyt pojazdu jest powiązany z jego VMT, jego definicją i `IDCode` OMSI (unikatowym w procesie numerem, który każdy obiekt mapy otrzymuje przy tworzeniu i który nigdy nie jest używany ponownie), więc obiekt utworzony ponownie pod tym samym adresem jest zawsze odróżniany. Postacie to pulowane sloty żyjące przez całą sesję mapy: uchwyt postaci przestaje się rozwiązywać, gdy postać zniknie (`RenderMe` 0) albo slot zostanie utworzony ponownie (nowy przystanek docelowy lub odjazd).
 - Wyniki są ograniczone do skrzynki 64 KiB; każda lista jest stronicowana (zob. [stronicowanie](#pagination)).
-- Brak przenoszenia pojazdów między kafelkami, brak zapisu kalendarza, brak przypisywania pojazdu PlayerVehicle w trybie headless. Zapisy zmiennych tekstowych, wyzwalacze skryptów i zapisy pogody są `EXPERIMENTAL` (weryfikacja w runtime w toku). Patrz [znane ograniczenia](known-limitations.md).
+- Brak przenoszenia pojazdów między kafelkami, brak zapisów kalendarza i brak przejmowania pojazdu, który już jest na mapie. Zapisy zmiennych tekstowych, wyzwalacze skryptów i zapisy pogody są `EXPERIMENTAL` (weryfikacja w runtime w toku). Patrz [znane ograniczenia](known-limitations.md).

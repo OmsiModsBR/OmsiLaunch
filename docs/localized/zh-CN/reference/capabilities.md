@@ -1,6 +1,6 @@
 # 能力
 
-<!-- l10n: source=reference/capabilities.md source-sha256=3d87b1b2cc9a24ba71ed9087aac558a5deddd752a1b833acb243f7905882b130 -->
+<!-- l10n: source=reference/capabilities.md source-sha256=f8c3d8f6198b649e43c907537c0e757ee372716dd02ad76d66fddb168f6e702a -->
 > 本页是 OmsiLaunch 0.1.0-beta5 [英文原始页面](../../../reference/capabilities.md) 的译文。英文页面为规范文本：如有出入，以英文页面和代码为准。
 
 本页记录 OmsiLaunch 能做什么。其来源是规范能力目录 `PublicCapabilityRegistry`（`src/OmsiLaunch.Api/PublicCapabilityRegistry.cs`）：每项能力、每个公开的运行时操作（连同其参数、CLI 路由和原生能力），以及每项能力的一个证据状态，都只在那里声明一次。运行时操作集、参数校验、CLI 命令路由、插件按操作设置的原生门禁、`GetCapabilitiesAsync` 以及下面的[目录表](#capability-catalog)都由它派生。对每个运行时操作，本页给出参数、结果键和错误。如何调用某个操作（CLI 路由、API 信封、超时、句柄）见[运行时控制](runtime-control.md)；各会话的证据见[运行时验证状态](../status/runtime-validation-status.md)。
@@ -79,14 +79,14 @@
 | `world.explicit-time` | `PublicExperimental` | Action | 否 |  | `world.start-date-time` | RUNTIME_VALIDATION_REQUIRED | `/time:<hh:mm>` | Beta 4：在 NewSituation 之前写入 OMSI 的启动时钟（静态分析）；运行时验证待完成。 |
 | `world.explicit-year` | `PublicExperimental` | Action | 否 |  | `world.start-date-time` | RUNTIME_VALIDATION_REQUIRED | `/year:<n>` | Beta 4：在 NewSituation 之前写入 OMSI 的启动时钟（静态分析）；运行时验证待完成。 |
 | `world.weather` | `PublicExperimental` | Action | 否 |  | `world.start-weather` | RUNTIME_VALIDATION_REQUIRED | `/weather:<preset>`, `/weather-icao:<code>`, `/weather-real` | Beta 4（BI-003）：在世界启动后立即通过 OMSI 自身的 loadWeather 或其 METAR 标志应用；它会覆盖已保存情景的天气。已通过静态分析确定；运行时验证待完成。 |
-| `player-vehicle.model` | `Unsupported` | Action | 否 |  |  | UNAVAILABLE | `/vehicle:<identity>` | BI-007；为诊断信息而解析，不会应用。 |
-| `player-vehicle.repaint` | `Unsupported` | Action | 否 |  |  | UNAVAILABLE | `/repaint:<id>` | BI-007。 |
-| `player-vehicle.hof` | `Unsupported` | Action | 否 |  |  | UNAVAILABLE | `/hof:<id>` | BI-007。 |
-| `player-vehicle.fleet-number` | `Unsupported` | Action | 否 |  |  | UNAVAILABLE | `/fleet:<n>` | BI-007。 |
-| `player-vehicle.registration` | `Unsupported` | Action | 否 |  |  | UNAVAILABLE | `/registration:<r>` | BI-007。 |
+| `player-vehicle.model` | `PublicExperimental` | Action | 否 |  | `player-vehicle.create` | RUNTIME_VALIDATION_REQUIRED | `/vehicle:<identity>` | Beta 5：按照 OMSI 车辆对话框的方式创建，位于所选 entrypoint，在世界启动后几个 UI 周期进行。仅 NEW_MAP（已保存情景自带车辆）。已通过静态分析完成；运行时验证待完成。 |
+| `player-vehicle.repaint` | `PublicExperimental` | Action | 否 |  | `player-vehicle.create` | RUNTIME_VALIDATION_REQUIRED | `/repaint:<id>` | Beta 5：与 OMSI 的对话框一样，按涂装名称匹配。运行时验证待完成。 |
+| `player-vehicle.hof` | `PublicExperimental` | Action | 否 |  | `player-vehicle.create` | RUNTIME_VALIDATION_REQUIRED | `/hof:<id>` | Beta 5：按车辆文件夹中 HOF 自身的名称匹配。运行时验证待完成。 |
+| `player-vehicle.fleet-number` | `PublicExperimental` | Action | 否 |  | `player-vehicle.create` | RUNTIME_VALIDATION_REQUIRED | `/fleet:<n>` | Beta 5：OMSI 的脚本字符串 'number'。运行时验证待完成。 |
+| `player-vehicle.registration` | `PublicExperimental` | Action | 否 |  | `player-vehicle.create` | RUNTIME_VALIDATION_REQUIRED | `/registration:<r>` | Beta 5：OMSI 的脚本字符串 'ident'。运行时验证待完成。 |
 | `player.read` | `PublicStableBeta` | Read | Running | `player-vehicle.read` | `player.read` | RUNTIME_VALIDATED | `player get` | headless 启动时 present=false；使用已保存情景时返回完整快照。 |
 | `trip.read` | `PublicExperimental` | Read | Running | `trip.read`, `trip.stops.list` (paged) | `trip.read` | RUNTIME_VALIDATION_REQUIRED | `player trip get`, `player trip stops list` | Beta 5：只读，已静态确认；尚未在真实会话中观察到任何值。 |
-| `player.assign-headless` | `Unsupported` | Action | Running |  |  | UNAVAILABLE |  | BI-007：原生分配序列已通过静态分析确定（research/reports/beta4-static/entrypoint-last-player-vehicle.md 第 3 节），但在运行时验证之前不会实现；计划在后续的 Beta 中提供。 |
+| `player.assign-headless` | `Unsupported` | Action | Running |  |  | UNAVAILABLE |  | 玩家的车辆在启动时选择（player-vehicle.model）。接管地图上已有的车辆没有安全的原生调用序列。 |
 | `configuration.options.semantic` | `PublicStableBeta` | Write | 否 |  |  | RUNTIME_VALIDATED | `/set:<key>=<value>` | RV-005。 |
 | `input.keyboard` | `PublicExperimental` | Write | 否 |  |  | STATICALLY_VALIDATED |  | Beta 4：事务覆盖层，经离线验证。 |
 | `input.controller` | `PublicExperimental` | Write | 否 |  |  | STATICALLY_VALIDATED |  | Beta 4：事务覆盖层，经离线验证。 |
@@ -105,15 +105,17 @@
 | `content.hof` | `PublicStableBeta` | Read | 否 |  |  | STATICALLY_VALIDATED |  |  |
 | `time.read` | `PublicStableBeta` | Read | Running | `time.read` | `time.read` | RUNTIME_VALIDATED | `time get` |  |
 | `time.set` | `PublicExperimental` | Write | Running | `time.set` (omsi-state) | `time.set` | RUNTIME_VALIDATED | `time set` |  |
-| `calendar.set-actual-date-time` | `Unsupported` | Write | Running |  |  | UNAVAILABLE |  | BI-002 已通过静态分析确定：SetActualDateTime 只是把电脑时钟复制到启动时钟中；启动日期使用 world.explicit-date。已被取代：原生 ABI 和后置条件并未确定。 |
+| `calendar.set-actual-date-time` | `Unsupported` | Write | Running |  |  | UNAVAILABLE |  | OMSI 自身的日期例程只会把电脑时钟复制到启动时钟，因此没有可以提供的运行中日历写入；启动日期使用 world.explicit-date。 |
+| `language.read` | `PublicExperimental` | Read | Running | `language.read` |  | RUNTIME_VALIDATION_REQUIRED | `language get` | Beta 5：OMSI 启动时的 options.cfg（包括会话自身的覆盖），例如 ENG、DEU、FRA 或 PTB；文件未注明时为空。|
 | `weather.read` | `PublicStableBeta` | Read | Running | `weather.read` | `weather.read` | RUNTIME_VALIDATED | `weather get` |  |
 | `weather.set` | `PublicExperimental` | Write | Running | `weather.set` (omsi-state), `weather.metar.set` (omsi-state) | `weather.set`, `weather.metar.set` | RUNTIME_VALIDATION_REQUIRED | `weather set` | Beta 4：写入 actWeather（Weather+0x08），即 OMSI 的天气刻据以推导的记录；已通过静态分析确定。派生值（湿度、光照系数、实际风）保持只读（OL_E_RUNTIME_SETTING_NOT_PERSISTENT）。运行时验证待完成。 |
 | `weather.actual.read` | `PublicExperimental` | Read | Running | `weather.actual.read` | `weather.actual.read` | RUNTIME_VALIDATED | `weather actual get` |  |
 | `map.read` | `PublicStableBeta` | Read | Running | `map.read`, `map.tiles.list` （分页） | `map.read` | RUNTIME_VALIDATED | `map get` |  |
 | `camera.read` | `PublicStableBeta` | Read | Running | `camera.read` | `camera.read` | RUNTIME_VALIDATED | `camera get` |  |
 | `camera.set` | `PublicExperimental` | Write | Running | `camera.set` (omsi-state) | `camera.set` | RUNTIME_VALIDATED | `camera set` |  |
+| `camera.driver` | `PublicExperimental` | Write | Running | `camera.driver.read`, `camera.driver.set` (omsi-state) | `camera.driver` | RUNTIME_VALIDATION_REQUIRED | `camera driver get [--preset=<n>]`, `camera driver set [--preset=<n>] --field_of_view=<degrees>` | Beta 5：写入 OMSI 每帧复制到驾驶员视角的摄像机预设，与 OMSI 自身的鼠标环视和缩放相同；OMSI 的重置视角命令会撤销更改。需要玩家车辆。已通过静态分析完成；运行时验证待完成。|
 | `camera.lock` | `PublicExperimental` | Action | Running | `camera.lock` (session-policy), `camera.unlock` (session-policy) | `camera.lock` | RUNTIME_VALIDATED | `camera lock --family=<0..3> [--preset=<n>]` | 需要玩家车辆（已保存情景会提供一辆）；在 headless 的 NEW_MAP 上为 OL_E_RUNTIME_PLAYER_VEHICLE_UNAVAILABLE。 |
-| `ui.pause` | `PublicExperimental` | Action | Running | `ui.pause.state`, `ui.pause.take-over` (omsi-state), `ui.pause.restore-native` (omsi-state), `ui.pause.action` (omsi-state) | `ui.pause-menu.replace` | RUNTIME_VALIDATION_REQUIRED | `ui pause-state`, `ui pause-take-over`, `ui pause-restore`, `ui pause-action --action=<resume|new-game|save|options|quit>` | Beta 5：经静态验证的设计（研究 beta4-static pause-menu-and-input.md）；这些原生调用尚未在真实会话中观察到。 |
+| `ui.pause` | `PublicExperimental` | Action | Running | `ui.pause.state`, `ui.pause.take-over` (omsi-state), `ui.pause.restore-native` (omsi-state), `ui.pause.action` (omsi-state) | `ui.pause-menu.replace` | RUNTIME_VALIDATION_REQUIRED | `ui pause-state`, `ui pause-take-over`, `ui pause-restore`, `ui pause-action --action=<resume|new-game|save|options|quit>` | Beta 5：经静态验证的设计；这些原生调用尚未在真实会话中观察到。 |
 | `vehicles.list` | `PublicStableBeta` | Read | Running | `road-vehicles.list` （分页） | `vehicles.list` | RUNTIME_VALIDATED | `vehicles list` |  |
 | `vehicles.get` | `PublicStableBeta` | Read | Running | `road-vehicle.read` | `vehicles.get` | RUNTIME_VALIDATED | `vehicles get` | 自然移除后的失效检测（RV-002）没有安全的运行时触发方式，经离线验证。 |
 | `vehicles.summary` | `PublicStableBeta` | Read | Running | `road-vehicles.read` | `vehicles.summary` | RUNTIME_VALIDATED | `vehicles summary` |  |
@@ -187,14 +189,17 @@
 | 操作 | 类型 | 参数 | 结果键 | 错误 |
 | --- | --- | --- | --- | --- |
 | `map.read` | Read | 无 | `loaded`、`loaded_tiles`、`left_hand_traffic`、`name`、`filename`、`friendly_name`、`description`、`max_speed`、`year_start`、`year_end` | |
+| `language.read` | Read | 无 | `language` | |
 
 <a id="camera"></a>
 ### 摄像机
 
 | 操作 | 类型 | 参数 | 结果键 | 错误 |
 | --- | --- | --- | --- | --- |
-| `camera.read` | Read | 无 | `family`（0 司机、1 乘客、2 外部、3 地图）、`name`、`field_of_view`、`normal_field_of_view`、`distance` | |
+| `camera.read` | Read | 无 | `family`（0 司机、1 乘客、2 外部、3 地图）、`name`、`field_of_view`、`normal_field_of_view`、`distance`, `active_family` | |
 | `camera.set` | Write | 可选 `family`（0..3）、`field_of_view`（10..170）；至少一个 | `camera.read` 的键 | `OL_E_RUNTIME_ARGUMENT_REQUIRED`、`OL_E_RUNTIME_VALUE_OUT_OF_RANGE` |
+| `camera.driver.read` | Read | 可选 `preset`（默认：正在使用的预设） | `preset`, `active_preset`, `preset_count`, `in_view`, `heading`, `pitch`, `field_of_view`, `position_x`, `position_y`, `position_z`, `distance`, `normal_*` | `OL_E_RUNTIME_PLAYER_VEHICLE_UNAVAILABLE`, `OL_E_RUNTIME_DRIVER_CAMERA_UNAVAILABLE`, `OL_E_RUNTIME_VALUE_OUT_OF_RANGE` |
+| `camera.driver.set` | Write | 可选 `preset`；至少需要 `heading`（±360）、`pitch`（±90）、`field_of_view`（10..170）、`position_x`、`position_y`、`position_z`（±100）之一 | `camera.driver.read` 的键 | `OL_E_RUNTIME_ARGUMENT_REQUIRED`, `OL_E_RUNTIME_VALUE_OUT_OF_RANGE`, `OL_E_RUNTIME_VALUE_INVALID` |
 | `camera.lock` | Action | 必需 `family`（0..3）；可选 `preset`（0..255，仅用于 family 0 或 1） | `locked`（`true`）、`family`、`preset`、`head_look`（`preserved`）、`field_of_view`（`preserved`） | `OL_E_RUNTIME_ARGUMENT_REQUIRED`、`OL_E_RUNTIME_VALUE_OUT_OF_RANGE`、`OL_E_CAMERA_PRESET_FAMILY_UNSUPPORTED`、`OL_E_RUNTIME_PLAYER_VEHICLE_UNAVAILABLE`。该策略每 100 ms 重新应用一次，直至 `camera.unlock`；重新应用失败时，每种不同的错误发出一次 `camera.lock.degraded` 事件。 |
 | `camera.unlock` | Action | 无 | `locked`（`false`） | |
 
@@ -305,4 +310,4 @@ D3D 操作通过原生桥在 OMSI 的主线程/渲染线程上执行。纹理句
 
 - 句柄的作用域为会话，其对象消失后会报告为 `OL_E_RUNTIME_OBJECT_HANDLE_STALE`。车辆句柄绑定到其 VMT、其定义以及 OMSI 的 `IDCode`（每个地图对象在构造时获得、进程内唯一且从不复用的编号），因此在同一地址重新创建的对象总能被区分开来。人物对象是在整个地图会话期间存在的池化槽位：当人物对象消失（`RenderMe` 为 0）或该槽位被重新生成（新的目标车站或出发时间）时，其句柄不再能被解析。
 - 结果受 64 KiB 邮箱限制；每个列表都是分页的（参见[分页](#pagination)）。
-- 不支持跨图块的车辆重新定位，不支持日历写入，不支持 headless 模式下的 PlayerVehicle 分配。字符串变量写入、脚本触发器和天气写入为 `EXPERIMENTAL`（运行时验证待完成）。见[已知限制](known-limitations.md)。
+- 没有跨图块的车辆迁移，没有日历写入，也不能接管地图上已有的车辆。字符串变量写入、脚本触发器和天气写入为 `EXPERIMENTAL`（运行时验证待完成）。见[已知限制](known-limitations.md)。

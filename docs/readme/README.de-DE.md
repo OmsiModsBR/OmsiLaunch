@@ -203,11 +203,10 @@ voneinander abweichen, ist die englische Seite verbindlich.
 Dies sind die wichtigsten Einschränkungen. Die vollständige Liste finden Sie unter
 [Bekannte Einschränkungen](../localized/de-DE/reference/known-limitations.md).
 
-- **In dieser Beta experimentell:** Starten aus dem letzten Kartenstatus (`/last`)
-  sowie explizites Datum, explizite Uhrzeit, explizites Jahr oder Wetter beim Start
-  sind statisch abgeschlossen und warten auf die Runtime-Validierung. **Nicht
-  verfügbar:** die Zuweisung des Spielerfahrzeugs beim Start; wird sie angefordert,
-  ist der Plan nicht ausführbar, statt dass die Anforderung stillschweigend ignoriert wird.
+- **Experimentell in dieser Beta:** Der Start aus dem letzten Kartenzustand
+  (`/last`) sowie ein ausdrücklich angegebenes Datum, eine Uhrzeit, ein Jahr,
+  ein Wetter oder ein Spielerfahrzeug beim Start sind statisch abgeschlossen
+  und warten auf die Runtime-Validierung.
 - **Runtime-Schreibzugriffe sind begrenzt.** `weather.set`, `weather.metar.set`,
   Schreibzugriffe auf String-Variablen und Skript-Trigger sind experimentell, bis
   sie zur Laufzeit validiert sind; Schreibzugriffe auf den Kalender und das

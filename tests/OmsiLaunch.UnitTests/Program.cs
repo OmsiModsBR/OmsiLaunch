@@ -53,6 +53,15 @@ foreach (var (pluginTrace, nativeTrace) in new[] { (true, false), (false, true),
         throw new InvalidOperationException("Handoff v7 start date/time does not round-trip.");
 }
 
+// The player's vehicle travels resolved in handoff v9, with or without its optional texts.
+foreach (var startVehicle in new[] { new StartPlayerVehicle(@"Vehicles\Citaro\Citaro.bus"), new StartPlayerVehicle(@"Vehicles\Citaro\Citaro.bus", "Grün", "Grundorf", "4711", "B-V 4711") })
+{
+    var handoff = new StartupHandoff(Guid.NewGuid(), "Omsi23004", WorldMode.NewMap, @"maps\Grundorf\global.cfg", 0, true, true, DateTimeMode.Unset, DateTimeMode.Unset, PlayerVehicle: startVehicle);
+    var wire = StartupHandoffWire.Serialize(handoff);
+    if (!StartupHandoffWire.TryDeserialize(wire, out var roundTrip) || roundTrip?.PlayerVehicle != startVehicle || !roundTrip.PlayerVehicleEnabled)
+        throw new InvalidOperationException("Handoff v9 player vehicle does not round-trip.");
+}
+
 var weatherWriteCapability = PublicCapabilityRegistry.All.Single(capability => capability.Id == "weather.set");
 // Beta 4: weather.set writes the source record and stays Experimental until
 // runtime validated; it never claims runtime evidence it does not have.
@@ -85,7 +94,7 @@ if (weatherWriteCapability.Classification != PublicCapabilityClassification.Publ
         var owner = PublicCapabilityRegistry.All.Single(x => x.EffectiveOperations.Contains(operation));
         if (owner.Kind == PublicCapabilityKind.Read && operation.MutationPolicy != PublicMutationPolicy.None) throw new InvalidOperationException("A read capability declares a mutation: " + operation.Id);
     }
-    if (operations.Length != 60 || PublicCapabilityRegistry.PublicRuntimeOperationIds.Contains("internal.road-vehicles.make-basic")) throw new InvalidOperationException("Public runtime operation set changed.");
+    if (operations.Length != 63 || PublicCapabilityRegistry.PublicRuntimeOperationIds.Contains("internal.road-vehicles.make-basic")) throw new InvalidOperationException("Public runtime operation set changed.");
     Console.WriteLine("PASS capability-catalog.consistent");
 }
 
@@ -250,9 +259,40 @@ reusedHumans = await readers.ListHumansAsync();
 if (reusedHumans["human.0.handle"] == previousHumanHandle) throw new InvalidOperationException("Reused native address revived a stale human handle.");
 
 Console.WriteLine("PASS interop.handle-reuse-rejected");
+// Removals are reported once each, by handle, whether a read or the poll noticed them.
+{
+    await readers.TakeRemovedAsync();
+    if ((await readers.TakeRemovedAsync()).Count != 0) throw new InvalidOperationException("A removal was reported twice.");
+    var watchedVehicle = (await readers.ListRoadVehiclesAsync())["vehicle.0.handle"]; var watchedHuman = (await readers.ListHumansAsync())["human.0.handle"];
+    if (!readers.HasHandles || (await readers.TakeRemovedAsync()).Count != 0) throw new InvalidOperationException("A living object was reported as removed.");
+    memory.WriteUInt32(vehicleData, 0); memory.WriteByte(human + humanLayout["RenderMe"], 0);
+    var removed = await readers.TakeRemovedAsync();
+    if (removed.Count != 2 || removed[0].Kind != "road-vehicle" || removed[0].Handles.Single() != watchedVehicle || removed[1].Kind != "human" || removed[1].Handles.Single() != watchedHuman)
+        throw new InvalidOperationException("Removed objects were not reported by their handles.");
+    if ((await readers.TakeRemovedAsync()).Count != 0 || readers.HasHandles) throw new InvalidOperationException("A removal was reported twice.");
+    memory.WriteUInt32(vehicleData, vehicle); memory.WriteByte(human + humanLayout["RenderMe"], 1);
+    Console.WriteLine("PASS interop.entity-removed");
+}
+
+// The language OMSI starts with comes from options.cfg.
+{
+    var folder = Path.Combine(Path.GetTempPath(), "OmsiLaunch-Language-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(folder);
+    try
+    {
+        if (OmsiLanguage.Read(folder) != "") throw new InvalidOperationException("A missing options.cfg must give no language.");
+        foreach (var (text, expected) in new[] { ("[fov]\r\n50\r\n\r\n[language]\r\nptb\r\n", "PTB"), ("[language]\r\n\r\n", ""), ("[language]\r\n..\\evil\r\n", ""), ("[fov]\r\n50\r\n", "") })
+        {
+            File.WriteAllText(Path.Combine(folder, "options.cfg"), text);
+            if (OmsiLanguage.Read(folder) != expected) throw new InvalidOperationException("OMSI language was not read: " + expected);
+        }
+    }
+    finally { Directory.Delete(folder, true); }
+    Console.WriteLine("PASS interop.language");
+}
 NativeResolverTests.Run();
 OmsiVersionLiteralTests.Run();
 await TripReaderTests.RunAsync();
+await DriverCameraTests.RunAsync();
 
 sealed class FakeMemory : IOmsiMemory
 {

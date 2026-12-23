@@ -1,6 +1,6 @@
 # The Permanent Plugin
 
-<!-- l10n: source=concepts/permanent-plugin.md source-sha256=a69d85f83fe085169568ba28d16fe3df39302a339b4ce15a32a57db25549bb65 -->
+<!-- l10n: source=concepts/permanent-plugin.md source-sha256=e6cd4213df5b371175aaf66a617b617bce549132fa2391c874f6eb6df636dab3 -->
 > British English edition of the [canonical page](../../../concepts/permanent-plugin.md) for OmsiLaunch 0.1.0-beta5. The US English page is normative: where the two differ, it and the code take precedence.
 
 OmsiLaunch controls OMSI from inside the OMSI process through a plugin that is installed once, under `plugins\OmsiLaunch.*`, as part of the product. It is never staged, copied, snapshotted, restored or removed by a session. This page explains what the closure contains, how OMSI loads it, how the host validates it before every start, how host and plugin talk (handoff, telemetry, runtime mailbox), and what the plugin does when OMSI is started without OmsiLaunch. Sources: `src/OmsiLaunch.Process/RuntimeDeployment.cs` (`RuntimeArtifactSet`, `ReleaseManifest`, the three shared-memory stores), `src/OmsiLaunch.Plugin/CurrentDnneAdapter.cs`, `src/OmsiLaunch.Plugin/PluginRuntime.cs`, `src/OmsiLaunch.Plugin/OmsiLaunch.Plugin.opl`, `src/OmsiLaunch.Api/StartupHandoff.cs` and `src/OmsiLaunch.Api/RuntimeControlProtocol.cs`.
@@ -63,9 +63,9 @@ The three mappings are created by the host before the process starts (`CurrentSt
 
 ## The startup handoff
 
-A memory-mapped, read-only, fixed-layout record (`StartupHandoffWire`, magic `OLSH`, version 4; version 3 is still accepted by the reader). The 64-byte header holds the magic, version, header size, total size, session GUID, payload size and the SHA-256 of the payload. The payload holds `BuildProfileId`, `MapIdentity`, `EntrypointIdentity`, `SituationIdentity` (length-prefixed UTF-8), `PresentedEntrypointIndex`, `WorldMode`, flags (`HeadlessStart`, `PlayerVehicleEnabled`), `DateMode` and `TimeMode`. The plugin re-hashes the payload and rejects any mismatch (`plugin.handoff.invalid`, host error `OL_E_PLUGIN_PROTOCOL_MISMATCH`). A mapping larger than 1 MiB or with an inconsistent size is rejected the same way.
+A memory-mapped, read-only record (`StartupHandoffWire`, magic `OLSH`, version 9; the reader accepts versions 3 to 9). The 64-byte header holds the magic, version, header size, total size, session GUID, payload size and the SHA-256 of the payload. The payload holds the build profile, the world to start (mode, map, entrypoint, situation), the flags, the start date, time, weather and player vehicle, and the planned modules with their settings and file snapshots. The plugin re-hashes the payload and rejects any mismatch (`plugin.handoff.invalid`, host error `OL_E_PLUGIN_PROTOCOL_MISMATCH`). A mapping larger than 1 MiB or with an inconsistent size is rejected the same way.
 
-The plugin accepts a handoff only when `WorldMode` is `NewMap` or `SavedSituation`, `HeadlessStart` is set, `PlayerVehicleEnabled` is clear, both date and time modes are `Unset`, and a saved situation names its `.osn`. Anything else is `plugin.request.unsupported` (host error `OL_E_CAPABILITY_UNAVAILABLE`). The host always sets `HeadlessStart`.
+The plugin accepts a handoff only when `WorldMode` is `NewMap`, `SavedSituation` or `LastMapState`, `HeadlessStart` is set, a saved situation names its `.osn` and a last state names its map; a start date, time or player vehicle is accepted with `NewMap` only. Anything else is `plugin.request.unsupported` (host error `OL_E_CAPABILITY_UNAVAILABLE`). The host always sets `HeadlessStart`.
 
 ## Telemetry slot
 

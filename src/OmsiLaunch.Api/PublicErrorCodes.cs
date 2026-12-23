@@ -112,6 +112,8 @@ public static class PublicErrorCodes
     public const string RUNTIME_OPERATION_FAILED = "OL_E_RUNTIME_OPERATION_FAILED";
     public const string RUNTIME_OPERATION_UNAVAILABLE = "OL_E_RUNTIME_OPERATION_UNAVAILABLE";
     public const string RUNTIME_OPERATION_UNKNOWN = "OL_E_RUNTIME_OPERATION_UNKNOWN";
+    public const string RUNTIME_DRIVER_CAMERA_UNAVAILABLE = "OL_E_RUNTIME_DRIVER_CAMERA_UNAVAILABLE";
+    public const string PLAYER_VEHICLE_APPLY_FAILED = "OL_E_PLAYER_VEHICLE_APPLY_FAILED";
     public const string RUNTIME_PLAYER_VEHICLE_UNAVAILABLE = "OL_E_RUNTIME_PLAYER_VEHICLE_UNAVAILABLE";
     public const string RUNTIME_PROTOCOL_MISMATCH = "OL_E_RUNTIME_PROTOCOL_MISMATCH";
     public const string RUNTIME_REQUEST_ID_REUSED = "OL_E_RUNTIME_REQUEST_ID_REUSED";
@@ -206,6 +208,7 @@ public static class PublicErrorCodes
     public const string CAPABILITY_PENDING = "OL_W_CAPABILITY_PENDING";
     public const string MODULE_NOT_LOADED_WARNING = "OL_W_MODULE_NOT_LOADED";
     public const string MODULE_SETTING_IGNORED = "OL_W_MODULE_SETTING_IGNORED";
+    public const string MODULE_HOOK_SHARED = "OL_W_MODULE_HOOK_SHARED";
 
     public static readonly IReadOnlyList<PublicErrorDescriptor> All = new PublicErrorDescriptor[]
     {
@@ -305,6 +308,8 @@ public static class PublicErrorCodes
         new("OL_E_RUNTIME_OPERATION_FAILED", "Runtime"),
         new("OL_E_RUNTIME_OPERATION_UNAVAILABLE", "Runtime"),
         new("OL_E_RUNTIME_OPERATION_UNKNOWN", "Runtime"),
+        new("OL_E_RUNTIME_DRIVER_CAMERA_UNAVAILABLE", "Runtime"),
+        new("OL_E_PLAYER_VEHICLE_APPLY_FAILED", "Runtime"),
         new("OL_E_RUNTIME_PLAYER_VEHICLE_UNAVAILABLE", "Runtime"),
         new("OL_E_RUNTIME_PROTOCOL_MISMATCH", "Runtime"),
         new("OL_E_RUNTIME_REQUEST_ID_REUSED", "Runtime"),
@@ -367,6 +372,7 @@ public static class PublicErrorCodes
         new("OL_W_CAPABILITY_PENDING", "Warning"),
         new("OL_W_MODULE_NOT_LOADED", "Warning"),
         new("OL_W_MODULE_SETTING_IGNORED", "Warning"),
+        new("OL_W_MODULE_HOOK_SHARED", "Warning"),
         new("OL_E_MODULE_MANIFEST_INVALID", "Module"),
         new("OL_E_MODULE_NOT_FOUND", "Module"),
         new("OL_E_MODULE_INTEGRITY", "Module"),

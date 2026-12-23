@@ -23,6 +23,43 @@ public sealed partial class OmsiRuntimeReaders
     private readonly Dictionary<uint, HumanHandleEntry> humanHandles = new();
     private readonly Dictionary<string, HumanHandleEntry> humanHandlesByToken = new(StringComparer.Ordinal);
     private int nextHumanHandle;
+    // Handles whose object left the world, until TakeRemovedAsync reports them.
+    private readonly List<string> removedRoadVehicles = new();
+    private readonly List<string> removedHumans = new();
+    private const int RemovedPerReport = 100;
+
+    // True while a client holds a handle, or a removal is still to be reported.
+    public bool HasHandles => roadVehicleHandlesByToken.Count + humanHandlesByToken.Count + removedRoadVehicles.Count + removedHumans.Count > 0;
+
+    // Checks every handle handed out against OMSI's lists and returns those
+    // whose object is gone, each once. At most RemovedPerReport of a kind are
+    // returned; the rest follow in the next call.
+    public async ValueTask<IReadOnlyList<(string Kind, IReadOnlyList<string> Handles)>> TakeRemovedAsync(CancellationToken cancellationToken = default)
+    {
+        if (roadVehicleHandles.Count > 0)
+        {
+            await RoadVehicleAddressesAsync(cancellationToken).ConfigureAwait(false);
+            foreach (var entry in roadVehicleHandles.Values.ToArray())
+                if (await RoadVehicleFingerprintAsync(entry.Address, cancellationToken).ConfigureAwait(false) != entry.Fingerprint) DropRoadVehicleHandle(entry);
+        }
+        if (humanHandles.Count > 0)
+        {
+            await HumanAddressesAsync(cancellationToken).ConfigureAwait(false);
+            foreach (var entry in humanHandles.Values.ToArray())
+                if (!await HumanActiveAsync(entry.Address, cancellationToken).ConfigureAwait(false) || await HumanFingerprintAsync(entry.Address, cancellationToken).ConfigureAwait(false) != entry.Fingerprint) DropHumanHandle(entry);
+        }
+        var result = new List<(string, IReadOnlyList<string>)>();
+        void Take(string kind, List<string> removed)
+        {
+            if (removed.Count == 0) return;
+            var handles = removed.Take(RemovedPerReport).ToArray();
+            removed.RemoveRange(0, handles.Length);
+            result.Add((kind, handles));
+        }
+        Take("road-vehicle", removedRoadVehicles);
+        Take("human", removedHumans);
+        return result;
+    }
 
     public OmsiRuntimeReaders(IOmsiMemory memory, IReadOnlyDictionary<string, uint> globals, IReadOnlyDictionary<string, IReadOnlyDictionary<string, uint>> layouts)
     {
@@ -153,14 +190,18 @@ public sealed partial class OmsiRuntimeReaders
     public async ValueTask<IReadOnlyDictionary<string, string>> ReadCameraAsync(CancellationToken cancellationToken = default)
     {
         var address = await ObjectAddressAsync("Camera", cancellationToken).ConfigureAwait(false); var layout = Layout("Camera");
-        return new Dictionary<string, string>(StringComparer.Ordinal)
+        var output = new Dictionary<string, string>(StringComparer.Ordinal)
         {
+            // The requested view family; active_family is the one OMSI draws.
             ["family"] = (await memory.ReadValueAsync<int>(globals["CameraFamily"], cancellationToken).ConfigureAwait(false)).ToString(System.Globalization.CultureInfo.InvariantCulture),
             ["name"] = await ReadUnicodeAsync(address + layout["Name"], cancellationToken).ConfigureAwait(false) ?? string.Empty,
             ["field_of_view"] = await FloatAsync(address, layout, "FieldOfView", cancellationToken).ConfigureAwait(false),
             ["normal_field_of_view"] = await FloatAsync(address, layout, "NormalFieldOfView", cancellationToken).ConfigureAwait(false),
             ["distance"] = await FloatAsync(address, layout, "Distance", cancellationToken).ConfigureAwait(false)
         };
+        if (globals.TryGetValue("ActiveCameraFamily", out var active))
+            output["active_family"] = (await memory.ReadValueAsync<int>(active, cancellationToken).ConfigureAwait(false)).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        return output;
     }
 
     public async ValueTask<IReadOnlyDictionary<string, string>> ReadRoadVehiclesAsync(CancellationToken cancellationToken = default)
@@ -1028,7 +1069,7 @@ public sealed partial class OmsiRuntimeReaders
         var current = addresses.Where(address => address != 0).ToHashSet();
         foreach (var removed in activeRoadVehicleAddresses.Except(current).ToArray())
         {
-            roadVehicleHandles.Remove(removed);
+            if (roadVehicleHandles.Remove(removed, out var entry)) { roadVehicleHandlesByToken.Remove(entry.Token); removedRoadVehicles.Add(entry.Token); }
             roadVehicleAddressGenerations[removed] = roadVehicleAddressGenerations.TryGetValue(removed, out var generation) ? generation + 1 : 1;
         }
         activeRoadVehicleAddresses = current;
@@ -1037,7 +1078,7 @@ public sealed partial class OmsiRuntimeReaders
     private void DropRoadVehicleHandle(RoadVehicleHandleEntry entry)
     {
         roadVehicleHandles.Remove(entry.Address);
-        roadVehicleHandlesByToken.Remove(entry.Token);
+        if (roadVehicleHandlesByToken.Remove(entry.Token)) removedRoadVehicles.Add(entry.Token);
         roadVehicleAddressGenerations[entry.Address] = (roadVehicleAddressGenerations.TryGetValue(entry.Address, out var generation) ? generation : entry.Generation) + 1;
     }
 
@@ -1097,7 +1138,7 @@ public sealed partial class OmsiRuntimeReaders
     private void DropHumanHandle(HumanHandleEntry entry)
     {
         humanHandles.Remove(entry.Address);
-        humanHandlesByToken.Remove(entry.Token);
+        if (humanHandlesByToken.Remove(entry.Token)) removedHumans.Add(entry.Token);
     }
 
     private async ValueTask<string> GetHumanHandleAsync(uint address, CancellationToken token)

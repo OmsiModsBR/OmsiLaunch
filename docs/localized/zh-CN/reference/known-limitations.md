@@ -1,6 +1,6 @@
 # 已知限制
 
-<!-- l10n: source=reference/known-limitations.md source-sha256=946864f13576f9c3b79a5286638d03a87418233819b8d8ffb39fedf5a55257c3 -->
+<!-- l10n: source=reference/known-limitations.md source-sha256=2c86e65c250ac5b16a0e2fbacb07ce5445549f63604f25e6c37b2c2f47bbc756 -->
 > 本页是 OmsiLaunch 0.1.0-beta5 [英文原始页面](../../../reference/known-limitations.md) 的译文。英文页面为规范文本：如有出入，以英文页面和代码为准。
 
 本页依据代码列出 OmsiLaunch 0.1.0-beta5 中所有 `UNAVAILABLE`、`PARTIAL` 或属于已接受的风险的内容，以免用户和集成方依赖产品并未提供的行为。每一行给出限制内容、其稳定性、存在的原因，以及详细说明所在的位置。英文文档具有规范性；`docs/localized/` 下的本地化副本的维护程度与英文不同，可能会滞后（见最后一节）。
@@ -23,11 +23,10 @@
 | `LAST_MAP_STATE`（`/last /map:<identity>`）依据对 OMSI 上次状态分支的静态分析实现，且仅经过离线验证 | `EXPERIMENTAL` | [CLI](cli.md) |
 | 显式或系统的日期、时间和年份（`/date`、`/time`、`/year`，配置档 `new.date`/`new.time`/`new.year`）仅适用于 NEW_MAP 启动，并经过离线验证；运行时验证待完成。无法请求闰年的 12 月 31 日（OMSI 的日历会在第 366 天回绕） | `EXPERIMENTAL` | [launchspec](launchspec.md#datespec-timespec-yearspec) |
 | 启动时的天气预设、ICAO 天气和实时天气（`/weather*`、`new.weather`）会在世界启动后立即通过 OMSI 自身的天气加载和 METAR 标志应用（已通过静态分析确定，BI-003）；运行时验证待完成。OMSI 在最初一帧显示的天气可能仍是地图的默认天气 | `EXPERIMENTAL` | [CLI](cli.md) |
-| 启动时的玩家车辆型号、涂装、HOF、车队编号、车牌号（`/vehicle` 系列、`PlayerVehicleSpec`）会依据内容目录进行解析，但不会应用；请求这些内容会使计划不可运行。原生分配序列（通过 OMSI 的位置对话框放置、`MakeVehicle`、各单元的收尾步骤、`CopyTempListIntoMainList`、玩家索引）已通过静态分析确定，但它会创建并注册一辆实时车辆，在能够于运行时验证之前不会实现；计划在后续的 Beta 中提供。已保存情景或 `/last` 会还原其自身的玩家车辆 | `UNAVAILABLE`（BI-007） | [能力](capabilities.md) 中的 `player.assign-headless` |
+| 启动时的玩家车辆（`/vehicle` 系列，`PlayerVehicleSpec`）仅适用于 NEW_MAP，已离线验证；运行时验证待完成。地图上已有的车辆无法在会话期间成为玩家的车辆 | `EXPERIMENTAL` | [CLI](cli.md) |
 | 按标识指定入口点（`/entrypoint:<identity>`）会选择 OMSI 所展示的确切标签（已通过静态分析确定，BI-001）；与 OMSI 自身的对话框一样，无法选择共用同一标签的后续记录。运行时验证待完成 | `EXPERIMENTAL` | 计划能力 `world.entrypoint-identity` |
 | 按键设置键盘和控制器（`Environment.Keyboard`、`Environment.Controllers`）没有已编入目录的键：请改用 `InputSpec` 替换整个文件 | `UNAVAILABLE` | [launchspec](launchspec.md#inputspec) |
 | 协作式关闭（`/cooperative-shutdown`、`Behavior.CooperativeShutdown`）为可选启用，且仅经过离线验证；默认情况下会话结束时会终止 OMSI，`ShutdownTimeoutSeconds` 不起作用 | `EXPERIMENTAL` | [CLI](cli.md) |
-| 诊断参数 `/log`、`/omsi-logall`、`/verbose`、`/trace`、`/trace-process` 会填充 `DiagnosticsSpec`，没有进一步的效果（`.omsilaunch\diagnostics` 下的宿主跟踪始终会写入）；`/trace-plugin` 和 `/trace-native` 会向其中添加插件和原生跟踪事件 | `PARTIAL` | [CLI](cli.md) |
 | `/runtime-batch`、`/runtime-write-batch`、`/d3d-batch` 是验证测试工具 | `INTERNAL` | [CLI](cli.md) |
 
 <a id="session-end-and-process-control"></a>
@@ -36,7 +35,6 @@
 | 限制 | 稳定性 | 详细说明 |
 | --- | --- | --- |
 | 会话停止是强制终止：`session.stop`、托盘的“End session”菜单项（结束会话）、Ctrl+C 和 `CloseAsync` 最终都会调用 `TerminateProcess`。OMSI 的关闭例程不会运行，OMSI 退出时不会重写 `options.cfg` 或其日志文件，所有未保存的 OMSI 状态都会丢失。这是有意为之：可以防止 OMSI 覆盖已还原的文件。 | 设计如此 | [会话生命周期](../concepts/session-lifecycle.md) |
-| 带超时和终止回退的协作式 WM_CLOSE 关闭未实现 | `UNAVAILABLE`（产品决定，S-11；在运行时收尾轮次中，OMSI 忽略了发送到其主窗口的 `WM_CLOSE`） | [运行时验证状态](../status/runtime-validation-status.md) |
 | 控制台关闭或注销时，所有者有 4 s 的时间预算来停止并还原；未完成的部分会在下一次启动时通过事务日志恢复 | 控制台关闭已经过运行时验证；注销未测试 | [事务与恢复](../concepts/transactions-and-recovery.md) |
 
 <a id="transaction-recovery-and-lease"></a>
@@ -60,15 +58,15 @@
 | `SetActualDateTime` 只是把电脑时钟复制到 OMSI 的启动时钟中（静态分析）；OmsiLaunch 不调用它，而是自行设置启动时钟 | 设计如此 | `calendar.set-actual-date-time` |
 | 字符串变量写入、命名触发器和声音触发器通过 OMSI 自身的方法执行（已通过静态分析确定，BI-004）；它们对车辆脚本的影响有待运行时验证。目标只能是道路车辆 | `EXPERIMENTAL` | `scripts.string.write`、`scripts.trigger` |
 | 不支持车辆重新定位、跨地块空间重新绑定，也没有 ODE 安全的变换控制权；位置字段为只读 | `UNAVAILABLE`（BI-008） | `road-vehicle.read` |
-| `camera.lock` / `camera.unlock` 需要 PlayerVehicle；无界面的 NEW_MAP 启动没有 PlayerVehicle（已保存情景会提供一个） | 设计如此（BI-007） | RV-004 |
+| `camera.lock`、`camera.unlock` 和 `camera.driver.*` 需要玩家车辆（来自已保存情景，或启动时的 `/vehicle`） | 设计如此（BI-007） | RV-004 |
 | 运行时变更（`time.set`、`camera.set`、`camera.lock`、`vehicle.variable.set`、生成、随机放置、D3D 纹理）不会记入事务日志，也不会被还原 | 设计如此 | [运行时控制](runtime-control.md) |
-| 句柄是否失效依据 OMSI 自身从不复用的实例编号（`IDCode`）判断，对人物对象则依据消失与重新出现；该机制经过离线验证。自然移除（RV-002：AI 汽车离开已加载的路径网络）仍有待在运行时观察，目前尚未发出 `entity.removed` 事件 | `PARTIAL` | [运行时控制](runtime-control.md) |
+| 句柄是否失效依据 OMSI 自身从不复用的实例编号（`IDCode`）判断，对人物对象则依据消失与重新出现；该机制经过离线验证。会发出 `entity.removed` 的自然移除（RV-002：AI 汽车离开已加载的路径网络）仍需在运行时观察 | `PARTIAL` | [运行时控制](runtime-control.md) |
 | 结果受 64 KiB 邮箱限制：长列表会被截断（`truncated=true`）；每次 `d3d.texture.update` 的像素负载限制为 48 KiB | 设计如此 | [能力](capabilities.md) |
 | 单飞行通道：每个会话同一时间只处理一个请求；槽忙时返回 `OL_E_RUNTIME_CHANNEL_BUSY`；请求 ID 不得重复使用 | 设计如此 | [运行时控制](runtime-control.md) |
 | 遥测是一个 64 事件的环：落后超过 64 个事件的宿主会丢失最旧的事件，并会被告知丢失了多少（`telemetry.lost`） | `EXPERIMENTAL` | [永久插件](../concepts/permanent-plugin.md) |
 | 模块的 Direct3D 设备钩子是 vtable 钩子，而设备的原始方法会在游戏开始后不久回到它的 vtable 中（在回归测试安装上观察到，大约在 OMSI 第一次重置设备时）。桥接层会在每次设备重置之后以及在其定期设备检查时重新写入这些钩子（`d3d.hooks.restored`）；这已离线验证，仍需在真实的 OMSI 会话中观察。另一个组件自行挂钩的方法不会被触碰：此时模块的钩子不会被调用，并且在清理时无法移除（`OL_E_MODULE_CLEANUP_INCOMPLETE`；该组件保持加载） | `PARTIAL` | [运行时模块](runtime-modules.md#native-components-and-hooks) |
 | 运行时模块的加载是开放的：OmsiLaunch 不检查模块由谁制作；它只保证模块绝不会在 OmsiLaunch 进程内运行，并且会话程序被限制在其任务范围内（不会有第二个进程，随会话结束而结束） | 设计如此（E21） | [运行时模块](runtime-modules.md#security-boundary) |
-| 模块协议 2（设置、默认激活、设置文件、会话程序、插件冲突、通知、`get_value`）仅经过离线验证 | `EXPERIMENTAL` | [运行时模块](runtime-modules.md) |
+| 模块协议 2 和 3 仅经过离线验证 | `EXPERIMENTAL` | [运行时模块](runtime-modules.md) |
 | 已在运行时观察到 D3D 设备重置（`resetting`、`restored`、代次失效）；由于 OMSI 的设备直接进入 `DEVICENOTRESET`，未产生单独的 `lost` 状态转换 | `PARTIAL`（RV-007） | [运行时验证状态](../status/runtime-validation-status.md) |
 | 运行时列表是分页的（`cursor`、`limit`、`next_cursor`）：一页最多包含该列表的最大行数，以及 64 KiB 运行时槽所能容纳的内容 | `EXPERIMENTAL` | [能力](capabilities.md#pagination) |
 | 部分高级的地图/地块/路径/对象图字段未公开；运行时读取器是受构建配置限制的类型化快照，绝不提供任意内存访问 | 设计如此 | [能力](capabilities.md) |
@@ -92,8 +90,6 @@
 | 诊断信息仅为本地文件（`.omsilaunch\diagnostics`）；不会上传任何内容，也没有远程报告 | 设计如此 | [事务与恢复](../concepts/transactions-and-recovery.md) |
 | 保留策略保留最新的 50 个会话；新会话启动时，会删除较旧的、以会话为前缀的诊断信息 | 设计如此 | 同上 |
 | JSON 输出和诊断信息包含安装路径（`RootPath`、资源目录、`.itx` 路径） | 设计如此（本地数据） | |
-| `OmsiLaunchW.exe` 的会话失败对话框将插件的失败负载（例如 `{"name":"world.failed",...}`）作为消息显示，而不是一句说明文字；`Code:` 行是正确的 | 外观问题 | [Windows 托盘](windows-tray.md) |
-| 在任何 Direct3D 调用之前就被原生桥拒绝的 D3D 请求会正确报告 `native_status`，但其 `detail` 文本显示 `HRESULT 0x00000000` | 外观问题 | [能力](capabilities.md) |
 | 托盘状态窗口是打开时对已计划会话拍摄的快照；它不会刷新，也不显示 OMSI 的实时值 | 设计如此 | [Windows 托盘](windows-tray.md) |
 
 <a id="documentation"></a>

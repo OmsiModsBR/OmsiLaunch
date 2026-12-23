@@ -1,6 +1,6 @@
 # Sessielevenscyclus
 
-<!-- l10n: source=concepts/session-lifecycle.md source-sha256=194e5c6b6e898198afc88c5a22d907ae619dcef4d88ed7f5b658adb2cdd11093 -->
+<!-- l10n: source=concepts/session-lifecycle.md source-sha256=af3d4b6762e6c0935759de01c23842ee5ce90727d4683a4fb8868df114503c65 -->
 > Vertaling van de [oorspronkelijke Engelse pagina](../../../concepts/session-lifecycle.md) voor OmsiLaunch 0.1.0-beta5. De Engelse pagina is normatief: bij verschillen gelden de Engelse pagina en de code.
 
 Deze pagina beschrijft hoe een OmsiLaunch-sessie via `SessionState` van `Created` naar `Completed` of `Failed` gaat: welk onderdeel elke toestand instelt, welke telemetrie-events van de plugin de overgangen aansturen, hoe de opstart-timeout werkt, wat stoppen betekent (geforceerde beëindiging), wat `WaitForAsync` retourneert, welke toestanden eindtoestanden zijn, welke toestanden nooit of nauwelijks waarneembaar zijn en welke garanties de CLI-eigenaar geeft. Alles hier is ontleend aan `OmsiLaunchService.StartAsync`, `SuperviseAsync` en `ApplyTelemetry` (`src/OmsiLaunch.Core/OmsiLaunchService.cs`), `PluginRuntime` (`src/OmsiLaunch.Plugin/PluginRuntime.cs`) en `OwnerSession` (`tools/OmsiLaunch.Cli/Program.cs`).
@@ -97,7 +97,7 @@ De plugin publiceert JSON-monsters `{ "name": ..., "data": {...} }` in het telem
 | --- | --- | --- |
 | `plugin.started` (`session_id`) | `PluginRuntime.Start` na het lezen van een geldige handoff | `Move(PluginBootstrap)`; `PluginStarted = true` |
 | `plugin.handoff.invalid` | `PluginRuntime.Start`: geen `OMSILAUNCH_HANDOFF_NAME`, onleesbare of niet-verifieerbare handoff | `Fail(OL_E_PLUGIN_PROTOCOL_MISMATCH)` |
-| `plugin.request.unsupported` | `PluginRuntime.Start`: de handoff vraagt om een wereldmodus anders dan NEW_MAP/SAVED_SITUATION, een niet-headless start, een spelersvoertuig, datum-/tijdmodi of een lege situatie-identiteit | `Fail(OL_E_CAPABILITY_UNAVAILABLE)` |
+| `plugin.request.unsupported` | `PluginRuntime.Start`: de handoff vraagt om een onbekende wereldmodus, een niet-headless start, een startdatum, starttijd of spelersvoertuig buiten NEW_MAP, of een wereld zonder haar kaart of situatie | `Fail(OL_E_CAPABILITY_UNAVAILABLE)` |
 | `plugin.build.invalid` | `PluginRuntime.Start`: de buildvalidatie binnen het proces is mislukt | `Fail(OL_E_BUILD_VALIDATION_FAILED)` |
 | `plugin.build.validated` | `PluginRuntime.Start` | alleen vastgelegd |
 | `headless.arm.failed` | `PluginRuntime.Start`: de native hook voor de headless start kon niet worden geactiveerd | `Fail(OL_E_HEADLESS_ARM_FAILED)` |
@@ -106,16 +106,18 @@ De plugin publiceert JSON-monsters `{ "name": ..., "data": {...} }` in het telem
 | `world.starting` (`map`, `presented_index`, `entrypoint_identity`) | `PluginRuntime.ConsumePendingWorld` (NEW_MAP) | `Move(StartingWorld)` |
 | `world.waiting-native-ready` (`native_status` 3 of 4) | NEW_MAP: OMSI is nog niet gereed; de start wordt bij de volgende tick van de UI-timer opnieuw geprobeerd | alleen vastgelegd |
 | `world.loaded`, `world.entrypoint.selected` (`presented_index`, `raw_index`, `presented_label`, `raw_label`) | succespad van NEW_MAP | alleen vastgelegd |
-| `world.failed` (`native_status`) | NEW_MAP: de native start heeft een fout geretourneerd | `Fail(OL_E_WORLD_START_FAILED)` |
+| `world.player-vehicle.creating`, `world.player-vehicle.created` (`model`, `repaint`, `hof`, `parts`) | NEW_MAP met een spelersvoertuig, tussen `world.loaded` en `gameplay.entered` | alleen vastgelegd |
+| `world.failed` (`code`, `native_status`) | De start van de wereld, het startweer of het spelersvoertuig is mislukt | `Fail(<code> ?? OL_E_WORLD_START_FAILED)` |
 | `world.situation.starting`, `world.situation.loaded` (`situation`) | SAVED_SITUATION-pad | alleen vastgelegd (geen toestandswijziging) |
 | `world.situation.failed` (`native_status`, `situation`) | SAVED_SITUATION: de native start heeft een fout geretourneerd | `Fail(OL_E_SITUATION_LOAD_FAILED)` |
 | `gameplay.entered` (NEW_MAP: velden van de instappuntselectie of `entrypoint_diagnostics = unavailable`; SAVED_SITUATION: `situation`) | einde van de wereldstart | `Move(Running)` |
 | `d3d.ready`, `d3d.lost`, `d3d.resetting`, `d3d.restored`, `d3d.stopped` (`state`, `generation`, `execution_thread_id`, `live_textures`) | `CurrentRuntimeControl.PollLifecycle` zodra een `d3d.*`-operatie de probe heeft geactiveerd | alleen vastgelegd |
 | `d3d.hooks.restored` (`hooks`, `total`) | `CurrentRuntimeControl.PollLifecycle` wanneer de brug hooks op methoden van het Direct3D-apparaat opnieuw heeft geschreven, nadat de methodetabel van het apparaat zijn oorspronkelijke methoden had teruggekregen (de eerste vijf keer meteen gemeld, daarna hooguit elke tien seconden) | alleen vastgelegd |
 | `camera.lock.degraded` (`code`) | `CurrentRuntimeControl.PollLifecycle` als het opnieuw toepassen van een actieve `camera.lock` een exceptie opwerpt (één keer gemeld per afzonderlijke fout) | alleen vastgelegd |
+| `entity.removed` (`kind`, `count`, `handles`) | `CurrentRuntimeControl.PollLifecycle`, eenmaal per seconde: objecten waarvan de client de handle vasthoudt, hebben de wereld verlaten | alleen vastgelegd |
 | Ongeldige JSON | elk onderdeel | `Fail(OL_E_PLUGIN_PROTOCOL_MISMATCH)` |
 
-Kanttekeningen: het slot bevat één monster, zodat events die binnen één poll van 100 ms door de host worden verzonden, verloren kunnen gaan (de plugin onderdrukt lifecycle-events gedurende 2 s na `gameplay.entered` en publiceert nooit een D3D-event in de tick die `gameplay.entered` publiceert, zodat de grens `Running` niet wordt gemist). `RuntimeEvents` bewaart de 256 meest recente events; oudere worden verwijderd. Het is geen verliesvrij logboek. Lees events via `GetStatusAsync`, `session.events` op het control plane of `events read|watch` in de CLI.
+Kanttekeningen: events bereiken de host op volgorde, en een host die achterloopt krijgt `telemetry.lost` met het aantal verloren events. `RuntimeEvents` bewaart de 256 meest recente events; oudere worden verwijderd. Het is geen verliesvrij logboek. Lees events via `GetStatusAsync`, `session.events` op het control plane of `events read|watch` in de CLI.
 
 <a id="startup-timeout"></a>
 ## Opstart-timeout
@@ -129,7 +131,7 @@ Kanttekeningen: het slot bevat één monster, zodat events die binnen één poll
 | Na `Running` | Er geldt geen timeout; de sessie duurt totdat OMSI wordt afgesloten of een stop wordt aangevraagd. |
 | CLI-eigenaar | Wacht `StartupTimeoutSeconds + 5` seconden op `Running`; drukt bij een fout de status af, toont onder `OmsiLaunchW.exe` een dialoogvenster met de laatste `OL_E_`-diagnose (terugvalcode `OL_E_SESSION_START_FAILED`) en sluit na `CloseAsync` af met 1. |
 
-`ShutdownTimeoutSeconds` wordt in de specificatie meegegeven, maar niet gebruikt: er is geen wachttijd bij het afsluiten.
+`ShutdownTimeoutSeconds` geldt alleen met `Behavior.CooperativeShutdown` (zie hieronder).
 
 <a id="stop-semantics"></a>
 ## Stopsemantiek
@@ -142,7 +144,7 @@ Elke stopaanvraag is dezelfde canonieke aanvraag: `StopAsync(handle)` vanuit de 
 | 2 | Binnen 100 ms verlaat de supervisor zijn lus en roept hij `TerminateProcess(Omsi.exe, 1)` aan. Dit is een geforceerde beëindiging: de afsluitroutine van OMSI wordt niet uitgevoerd, OMSI herschrijft `options.cfg` niet en er verschijnt geen dialoogvenster om op te slaan. Dit is opzettelijk, zodat OMSI geen bestanden kan overschrijven die de transactie op het punt staat te herstellen. |
 | 3 | De supervisor wacht tot het proces is afgesloten, legt `ProcessExited` vast, herstelt elk bestand in bezit van de sessie exact (inclusief de markering `closecheck` die OMSI tijdens de sessie heeft geschreven en die een notitie `restore.session-artifact-removed` wordt), verwijdert het journal en de back-ups, geeft de runtime-stores vrij (latere aanroepen van `ExecuteRuntimeAsync` werpen `OL_E_RUNTIME_CHANNEL_CLOSED` of `OL_E_SESSION_NOT_RUNNING` op), geeft de lease vrij en gaat naar `Completed`. |
 | Natuurlijk afsluiten | Als OMSI na `Running` uit zichzelf wordt afgesloten (de gebruiker sluit OMSI), wordt hetzelfde pad zonder beëindiging doorlopen en wordt de sessie normaal voltooid. Vóór `Running` is het `OL_E_PROCESS_EXITED_EARLY`. |
-| Coöperatief afsluiten | Niet geïmplementeerd. Het verzenden van `WM_CLOSE` en wachten gedurende `ShutdownTimeoutSeconds` is niet geïmplementeerd (productbeslissing; OMSI negeerde `WM_CLOSE` naar zijn hoofdvenster in de runtime-closure-ronde, `L05b`) ([status van de runtimevalidatie](../status/runtime-validation-status.md)). |
+| Coöperatief afsluiten | Optioneel en experimenteel (`Behavior.CooperativeShutdown`, `/cooperative-shutdown`): stap 2 vraagt OMSI eerst om via zijn eigen afsluitroutine te stoppen en beëindigt het alleen als het na `ShutdownTimeoutSeconds` nog actief is. |
 | Toestand aan runtimezijde | Alles wat via runtime-operaties is gewijzigd (klok, camera, gespawnde voertuigen, scriptvariabelen, D3D-textures) is toestand binnen het proces en verdwijnt met het proces; het wordt nooit hersteld of bewaard. |
 
 <a id="waitforasync-semantics"></a>

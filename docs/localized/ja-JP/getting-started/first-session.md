@@ -1,6 +1,6 @@
 # 最初のセッション
 
-<!-- l10n: source=getting-started/first-session.md source-sha256=7abd8f48740053c4a87e79be54714c403f5c4197a616b6dcb8b2715cd8954b0f -->
+<!-- l10n: source=getting-started/first-session.md source-sha256=791d303229da21489b25610c2ecffb79f5f47125053d5284481c0b203e7d0b4a -->
 > このページは OmsiLaunch 0.1.0-beta5 の[英語版の原文ページ](../../../getting-started/first-session.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
 
 このページでは、OmsiLaunch `0.1.0-beta5` で管理される最初の OMSI セッションを順を追って説明します。OMSI を起動せずにプランを作成する方法、明示的なフラグで開始する方法、事前定義したセッションプロファイルで開始する方法、セッションの制御と停止、そして終了後に診断情報を見つける方法です。パッケージが[インストール](installation.md)の説明どおりにインストールされていることを前提とします。すべてのフラグは [CLI リファレンス](../reference/cli.md)で規定されています。その他の呼び出し例は [CLI の使用例](../reference/cli-examples.md)にあります。
@@ -51,7 +51,7 @@ OmsiLaunch.exe /new /map:maps\Grundorf\global.cfg /entrypoint-index:1
 - `/observe-seconds:30` で `Running` の 30 s 後に自動停止する（スモークテストに便利です）
 - `--json` で構造化された出力を得る
 
-日付、時刻、年、天候、プレイヤー車両を要求するフラグ（`/date`、`/time`、`/year`、`/weather*`、`/vehicle` など）は受け付けられますが、このビルドでは適用できません。プランは `OL_E_CAPABILITY_UNAVAILABLE` により `NOT RUNNABLE` になります。これらは指定しないでください。
+`/date`、`/time`、`/year` とプレイヤー車両（`/vehicle` と関連フラグ）は `/new` セッションにのみ適用されます。`/saved` または `/last` と併用すると、プランは `OL_E_CAPABILITY_UNAVAILABLE` により `NOT RUNNABLE` になります。`/weather*` はどの起動でも使えます。いずれも実際の OMSI セッションではまだ検証されていません。
 
 <a id="3-start-with-a-predefined-session-profile"></a>
 ## 3. 事前定義したセッションプロファイルで開始する

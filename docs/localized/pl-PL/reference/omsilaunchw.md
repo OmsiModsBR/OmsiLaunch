@@ -1,6 +1,6 @@
 # Dokumentacja OmsiLaunchW.exe
 
-<!-- l10n: source=reference/omsilaunchw.md source-sha256=1d15bd724a02153b5a30cc0d591754f94a1b1d66e7cba64b62501ac037b54622 -->
+<!-- l10n: source=reference/omsilaunchw.md source-sha256=bb9e5fc72776ce859b32f15db73f329a3768beab83e8182ad07686ca3f5d5182 -->
 > Tłumaczenie [oryginalnej strony w języku angielskim](../../../reference/omsilaunchw.md) dla OmsiLaunch 0.1.0-beta5. Wiążąca jest strona angielska: w razie rozbieżności obowiązują strona angielska i kod.
 
 `OmsiLaunchW.exe` to host kontrolera OmsiLaunch działający w podsystemie Windows (GUI). Przyjmuje ten sam wiersz poleceń co `OmsiLaunch.exe` i wykonuje ten sam kod kontrolera (`OmsiLaunch.Controller.dll`). Jedyna różnica dotyczy sposobu raportowania: nie ma okna konsoli, błędy są pokazywane w oknach komunikatu, a działająca sesja jest widoczna wyłącznie dzięki swojej [ikonie w obszarze powiadomień](windows-tray.md).
@@ -122,7 +122,7 @@ Code: OL_E_<CODE>
 See .omsilaunch\diagnostics for details.
 ```
 
-`<message>` to komunikat błędu, a w przypadku błędu sesji – komunikat ostatniego komunikatu diagnostycznego `OL_E_`. Znane ograniczenie: dla błędu zgłoszonego przez wtyczkę komunikatem jest surowy ładunek błędu wtyczki (na przykład `{"name":"world.failed",...}`); wiersz `Code:` jest poprawny (zobacz [znane ograniczenia](known-limitations.md)). Okno dialogowe jest modalne, a proces kończy działanie po jego zamknięciu. Dowody z runtime: błąd argumentu, brak aktywnej sesji oraz błąd przed rozpoczęciem rozgrywki (zamknięcie runtime `T04`).
+`<message>` to komunikat błędu, a w przypadku błędu sesji – komunikat ostatniego komunikatu diagnostycznego `OL_E_`. Błąd zgłoszony przez wtyczkę jest wyjaśniany jednym zdaniem, z wartościami przesłanymi przez wtyczkę. Drugie uruchomienie w trakcie działającej sesji i każdy nieoczekiwany błąd także pokazują to okno dialogowe. Okno dialogowe jest modalne, a proces kończy działanie po jego zamknięciu. Dowody z runtime: błąd argumentu, brak aktywnej sesji oraz błąd przed rozpoczęciem rozgrywki (zamknięcie runtime `T04`).
 
 <a id="session-tray-and-exit"></a>
 ## Sesja, obszar powiadomień i zakończenie

@@ -171,8 +171,13 @@ struct NativeTargetTable {
     uint32_t gMenu2Form, vmtMenu2, vmtMainForm, tCustomFormShow;
     uint32_t menu2Panel1Click, menu2Panel2Click, menu2Panel3Click, menu2Panel4Click, menu2Panel5Click;
     uint32_t oFormVisible, oMainInFrame, oWinControlHandle, oMenu2Panel1, oMenu2Panel2, oMenu2Panel3, oMenu2Panel4, oMenu2Panel5;
+    // Version 5: the player's vehicle of a NEW_MAP session.
+    uint32_t refreshSoundpacks, createTextTextures, initScript, gPlayerVehicleIndex, gCreatedVehicleIndex, gPlayerVehicleChanged;
+    uint32_t oVehicleObject, oVehiclePaintIndex, oVehicleTextTexturesChanged, oVehicleHofIndex, oVehicleDefinition;
+    uint32_t oDefinitionDefaultPaint, oDefinitionOwnInitScript, oDefinitionPaintSet, oDefinitionHofs, oHofName;
+    uint32_t oObjectModel, oModelPaintSets, oPaintSetNames;
 };
-constexpr uint32_t NativeTargetTableVersion = 4;
+constexpr uint32_t NativeTargetTableVersion = 5;
 NativeTargetTable gNative{};
 volatile LONG gTargetsConfigured = 0;
 
@@ -2145,6 +2150,193 @@ uintptr_t VirtualTarget(uint32_t slot, uint32_t expected) {
     return Readable(entry, sizeof(uintptr_t)) && *entry == expected ? *entry : 0;
 }
 } // namespace
+
+// ---- the player's vehicle (LaunchSpec.PlayerVehicle), created as OMSI's own
+// vehicle dialog does when the user confirms it: MakeVehicle with a driver, then
+// repaint, registration, fleet number and HOF on every part it created, then the
+// parts join the main list and the first part becomes the player's vehicle.
+// MakeVehicle puts it at OMSI's selected entrypoint; NewSituation resets that
+// selection when it ends, so the caller's entrypoint is selected again here.
+struct NativePlayerVehicleRequest {
+    const wchar_t* bus;
+    const wchar_t* repaint;
+    const wchar_t* hof;
+    const wchar_t* fleetNumber;
+    const wchar_t* registration;
+};
+
+struct NativePlayerVehicleResult {
+    int status;
+    int parts;
+    int playerIndex;
+    int entrypoint;
+};
+
+namespace {
+bool Given(const wchar_t* text) { return text != nullptr && *text != L'\0'; }
+
+int VirtualCall(void* object, uint32_t offset) {
+    return *reinterpret_cast<int*>(*reinterpret_cast<uintptr_t*>(object) + offset);
+}
+
+// The text of a Delphi UnicodeString equals `wanted`, surrounding blanks aside.
+bool SameText(wchar_t* value, const wchar_t* wanted) {
+    wchar_t text[512]{};
+    if (!ReadUnicodeString(value, text, static_cast<int>(_countof(text)))) return false;
+    const wchar_t* start = text;
+    while (*start == L' ' || *start == L'\t') ++start;
+    size_t length = wcslen(start);
+    while (length > 0 && (start[length - 1] == L' ' || start[length - 1] == L'\t')) --length;
+    return length == wcslen(wanted) && wmemcmp(start, wanted, length) == 0;
+}
+
+// The position of a named repaint in the vehicle's paint set, or -1.
+int FindRepaint(unsigned char* vehicle, unsigned char* definition, const wchar_t* name) {
+    const int set = *reinterpret_cast<int*>(definition + gNative.oDefinitionPaintSet);
+    if (set < 0) return -1;
+    auto object = *reinterpret_cast<unsigned char**>(vehicle + gNative.oVehicleObject);
+    if (!Readable(object + gNative.oObjectModel, sizeof(void*))) return -1;
+    auto model = *reinterpret_cast<unsigned char**>(object + gNative.oObjectModel);
+    if (!Readable(model + gNative.oModelPaintSets, sizeof(void*))) return -1;
+    auto sets = *reinterpret_cast<unsigned char**>(model + gNative.oModelPaintSets);
+    if (!Readable(sets, gNative.oMemArrayCount + sizeof(int)) || set >= *reinterpret_cast<int*>(sets + gNative.oMemArrayCount)) return -1;
+    auto data = *reinterpret_cast<unsigned char***>(sets + gNative.oMemArrayData);
+    if (!Readable(data + set, sizeof(void*)) || !Readable(data[set] + gNative.oPaintSetNames, sizeof(void*))) return -1;
+    void* names = *reinterpret_cast<void**>(data[set] + gNative.oPaintSetNames);
+    if (!PlausibleOmsiObject(names)) return -1;
+    const int count = BorlandFastCall(VirtualCall(names, TStringsGetCountVmtOffset), 1, 1, names);
+    for (int index = 0; index < count && index < 4096; ++index) {
+        wchar_t* text = nullptr;
+        BorlandFastCall(VirtualCall(names, TStringsGetVmtOffset), 3, 3, names, index, &text);
+        if (SameText(text, name)) return index;
+    }
+    return -1;
+}
+
+// The position of a HOF in the list the vehicle definition loaded, or -1.
+int FindHof(unsigned char* definition, const wchar_t* name) {
+    auto hofs = *reinterpret_cast<unsigned char***>(definition + gNative.oDefinitionHofs);
+    if (hofs == nullptr || !Readable(hofs - 1, sizeof(int))) return -1;
+    const int count = *(reinterpret_cast<int*>(hofs) - 1);
+    if (count <= 0 || count > 4096 || !Readable(hofs, static_cast<size_t>(count) * sizeof(void*))) return -1;
+    for (int index = 0; index < count; ++index)
+        if (Readable(hofs[index] + gNative.oHofName, sizeof(void*)) && SameText(*reinterpret_cast<wchar_t**>(hofs[index] + gNative.oHofName), name)) return index;
+    return -1;
+}
+} // namespace
+
+// UI thread, after the world started. 0 created; 1 unavailable; 2 invalid
+// request; 3 OMSI's world objects are not ready; 9 OMSI created no vehicle;
+// 12 unknown repaint; 13 unknown HOF. With 12 and 13 the vehicle exists without
+// the item: the caller fails the start.
+extern "C" __declspec(dllexport) int __cdecl NativeCreatePlayerVehicle(const NativePlayerVehicleRequest* request, NativePlayerVehicleResult* result) {
+    if (result == nullptr) return 1;
+    *result = NativePlayerVehicleResult{ 1, 0, -1, -1 };
+    if (request == nullptr || !Have({ gNative.gProgManLive, gNative.gRoadVehicles, gNative.gRoadVehicleTypes, gNative.gPlayerVehicleIndex, gNative.gCreatedVehicleIndex, gNative.gPlayerVehicleChanged,
+            gNative.gRawEntrypoints, gNative.gRawEntrypointIndex, gNative.vmtTempRvList, gNative.vmtRoadVehicleInst, gNative.tempRvListCreate, gNative.makeVehicle, gNative.copyTempList, gNative.refreshSoundpacks,
+            gNative.setStringVariable, gNative.createTextTextures, gNative.initScript, gNative.getMem, gNative.oProgManCriticalSection, gNative.oMemArrayData, gNative.oMemArrayCount,
+            gNative.oVehicleObject, gNative.oVehiclePaintIndex, gNative.oVehicleTextTexturesChanged, gNative.oVehicleHofIndex, gNative.oVehicleDefinition, gNative.oDefinitionDefaultPaint,
+            gNative.oDefinitionOwnInitScript, gNative.oDefinitionPaintSet, gNative.oDefinitionHofs, gNative.oHofName, gNative.oObjectModel, gNative.oModelPaintSets, gNative.oPaintSetNames })) return 1;
+
+    UnicodeConstant fleetNumber{}, registration{}, fleetName{}, registrationName{};
+    result->status = 2;
+    if (!Given(request->bus) || !MakeUnicodeConstant(L"number", 16, fleetName) || !MakeUnicodeConstant(L"ident", 16, registrationName) ||
+        (Given(request->fleetNumber) && !MakeUnicodeConstant(request->fleetNumber, 64, fleetNumber)) ||
+        (Given(request->registration) && !MakeUnicodeConstant(request->registration, 64, registration))) return 2;
+
+    result->status = 3;
+    auto progMan = *reinterpret_cast<void**>(gNative.gProgManLive);
+    auto roadVehicles = *reinterpret_cast<void**>(gNative.gRoadVehicles);
+    auto roadVehicleTypes = *reinterpret_cast<void**>(gNative.gRoadVehicleTypes);
+    if (!PlausibleOmsiObject(progMan) || !PlausibleOmsiObject(roadVehicles) || roadVehicleTypes == nullptr || !Readable(roadVehicleTypes, sizeof(void*))) return 3;
+    uintptr_t* before = nullptr;
+    int beforeCount = 0;
+    if (!SnapshotRoadVehicles(roadVehicles, &before, &beforeCount)) return 3;
+    delete[] before;
+    auto criticalSection = reinterpret_cast<CRITICAL_SECTION*>(reinterpret_cast<unsigned char*>(progMan) + gNative.oProgManCriticalSection);
+    if (!Readable(criticalSection, sizeof(CRITICAL_SECTION))) return 3;
+    // Both globals are pointer cells; the entrypoint list is a Delphi dynamic array.
+    auto entrypointCell = reinterpret_cast<int**>(gNative.gRawEntrypointIndex);
+    auto entrypointsCell = reinterpret_cast<unsigned char***>(gNative.gRawEntrypoints);
+    const int entrypoint = gLastEntrypointDiagnostics.rawIndex;
+    if (!Readable(entrypointCell, sizeof(void*)) || !Readable(*entrypointCell, sizeof(int)) || !Readable(entrypointsCell, sizeof(void*)) || !Readable(*entrypointsCell, sizeof(void*))) return 3;
+    auto entrypoints = **entrypointsCell;
+    if (entrypoints == nullptr || !Readable(entrypoints - 4, sizeof(int)) || entrypoint < 0 || entrypoint >= *reinterpret_cast<int*>(entrypoints - 4)) return 3;
+    auto playerIndex = reinterpret_cast<int*>(gNative.gPlayerVehicleIndex);
+    auto createdIndex = reinterpret_cast<int*>(gNative.gCreatedVehicleIndex);
+    auto changed = reinterpret_cast<unsigned char*>(gNative.gPlayerVehicleChanged);
+    if (!Readable(playerIndex, sizeof(int)) || !Readable(createdIndex, sizeof(int)) || !Readable(changed, 1)) return 3;
+    char* path = AllocateMakeVehiclePath(request->bus);
+    if (path == nullptr) { result->status = 2; return 2; }
+    result->entrypoint = entrypoint;
+
+    const int selectedBefore = **entrypointCell;
+    int status = 9;
+    bool lockHeld = false;
+    __try {
+        EnterCriticalSection(criticalSection);
+        lockHeld = true;
+        **entrypointCell = entrypoint;
+        const int list = BorlandFastCall(static_cast<int>(gNative.tempRvListCreate), 2, 2, gNative.vmtTempRvList, 1);
+        auto parts = reinterpret_cast<unsigned char*>(static_cast<uintptr_t>(list));
+        if (!PlausibleOmsiObject(parts)) { status = 3; __leave; }
+        *createdIndex = -1;
+        // As NativeMakeVehicleBasic, with a driver (the ninth value).
+        BorlandFastCall(static_cast<int>(gNative.makeVehicle), 3, 25,
+            progMan, list, roadVehicleTypes,
+            0, 0, 0, 0, 0, 1, 0,
+            -1, 1, 0, 2, 0,
+            0, 0, 0, 0, -1, 0,
+            0, 0, 0, path);
+        const int count = *reinterpret_cast<int*>(parts + gNative.oMemArrayCount);
+        auto items = *reinterpret_cast<unsigned char***>(parts + gNative.oMemArrayData);
+        if (count <= 0 || count > 64 || !Readable(items, static_cast<size_t>(count) * sizeof(void*)) || *createdIndex < 0 || *createdIndex >= count) __leave;
+        status = 0;
+        int repaint = -1;
+        for (int index = 0; index < count; ++index) {
+            auto vehicle = items[index];
+            if (!LiveRoadVehicle(vehicle)) { status = 9; __leave; }
+            auto definition = *reinterpret_cast<unsigned char**>(vehicle + gNative.oVehicleDefinition);
+            if (!PlausibleOmsiObject(definition)) { status = 9; __leave; }
+            if (Given(request->repaint)) {
+                // A trailing part without the name keeps the first part's position, as MakeVehicle does.
+                const int found = FindRepaint(vehicle, definition, request->repaint);
+                if (found >= 0) repaint = found;
+                if (repaint < 0) status = 12;
+                else *reinterpret_cast<float*>(vehicle + gNative.oVehiclePaintIndex) = static_cast<float>(repaint);
+            } else if (*reinterpret_cast<int*>(definition + gNative.oDefinitionPaintSet) >= 0 &&
+                       SameText(*reinterpret_cast<wchar_t**>(definition + gNative.oDefinitionDefaultPaint), L"<nouse>")) {
+                // The model forbids its bare paint: OMSI then uses the first repaint.
+                *reinterpret_cast<float*>(vehicle + gNative.oVehiclePaintIndex) = 0.0f;
+            }
+            if (Given(request->registration)) BorlandFastCall(static_cast<int>(gNative.setStringVariable), 3, 3, vehicle, registrationName.chars, registration.chars);
+            if (Given(request->fleetNumber)) BorlandFastCall(static_cast<int>(gNative.setStringVariable), 3, 3, vehicle, fleetName.chars, fleetNumber.chars);
+            BorlandFastCall(static_cast<int>(gNative.createTextTextures), 2, 2, *reinterpret_cast<void**>(vehicle + gNative.oVehicleObject), 0);
+            vehicle[gNative.oVehicleTextTexturesChanged] = 1;
+            if (Given(request->hof)) {
+                const int hof = FindHof(definition, request->hof);
+                if (hof >= 0) *reinterpret_cast<int*>(vehicle + gNative.oVehicleHofIndex) = hof;
+                else if (index == 0) status = 13;
+            }
+            if (definition[gNative.oDefinitionOwnInitScript] == 0) BorlandFastCall(static_cast<int>(gNative.initScript), 1, 1, vehicle);
+        }
+        const int player = beforeCount + *createdIndex;
+        *createdIndex = player;
+        // CopyTempListIntoMainList owns the temp-list finalization (see above).
+        BorlandFastCall(static_cast<int>(gNative.copyTempList), 2, 2, roadVehicles, list);
+        *playerIndex = player;
+        result->playerIndex = player;
+        result->parts = count;
+    } __finally {
+        **entrypointCell = selectedBefore;
+        if (lockHeld) LeaveCriticalSection(criticalSection);
+    }
+    result->status = status;
+    if (result->playerIndex < 0) return status;
+    BorlandFastCall(static_cast<int>(gNative.refreshSoundpacks), 1, 1, progMan);
+    *changed = 1;
+    return status;
+}
 
 // 1 set; 3 invalid name or value; 0 unavailable. An empty value clears it.
 extern "C" __declspec(dllexport) int __cdecl NativeSetScriptStringVariable(void* instance, const wchar_t* name, const wchar_t* value) {

@@ -1,13 +1,13 @@
 # Gestione HOF
 
-<!-- l10n: source=reference/hof-management.md source-sha256=3127b5f644162d8ac6258531f4b9dd03f4a2985d047eca1609b10fade5432462 -->
+<!-- l10n: source=reference/hof-management.md source-sha256=d787d539ed85ec7d506b28d8f57ff36208380c1d0a8558fd73b28eb7575c33a4 -->
 > Traduzione della [pagina originale in inglese](../../../reference/hof-management.md) di OmsiLaunch 0.1.0-beta5. La pagina inglese è normativa: in caso di differenze prevalgono la pagina inglese e il codice.
 
 OMSI legge i file HOF (`*.hof`: destinazioni, numeri di linea ed elenchi di fermate mostrati dal display IBIS/delle destinazioni del veicolo) dalla cartella di ciascun veicolo. La gestione HOF copia i file HOF nelle cartelle dei veicoli **per la durata di una sessione**: una mappa o un add-on può distribuire i file HOF di cui le sue linee hanno bisogno, e un utente può riutilizzare i file HOF di un veicolo su altri, senza modificare permanentemente alcun veicolo. Questa pagina è il riferimento normativo, secondo l'implementazione di `HofPlanner` in `src/OmsiLaunch.Core/HofPlanner.cs`, del campo `HofManagement` del [LaunchSpec](launchspec.md), dei flag `/hof-source`, `/hof-target`, `/hof-file` e `/hof-mode` della [CLI](cli.md) e del blocco `hofs` dei [profili di sessione](session-profiles.md).
 
 Stabilità: `STABLE_BETA` per la pianificazione, le regole sui conflitti, il confinamento e il ripristino transazionale (gate offline `hof.plan-sources-and-modes`, `hof.plan-rejects-unsafe-input`, `hof.transaction-exact-restore`, `hof.recovery-after-crash`, `session-profiles.hofs`). Validata a runtime: una sessione con mirror con ripristino esatto e recupero dopo un crash tramite `/recover` (vedere [stato della validazione a runtime](../status/runtime-validation-status.md)).
 
-La gestione HOF non coincide con `PlayerVehicle.Hof` / `/hof:<id>`, che seleziona il file HOF del veicolo del giocatore all'avvio ed è `UNAVAILABLE` in questo build.
+La gestione degli HOF non è la stessa cosa di `PlayerVehicle.Hof` / `/hof:<id>`, che seleziona, tra gli HOF della cartella del veicolo stesso, quello con cui parte il veicolo del giocatore. Si può selezionare anche un HOF che la gestione degli HOF installa per la sessione.
 
 <a id="model"></a>
 ## Modello

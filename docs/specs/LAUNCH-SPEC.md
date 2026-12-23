@@ -15,12 +15,10 @@ automatic last-map restoration branch; it is never inferred from `.osn` file
 timestamps or directory order. Numeric native list indices are not
 persistent content identities.
 
-For `NEW_MAP`, `World.EntrypointIdentity` is reserved for a future structured
-canonical identity. A raw `global.cfg` label is not sufficient because it can
-be duplicated and can differ from the native presented label. Until the
-profile closes that correlation, `PresentedEntrypointIndex` is the supported
-diagnostic/low-level selector. Startup handoff v3 carries an identity field
-without pointer-sized values, but public use remains capability-gated.
+For `NEW_MAP`, `World.EntrypointIdentity` selects an entrypoint by its exact label
+or by an identity from the content catalogue. OMSI presents only the first record
+of each label, so a later record that shares one is refused at plan time.
+`PresentedEntrypointIndex` remains the diagnostic/low-level selector.
 
 Date and time use explicit `year/month/day` and `hour/minute/second` records.
 The schema does not include OS versions, Win32 handles, CLR runtime objects,

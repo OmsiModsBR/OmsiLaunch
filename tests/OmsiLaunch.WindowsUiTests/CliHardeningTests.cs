@@ -38,6 +38,7 @@ internal static class CliHardeningTests
             var exit = CliProgram.RunAsync(CliInput.Parse(args), args).GetAwaiter().GetResult();
             Assert(exit == (int)PublicExitCode.SessionFailed, "a non-runnable launch must exit 1, got " + exit);
             Assert(reported.Count == 1 && reported[0].Code.StartsWith("OL_E_", StringComparison.Ordinal), "the non-runnable launch was not reported by the Windows host");
+            Assert(CliProgram.ReportFailure(new InvalidOperationException("OL_E_INSTALLATION_BUSY: another session."), false) != 0 && reported.Count == 2 && reported[1] == ("OL_E_INSTALLATION_BUSY", "another session."), "a busy installation was not explained by the Windows host");
         }
         finally
         {

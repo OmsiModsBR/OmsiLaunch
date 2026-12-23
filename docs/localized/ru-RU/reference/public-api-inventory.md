@@ -1,6 +1,6 @@
 # Перечень публичного API
 
-<!-- l10n: source=reference/public-api-inventory.md source-sha256=1038165496fa7e22c0b936388cb2dde7b90ed33b193b8f77d462d10d9eff149a -->
+<!-- l10n: source=reference/public-api-inventory.md source-sha256=47ee6a0192455eefb03f295e44558983e882d11f370737ef1e21759340b40e6b -->
 > Перевод [исходной страницы на английском языке](../../../reference/public-api-inventory.md) для OmsiLaunch 0.1.0-beta5. Нормативной является английская страница: при расхождениях приоритет имеют английская страница и код.
 
 Эта страница генерируется из скомпилированных сборок с помощью `tests/OmsiLaunch.DocumentationTests` (`dotnet run --project tests/OmsiLaunch.DocumentationTests -- --write-inventory`); проверка документации завершается ошибкой, если страница перестаёт соответствовать коду. Здесь перечислены все экспортируемые типы `OmsiLaunch.Api`, `OmsiLaunch.Core` и `OmsiLaunch.Process` с уровнем стабильности и сигнатурой каждого публичного члена. Семантика, предусловия, ошибки и примеры описаны на странице, указанной в каждом заголовке (по умолчанию: [публичный API](public-api.md)). Уровни стабильности: `STABLE_BETA`, `EXPERIMENTAL`, `PARTIAL`, `INTERNAL` (публичный по техническим причинам, не является интерфейсом интеграции), `UNAVAILABLE` (см. [публичный API](public-api.md#stability-vocabulary)). Члены записей, сгенерированные компилятором (`Equals`, `GetHashCode`, `ToString`, `Deconstruct`, `<Clone>$`, `EqualityContract`), не приводятся.
@@ -682,6 +682,8 @@ Record struct в `OmsiLaunch.Api`. Стабильность: `STABLE_BETA`. Се
 | константа | `string RUNTIME_OPERATION_FAILED = "OL_E_RUNTIME_OPERATION_FAILED"` |
 | константа | `string RUNTIME_OPERATION_UNAVAILABLE = "OL_E_RUNTIME_OPERATION_UNAVAILABLE"` |
 | константа | `string RUNTIME_OPERATION_UNKNOWN = "OL_E_RUNTIME_OPERATION_UNKNOWN"` |
+| константа | `string RUNTIME_DRIVER_CAMERA_UNAVAILABLE = "OL_E_RUNTIME_DRIVER_CAMERA_UNAVAILABLE"` |
+| константа | `string PLAYER_VEHICLE_APPLY_FAILED = "OL_E_PLAYER_VEHICLE_APPLY_FAILED"` |
 | константа | `string RUNTIME_PLAYER_VEHICLE_UNAVAILABLE = "OL_E_RUNTIME_PLAYER_VEHICLE_UNAVAILABLE"` |
 | константа | `string RUNTIME_PROTOCOL_MISMATCH = "OL_E_RUNTIME_PROTOCOL_MISMATCH"` |
 | константа | `string RUNTIME_REQUEST_ID_REUSED = "OL_E_RUNTIME_REQUEST_ID_REUSED"` |
@@ -770,6 +772,7 @@ Record struct в `OmsiLaunch.Api`. Стабильность: `STABLE_BETA`. Се
 | константа | `string CAPABILITY_PENDING = "OL_W_CAPABILITY_PENDING"` |
 | константа | `string MODULE_NOT_LOADED_WARNING = "OL_W_MODULE_NOT_LOADED"` |
 | константа | `string MODULE_SETTING_IGNORED = "OL_W_MODULE_SETTING_IGNORED"` |
+| константа | `string MODULE_HOOK_SHARED = "OL_W_MODULE_HOOK_SHARED"` |
 | статическое поле | `IReadOnlyList<PublicErrorDescriptor> All` |
 | статический метод | `string FromMessage(string message)` |
 
@@ -1169,6 +1172,19 @@ Record struct в `OmsiLaunch.Api`. Стабильность: `STABLE_BETA`. Се
 | свойство | `int? Second { get; init; }` |
 | свойство | `bool IsEmpty { get; }` |
 
+### `StartPlayerVehicle`
+
+Запечатанная запись (sealed record) в `OmsiLaunch.Api`. Стабильность: `STABLE_BETA`. Семантика: [public-api](public-api.md).
+
+| Член | Сигнатура |
+| --- | --- |
+| конструктор | `StartPlayerVehicle(string Model, string Repaint = "", string Hof = "", string FleetNumber = "", string Registration = "")` |
+| свойство | `string Model { get; init; }` |
+| свойство | `string Repaint { get; init; }` |
+| свойство | `string Hof { get; init; }` |
+| свойство | `string FleetNumber { get; init; }` |
+| свойство | `string Registration { get; init; }` |
+
 ### `StartWeather`
 
 Запечатанная запись (sealed record) в `OmsiLaunch.Api`. Стабильность: `STABLE_BETA`. Семантика: [public-api](public-api.md).
@@ -1186,7 +1202,7 @@ Record struct в `OmsiLaunch.Api`. Стабильность: `STABLE_BETA`. Се
 
 | Член | Сигнатура |
 | --- | --- |
-| конструктор | `StartupHandoff(Guid SessionId, string BuildProfileId, WorldMode WorldMode, string MapIdentity, int PresentedEntrypointIndex, bool HeadlessStart, bool PlayerVehicleEnabled, DateTimeMode DateMode, DateTimeMode TimeMode, string EntrypointIdentity = "", string SituationIdentity = "", IReadOnlyList<StartupModule> Modules = null, bool PluginTrace = false, bool NativeTrace = false, StartDateTime Start = null, StartWeather Weather = null)` |
+| конструктор | `StartupHandoff(Guid SessionId, string BuildProfileId, WorldMode WorldMode, string MapIdentity, int PresentedEntrypointIndex, bool HeadlessStart, bool PlayerVehicleEnabled, DateTimeMode DateMode, DateTimeMode TimeMode, string EntrypointIdentity = "", string SituationIdentity = "", IReadOnlyList<StartupModule> Modules = null, bool PluginTrace = false, bool NativeTrace = false, StartDateTime Start = null, StartWeather Weather = null, StartPlayerVehicle PlayerVehicle = null)` |
 | свойство | `Guid SessionId { get; init; }` |
 | свойство | `string BuildProfileId { get; init; }` |
 | свойство | `WorldMode WorldMode { get; init; }` |
@@ -1203,6 +1219,7 @@ Record struct в `OmsiLaunch.Api`. Стабильность: `STABLE_BETA`. Се
 | свойство | `bool NativeTrace { get; init; }` |
 | свойство | `StartDateTime Start { get; init; }` |
 | свойство | `StartWeather Weather { get; init; }` |
+| свойство | `StartPlayerVehicle PlayerVehicle { get; init; }` |
 
 ### `StartupHandoffWire`
 
@@ -1211,7 +1228,7 @@ Record struct в `OmsiLaunch.Api`. Стабильность: `STABLE_BETA`. Се
 | Член | Сигнатура |
 | --- | --- |
 | константа | `uint Magic = 1330402120` |
-| константа | `ushort Version = 8` |
+| константа | `ushort Version = 9` |
 | константа | `int MaxModules = 64` |
 | статический метод | `byte[] Serialize(StartupHandoff value)` |
 | статический метод | `bool TryDeserialize(ReadOnlySpan<byte> bytes, out StartupHandoff value)` |
@@ -1373,6 +1390,16 @@ Record struct в `OmsiLaunch.Api`. Стабильность: `STABLE_BETA`. Се
 | метод | `Task StopAsync(SessionHandle session, CancellationToken cancellationToken = default)` |
 | метод | `Task<SessionStatus> WaitForAsync(SessionHandle session, SessionState state, TimeSpan timeout, CancellationToken cancellationToken = default)` |
 
+### `PlayerVehicleResolver`
+
+Статический класс в `OmsiLaunch.Core`. Стабильность: `STABLE_BETA`. Семантика: [public-api](public-api.md).
+
+| Член | Сигнатура |
+| --- | --- |
+| константа | `int MaxTextLength = 64` |
+| статический метод | `Result Resolve(LaunchSpec spec, FileSystemContentCatalog catalog)` |
+| статический метод | `StartPlayerVehicle ResolveForStart(LaunchSpec spec, FileSystemContentCatalog catalog)` |
+
 ### `ProfileNew`
 
 Запечатанная запись (sealed record) в `OmsiLaunch.Core`. Стабильность: `EXPERIMENTAL`. Семантика: [session-profiles](session-profiles.md).
@@ -1469,6 +1496,7 @@ Record struct в `OmsiLaunch.Api`. Стабильность: `STABLE_BETA`. Се
 | Член | Сигнатура |
 | --- | --- |
 | статический метод | `StartWeather Resolve(LaunchSpec spec, out string error)` |
+| статический метод | `StartWeather ResolveForStart(LaunchSpec spec)` |
 
 ## `OmsiLaunch.Process`
 
@@ -1514,6 +1542,7 @@ Record struct в `OmsiLaunch.Api`. Стабильность: `STABLE_BETA`. Се
 | --- | --- |
 | конструктор | `CurrentWindowsX64Platform()` |
 | метод | `RuntimePlatformInfo Detect(string root)` |
+| метод | `uint? ExitCode(LaunchedProcess p)` |
 | метод | `bool HasExited(LaunchedProcess p)` |
 | метод | `bool IsInstallationWritable(string root)` |
 | метод | `Task<LaunchedProcess> StartAsync(StartupProcessRequest request, string executableSha256, CancellationToken cancellationToken)` |
@@ -1538,6 +1567,7 @@ Record struct в `OmsiLaunch.Api`. Стабильность: `STABLE_BETA`. Се
 | Член | Сигнатура |
 | --- | --- |
 | метод | `RuntimePlatformInfo Detect(string installationRoot)` |
+| метод | `uint? ExitCode(LaunchedProcess process)` |
 | метод | `bool HasExited(LaunchedProcess process)` |
 | метод | `bool IsInstallationWritable(string installationRoot)` |
 | метод | `Task<LaunchedProcess> StartAsync(StartupProcessRequest request, string executableSha256, CancellationToken cancellationToken)` |
@@ -1645,7 +1675,9 @@ Record struct в `OmsiLaunch.Api`. Стабильность: `STABLE_BETA`. Се
 
 | Член | Сигнатура |
 | --- | --- |
-| конструктор | `StartupProcessRequest(string ExecutablePath, string WorkingDirectory, IReadOnlyDictionary<string, string> Environment)` |
+| конструктор | `StartupProcessRequest(string ExecutablePath, string WorkingDirectory, IReadOnlyDictionary<string, string> Environment, IReadOnlyList<string> Arguments = null)` |
 | свойство | `string ExecutablePath { get; init; }` |
 | свойство | `string WorkingDirectory { get; init; }` |
 | свойство | `IReadOnlyDictionary<string, string> Environment { get; init; }` |
+| свойство | `IReadOnlyList<string> Arguments { get; init; }` |
+| свойство | `string CommandLine { get; }` |

@@ -203,11 +203,9 @@ e a página em inglês divergem, prevalece a página em inglês.
 Estas são as limitações mais importantes. A lista completa encontra-se em
 [Limitações conhecidas](../localized/pt-PT/reference/known-limitations.md).
 
-- **Experimental nesta beta:** iniciar a partir do último estado do mapa
-  (`/last`) e data, hora, ano ou meteorologia explícitos no início estão fechados
-  por análise estática e aguardam validação em runtime. **Indisponível:**
-  atribuição do veículo do jogador no início; pedi-la torna o plano não
-  executável, em vez de ser ignorada silenciosamente.
+- **Experimental neste beta:** iniciar a partir do último estado do mapa
+  (`/last`) e definir data, hora, ano, meteorologia ou veículo do jogador no
+  início estão fechados por análise estática e aguardam validação em runtime.
 - **As escritas em runtime são limitadas.** `weather.set`, `weather.metar.set`,
   as escritas de variáveis de texto e os acionadores de script são experimentais
   até serem validados em runtime; as escritas de calendário e a relocalização de

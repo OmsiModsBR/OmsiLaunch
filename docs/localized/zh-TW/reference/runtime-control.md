@@ -1,6 +1,6 @@
 # 執行階段控制
 
-<!-- l10n: source=reference/runtime-control.md source-sha256=b79a9850e602d765b5b38aa36000259df855a06801f97d18558f1cf962b396d5 -->
+<!-- l10n: source=reference/runtime-control.md source-sha256=e8b256f68150462c808334ff3c5d59833f123a36212f93c3b0713654e1bb4c99 -->
 > 本頁為 OmsiLaunch 0.1.0-beta5 [英文原始頁面](../../../reference/runtime-control.md) 的翻譯。英文頁面為規範版本：若有出入，以英文頁面與程式碼為準。
 
 執行階段控制是 OmsiLaunch 在執行中的 OMSI 工作階段內所執行之讀取、寫入與動作操作的集合。本頁說明存取它的三種方式（擁有者 API、CLI 用戶端、本機控制平面）、要求如何從呼叫端傳送到外掛程式再傳回、handle 與要求識別如何運作、適用哪些逾時、哪些內容刻意不記入日誌，以及參數與結果的慣例，並為每個系列提供實作範例。操作清單本身（含參數、結果鍵與錯誤）請參閱[功能](capabilities.md)。來源：`OmsiLaunchService.ExecuteRuntimeAsync`、`CurrentRuntimeCommandStore`（`src/OmsiLaunch.Process/RuntimeDeployment.cs`）、`CurrentRuntimeCommandMailbox` 與 `CurrentRuntimeControl`（`src/OmsiLaunch.Plugin/CurrentRuntimeControl.cs`）、`LocalControlPlane` 與 `CliInput`（`tools/OmsiLaunch.Cli/`）。
@@ -52,7 +52,9 @@ CLI 用戶端與控制平面會在聯絡擁有者之前自行執行步驟 1，�
 | `hb-` | Human | `humans.list` | `hb-` + 六位十進位數字 |
 | `d3dtex-` | D3D 材質 | `d3d.texture.create` | `d3dtex-<sessionId N>-<16 hex digits>` |
 
-Handle（控制代碼）是不透明且以工作階段為範圍的：它們由外掛程式產生，從不編碼位址，在其他工作階段中沒有意義。解析 handle 時，外掛程式會檢查其對應的位址是否仍在 OMSI 的即時集合中（以最近一次清單讀取為準；`road-vehicles.list` 與 `humans.list` 會重新整理此檢視），並重新讀取物件指紋（Delphi VMT 加上車輛定義指標，或人物模型索引）。不相符表示原生物件已被銷毀且其位址被重複使用：`OL_E_RUNTIME_OBJECT_HANDLE_STALE`。對同一個存活中的物件，重複讀取清單時會再次回傳相同的語彙單元。殘留盲點：在兩次清單讀取之間，於同一位址重新建立之相同類別與定義的物件無法被區分。D3D handle 由原生橋接層驗證：未知或屬於其他工作階段的 handle 為 `OL_E_D3D_STALE_RESOURCE_HANDLE`，已釋放的為 `OL_E_D3D_RESOURCE_RELEASED`，裝置世代變更則會將材質標示為 `STALE`。
+Handle（控制代碼）是不透明且以工作階段為範圍的：它們由外掛程式產生，從不編碼位址，在其他工作階段中沒有意義。解析 handle 時，外掛程式會檢查其對應的位址是否仍在 OMSI 的即時集合中（以最近一次清單讀取為準；`road-vehicles.list` 與 `humans.list` 會重新整理此檢視），並重新讀取物件指紋（Delphi VMT 加上車輛定義指標，或人物模型索引）。不相符表示原生物件已被銷毀且其位址被重複使用：`OL_E_RUNTIME_OBJECT_HANDLE_STALE`。對同一個存活中的物件，重複讀取清單時會再次回傳相同的語彙單元。OMSI 自身的執行個體編號（`IDCode`）用於區分在同一位址重新建立的物件。D3D handle 由原生橋接層驗證：未知或屬於其他工作階段的 handle 為 `OL_E_D3D_STALE_RESOURCE_HANDLE`，已釋放的為 `OL_E_D3D_RESOURCE_RELEASED`，裝置世代變更則會將材質標示為 `STALE`。
+
+只要用戶端持有控制代碼，事件 `entity.removed`（`kind`、`count`、`handles`）就會每秒一次回報其物件已離開世界的控制代碼。
 
 Handle 絕不是原生位址，絕不可剖析、以數值比較、跨工作階段保存或傳給另一個工作階段：請將它們視為僅在發出它們的工作階段內有效的不透明字串。
 
@@ -117,6 +119,7 @@ else Console.WriteLine(result.Values!["value"]);
 | 天氣 | `OmsiLaunch.exe weather get` 與 `OmsiLaunch.exe weather actual get` | 讀取目前天氣與實際／ICAO 天氣狀態。`OmsiLaunch.exe weather set --wind_speed=5` 會設定手動天氣（OMSI 的來源記錄；即時 METAR 停止），`OmsiLaunch.exe weather metar set --icao=EDDF` 則切換為即時 METAR 天氣。兩者在完成執行階段驗證之前皆為 EXPERIMENTAL。 |
 | 地圖 | `OmsiLaunch.exe map get` | 地圖識別、名稱、說明、圖塊數、年份範圍與行車方向。 |
 | 攝影機 | `OmsiLaunch.exe camera set --field_of_view=50`，接著 `OmsiLaunch.exe camera lock --family=0 --preset=1` 與 `OmsiLaunch.exe camera unlock` | 寫入 FOV；以預設組合（preset）1 固定駕駛員 family（需要玩家車輛，例如已儲存情境）；解除原則。 |
+| 攝影機 | `OmsiLaunch.exe camera driver get`, `OmsiLaunch.exe camera driver set --field_of_view=60` | 讀取並變更玩家車輛的駕駛攝影機。|
 | 車輛 | `OmsiLaunch.exe vehicles summary`、`OmsiLaunch.exe vehicles list`、`OmsiLaunch.exe vehicles get --handle=rv-000001` | 數量；handle；單一快照。 |
 | 生成 | `OmsiLaunch.exe vehicles spawn --model=Vehicles\MAN_SD200\MAN_SD77.bus` | 建立一輛 AI RoadVehicle（30 s 逾時）；回傳 `created_handle`。`OmsiLaunch.exe vehicles place-random --group=1` 會呼叫 `PlaceRandomBus`。 |
 | 玩家 | `OmsiLaunch.exe player get` | 無頭啟動時為 `present=false`，否則為玩家快照。 |

@@ -1,6 +1,6 @@
 # 公開 API 參考（`OmsiLaunch.Api`）
 
-<!-- l10n: source=reference/public-api.md source-sha256=95146810654f0157a9b29f7669163ad4d484ae5cd34051b80b7ba295512595d0 -->
+<!-- l10n: source=reference/public-api.md source-sha256=ea84fa52f04f0d0cca1224929ebb37edb990b47da454be2ed31f565a439ca0bf -->
 > 本頁為 OmsiLaunch 0.1.0-beta5 [英文原始頁面](../../../reference/public-api.md) 的翻譯。英文頁面為規範版本：若有出入，以英文頁面與程式碼為準。
 
 本頁是 OmsiLaunch 0.1.0-beta5 受控（managed）公開 API 的規範性參考：涵蓋 `OmsiLaunch.Api` 組件（合約）以及 `OmsiLaunch.Core` 中供整合者使用的進入點 `OmsiLaunchService`。本頁只記載目前程式碼實際的行為。整合者可以呼叫、接收或觀察的一切，皆連同其穩定性等級列於此處；未列出者即不屬於整合介面。
@@ -154,7 +154,7 @@ finally
 | 變更 OMSI 狀態 | 否。 |
 | 變更檔案系統 | 否（會讀取 `Omsi.exe`、內容檔案、外掛程式封閉集合、資訊清單）。此處不驗證設定值（只檢查鍵是否存在及是否可寫入）；無效的值會在啟動時以 `OL_E_INVALID_SETTING_VALUE` 失敗。 |
 | 交易／還原 | 無。 |
-| 限制 | 在此組建上，要求 `Date`／`Time`／`Year` 中任一個採用 `Unset` 以外的模式、`Unset` 以外的任何 `Weather` 模式、任何 `PlayerVehicle` 欄位、`Input` 文件、`EntrypointIdentity` 或 `WorldMode.LastMapState`，都會產生 `OL_E_CAPABILITY_UNAVAILABLE` 以及不可執行的計畫（`UnsupportedRequestedFeatures` 中的項目附帶其目錄證據，`UNAVAILABLE` 或 `PARTIAL`）。 |
+| 限制 | `Date`、`Time`、`Year` 和 `PlayerVehicle` 只適用於 `WorldMode.NewMap`。與 `WorldMode.SavedSituation` 或 `WorldMode.LastMapState` 一起使用時，會產生 `OL_E_CAPABILITY_UNAVAILABLE` 和不可執行的計畫（`UnsupportedRequestedFeatures` 中的項目）。 |
 | 穩定性 | `STABLE_BETA`。 |
 | 範例 | `var plan = await launch.PlanSessionAsync(spec); Console.WriteLine(plan.IsRunnable ? "READY" : string.Join(", ", plan.Diagnostics.Where(d => d.Code.StartsWith("OL_E_")).Select(d => d.Code)));` |
 
@@ -173,7 +173,7 @@ finally
 | 變更 OMSI 狀態 | 是：以環境變數 `OMSILAUNCH_SESSION_ID`、`OMSILAUNCH_HANDOFF_NAME`、`OMSILAUNCH_TELEMETRY_NAME`、`OMSILAUNCH_RUNTIME_CHANNEL`、`OMSILAUNCH_INTERNET_TEXTURES_MODE` 建立 OMSI 處理程序。 |
 | 變更檔案系統 | 是，在安裝根目錄內：`.omsilaunch\diagnostics\<sessionId>-host.log`（保留：最新的 50 個工作階段）、`.omsilaunch\journal.json`、`.omsilaunch\backup\<sessionId>\*.bin`、`.omsilaunch\assets\splash\*.bmp`（為受管啟動畫面複製一次）、工作階段 overlay（`options.cfg` 修補、`GUI\NewSplashscreen_*.bmp`、`Texture\standard.itx`）、工作階段刪除（ITX 目標、`Texture\standard.ipr`、`closecheck`），以及在 `SuppressStaleClosecheckWarning` 為 true 時永久移除事先存在的殘留 `closecheck`（診斷訊息 `closecheck.stale-removed`）。 |
 | 交易／還原 | 開啟交易（`Prepared` → `Applied` → `RuntimeDeployed` → `HandoffCreated` → `ProcessStarted`）。離開工作階段的每條路徑都以還原作結。請參閱[交易與復原](../concepts/transactions-and-recovery.md)。 |
-| 限制 | 只有搭配 `PresentedEntrypointIndex` 的 `WorldMode.NewMap` 與 `WorldMode.SavedSituation` 能進入遊戲。`WorldMode.LastMapState` 為 `UNAVAILABLE`。玩家車輛的要求永遠不會到達此方法，因為它們在規劃時即為不可執行。 |
+| 限制 | `WorldMode.LastMapState` 以及啟動日期、時間、天氣和玩家車輛尚未在真實工作階段中驗證。 |
 | 穩定性 | `STABLE_BETA`（NEW_MAP 與 SAVED_SITUATION 生命週期已於執行階段驗證）。 |
 | 範例 | `var session = await launch.StartSessionAsync(plan); var s = await launch.GetStatusAsync(session); if (s.State == SessionState.Failed) Console.WriteLine(s.Diagnostics.Last(d => d.Code.StartsWith("OL_E_")).Message);` |
 
@@ -212,7 +212,7 @@ finally
 | 面向 | 詳細說明 |
 | --- | --- |
 | 簽章 | `Task StopAsync(SessionHandle session, CancellationToken cancellationToken = default)` |
-| 用途 | 要求標準停止。它會設定停止旗標並立即返回；監督程式會在其 100 ms 迴圈內偵測到該旗標，對 `Omsi.exe` 呼叫 `TerminateProcess`、等待其結束、將日誌標記為 `ProcessExited`、還原每個由工作階段擁有的檔案，並釋放租用。這是強制終止：OMSI 本身的關閉程序不會執行，OMSI 也不會在結束時重寫 `options.cfg`（刻意如此，以保護交易）。未實作以 `WM_CLOSE` 進行的協同關閉（產品決策；在執行階段驗證收尾中，OMSI 未在 `WM_CLOSE` 後 30 s 內關閉，`L05b`）。公開功能 `session.stop`。 |
+| 用途 | 要求標準停止。它會設定停止旗標並立即返回；監督程式會在其 100 ms 迴圈內偵測到該旗標，對 `Omsi.exe` 呼叫 `TerminateProcess`、等待其結束、將日誌標記為 `ProcessExited`、還原每個由工作階段擁有的檔案，並釋放租用。這是強制終止：OMSI 本身的關閉程序不會執行，OMSI 也不會在結束時重寫 `options.cfg`（刻意如此，以保護交易）。使用 `Behavior.CooperativeShutdown`（選用，實驗性）時，會先要求 OMSI 透過其自身的結束常式結束。公開功能 `session.stop`。 |
 | 參數 | `session`。 |
 | 回傳 | 已完成的 task；不會等待終止或還原。請使用 `WaitForAsync(session, SessionState.Completed, ...)` 觀察完成。 |
 | 擲回 | `KeyNotFoundException`。 |
@@ -375,7 +375,7 @@ finally
 | `WorldSpec`、`WorldMode`、`EntrypointSpec`、`EntrypointMode` | 世界選擇。`WorldMode`：`NewMap` = 0、`SavedSituation` = 1、`LastMapState` = 2、`LastSituation` = 2（`LastMapState` 的已淘汰別名；絕不表示「最新的 .osn」）。`EntrypointMode`：`Unset`、`PresentedIndex`、`Identity`（由 `WorldSpec.Entrypoint` 計算）。 | `NewMap`、`SavedSituation`：`STABLE_BETA`；`LastMapState`：`UNAVAILABLE`；`EntrypointMode.Identity`：`PARTIAL` |
 | `DateSpec`、`TimeSpec`、`YearSpec`、`DateTimeMode` | `DateTimeMode`：`Unset`、`Explicit`、`System`。`Unset` 以外的任何模式都會使計畫變成不可執行。 | `PARTIAL`（計畫證據 `UNAVAILABLE`） |
 | `WeatherSpec`、`WeatherMode` | `WeatherMode`：`Unset`、`Preset`、`Icao`、`RealCurrent`。`Unset` 以外的任何模式都會使計畫變成不可執行。 | `PARTIAL` |
-| `PlayerVehicleSpec` | `Model`、`Repaint`、`Hof`、`FleetNumber`、`Registration`、`Enabled`。設定任何欄位都會使計畫變成不可執行。 | `PARTIAL` |
+| `PlayerVehicleSpec` | `Model`、`Repaint`、`Hof`、`FleetNumber`、`Registration`、`Enabled`。僅 NEW_MAP；其他每個欄位都需要 `Model`。 | `EXPERIMENTAL` |
 | `EnvironmentSpec` | 八組 `IReadOnlyDictionary<string, OptionalValue<string>>`，內容為語意化的 `options.cfg` 設定。 | `STABLE_BETA` |
 | `InputSpec` | `KeyboardDocument`、`ControllerDocument`；設定任何值都會使計畫變成不可執行。 | `PARTIAL` |
 | `DiagnosticsSpec` | 六個布林值；會攜帶，但不會使用。 | `PARTIAL` |
@@ -425,13 +425,14 @@ finally
 | `RuntimeCommand` | `(Guid SessionId, ulong RequestId, string Operation, IReadOnlyDictionary<string, string>? Arguments)` | `STABLE_BETA` |
 | `RuntimeCommandResult` | `(Guid SessionId, ulong RequestId, bool Succeeded, string? ErrorCode, IReadOnlyDictionary<string, string>? Values)` | `STABLE_BETA` |
 | `RuntimeCommandWire` | 主機與外掛程式用於信箱封套的靜態編解碼器：magic `0x4F4C5243`（"OLRC"）、版本 1、72 位元組 little-endian 標頭（magic、版本、種類 1 = 要求／2 = 回應、總長度、工作階段 `Guid`、要求 id、承載長度、承載的 SHA-256），後接 UTF-8 JSON 承載。`SerializeRequest`、`SerializeResponse`、`TryDeserializeRequest`、`TryDeserializeResponse`、`TryReadRequestId`。 | `INTERNAL`：因橋接兩端共用而為公開；不屬於整合介面；格式可能隨協定版本變更。 |
-| `StartupHandoff` | `(Guid SessionId, string BuildProfileId, WorldMode WorldMode, string MapIdentity, int PresentedEntrypointIndex, bool HeadlessStart, bool PlayerVehicleEnabled, DateTimeMode DateMode, DateTimeMode TimeMode, string EntrypointIdentity, string SituationIdentity, IReadOnlyList<StartupModule>? Modules, bool PluginTrace, bool NativeTrace, StartDateTime? Start)`——主機在記憶體對應檔案 `OmsiLaunch.Handoff.<sessionId>` 中發佈給外掛程式的內容。 | `INTERNAL` |
+| `StartupHandoff` | `(Guid SessionId, string BuildProfileId, WorldMode WorldMode, string MapIdentity, int PresentedEntrypointIndex, bool HeadlessStart, bool PlayerVehicleEnabled, DateTimeMode DateMode, DateTimeMode TimeMode, string EntrypointIdentity, string SituationIdentity, IReadOnlyList<StartupModule>? Modules, bool PluginTrace, bool NativeTrace, StartDateTime? Start, StartWeather? Weather, StartPlayerVehicle? PlayerVehicle)`——主機在記憶體對應檔案 `OmsiLaunch.Handoff.<sessionId>` 中發佈給外掛程式的內容。 | `INTERNAL` |
+| `StartPlayerVehicle` | `(string Model, string Repaint, string Hof, string FleetNumber, string Registration)`: 交接所攜帶的玩家車輛（`StartupHandoff.PlayerVehicle`）：車輛檔案以及 OMSI 用於比對的名稱。| `INTERNAL` |
 | `StartupModule` | `(string RelativeDirectory, string ManifestSha256, string Settings, string SnapshotSha256)`：由 handoff 攜帶的已規劃模組（`StartupHandoff.Modules`）；`SnapshotSha256`（線路版本 8）是規劃時所取得的模組檔案摘要，計畫未攜帶時為空。 | `INTERNAL` |
 | `StartDateTime` | `(int? Year, int? DayOfYear, int? Hour, int? Minute, int? Second)`、`IsEmpty`：由 handoff 攜帶的 NEW_MAP 工作階段已解析的起始時鐘（`StartupHandoff.Start`）；欄位為 null 時保留 OMSI 自己的值。 | `INTERNAL` |
-| `StartupHandoffWire` | 編解碼器：magic `0x4F4C5348`、版本 8（可讀取 3 至 8；版本 5 附加已規劃的模組，版本 6 附加每個模組的有效設定，版本 7 附加起始日期／時間，版本 8 附加每個模組在規劃時的檔案快照；旗標位元 0x04 與 0x08 攜帶 `PluginTrace` 與 `NativeTrace`）、具 SHA-256 承載完整性的 64 位元組標頭。 | `INTERNAL` |
+| `StartupHandoffWire` | 編解碼器：魔術數字 `0x4F4C5348`，版本 9（可讀取 3 至 9），64 位元組標頭，承載帶 SHA-256 完整性檢查。後續版本依序加入計畫的模組（5）、模組設定（6）、啟動日期、時間和天氣（7）、模組的檔案快照（8）和玩家車輛（9）；旗標位元 0x04 和 0x08 攜帶 `PluginTrace` 和 `NativeTrace`。 | `INTERNAL` |
 | `TelemetryRingWire` | 外掛程式到主機的事件環狀緩衝區，位於對應 `OMSILAUNCH_TELEMETRY_NAME`：magic `0x52544C4F`（"OLTR"）、版本 1、64 個編號槽位，每個 2048 位元組。`Initialize`、`Write`、`IsRing`、`ReadSince`（回傳某個序號之後的事件以及遺失了多少）。 | `INTERNAL` |
 
-除非 `WorldMode` 為 `NewMap` 或 `SavedSituation`、`HeadlessStart` 為 true、`PlayerVehicleEnabled` 為 false、日期／時間兩種模式皆為 `Unset`，且已儲存情境具有非空的識別，否則外掛程式會拒絕交接（`plugin.request.unsupported` → `OL_E_CAPABILITY_UNAVAILABLE`）。規劃器會更早強制執行相同的限制，因此可執行的計畫永遠不會觸發此情況。
+外掛程式會拒絕[永久外掛程式](../concepts/permanent-plugin.md)所述以外的任何交接（`plugin.request.unsupported` → `OL_E_CAPABILITY_UNAVAILABLE`）。規劃器會更早強制執行相同的限制，因此可執行的計畫永遠不會觸發此情況。
 
 <a id="capability-registry-types"></a>
 ### 功能登錄型別
@@ -557,7 +558,7 @@ static async Task<SessionPlan> PlanProfileAsync(IOmsiLaunch launch, LaunchSpec b
 - 沒有 `internal.*` 執行階段操作：`internal.road-vehicles.make-basic` 在登錄中為 `InternalOnly`，並會從 API 與 CLI 回傳 `OL_E_RUNTIME_OPERATION_UNKNOWN`。
 - 沒有原始的 OMSI 記憶體讀寫，除 `LaunchSpec` 宣告的內容外，也沒有對安裝的檔案層級存取。
 - 沒有跨處理程序的 handle：[本機控制平面](local-control.md)是唯一的跨處理程序途徑，且只接受 `session.status`、`session.events`、`session.stop` 與 `runtime.execute`。
-- 啟動時不套用玩家車輛。協同式關閉、`LAST_MAP_STATE`、起始日期／時間／天氣，以及鍵盤／控制器文件 overlay 皆為 `EXPERIMENTAL`。
+- 啟動時的玩家車輛、`LAST_MAP_STATE`、啟動日期/時間/天氣、合作式關閉以及鍵盤/控制器文件覆疊皆為 `EXPERIMENTAL`。
 
 <a id="stability-summary"></a>
 ## 穩定性摘要

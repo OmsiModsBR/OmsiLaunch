@@ -1,6 +1,6 @@
 # OmsiLaunchW.exe Reference
 
-<!-- l10n: source=reference/omsilaunchw.md source-sha256=1d15bd724a02153b5a30cc0d591754f94a1b1d66e7cba64b62501ac037b54622 -->
+<!-- l10n: source=reference/omsilaunchw.md source-sha256=bb9e5fc72776ce859b32f15db73f329a3768beab83e8182ad07686ca3f5d5182 -->
 > British English edition of the [canonical page](../../../reference/omsilaunchw.md) for OmsiLaunch 0.1.0-beta5. The US English page is normative: where the two differ, it and the code take precedence.
 
 `OmsiLaunchW.exe` is the Windows-subsystem (GUI) host of the OmsiLaunch controller. It accepts the same command line as `OmsiLaunch.exe` and runs the same controller code (`OmsiLaunch.Controller.dll`). The only difference is how it reports: there is no console window, failures are shown as message boxes, and a running session is visible only through its [tray icon](windows-tray.md).
@@ -117,7 +117,7 @@ Code: OL_E_<CODE>
 See .omsilaunch\diagnostics for details.
 ```
 
-`<message>` is the error message, or for a session failure the message of the last `OL_E_` diagnostic. Known limitation: for a failure reported by the plugin, the message is the plugin's raw failure payload (for example `{"name":"world.failed",...}`); the `Code:` line is correct (see [known limitations](known-limitations.md)). The dialogue is modal and the process exits after it is closed. Runtime evidence: argument error, no active session and a failure before gameplay (runtime closure `T04`).
+`<message>` is the error message, or for a session failure the message of the last `OL_E_` diagnostic. A failure reported by the plugin is explained in a sentence, with the values the plugin sent. A second launch while a session is running, and any unexpected error, also show this dialog. The dialogue is modal and the process exits after it is closed. Runtime evidence: argument error, no active session and a failure before gameplay (runtime closure `T04`).
 
 ## Session, tray and exit
 

@@ -1,6 +1,6 @@
 # 公開 API インベントリ
 
-<!-- l10n: source=reference/public-api-inventory.md source-sha256=1038165496fa7e22c0b936388cb2dde7b90ed33b193b8f77d462d10d9eff149a -->
+<!-- l10n: source=reference/public-api-inventory.md source-sha256=47ee6a0192455eefb03f295e44558983e882d11f370737ef1e21759340b40e6b -->
 > このページは OmsiLaunch 0.1.0-beta5 の[英語版の原文ページ](../../../reference/public-api-inventory.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
 
 このページは、コンパイル済みアセンブリから `tests/OmsiLaunch.DocumentationTests` によって生成されます（`dotnet run --project tests/OmsiLaunch.DocumentationTests -- --write-inventory`）。コードと一致しなくなると、ドキュメントのチェックが失敗します。`OmsiLaunch.Api`、`OmsiLaunch.Core`、`OmsiLaunch.Process` がエクスポートするすべての型について、その安定性とすべての public メンバーのシグネチャを記載しています。セマンティクス、前提条件、エラー、使用例は、各見出しに示したページに記載されています（既定: [公開 API](public-api.md)）。安定性の区分: `STABLE_BETA`、`EXPERIMENTAL`、`PARTIAL`、`INTERNAL`（技術的な理由で public になっているもので、統合用のインターフェイスではありません）、`UNAVAILABLE`（[公開 API](public-api.md#stability-vocabulary) を参照）。コンパイラが生成する record のメンバー（`Equals`、`GetHashCode`、`ToString`、`Deconstruct`、`<Clone>$`、`EqualityContract`）は省略しています。
@@ -682,6 +682,8 @@ static クラス（`OmsiLaunch.Api`）。安定性: `STABLE_BETA`。セマンテ
 | 定数 | `string RUNTIME_OPERATION_FAILED = "OL_E_RUNTIME_OPERATION_FAILED"` |
 | 定数 | `string RUNTIME_OPERATION_UNAVAILABLE = "OL_E_RUNTIME_OPERATION_UNAVAILABLE"` |
 | 定数 | `string RUNTIME_OPERATION_UNKNOWN = "OL_E_RUNTIME_OPERATION_UNKNOWN"` |
+| 定数 | `string RUNTIME_DRIVER_CAMERA_UNAVAILABLE = "OL_E_RUNTIME_DRIVER_CAMERA_UNAVAILABLE"` |
+| 定数 | `string PLAYER_VEHICLE_APPLY_FAILED = "OL_E_PLAYER_VEHICLE_APPLY_FAILED"` |
 | 定数 | `string RUNTIME_PLAYER_VEHICLE_UNAVAILABLE = "OL_E_RUNTIME_PLAYER_VEHICLE_UNAVAILABLE"` |
 | 定数 | `string RUNTIME_PROTOCOL_MISMATCH = "OL_E_RUNTIME_PROTOCOL_MISMATCH"` |
 | 定数 | `string RUNTIME_REQUEST_ID_REUSED = "OL_E_RUNTIME_REQUEST_ID_REUSED"` |
@@ -770,6 +772,7 @@ static クラス（`OmsiLaunch.Api`）。安定性: `STABLE_BETA`。セマンテ
 | 定数 | `string CAPABILITY_PENDING = "OL_W_CAPABILITY_PENDING"` |
 | 定数 | `string MODULE_NOT_LOADED_WARNING = "OL_W_MODULE_NOT_LOADED"` |
 | 定数 | `string MODULE_SETTING_IGNORED = "OL_W_MODULE_SETTING_IGNORED"` |
+| 定数 | `string MODULE_HOOK_SHARED = "OL_W_MODULE_HOOK_SHARED"` |
 | static フィールド | `IReadOnlyList<PublicErrorDescriptor> All` |
 | static メソッド | `string FromMessage(string message)` |
 
@@ -1169,6 +1172,19 @@ sealed record（`OmsiLaunch.Api`）。安定性: `STABLE_BETA`。セマンティ
 | プロパティ | `int? Second { get; init; }` |
 | プロパティ | `bool IsEmpty { get; }` |
 
+### `StartPlayerVehicle`
+
+sealed record（`OmsiLaunch.Api`）。安定性: `STABLE_BETA`。セマンティクス: [public-api](public-api.md).
+
+| メンバー | シグネチャ |
+| --- | --- |
+| コンストラクター | `StartPlayerVehicle(string Model, string Repaint = "", string Hof = "", string FleetNumber = "", string Registration = "")` |
+| プロパティ | `string Model { get; init; }` |
+| プロパティ | `string Repaint { get; init; }` |
+| プロパティ | `string Hof { get; init; }` |
+| プロパティ | `string FleetNumber { get; init; }` |
+| プロパティ | `string Registration { get; init; }` |
+
 ### `StartWeather`
 
 sealed record（`OmsiLaunch.Api`）。安定性: `STABLE_BETA`。セマンティクス: [public-api](public-api.md).
@@ -1186,7 +1202,7 @@ sealed record（`OmsiLaunch.Api`）。安定性: `INTERNAL`。セマンティク
 
 | メンバー | シグネチャ |
 | --- | --- |
-| コンストラクター | `StartupHandoff(Guid SessionId, string BuildProfileId, WorldMode WorldMode, string MapIdentity, int PresentedEntrypointIndex, bool HeadlessStart, bool PlayerVehicleEnabled, DateTimeMode DateMode, DateTimeMode TimeMode, string EntrypointIdentity = "", string SituationIdentity = "", IReadOnlyList<StartupModule> Modules = null, bool PluginTrace = false, bool NativeTrace = false, StartDateTime Start = null, StartWeather Weather = null)` |
+| コンストラクター | `StartupHandoff(Guid SessionId, string BuildProfileId, WorldMode WorldMode, string MapIdentity, int PresentedEntrypointIndex, bool HeadlessStart, bool PlayerVehicleEnabled, DateTimeMode DateMode, DateTimeMode TimeMode, string EntrypointIdentity = "", string SituationIdentity = "", IReadOnlyList<StartupModule> Modules = null, bool PluginTrace = false, bool NativeTrace = false, StartDateTime Start = null, StartWeather Weather = null, StartPlayerVehicle PlayerVehicle = null)` |
 | プロパティ | `Guid SessionId { get; init; }` |
 | プロパティ | `string BuildProfileId { get; init; }` |
 | プロパティ | `WorldMode WorldMode { get; init; }` |
@@ -1203,6 +1219,7 @@ sealed record（`OmsiLaunch.Api`）。安定性: `INTERNAL`。セマンティク
 | プロパティ | `bool NativeTrace { get; init; }` |
 | プロパティ | `StartDateTime Start { get; init; }` |
 | プロパティ | `StartWeather Weather { get; init; }` |
+| プロパティ | `StartPlayerVehicle PlayerVehicle { get; init; }` |
 
 ### `StartupHandoffWire`
 
@@ -1211,7 +1228,7 @@ static クラス（`OmsiLaunch.Api`）。安定性: `INTERNAL`。セマンティ
 | メンバー | シグネチャ |
 | --- | --- |
 | 定数 | `uint Magic = 1330402120` |
-| 定数 | `ushort Version = 8` |
+| 定数 | `ushort Version = 9` |
 | 定数 | `int MaxModules = 64` |
 | static メソッド | `byte[] Serialize(StartupHandoff value)` |
 | static メソッド | `bool TryDeserialize(ReadOnlySpan<byte> bytes, out StartupHandoff value)` |
@@ -1373,6 +1390,16 @@ sealed クラス（`OmsiLaunch.Core`）。安定性: `STABLE_BETA`。セマン�
 | メソッド | `Task StopAsync(SessionHandle session, CancellationToken cancellationToken = default)` |
 | メソッド | `Task<SessionStatus> WaitForAsync(SessionHandle session, SessionState state, TimeSpan timeout, CancellationToken cancellationToken = default)` |
 
+### `PlayerVehicleResolver`
+
+static クラス（`OmsiLaunch.Core`）。安定性: `STABLE_BETA`。セマンティクス: [public-api](public-api.md).
+
+| メンバー | シグネチャ |
+| --- | --- |
+| 定数 | `int MaxTextLength = 64` |
+| static メソッド | `Result Resolve(LaunchSpec spec, FileSystemContentCatalog catalog)` |
+| static メソッド | `StartPlayerVehicle ResolveForStart(LaunchSpec spec, FileSystemContentCatalog catalog)` |
+
 ### `ProfileNew`
 
 sealed record（`OmsiLaunch.Core`）。安定性: `EXPERIMENTAL`。セマンティクス: [session-profiles](session-profiles.md).
@@ -1469,6 +1496,7 @@ static クラス（`OmsiLaunch.Core`）。安定性: `STABLE_BETA`。セマン�
 | メンバー | シグネチャ |
 | --- | --- |
 | static メソッド | `StartWeather Resolve(LaunchSpec spec, out string error)` |
+| static メソッド | `StartWeather ResolveForStart(LaunchSpec spec)` |
 
 ## `OmsiLaunch.Process`
 
@@ -1514,6 +1542,7 @@ sealed クラス（`OmsiLaunch.Process`）。安定性: `STABLE_BETA`。セマ�
 | --- | --- |
 | コンストラクター | `CurrentWindowsX64Platform()` |
 | メソッド | `RuntimePlatformInfo Detect(string root)` |
+| メソッド | `uint? ExitCode(LaunchedProcess p)` |
 | メソッド | `bool HasExited(LaunchedProcess p)` |
 | メソッド | `bool IsInstallationWritable(string root)` |
 | メソッド | `Task<LaunchedProcess> StartAsync(StartupProcessRequest request, string executableSha256, CancellationToken cancellationToken)` |
@@ -1538,6 +1567,7 @@ sealed クラス（`OmsiLaunch.Process`）。安定性: `STABLE_BETA`。セマ�
 | メンバー | シグネチャ |
 | --- | --- |
 | メソッド | `RuntimePlatformInfo Detect(string installationRoot)` |
+| メソッド | `uint? ExitCode(LaunchedProcess process)` |
 | メソッド | `bool HasExited(LaunchedProcess process)` |
 | メソッド | `bool IsInstallationWritable(string installationRoot)` |
 | メソッド | `Task<LaunchedProcess> StartAsync(StartupProcessRequest request, string executableSha256, CancellationToken cancellationToken)` |
@@ -1645,7 +1675,9 @@ sealed record（`OmsiLaunch.Process`）。安定性: `INTERNAL`。セマンテ�
 
 | メンバー | シグネチャ |
 | --- | --- |
-| コンストラクター | `StartupProcessRequest(string ExecutablePath, string WorkingDirectory, IReadOnlyDictionary<string, string> Environment)` |
+| コンストラクター | `StartupProcessRequest(string ExecutablePath, string WorkingDirectory, IReadOnlyDictionary<string, string> Environment, IReadOnlyList<string> Arguments = null)` |
 | プロパティ | `string ExecutablePath { get; init; }` |
 | プロパティ | `string WorkingDirectory { get; init; }` |
 | プロパティ | `IReadOnlyDictionary<string, string> Environment { get; init; }` |
+| プロパティ | `IReadOnlyList<string> Arguments { get; init; }` |
+| プロパティ | `string CommandLine { get; }` |

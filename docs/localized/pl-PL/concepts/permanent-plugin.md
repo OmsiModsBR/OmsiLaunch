@@ -1,6 +1,6 @@
 # Stała wtyczka
 
-<!-- l10n: source=concepts/permanent-plugin.md source-sha256=a69d85f83fe085169568ba28d16fe3df39302a339b4ce15a32a57db25549bb65 -->
+<!-- l10n: source=concepts/permanent-plugin.md source-sha256=e6cd4213df5b371175aaf66a617b617bce549132fa2391c874f6eb6df636dab3 -->
 > Tłumaczenie [oryginalnej strony w języku angielskim](../../../concepts/permanent-plugin.md) dla OmsiLaunch 0.1.0-beta5. Wiążąca jest strona angielska: w razie rozbieżności obowiązują strona angielska i kod.
 
 OmsiLaunch steruje OMSI od wewnątrz procesu OMSI za pomocą wtyczki, która jest instalowana raz, w `plugins\OmsiLaunch.*`, jako część produktu. Sesja nigdy jej nie przygotowuje, nie kopiuje, nie obejmuje migawką, nie przywraca ani nie usuwa. Ta strona wyjaśnia, co zawiera zestaw plików wtyczki (closure), jak OMSI go wczytuje, jak host waliduje go przed każdym uruchomieniem, jak host i wtyczka się komunikują (handoff, telemetria, skrzynka runtime) oraz co robi wtyczka, gdy OMSI zostanie uruchomiony bez OmsiLaunch. Źródła: `src/OmsiLaunch.Process/RuntimeDeployment.cs` (`RuntimeArtifactSet`, `ReleaseManifest`, trzy magazyny pamięci współdzielonej), `src/OmsiLaunch.Plugin/CurrentDnneAdapter.cs`, `src/OmsiLaunch.Plugin/PluginRuntime.cs`, `src/OmsiLaunch.Plugin/OmsiLaunch.Plugin.opl`, `src/OmsiLaunch.Api/StartupHandoff.cs` i `src/OmsiLaunch.Api/RuntimeControlProtocol.cs`.
@@ -68,9 +68,9 @@ Trzy mapowania są tworzone przez hosta przed uruchomieniem procesu (`CurrentSta
 <a id="the-startup-handoff"></a>
 ## Handoff uruchamiania
 
-Rekord mapowany w pamięci, tylko do odczytu, o stałym układzie (`StartupHandoffWire`, magic `OLSH`, wersja 4; wersja 3 jest nadal akceptowana przez czytnik). 64-bajtowy nagłówek zawiera magic, wersję, rozmiar nagłówka, rozmiar całkowity, GUID sesji, rozmiar ładunku i SHA-256 ładunku. Ładunek zawiera `BuildProfileId`, `MapIdentity`, `EntrypointIdentity`, `SituationIdentity` (UTF-8 poprzedzony długością), `PresentedEntrypointIndex`, `WorldMode`, flagi (`HeadlessStart`, `PlayerVehicleEnabled`), `DateMode` i `TimeMode`. Wtyczka ponownie oblicza hash ładunku i odrzuca każdą niezgodność (`plugin.handoff.invalid`, błąd hosta `OL_E_PLUGIN_PROTOCOL_MISMATCH`). Mapowanie większe niż 1 MiB lub o niespójnym rozmiarze jest odrzucane w ten sam sposób.
+Rekord mapowany w pamięci, tylko do odczytu (`StartupHandoffWire`, magic `OLSH`, wersja 9; czytnik akceptuje wersje od 3 do 9). 64-bajtowy nagłówek zawiera magic, wersję, rozmiar nagłówka, rozmiar całkowity, GUID sesji, rozmiar ładunku i SHA-256 ładunku. Ładunek zawiera profil buildu, świat do uruchomienia (tryb, mapa, entrypoint, sytuacja), flagi, startową datę, godzinę, pogodę i pojazd gracza oraz zaplanowane moduły z ich ustawieniami i migawkami plików. Wtyczka ponownie oblicza hash ładunku i odrzuca każdą niezgodność (`plugin.handoff.invalid`, błąd hosta `OL_E_PLUGIN_PROTOCOL_MISMATCH`). Mapowanie większe niż 1 MiB lub o niespójnym rozmiarze jest odrzucane w ten sam sposób.
 
-Wtyczka akceptuje handoff tylko wtedy, gdy `WorldMode` ma wartość `NewMap` lub `SavedSituation`, `HeadlessStart` jest ustawiona, `PlayerVehicleEnabled` jest wyczyszczona, oba tryby daty i czasu mają wartość `Unset`, a zapisana sytuacja wskazuje swój plik `.osn`. Wszystko inne to `plugin.request.unsupported` (błąd hosta `OL_E_CAPABILITY_UNAVAILABLE`). Host zawsze ustawia `HeadlessStart`.
+Wtyczka akceptuje przekazanie tylko wtedy, gdy `WorldMode` ma wartość `NewMap`, `SavedSituation` lub `LastMapState`, `HeadlessStart` jest ustawione, zapisana sytuacja wskazuje swój `.osn`, a ostatni stan wskazuje swoją mapę; startowa data, godzina lub pojazd gracza są akceptowane tylko z `NewMap`. Wszystko inne to `plugin.request.unsupported` (błąd hosta `OL_E_CAPABILITY_UNAVAILABLE`). Host zawsze ustawia `HeadlessStart`.
 
 <a id="telemetry-slot"></a>
 ## Slot telemetrii

@@ -104,6 +104,12 @@ public static partial class NativeTargetCatalog
         F("progman.SetBusPosition", 0x007099F4),
         F("progman.CopyTempListIntoMainList", 0x0074A240),
         F("progman.DownloadInternetTextures", 0x006E7164),
+        // What OMSI's own vehicle dialog calls after it creates the player's
+        // vehicle: the script text textures (registration, fleet number), the
+        // script's init entry and the sound packs of player and AI vehicles.
+        F("progman.RefreshSoundpacksAISwitch", 0x006FC810),
+        F("complobjinst.CreateTextTextures", 0x005FBC7C),
+        F("roadvehicleinst.InitScript", 0x007D21D0),
         F("TTempRVList.Create", 0x0074A0E0),
         F("map.LoadGlobalFile", 0x007860B0),
         F("start.LoadSelectedSituation", 0x0064307C),
@@ -166,6 +172,13 @@ public static partial class NativeTargetCatalog
         G("global.TimeTableLogs", 0x00861750),
         G("global.Camera", 0x008616E0),
         G("global.CameraFamily", 0x008616A4),
+        // CameraFamily is the requested view; this is the one the frame drew
+        // (the map view when the requested one needs an absent vehicle).
+        G("global.ActiveCameraFamily", 0x008616A8),
+        // The vehicle MakeVehicle positioned last (an index into the list it
+        // filled) and the flag OMSI raises when the player's vehicle changes.
+        G("global.CreatedVehicleIndex", 0x00861748),
+        G("global.PlayerVehicleChanged", 0x0086152C),
         G("global.D3DDevice", 0x008627D0),
 
         // Field offsets used by the native boundary.
@@ -249,10 +262,16 @@ public static partial class NativeTargetCatalog
         new NativeCapabilitySpec("camera.read", new[] { "global.Camera", "global.CameraFamily", "layout.Camera" }),
         new NativeCapabilitySpec("camera.set", new[] { "global.Camera", "global.CameraFamily", "layout.Camera" }),
         new NativeCapabilitySpec("camera.lock", new[] { "global.Camera", "global.CameraFamily", "layout.Camera", "global.RoadVehicles", "global.PlayerVehicleIndex", "layout.RoadVehicleList", "layout.RoadVehicle" }),
+        new NativeCapabilitySpec("camera.driver", new[] { "global.ActiveCameraFamily", "layout.Camera", "global.RoadVehicles", "global.PlayerVehicleIndex", "layout.RoadVehicleList", "layout.RoadVehicle" }),
         new NativeCapabilitySpec("vehicles.list", new[] { "global.RoadVehicles", "layout.RoadVehicleList", "layout.RoadVehicle" }),
         new NativeCapabilitySpec("vehicles.get", new[] { "global.RoadVehicles", "layout.RoadVehicleList", "layout.RoadVehicle" }),
         new NativeCapabilitySpec("vehicles.summary", new[] { "global.RoadVehicles", "layout.RoadVehicleList", "layout.RoadVehicle" }),
         new NativeCapabilitySpec("vehicles.spawn", new[] { "global.ProgManLiveObject", "global.RoadVehicles", "global.RoadVehicleTypes", "vmt.TTempRVList", "TTempRVList.Create", "progman.MakeVehicle", "progman.CopyTempListIntoMainList", "rtl.GetMem", "field.TProgMan.CriticalSection", "field.RoadVehicleList.Items", "field.MemArrayList.Data", "field.MemArrayList.Count", "layout.RoadVehicleList" }),
+        // The player's vehicle of a NEW_MAP session, created as OMSI's vehicle dialog does.
+        new NativeCapabilitySpec("player-vehicle.create", new[] { "global.ProgManLiveObject", "global.RoadVehicles", "global.RoadVehicleTypes", "global.PlayerVehicleIndex", "global.CreatedVehicleIndex", "global.PlayerVehicleChanged",
+            "global.RawEntrypoints", "global.RawEntrypointIndex", "vmt.TTempRVList", "vmt.TRoadVehicleInst", "TTempRVList.Create", "progman.MakeVehicle", "progman.CopyTempListIntoMainList", "progman.RefreshSoundpacksAISwitch",
+            "complmapobjinst.SetStringVariable", "complobjinst.CreateTextTextures", "roadvehicleinst.InitScript", "rtl.GetMem", "field.TProgMan.CriticalSection", "field.RoadVehicleList.Items", "field.MemArrayList.Data", "field.MemArrayList.Count",
+            "layout.RoadVehicleList", "layout.RoadVehicle", "layout.RoadVehicleDefinition", "layout.ScriptVariables" }),
         new NativeCapabilitySpec("vehicles.place-random", new[] { "global.ProgManLiveObject", "global.RoadVehicles", "progman.PlaceRandomBus", "field.TProgMan.CriticalSection", "field.RoadVehicleList.Items", "field.MemArrayList.Data", "field.MemArrayList.Count", "layout.RoadVehicleList" }),
         new NativeCapabilitySpec("player.read", new[] { "global.PlayerVehicleIndex", "global.RoadVehicles", "layout.RoadVehicleList", "layout.RoadVehicle" }),
         new NativeCapabilitySpec("trip.read", new[] { "global.PlayerVehicleIndex", "global.RoadVehicles", "global.TimeTableManager", "layout.RoadVehicleList", "layout.RoadVehicle", "layout.TimeTable" }),
@@ -291,7 +310,7 @@ public static partial class NativeTargetCatalog
         ["RoadVehicleTypes"] = "global.RoadVehicleTypes", ["ProgManLiveObject"] = "global.ProgManLiveObject", ["PlayerVehicleIndex"] = "global.PlayerVehicleIndex",
         ["Weather"] = "global.Weather", ["ActualWeather"] = "global.ActualWeather", ["Humans"] = "global.Humans", ["TimeTableManager"] = "global.TimeTableManager",
         ["Drivers"] = "global.Drivers", ["SelectedDriver"] = "global.SelectedDriver", ["TicketPack"] = "global.TicketPack", ["TimeTableLogs"] = "global.TimeTableLogs",
-        ["Camera"] = "global.Camera", ["CameraFamily"] = "global.CameraFamily", ["D3DDevice"] = "global.D3DDevice",
+        ["Camera"] = "global.Camera", ["CameraFamily"] = "global.CameraFamily", ["ActiveCameraFamily"] = "global.ActiveCameraFamily", ["D3DDevice"] = "global.D3DDevice",
     };
 
     // The pack used at run time: declarations merged with the derived guards

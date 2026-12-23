@@ -1,6 +1,6 @@
 # CLI 参考
 
-<!-- l10n: source=reference/cli.md source-sha256=9315444199389116f1d99571c639b7f2ccfef86380f1842f90b3e032372b6cdb -->
+<!-- l10n: source=reference/cli.md source-sha256=d46ae86e215fc05972cb0f23c799f0e7ae19a48978c9fc585b4e4421a9ffce91 -->
 > 本页是 OmsiLaunch 0.1.0-beta5 [英文原始页面](../../../reference/cli.md) 的译文。英文页面为规范文本：如有出入，以英文页面和代码为准。
 
 本页是 OmsiLaunch `0.1.0-beta5` 命令行完整的规范性参考：三个可执行文件、参数语法、分派顺序、每个命令词、每条层级路由、每个参数、输出信封（envelope）以及每个命令的错误行为。本页依据 `tools\OmsiLaunch.Cli\Program.cs`（`CliProgram.RunAsync`、`OwnerSession.RunAsync`、`CliInput.Parse`、`CliInput.KnownFlags`、`CliInput.AcceptedNoEffectFlags`、`CliInput.CommandWordsAccepted`、`CliInput.HierarchicalRoutes`、`CliInput.BuildSpecAsync`、`CliEventWatch`）、`tools\OmsiLaunch.Cli\LaunchSpecJson.cs` 以及 `tools\OmsiLaunch.Bootstrapper` 下的两个原生 shim 生成。进程结果列于[退出码](exit-codes.md)；错误码见[错误](errors.md)；完整调用示例见 [CLI 示例](cli-examples.md)。
@@ -125,6 +125,8 @@
 | `camera set` | `camera.set` | Write | 是 | 是（摄像机标量，例如 `--field_of_view=`） | 无，不撤销 | EXPERIMENTAL | FOV 写入/回读已验证。 |
 | `camera lock` | `camera.lock` | Action | 是 | 是（会话范围的策略） | 无 | EXPERIMENTAL | 需要 `--family=<0..3>`（driver=0、passenger=1、external=2、map=3），可选 `--preset=<n>`（族 0 或 1）。需要玩家车辆（例如已保存情景）。已在运行时闭包中经运行时验证（`CAM01`）；注册表的 `RuntimeValidation` 字符串仍为 `STATICALLY_VALIDATED`（见[能力](capabilities.md)）。 |
 | `camera unlock` | `camera.unlock` | Action | 是 | 是 | 无 | EXPERIMENTAL | 解除 `camera lock` 设置的策略（`CAM01`）。 |
+| `camera driver get` | `camera.driver.read` | Read | 是 | 否 | 无 | EXPERIMENTAL | 正在使用的驾驶员摄像机，或 `--preset=<n>` 选择的摄像机。需要玩家车辆。|
+| `camera driver set` | `camera.driver.set` | Write | 是 | 是 | 无，不撤销 | EXPERIMENTAL | 至少需要 `--heading`、`--pitch`、`--field_of_view`、`--position_x`、`--position_y`、`--position_z` 之一；`--preset=<n>` 可选。OMSI 自身的重置视角命令会撤销更改。运行时验证待完成。|
 | `ui pause-state` | `ui.pause.state` | Read | 是 | 否 | 无 | EXPERIMENTAL | OMSI 的暂停字节以及原生暂停菜单的状态。 |
 | `ui pause-take-over` | `ui.pause.take-over` | Action | 是 | 是（通过 VCL 隐藏原生暂停菜单；OMSI 保持暂停） | 无，不撤销 | EXPERIMENTAL | 需要 OMSI 处于暂停状态且显示菜单。尚未在真实会话中观察到。 |
 | `ui pause-restore` | `ui.pause.restore-native` | Action | 是 | 是（再次显示原生暂停菜单） | 无 | EXPERIMENTAL | 将原生菜单交还。 |
@@ -151,6 +153,7 @@
 | `timetable logs list` | `timetable.logs.read` | Read | 是 | 否 | 无 | STABLE_BETA | 同上。 |
 | `timetable no-rv-numbers list` | `timetable.no-rv-numbers.list` | Read | 是 | 否 | 无 | EXPERIMENTAL | OMSI 不让其自由用于 AI 的车辆编号（被时刻表班次预留，或属于固定 AI 列表）。分页（`cursor`、`limit`，每页最多 256 个）。 |
 | `map tiles list` | `map.tiles.list` | Read | 是 | 否 | 无 | EXPERIMENTAL | 地图的图块：网格位置、自身索引、文件和加载状态，以及对象、路径和样条的数量。分页（`cursor`、`limit`，每页最多 256 个）。 |
+| `language get` | `language.read` | Read | 是 | 否 | 无 | EXPERIMENTAL | OMSI 启动时使用的界面语言，例如 `ENG`。|
 | `drivers list` | `drivers.read` | Read | 是 | 否 | 无 | EXPERIMENTAL | 司机记录。 |
 | `tickets get` | `tickets.read` | Read | 是 | 否 | 无 | EXPERIMENTAL | 车票包记录。 |
 | `hof get` | `vehicle.hofs.read` | Read | 是 | 否 | 无 | STABLE_BETA | 需要 `--handle=`。 |
@@ -189,12 +192,12 @@
 | `/quiet` | `/quiet` | 关 | 控制 | STABLE_BETA | 抑制面向人的成功输出。JSON 输出（`/json`）和错误仍会写出；退出码不变。 |
 | `/silent` | `/silent`（也可用 `--silent`） | 关 | 控制 | EXPERIMENTAL | 将整个命令行委托给 `OmsiLaunchW.exe`，主机进程一启动即返回 `0`。会话结果由 `OmsiLaunchW.exe`（消息框、托盘图标）、`.omsilaunch\diagnostics` 和本地控制端点报告。委托和失败对话框已经运行时验证（运行时闭包 `T04`）；见 [OmsiLaunchW.exe](omsilaunchw.md)。 |
 | `/serve` | `/serve` | — | 控制 | REMOVED | 在 0.1.0-beta4 中移除：以 `OL_E_INVALID_ARGUMENT` 被拒绝（退出码 `2`）。会话所有者始终提供本地控制端点。 |
-| `/verbose` | `/verbose` | 关 | 启动时 | PARTIAL | `DiagnosticsSpec.Verbose`。其值随 spec 传递；效果仅限于 `.omsilaunch\diagnostics` 下的主机跟踪。 |
-| `/log` | `/log` | 开（`DiagnosticsSpec.Log` 默认为 `true`） | 启动时 | PARTIAL | `DiagnosticsSpec.Log`。实际上始终开启。 |
-| `/logall` | `/logall` | 关 | 启动时 | PARTIAL | 同时设置 `Verbose`、`ProcessTrace`、`PluginTrace` 和 `NativeTrace`。 |
-| `/omsi-logall` | `/omsi-logall` | 关 | 启动时 | PARTIAL | `DiagnosticsSpec.OmsiLogAll`。 |
-| `/trace` | `/trace` | 关 | 启动时 | PARTIAL | `/trace-process` 的别名。 |
-| `/trace-process` | `/trace-process` | 关 | 启动时 | PARTIAL | `DiagnosticsSpec.ProcessTrace`。 |
+| `/verbose` | `/verbose` | 关 | 启动时 | EXPERIMENTAL | `DiagnosticsSpec.Verbose`. 计划和每个运行时操作都会写入主机跟踪。 |
+| `/log` | `/log` | 开（`DiagnosticsSpec.Log` 默认为 `true`） | 启动时 | EXPERIMENTAL | `DiagnosticsSpec.Log`. 除非 spec 将 `Log` 设为 `false`，否则会写入主机跟踪；此参数会重新启用它。 |
+| `/logall` | `/logall` | 关 | 启动时 | EXPERIMENTAL | 同时设置 `Verbose`、`ProcessTrace`、`PluginTrace` 和 `NativeTrace`。 |
+| `/omsi-logall` | `/omsi-logall` | 关 | 启动时 | EXPERIMENTAL | `DiagnosticsSpec.OmsiLogAll`. OMSI 以其自身的开关 `-logall` 启动，使其 `logfile.txt` 更详细。 |
+| `/trace` | `/trace` | 关 | 启动时 | EXPERIMENTAL | `/trace-process` 的别名。 |
+| `/trace-process` | `/trace-process` | 关 | 启动时 | EXPERIMENTAL | `DiagnosticsSpec.ProcessTrace`. OMSI 的命令行、目录、环境变量名称、进程 ID 和退出码会写入主机跟踪。 |
 | `/trace-plugin` | `/trace-plugin` | 关 | 启动时 | EXPERIMENTAL | `DiagnosticsSpec.PluginTrace`：插件会把每个运行时操作（`plugin.trace.operation`：操作、结果、代码、耗时）报告到会话的宿主跟踪中。 |
 | `/trace-native` | `/trace-native` | 关 | 启动时 | EXPERIMENTAL | `DiagnosticsSpec.NativeTrace`：原生层会把每次钩子的安装和移除（`native.trace`）报告到会话的宿主跟踪中。 |
 
@@ -240,13 +243,13 @@
 <a id="player-vehicle"></a>
 ### 玩家车辆
 
-这些参数会被接受并依据安装实例解析，但运行时不会应用它们：每个已设置的字段都是 `UNAVAILABLE`，并添加 `OL_E_CAPABILITY_UNAVAILABLE`（计划不可运行，NOT RUNNABLE，退出码 `1`）。
+`/new` 会话的玩家车辆，在世界启动后立即于 entrypoint 处创建。其余参数需要 `/vehicle`。与 `/saved` 或 `/last` 一起使用时，计划为 NOT RUNNABLE（`OL_E_CAPABILITY_UNAVAILABLE`，退出码 `1`）。运行时验证待完成。
 
 | 参数 | 语法与取值 | 默认值 | 阶段 | 稳定性 | 行为 |
 |---|---|---|---|---|---|
-| `/vehicle` | `/vehicle:<identity>`（`Vehicles\...\*.bus`） | 未设置 | 启动时 | UNAVAILABLE | 最先解析（未知时为 `OL_E_VEHICLE_NOT_FOUND`）。 |
-| `/repaint` | `/repaint:<id>` | 未设置 | 启动时 | UNAVAILABLE | 仅与 `/vehicle` 一起解析（`OL_E_REPAINT_NOT_FOUND`）。 |
-| `/hof` | `/hof:<id>` | 未设置 | 启动时 | UNAVAILABLE | 未知时为 `OL_E_HOF_NOT_FOUND`。 |
+| `/vehicle` | `/vehicle:<identity>`（`Vehicles\...\*.bus`） | 未设置 | 启动时 | EXPERIMENTAL | 最先解析（未知时为 `OL_E_VEHICLE_NOT_FOUND`）。 |
+| `/repaint` | `/repaint:<id>` | 未设置 | 启动时 | EXPERIMENTAL | 仅与 `/vehicle` 一起解析（`OL_E_REPAINT_NOT_FOUND`）。 |
+| `/hof` | `/hof:<id>` | 未设置 | 启动时 | EXPERIMENTAL | 车辆自身文件夹中的 HOF：未知时为 `OL_E_HOF_NOT_FOUND`，位于其他文件夹时为 `OL_E_HOF_INVALID`。 |
 | `/hof-source` | `/hof-source:<collection\|directory\|vehicle\|file>:<value>` | 无 | 启动时 | STABLE_BETA | 一个会话 [HOF 管理](hof-management.md)操作：`HofSourceKind` 和 `Source`。至少需要一个 `/hof-target`。会替换 `/spec` 的 `HofManagement`；与带有 `hofs` 的会话配置档预设一起使用时：`OL_E_SESSION_PROFILE_OVERRIDE_CONFLICT`。格式错误：退出码 `2`。 |
 | `/hof-target` | `/hof-target:<vehicle identity or folder>`（可重复） | 无 | 启动时 | STABLE_BETA | `Vehicles\` 之下的一个目标车辆。没有 `/hof-source`：退出码 `2`。 |
 | `/hof-file` | `/hof-file:<name.hof>`（可重复） | 全部文件 | 启动时 | STABLE_BETA | 将来源限制为这些文件名。没有 `/hof-source`：退出码 `2`。 |
@@ -255,8 +258,8 @@
 | `/no-module` | `/no-module:<id>`（可重复） | 无 | 启动时 | EXPERIMENTAL | 使模块不进入会话，包括默认加载、由其地图加载或由设置文件加载的模块（`LaunchSpec.Modules.Disable`）。与为其设置了 `enabled: true` 的预设一起使用时：`OL_E_SESSION_PROFILE_OVERRIDE_CONFLICT`。没有值：退出码 `2`。 |
 | `/module-setting` | `/module-setting:<module id>.<key>=<value>`（可重复） | 无 | 启动时 | EXPERIMENTAL | 设置模块设置项（`LaunchSpec.Modules.Settings`）；优先于 `/spec` 文件、设置文件和默认值。所选预设也设置了的键：`OL_E_SESSION_PROFILE_OVERRIDE_CONFLICT`。不是 `<id>.<key>=<value>`：退出码 `2`。无效的值或未声明的键：计划诊断信息 `OL_E_MODULE_SETTING_INVALID`（退出码 `1`）。 |
 | `/<module flag>` | `/<flag>:<value>`；对布尔设置项，单独的 `/<flag>` 表示 `true` | 无 | 启动时 | EXPERIMENTAL | 已安装模块为其某个设置项声明的参数（清单中的 `flag`；由 `/list:RuntimeModules` 列出）。它在规划会话时解析，与 `/module-setting:<id>.<key>=<value>` 相同。没有任何已安装模块声明的参数，或在启动之外使用的参数：`Unknown argument`，退出码 `2`。由两个模块声明的参数：`OL_E_MODULE_SETTING_INVALID`，退出码 `2`。模块参数绝不会取代内置参数。 |
-| `/fleet` | `/fleet:<n>` | 未设置 | 启动时 | UNAVAILABLE | 车队编号。 |
-| `/registration` | `/registration:<text>` | 未设置 | 启动时 | UNAVAILABLE | 车牌号。 |
+| `/fleet` | `/fleet:<n>` | 未设置 | 启动时 | EXPERIMENTAL | 车队编号。单行最多 64 个字符，否则为 `OL_E_INVALID_ARGUMENT`。 |
+| `/registration` | `/registration:<text>` | 未设置 | 启动时 | EXPERIMENTAL | 车牌号。单行最多 64 个字符，否则为 `OL_E_INVALID_ARGUMENT`。 |
 | `/no-vehicle` | `/no-vehicle` | 关 | 启动时 | STABLE_BETA | 清除种子（`/spec` 或配置档）中的任何玩家车辆。无副作用。 |
 
 <a id="configuration-overlays"></a>

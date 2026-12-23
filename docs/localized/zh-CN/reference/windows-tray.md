@@ -1,6 +1,6 @@
 # Windows 托盘指示器
 
-<!-- l10n: source=reference/windows-tray.md source-sha256=d38220bd1069b7c27c4e384abad4bd439883255437821375a4118a1750d01b4a -->
+<!-- l10n: source=reference/windows-tray.md source-sha256=9c19d71d3afec58210bd68eef7f6d46ba9498d1900b3775e2865e46f1092142f -->
 > 本页是 OmsiLaunch 0.1.0-beta5 [英文原始页面](../../../reference/windows-tray.md) 的译文。英文页面为规范文本：如有出入，以英文页面和代码为准。
 
 每个独立的所有者会话（通过 `OmsiLaunch.exe` 或 `OmsiLaunchW.exe` 启动）都会显示一个通知区域图标，用于报告会话状态并允许用户结束会话。本页规定该指示器的行为，依据是 `tools\OmsiLaunch.Cli\WindowsHost.cs` 中 `SessionTrayIndicator`、`StatusWindow` 和 `StopConfirmationWindow` 的实现、只读呈现器 `SessionStatusPresenter`（`tools\OmsiLaunch.Cli\SessionStatusPresenter.cs`）、字符串注册表 `WindowsUiStrings`（`tools\OmsiLaunch.Cli\WindowsUiStrings.cs`），以及 `WindowsHost` 的 `OmsiLaunchW.exe` 失败对话框。托盘只是一个呈现适配器：它既不拥有 OMSI，也不负责恢复，其停止操作所触发的是与 `session stop` 相同的规范所有者停止路径（参见 [CLI 参考](cli.md)和[本地控制](local-control.md)）。
@@ -132,7 +132,7 @@
 - 经确认的“End session”（结束会话）会驱动规范停止和精确还原；`Cancel` 使会话保持运行（`T01`、`T03`）。
 - 资源管理器重启后图标会被重新创建（`TaskbarCreated`、`T01`）。
 - 当停止请求在状态窗口和确认对话框打开期间到达时，所有者会关闭它们（`T02`）。
-- `OmsiLaunchW.exe` 针对参数错误（`OL_E_INVALID_ARGUMENT`）、无活动会话（`OL_E_NO_ACTIVE_SESSION`）以及在进入游戏过程之前失败的会话（`OL_E_WORLD_START_FAILED`）显示的失败对话框（`T04`）。对于最后一种情况，对话框将插件的失败载荷作为其消息显示。
+- `OmsiLaunchW.exe` 针对参数错误（`OL_E_INVALID_ARGUMENT`）、无活动会话（`OL_E_NO_ACTIVE_SESSION`）以及在进入游戏过程之前失败的会话（`OL_E_WORLD_START_FAILED`）显示的失败对话框（`T04`）。
 - `/silent` 会分离：启动器返回，而 Windows 主机继续维持会话（`T04`）。
 - 关闭控制台时 4 s 的 `ProcessExit` 时限（`L04`，控制台所有者）。
 

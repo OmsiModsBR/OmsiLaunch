@@ -1,6 +1,6 @@
 # Referencia de OmsiLaunchW.exe
 
-<!-- l10n: source=reference/omsilaunchw.md source-sha256=1d15bd724a02153b5a30cc0d591754f94a1b1d66e7cba64b62501ac037b54622 -->
+<!-- l10n: source=reference/omsilaunchw.md source-sha256=bb9e5fc72776ce859b32f15db73f329a3768beab83e8182ad07686ca3f5d5182 -->
 > Traducción de la [página original en inglés](../../../reference/omsilaunchw.md) de OmsiLaunch 0.1.0-beta5. La página en inglés es la referencia normativa: si difieren, prevalecen la página en inglés y el código.
 
 `OmsiLaunchW.exe` es el host del subsistema Windows (GUI) del controlador de OmsiLaunch. Acepta la misma línea de comandos que `OmsiLaunch.exe` y ejecuta el mismo código del controlador (`OmsiLaunch.Controller.dll`). La única diferencia está en la forma de informar: no hay ventana de consola, los errores se muestran como cuadros de mensaje y una sesión en ejecución solo es visible a través de su [icono de la bandeja](windows-tray.md).
@@ -122,7 +122,7 @@ Code: OL_E_<CODE>
 See .omsilaunch\diagnostics for details.
 ```
 
-`<message>` es el mensaje de error o, en el caso de un fallo de la sesión, el mensaje del último diagnóstico `OL_E_`. Limitación conocida: para un fallo comunicado por el plugin, el mensaje es la carga útil de fallo sin procesar del plugin (por ejemplo `{"name":"world.failed",...}`); la línea `Code:` es correcta (consulta las [limitaciones conocidas](known-limitations.md)). El cuadro de diálogo es modal y el proceso termina después de que se cierre. Evidencia de runtime: error de argumento, ninguna sesión activa y un fallo antes de la fase de juego (cierre de runtime `T04`).
+`<message>` es el mensaje de error o, en el caso de un fallo de la sesión, el mensaje del último diagnóstico `OL_E_`. Un fallo comunicado por el plugin se explica en una frase, con los valores que envió el plugin. Un segundo inicio con una sesión en ejecución y cualquier error inesperado también muestran este cuadro de diálogo. El cuadro de diálogo es modal y el proceso termina después de que se cierre. Evidencia de runtime: error de argumento, ninguna sesión activa y un fallo antes de la fase de juego (cierre de runtime `T04`).
 
 <a id="session-tray-and-exit"></a>
 ## Sesión, bandeja y salida

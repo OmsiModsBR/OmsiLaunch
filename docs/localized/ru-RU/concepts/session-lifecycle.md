@@ -1,6 +1,6 @@
 # Жизненный цикл сеанса
 
-<!-- l10n: source=concepts/session-lifecycle.md source-sha256=194e5c6b6e898198afc88c5a22d907ae619dcef4d88ed7f5b658adb2cdd11093 -->
+<!-- l10n: source=concepts/session-lifecycle.md source-sha256=af3d4b6762e6c0935759de01c23842ee5ce90727d4683a4fb8868df114503c65 -->
 > Перевод [исходной страницы на английском языке](../../../concepts/session-lifecycle.md) для OmsiLaunch 0.1.0-beta5. Нормативной является английская страница: при расхождениях приоритет имеют английская страница и код.
 
 На этой странице описано, как сеанс OmsiLaunch проходит через состояния `SessionState` от `Created` до `Completed` или `Failed`: какой компонент устанавливает каждое состояние, какие события телеметрии плагина вызывают переходы, как работает тайм-аут запуска, что означает остановка (принудительное завершение), что возвращает `WaitForAsync`, какие состояния являются терминальными, какие состояния никогда или почти никогда не наблюдаются и какие гарантии даёт владелец в CLI. Всё изложенное взято из `OmsiLaunchService.StartAsync`, `SuperviseAsync` и `ApplyTelemetry` (`src/OmsiLaunch.Core/OmsiLaunchService.cs`), `PluginRuntime` (`src/OmsiLaunch.Plugin/PluginRuntime.cs`) и `OwnerSession` (`tools/OmsiLaunch.Cli/Program.cs`).
@@ -97,7 +97,7 @@ SuperviseAsync ─ background task ───────────────
 | --- | --- | --- |
 | `plugin.started` (`session_id`) | `PluginRuntime.Start` после чтения корректного handoff | `Move(PluginBootstrap)`; `PluginStarted = true` |
 | `plugin.handoff.invalid` | `PluginRuntime.Start`: нет `OMSILAUNCH_HANDOFF_NAME`, handoff нечитаем или не проходит проверку | `Fail(OL_E_PLUGIN_PROTOCOL_MISMATCH)` |
-| `plugin.request.unsupported` | `PluginRuntime.Start`: handoff запрашивает режим мира, отличный от NEW_MAP/SAVED_SITUATION, запуск не в headless-режиме, транспортное средство игрока, режимы даты/времени или пустую идентичность ситуации | `Fail(OL_E_CAPABILITY_UNAVAILABLE)` |
+| `plugin.request.unsupported` | `PluginRuntime.Start`: handoff запрашивает неизвестный режим мира, запуск не в headless-режиме, дату, время или транспортное средство игрока вне NEW_MAP либо мир без его карты или ситуации | `Fail(OL_E_CAPABILITY_UNAVAILABLE)` |
 | `plugin.build.invalid` | `PluginRuntime.Start`: проверка сборки внутри процесса не пройдена | `Fail(OL_E_BUILD_VALIDATION_FAILED)` |
 | `plugin.build.validated` | `PluginRuntime.Start` | только записывается |
 | `headless.arm.failed` | `PluginRuntime.Start`: не удалось взвести нативный хук headless-запуска | `Fail(OL_E_HEADLESS_ARM_FAILED)` |
@@ -106,16 +106,18 @@ SuperviseAsync ─ background task ───────────────
 | `world.starting` (`map`, `presented_index`, `entrypoint_identity`) | `PluginRuntime.ConsumePendingWorld` (NEW_MAP) | `Move(StartingWorld)` |
 | `world.waiting-native-ready` (`native_status` 3 или 4) | NEW_MAP: OMSI ещё не готова; запуск повторяется на следующем тике UI-таймера | только записывается |
 | `world.loaded`, `world.entrypoint.selected` (`presented_index`, `raw_index`, `presented_label`, `raw_label`) | Успешный путь NEW_MAP | только записывается |
-| `world.failed` (`native_status`) | NEW_MAP: нативный запуск вернул ошибку | `Fail(OL_E_WORLD_START_FAILED)` |
+| `world.player-vehicle.creating`, `world.player-vehicle.created` (`model`, `repaint`, `hof`, `parts`) | NEW_MAP с транспортным средством игрока, между `world.loaded` и `gameplay.entered` | только записывается |
+| `world.failed` (`code`, `native_status`) | Запуск мира, погода запуска или транспортное средство игрока завершились ошибкой | `Fail(<code> ?? OL_E_WORLD_START_FAILED)` |
 | `world.situation.starting`, `world.situation.loaded` (`situation`) | Путь SAVED_SITUATION | только записывается (без смены состояния) |
 | `world.situation.failed` (`native_status`, `situation`) | SAVED_SITUATION: нативный запуск вернул ошибку | `Fail(OL_E_SITUATION_LOAD_FAILED)` |
 | `gameplay.entered` (NEW_MAP: поля выбора точки входа или `entrypoint_diagnostics = unavailable`; SAVED_SITUATION: `situation`) | конец запуска мира | `Move(Running)` |
 | `d3d.ready`, `d3d.lost`, `d3d.resetting`, `d3d.restored`, `d3d.stopped` (`state`, `generation`, `execution_thread_id`, `live_textures`) | `CurrentRuntimeControl.PollLifecycle`, после того как любая операция `d3d.*` активировала пробу | только записывается |
 | `d3d.hooks.restored` (`hooks`, `total`) | `CurrentRuntimeControl.PollLifecycle`, когда мост заново записал хуки на методы устройства Direct3D, после того как таблица методов устройства получила обратно исходные методы (первые пять раз сообщается сразу, затем не чаще одного раза в десять секунд) | только записывается |
 | `camera.lock.degraded` (`code`) | `CurrentRuntimeControl.PollLifecycle`, когда повторное применение активной `camera.lock` выбрасывает исключение (сообщается один раз для каждой отдельной ошибки) | только записывается |
+| `entity.removed` (`kind`, `count`, `handles`) | `CurrentRuntimeControl.PollLifecycle`, раз в секунду: объекты, чьи handle удерживает клиент, покинули мир | только записывается |
 | Некорректный JSON | любой | `Fail(OL_E_PLUGIN_PROTOCOL_MISMATCH)` |
 
-Оговорки: слот хранит один образец, поэтому события, отправленные в пределах одного опроса хоста длительностью 100 ms, могут быть потеряны (плагин подавляет события жизненного цикла в течение 2 s после `gameplay.entered` и никогда не публикует событие D3D в том же тике, в котором публикуется `gameplay.entered`, поэтому граница `Running` не пропускается). `RuntimeEvents` хранит 256 самых последних событий; более старые отбрасываются. Это не лог без потерь. События следует читать через `GetStatusAsync`, `session.events` в плоскости управления или `events read|watch` в CLI.
+Оговорки: события поступают на хост по порядку, а отстающий хост получает `telemetry.lost` с числом потерянных событий. `RuntimeEvents` хранит 256 самых последних событий; более старые отбрасываются. Это не лог без потерь. События следует читать через `GetStatusAsync`, `session.events` в плоскости управления или `events read|watch` в CLI.
 
 <a id="startup-timeout"></a>
 ## Тайм-аут запуска
@@ -129,7 +131,7 @@ SuperviseAsync ─ background task ───────────────
 | После `Running` | Тайм-аут не применяется; сеанс длится, пока OMSI не завершится или не будет запрошена остановка. |
 | Владелец в CLI | Ожидает `Running` в течение `StartupTimeoutSeconds + 5` секунд; при неудаче выводит статус, в `OmsiLaunchW.exe` показывает диалог с последним диагностическим сообщением `OL_E_` (резервный код `OL_E_SESSION_START_FAILED`) и завершается с кодом 1 после `CloseAsync`. |
 
-`ShutdownTimeoutSeconds` передаётся в спецификации, но не используется: ожидания штатного завершения нет.
+`ShutdownTimeoutSeconds` действует только с `Behavior.CooperativeShutdown` (см. ниже).
 
 <a id="stop-semantics"></a>
 ## Семантика остановки
@@ -142,7 +144,7 @@ SuperviseAsync ─ background task ───────────────
 | 2 | В течение 100 ms супервизор выходит из цикла и вызывает `TerminateProcess(Omsi.exe, 1)`. Это принудительное завершение: процедура завершения OMSI не выполняется, OMSI не перезаписывает `options.cfg`, диалог сохранения не появляется. Так сделано намеренно, чтобы OMSI не могла перезаписать файлы, которые транзакция собирается восстановить. |
 | 3 | Супервизор ожидает завершения процесса, фиксирует `ProcessExited`, точно восстанавливает каждый файл, которым владеет сеанс (включая маркер `closecheck`, записанный OMSI во время сеанса; он превращается в примечание `restore.session-artifact-removed`), удаляет журнал и резервные копии, освобождает хранилища runtime (последующие вызовы `ExecuteRuntimeAsync` выбрасывают `OL_E_RUNTIME_CHANNEL_CLOSED` или `OL_E_SESSION_NOT_RUNNING`), освобождает аренду и переходит в `Completed`. |
 | Штатный выход | Если OMSI завершается сама после `Running` (пользователь закрывает OMSI), выполняется тот же путь без принудительного завершения, и сеанс завершается нормально. До `Running` это `OL_E_PROCESS_EXITED_EARLY`. |
-| Кооперативное завершение | Не реализовано. Отправка `WM_CLOSE` и ожидание `ShutdownTimeoutSeconds` не реализованы (решение по продукту; в раунде завершающей проверки в runtime OMSI проигнорировала `WM_CLOSE`, отправленное её главному окну, `L05b`) ([статус проверки в runtime](../status/runtime-validation-status.md)). |
+| Кооперативное завершение | Необязательно и экспериментально (`Behavior.CooperativeShutdown`, `/cooperative-shutdown`): шаг 2 сначала просит OMSI выйти через его собственную процедуру выхода и принудительно завершает его, только если по истечении `ShutdownTimeoutSeconds` он всё ещё работает. |
 | Состояние на стороне runtime | Всё, что изменено через runtime-операции (часы, камера, созданные ТС, переменные скриптов, текстуры D3D), является состоянием внутри процесса и исчезает вместе с процессом; оно никогда не восстанавливается и не сохраняется. |
 
 <a id="waitforasync-semantics"></a>

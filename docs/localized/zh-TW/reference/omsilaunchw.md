@@ -1,6 +1,6 @@
 # OmsiLaunchW.exe 參考
 
-<!-- l10n: source=reference/omsilaunchw.md source-sha256=1d15bd724a02153b5a30cc0d591754f94a1b1d66e7cba64b62501ac037b54622 -->
+<!-- l10n: source=reference/omsilaunchw.md source-sha256=bb9e5fc72776ce859b32f15db73f329a3768beab83e8182ad07686ca3f5d5182 -->
 > 本頁為 OmsiLaunch 0.1.0-beta5 [英文原始頁面](../../../reference/omsilaunchw.md) 的翻譯。英文頁面為規範版本：若有出入，以英文頁面與程式碼為準。
 
 `OmsiLaunchW.exe` 是 OmsiLaunch 控制器的 Windows 子系統（GUI）主機。它接受與 `OmsiLaunch.exe` 相同的命令列，並執行相同的控制器程式碼（`OmsiLaunch.Controller.dll`）。唯一的差異在於回報方式：沒有主控台視窗，失敗會以訊息方塊顯示，執行中的工作階段只能透過其[系統匣圖示](windows-tray.md)看到。
@@ -122,7 +122,7 @@ Code: OL_E_<CODE>
 See .omsilaunch\diagnostics for details.
 ```
 
-`<message>` 為錯誤訊息；若為工作階段失敗，則為最後一個 `OL_E_` 診斷訊息的訊息內容。已知限制：對於由外掛程式回報的失敗，訊息會是外掛程式的原始失敗承載資料（例如 `{"name":"world.failed",...}`）；`Code:` 那一行是正確的（請參閱[已知限制](known-limitations.md)）。此對話方塊為強制回應，關閉後處理程序才會結束。執行階段證據：引數錯誤、沒有作用中的工作階段，以及進入遊戲前的失敗（執行階段結案項目 `T04`）。
+`<message>` 為錯誤訊息；若為工作階段失敗，則為最後一個 `OL_E_` 診斷訊息的訊息內容。外掛程式回報的失敗會用一句話說明，並附上外掛程式傳送的值。工作階段執行期間的第二次啟動以及任何非預期錯誤也會顯示此對話方塊。此對話方塊為強制回應，關閉後處理程序才會結束。執行階段證據：引數錯誤、沒有作用中的工作階段，以及進入遊戲前的失敗（執行階段結案項目 `T04`）。
 
 <a id="session-tray-and-exit"></a>
 ## 工作階段、系統匣與結束

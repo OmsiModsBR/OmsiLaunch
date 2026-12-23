@@ -1,6 +1,6 @@
 # Справочник публичного API (`OmsiLaunch.Api`)
 
-<!-- l10n: source=reference/public-api.md source-sha256=95146810654f0157a9b29f7669163ad4d484ae5cd34051b80b7ba295512595d0 -->
+<!-- l10n: source=reference/public-api.md source-sha256=ea84fa52f04f0d0cca1224929ebb37edb990b47da454be2ed31f565a439ca0bf -->
 > Перевод [исходной страницы на английском языке](../../../reference/public-api.md) для OmsiLaunch 0.1.0-beta5. Нормативной является английская страница: при расхождениях приоритет имеют английская страница и код.
 
 Эта страница — нормативный справочник по управляемому публичному API OmsiLaunch 0.1.0-beta5: сборке `OmsiLaunch.Api` (контракты) и точке входа для интеграторов `OmsiLaunchService` в `OmsiLaunch.Core`. Здесь описано только то, что делает текущий код. Всё, что интегратор может вызвать, получить или наблюдать, перечислено здесь с уровнем стабильности; всё, что не перечислено, не является поверхностью интеграции.
@@ -154,7 +154,7 @@ finally
 | Изменяет состояние OMSI | Нет. |
 | Изменяет файловую систему | Нет (читает `Omsi.exe`, файлы контента, замыкание плагина, манифест). Значения параметров здесь не проверяются (только существование ключа и возможность записи); недопустимое значение приводит к ошибке при запуске с `OL_E_INVALID_SETTING_VALUE`. |
 | Транзакция / восстановление | Нет. |
-| Ограничения | Запрос любого режима `Date`/`Time`/`Year`, кроме `Unset`, любого режима `Weather`, кроме `Unset`, любого поля `PlayerVehicle`, документов `Input`, `EntrypointIdentity` или `WorldMode.LastMapState` на этом билде даёт `OL_E_CAPABILITY_UNAVAILABLE` и неисполнимый план (записи в `UnsupportedRequestedFeatures` с подтверждениями из каталога, `UNAVAILABLE` или `PARTIAL`). |
+| Ограничения | `Date`, `Time`, `Year` и `PlayerVehicle` действуют только для `WorldMode.NewMap`. С `WorldMode.SavedSituation` или `WorldMode.LastMapState` они дают `OL_E_CAPABILITY_UNAVAILABLE` и неисполнимый план (записи в `UnsupportedRequestedFeatures`). |
 | Стабильность | `STABLE_BETA`. |
 | Пример | `var plan = await launch.PlanSessionAsync(spec); Console.WriteLine(plan.IsRunnable ? "READY" : string.Join(", ", plan.Diagnostics.Where(d => d.Code.StartsWith("OL_E_")).Select(d => d.Code)));` |
 
@@ -173,7 +173,7 @@ finally
 | Изменяет состояние OMSI | Да: создаёт процесс OMSI с переменными окружения `OMSILAUNCH_SESSION_ID`, `OMSILAUNCH_HANDOFF_NAME`, `OMSILAUNCH_TELEMETRY_NAME`, `OMSILAUNCH_RUNTIME_CHANNEL`, `OMSILAUNCH_INTERNET_TEXTURES_MODE`. |
 | Изменяет файловую систему | Да, внутри корневого каталога установки: `.omsilaunch\diagnostics\<sessionId>-host.log` (хранятся 50 последних сеансов), `.omsilaunch\journal.json`, `.omsilaunch\backup\<sessionId>\*.bin`, `.omsilaunch\assets\splash\*.bmp` (копируется один раз для управляемой заставки), overlays сеанса (правки `options.cfg`, `GUI\NewSplashscreen_*.bmp`, `Texture\standard.itx`), удаления на время сеанса (цели ITX, `Texture\standard.ipr`, `closecheck`), а также безвозвратное удаление ранее существовавшего устаревшего `closecheck`, если `SuppressStaleClosecheckWarning` равен true (диагностика `closecheck.stale-removed`). |
 | Транзакция / восстановление | Открывает транзакцию (`Prepared` → `Applied` → `RuntimeDeployed` → `HandoffCreated` → `ProcessStarted`). Каждый путь выхода из сеанса заканчивается восстановлением. См. [транзакции и восстановление после сбоя](../concepts/transactions-and-recovery.md). |
-| Ограничения | До игрового процесса доходят только `WorldMode.NewMap` с `PresentedEntrypointIndex` и `WorldMode.SavedSituation`. `WorldMode.LastMapState` — `UNAVAILABLE`. Запросы транспортного средства игрока никогда не доходят до этого метода, поскольку неисполнимы уже на этапе планирования. |
+| Ограничения | `WorldMode.LastMapState`, а также дата, время, погода и транспортное средство игрока при запуске ещё не проверены в реальном сеансе. |
 | Стабильность | `STABLE_BETA` (жизненные циклы NEW_MAP и SAVED_SITUATION проверены в runtime). |
 | Пример | `var session = await launch.StartSessionAsync(plan); var s = await launch.GetStatusAsync(session); if (s.State == SessionState.Failed) Console.WriteLine(s.Diagnostics.Last(d => d.Code.StartsWith("OL_E_")).Message);` |
 
@@ -212,7 +212,7 @@ finally
 | Аспект | Подробности |
 | --- | --- |
 | Сигнатура | `Task StopAsync(SessionHandle session, CancellationToken cancellationToken = default)` |
-| Назначение | Запросить каноническую остановку. Метод устанавливает флаг остановки и сразу возвращается; супервизор замечает флаг в своём цикле 100 ms, вызывает `TerminateProcess` для `Omsi.exe`, ждёт выхода, помечает журнал как `ProcessExited`, восстанавливает все файлы, которыми владеет сеанс, и освобождает аренду. Это принудительное завершение: собственная процедура завершения OMSI не выполняется, и OMSI не перезаписывает `options.cfg` при выходе (так задумано, это защищает транзакцию). Кооперативное завершение через `WM_CLOSE` не реализовано (решение по продукту; в финальной проверке в runtime (runtime closure) OMSI не закрылась в течение 30 s после `WM_CLOSE`, `L05b`). Публичная возможность `session.stop`. |
+| Назначение | Запросить каноническую остановку. Метод устанавливает флаг остановки и сразу возвращается; супервизор замечает флаг в своём цикле 100 ms, вызывает `TerminateProcess` для `Omsi.exe`, ждёт выхода, помечает журнал как `ProcessExited`, восстанавливает все файлы, которыми владеет сеанс, и освобождает аренду. Это принудительное завершение: собственная процедура завершения OMSI не выполняется, и OMSI не перезаписывает `options.cfg` при выходе (так задумано, это защищает транзакцию). С `Behavior.CooperativeShutdown` (необязательно, экспериментально) OMSI сначала получает запрос на выход через собственную процедуру выхода. Публичная возможность `session.stop`. |
 | Параметры | `session`. |
 | Возвращает | Завершённую задачу; не ждёт ни завершения процесса, ни восстановления. Для наблюдения за завершением используйте `WaitForAsync(session, SessionState.Completed, ...)`. |
 | Исключения | `KeyNotFoundException`. |
@@ -375,7 +375,7 @@ finally
 | `WorldSpec`, `WorldMode`, `EntrypointSpec`, `EntrypointMode` | Выбор мира. `WorldMode`: `NewMap` = 0, `SavedSituation` = 1, `LastMapState` = 2, `LastSituation` = 2 (устаревший псевдоним `LastMapState`; никогда не означает «самый новый .osn»). `EntrypointMode`: `Unset`, `PresentedIndex`, `Identity` (вычисляется из `WorldSpec.Entrypoint`). | `NewMap`, `SavedSituation`: `STABLE_BETA`; `LastMapState`: `UNAVAILABLE`; `EntrypointMode.Identity`: `PARTIAL` |
 | `DateSpec`, `TimeSpec`, `YearSpec`, `DateTimeMode` | `DateTimeMode`: `Unset`, `Explicit`, `System`. Любой режим, кроме `Unset`, делает план неисполнимым. | `PARTIAL` (подтверждение плана `UNAVAILABLE`) |
 | `WeatherSpec`, `WeatherMode` | `WeatherMode`: `Unset`, `Preset`, `Icao`, `RealCurrent`. Любой режим, кроме `Unset`, делает план неисполнимым. | `PARTIAL` |
-| `PlayerVehicleSpec` | `Model`, `Repaint`, `Hof`, `FleetNumber`, `Registration`, `Enabled`. Любое заданное поле делает план неисполнимым. | `PARTIAL` |
+| `PlayerVehicleSpec` | `Model`, `Repaint`, `Hof`, `FleetNumber`, `Registration`, `Enabled`. Только NEW_MAP; каждое другое поле требует `Model`. | `EXPERIMENTAL` |
 | `EnvironmentSpec` | Восемь групп `IReadOnlyDictionary<string, OptionalValue<string>>` семантических параметров `options.cfg`. | `STABLE_BETA` |
 | `InputSpec` | `KeyboardDocument`, `ControllerDocument`; любое заданное значение делает план неисполнимым. | `PARTIAL` |
 | `DiagnosticsSpec` | Шесть булевых значений; передаются, но не используются. | `PARTIAL` |
@@ -425,13 +425,14 @@ finally
 | `RuntimeCommand` | `(Guid SessionId, ulong RequestId, string Operation, IReadOnlyDictionary<string, string>? Arguments)` | `STABLE_BETA` |
 | `RuntimeCommandResult` | `(Guid SessionId, ulong RequestId, bool Succeeded, string? ErrorCode, IReadOnlyDictionary<string, string>? Values)` | `STABLE_BETA` |
 | `RuntimeCommandWire` | Статический кодек, который хост и плагин используют для конверта почтового ящика: сигнатура (magic) `0x4F4C5243` («OLRC»), версия 1, заголовок 72 байта в порядке little-endian (сигнатура, версия, вид 1 = запрос / 2 = ответ, общая длина, `Guid` сеанса, идентификатор запроса, длина полезной нагрузки, SHA-256 полезной нагрузки), за которым следует полезная нагрузка JSON в UTF-8. `SerializeRequest`, `SerializeResponse`, `TryDeserializeRequest`, `TryDeserializeResponse`, `TryReadRequestId`. | `INTERNAL`: публичен, потому что его используют обе стороны моста; не является поверхностью интеграции; формат может измениться вместе с версией протокола. |
-| `StartupHandoff` | `(Guid SessionId, string BuildProfileId, WorldMode WorldMode, string MapIdentity, int PresentedEntrypointIndex, bool HeadlessStart, bool PlayerVehicleEnabled, DateTimeMode DateMode, DateTimeMode TimeMode, string EntrypointIdentity, string SituationIdentity, IReadOnlyList<StartupModule>? Modules, bool PluginTrace, bool NativeTrace, StartDateTime? Start)` — то, что хост публикует для плагина в файле, отображаемом в память, `OmsiLaunch.Handoff.<sessionId>`. | `INTERNAL` |
+| `StartupHandoff` | `(Guid SessionId, string BuildProfileId, WorldMode WorldMode, string MapIdentity, int PresentedEntrypointIndex, bool HeadlessStart, bool PlayerVehicleEnabled, DateTimeMode DateMode, DateTimeMode TimeMode, string EntrypointIdentity, string SituationIdentity, IReadOnlyList<StartupModule>? Modules, bool PluginTrace, bool NativeTrace, StartDateTime? Start, StartWeather? Weather, StartPlayerVehicle? PlayerVehicle)` — то, что хост публикует для плагина в файле, отображаемом в память, `OmsiLaunch.Handoff.<sessionId>`. | `INTERNAL` |
+| `StartPlayerVehicle` | `(string Model, string Repaint, string Hof, string FleetNumber, string Registration)`: транспортное средство игрока в данных передачи (`StartupHandoff.PlayerVehicle`): файл транспортного средства и имена, которые сравнивает OMSI. | `INTERNAL` |
 | `StartupModule` | `(string RelativeDirectory, string ManifestSha256, string Settings, string SnapshotSha256)`: запланированный модуль, передаваемый в handoff (`StartupHandoff.Modules`); `SnapshotSha256` (версия формата 8) — дайджест файлов модуля, снятый при планировании, пустой, если план его не содержал. | `INTERNAL` |
 | `StartDateTime` | `(int? Year, int? DayOfYear, int? Hour, int? Minute, int? Second)`, `IsEmpty`: определённые часы запуска сеанса NEW_MAP, передаваемые в handoff (`StartupHandoff.Start`); поле null сохраняет собственное значение OMSI. | `INTERNAL` |
-| `StartupHandoffWire` | Кодек: сигнатура `0x4F4C5348`, версия 8 (читает 3–8; версия 5 добавляет запланированные модули, версия 6 — эффективные параметры каждого модуля, версия 7 — дату и время запуска, версия 8 — снимок файлов каждого модуля при планировании; биты флагов 0x04 и 0x08 несут `PluginTrace` и `NativeTrace`), заголовок 64 байта с контролем целостности полезной нагрузки SHA-256. | `INTERNAL` |
+| `StartupHandoffWire` | Кодек: сигнатура `0x4F4C5348`, версия 9 (читает с 3 по 9), 64-байтовый заголовок с контролем целостности полезной нагрузки по SHA-256. Более поздние версии добавляют запланированные модули (5), их настройки (6), дату, время и погоду запуска (7), снимки файлов модулей (8) и транспортное средство игрока (9); биты флагов 0x04 и 0x08 передают `PluginTrace` и `NativeTrace`. | `INTERNAL` |
 | `TelemetryRingWire` | Кольцо событий от плагина к хосту в отображении `OMSILAUNCH_TELEMETRY_NAME`: сигнатура `0x52544C4F` ("OLTR"), версия 1, 64 нумерованных слота по 2048 байт. `Initialize`, `Write`, `IsRing`, `ReadSince` (возвращает события после номера последовательности и сколько было потеряно). | `INTERNAL` |
 
-Плагин отклоняет handoff (`plugin.request.unsupported` → `OL_E_CAPABILITY_UNAVAILABLE`), если не выполнены все условия: `WorldMode` равен `NewMap` или `SavedSituation`, `HeadlessStart` равен true, `PlayerVehicleEnabled` равен false, оба режима даты и времени — `Unset`, а у сохранённой ситуации непустая идентичность. Планировщик применяет те же ограничения раньше, поэтому исполнимый план никогда к этому не приводит.
+Плагин отклоняет любые данные передачи, кроме описанных в разделе [постоянный плагин](../concepts/permanent-plugin.md) (`plugin.request.unsupported` → `OL_E_CAPABILITY_UNAVAILABLE`). Планировщик применяет те же ограничения раньше, поэтому исполнимый план никогда к этому не приводит.
 
 <a id="capability-registry-types"></a>
 ### Типы реестра возможностей
@@ -557,7 +558,7 @@ static async Task<SessionPlan> PlanProfileAsync(IOmsiLaunch launch, LaunchSpec b
 - Нет runtime-операций `internal.*`: `internal.road-vehicles.make-basic` в реестре имеет классификацию `InternalOnly` и возвращает `OL_E_RUNTIME_OPERATION_UNKNOWN` из API и CLI.
 - Нет прямого чтения или записи памяти OMSI и нет доступа к файлам установки, кроме того, что объявлено в `LaunchSpec`.
 - Нет межпроцессных handles: [локальная плоскость управления](local-control.md) — единственный межпроцессный путь, и она принимает только `session.status`, `session.events`, `session.stop` и `runtime.execute`.
-- Нет применения транспортного средства игрока при запуске. Кооперативное завершение, `LAST_MAP_STATE`, дата, время и погода запуска, а также overlays документов клавиатуры и контроллера — `EXPERIMENTAL`.
+- Транспортное средство игрока при запуске, `LAST_MAP_STATE`, дата/время/погода при запуске, кооперативное завершение и наложения документов клавиатуры/контроллера имеют статус `EXPERIMENTAL`.
 
 <a id="stability-summary"></a>
 ## Сводка стабильности

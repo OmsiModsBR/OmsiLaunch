@@ -1,6 +1,6 @@
 # 公開 API 清單
 
-<!-- l10n: source=reference/public-api-inventory.md source-sha256=1038165496fa7e22c0b936388cb2dde7b90ed33b193b8f77d462d10d9eff149a -->
+<!-- l10n: source=reference/public-api-inventory.md source-sha256=47ee6a0192455eefb03f295e44558983e882d11f370737ef1e21759340b40e6b -->
 > 本頁為 OmsiLaunch 0.1.0-beta5 [英文原始頁面](../../../reference/public-api-inventory.md) 的翻譯。英文頁面為規範版本：若有出入，以英文頁面與程式碼為準。
 
 本頁由 `tests/OmsiLaunch.DocumentationTests` 依據編譯後的組件產生（`dotnet run --project tests/OmsiLaunch.DocumentationTests -- --write-inventory`）；當本頁與程式碼不再一致時，文件檢查便會失敗。本頁列出 `OmsiLaunch.Api`、`OmsiLaunch.Core` 與 `OmsiLaunch.Process` 匯出的每個型別及其穩定性，以及每個公開成員的簽章。語意、前置條件、錯誤與範例記載於各標題所指的頁面（預設：[公開 API](public-api.md)）。穩定性用語：`STABLE_BETA`、`EXPERIMENTAL`、`PARTIAL`、`INTERNAL`（基於技術原因而公開，並非整合介面）、`UNAVAILABLE`（請參閱[公開 API](public-api.md#stability-vocabulary)）。編譯器產生的 record 成員（`Equals`、`GetHashCode`、`ToString`、`Deconstruct`、`<Clone>$`、`EqualityContract`）不予列出。
@@ -682,6 +682,8 @@ record struct，位於 `OmsiLaunch.Api`。穩定性：`STABLE_BETA`。語意： 
 | 常數 | `string RUNTIME_OPERATION_FAILED = "OL_E_RUNTIME_OPERATION_FAILED"` |
 | 常數 | `string RUNTIME_OPERATION_UNAVAILABLE = "OL_E_RUNTIME_OPERATION_UNAVAILABLE"` |
 | 常數 | `string RUNTIME_OPERATION_UNKNOWN = "OL_E_RUNTIME_OPERATION_UNKNOWN"` |
+| 常數 | `string RUNTIME_DRIVER_CAMERA_UNAVAILABLE = "OL_E_RUNTIME_DRIVER_CAMERA_UNAVAILABLE"` |
+| 常數 | `string PLAYER_VEHICLE_APPLY_FAILED = "OL_E_PLAYER_VEHICLE_APPLY_FAILED"` |
 | 常數 | `string RUNTIME_PLAYER_VEHICLE_UNAVAILABLE = "OL_E_RUNTIME_PLAYER_VEHICLE_UNAVAILABLE"` |
 | 常數 | `string RUNTIME_PROTOCOL_MISMATCH = "OL_E_RUNTIME_PROTOCOL_MISMATCH"` |
 | 常數 | `string RUNTIME_REQUEST_ID_REUSED = "OL_E_RUNTIME_REQUEST_ID_REUSED"` |
@@ -770,6 +772,7 @@ record struct，位於 `OmsiLaunch.Api`。穩定性：`STABLE_BETA`。語意： 
 | 常數 | `string CAPABILITY_PENDING = "OL_W_CAPABILITY_PENDING"` |
 | 常數 | `string MODULE_NOT_LOADED_WARNING = "OL_W_MODULE_NOT_LOADED"` |
 | 常數 | `string MODULE_SETTING_IGNORED = "OL_W_MODULE_SETTING_IGNORED"` |
+| 常數 | `string MODULE_HOOK_SHARED = "OL_W_MODULE_HOOK_SHARED"` |
 | 靜態欄位 | `IReadOnlyList<PublicErrorDescriptor> All` |
 | 靜態方法 | `string FromMessage(string message)` |
 
@@ -1169,6 +1172,19 @@ record struct，位於 `OmsiLaunch.Api`。穩定性：`STABLE_BETA`。語意： 
 | 屬性 | `int? Second { get; init; }` |
 | 屬性 | `bool IsEmpty { get; }` |
 
+### `StartPlayerVehicle`
+
+密封 record，位於 `OmsiLaunch.Api`。穩定性：`STABLE_BETA`。語意： [public-api](public-api.md).
+
+| 成員 | 簽章 |
+| --- | --- |
+| 建構函式 | `StartPlayerVehicle(string Model, string Repaint = "", string Hof = "", string FleetNumber = "", string Registration = "")` |
+| 屬性 | `string Model { get; init; }` |
+| 屬性 | `string Repaint { get; init; }` |
+| 屬性 | `string Hof { get; init; }` |
+| 屬性 | `string FleetNumber { get; init; }` |
+| 屬性 | `string Registration { get; init; }` |
+
 ### `StartWeather`
 
 密封 record，位於 `OmsiLaunch.Api`。穩定性：`STABLE_BETA`。語意： [public-api](public-api.md).
@@ -1186,7 +1202,7 @@ record struct，位於 `OmsiLaunch.Api`。穩定性：`STABLE_BETA`。語意： 
 
 | 成員 | 簽章 |
 | --- | --- |
-| 建構函式 | `StartupHandoff(Guid SessionId, string BuildProfileId, WorldMode WorldMode, string MapIdentity, int PresentedEntrypointIndex, bool HeadlessStart, bool PlayerVehicleEnabled, DateTimeMode DateMode, DateTimeMode TimeMode, string EntrypointIdentity = "", string SituationIdentity = "", IReadOnlyList<StartupModule> Modules = null, bool PluginTrace = false, bool NativeTrace = false, StartDateTime Start = null, StartWeather Weather = null)` |
+| 建構函式 | `StartupHandoff(Guid SessionId, string BuildProfileId, WorldMode WorldMode, string MapIdentity, int PresentedEntrypointIndex, bool HeadlessStart, bool PlayerVehicleEnabled, DateTimeMode DateMode, DateTimeMode TimeMode, string EntrypointIdentity = "", string SituationIdentity = "", IReadOnlyList<StartupModule> Modules = null, bool PluginTrace = false, bool NativeTrace = false, StartDateTime Start = null, StartWeather Weather = null, StartPlayerVehicle PlayerVehicle = null)` |
 | 屬性 | `Guid SessionId { get; init; }` |
 | 屬性 | `string BuildProfileId { get; init; }` |
 | 屬性 | `WorldMode WorldMode { get; init; }` |
@@ -1203,6 +1219,7 @@ record struct，位於 `OmsiLaunch.Api`。穩定性：`STABLE_BETA`。語意： 
 | 屬性 | `bool NativeTrace { get; init; }` |
 | 屬性 | `StartDateTime Start { get; init; }` |
 | 屬性 | `StartWeather Weather { get; init; }` |
+| 屬性 | `StartPlayerVehicle PlayerVehicle { get; init; }` |
 
 ### `StartupHandoffWire`
 
@@ -1211,7 +1228,7 @@ record struct，位於 `OmsiLaunch.Api`。穩定性：`STABLE_BETA`。語意： 
 | 成員 | 簽章 |
 | --- | --- |
 | 常數 | `uint Magic = 1330402120` |
-| 常數 | `ushort Version = 8` |
+| 常數 | `ushort Version = 9` |
 | 常數 | `int MaxModules = 64` |
 | 靜態方法 | `byte[] Serialize(StartupHandoff value)` |
 | 靜態方法 | `bool TryDeserialize(ReadOnlySpan<byte> bytes, out StartupHandoff value)` |
@@ -1373,6 +1390,16 @@ record struct，位於 `OmsiLaunch.Api`。穩定性：`STABLE_BETA`。語意： 
 | 方法 | `Task StopAsync(SessionHandle session, CancellationToken cancellationToken = default)` |
 | 方法 | `Task<SessionStatus> WaitForAsync(SessionHandle session, SessionState state, TimeSpan timeout, CancellationToken cancellationToken = default)` |
 
+### `PlayerVehicleResolver`
+
+靜態類別，位於 `OmsiLaunch.Core`。穩定性：`STABLE_BETA`。語意： [public-api](public-api.md).
+
+| 成員 | 簽章 |
+| --- | --- |
+| 常數 | `int MaxTextLength = 64` |
+| 靜態方法 | `Result Resolve(LaunchSpec spec, FileSystemContentCatalog catalog)` |
+| 靜態方法 | `StartPlayerVehicle ResolveForStart(LaunchSpec spec, FileSystemContentCatalog catalog)` |
+
 ### `ProfileNew`
 
 密封 record，位於 `OmsiLaunch.Core`。穩定性：`EXPERIMENTAL`。語意： [session-profiles](session-profiles.md).
@@ -1469,6 +1496,7 @@ record struct，位於 `OmsiLaunch.Api`。穩定性：`STABLE_BETA`。語意： 
 | 成員 | 簽章 |
 | --- | --- |
 | 靜態方法 | `StartWeather Resolve(LaunchSpec spec, out string error)` |
+| 靜態方法 | `StartWeather ResolveForStart(LaunchSpec spec)` |
 
 ## `OmsiLaunch.Process`
 
@@ -1514,6 +1542,7 @@ record struct，位於 `OmsiLaunch.Api`。穩定性：`STABLE_BETA`。語意： 
 | --- | --- |
 | 建構函式 | `CurrentWindowsX64Platform()` |
 | 方法 | `RuntimePlatformInfo Detect(string root)` |
+| 方法 | `uint? ExitCode(LaunchedProcess p)` |
 | 方法 | `bool HasExited(LaunchedProcess p)` |
 | 方法 | `bool IsInstallationWritable(string root)` |
 | 方法 | `Task<LaunchedProcess> StartAsync(StartupProcessRequest request, string executableSha256, CancellationToken cancellationToken)` |
@@ -1538,6 +1567,7 @@ record struct，位於 `OmsiLaunch.Api`。穩定性：`STABLE_BETA`。語意： 
 | 成員 | 簽章 |
 | --- | --- |
 | 方法 | `RuntimePlatformInfo Detect(string installationRoot)` |
+| 方法 | `uint? ExitCode(LaunchedProcess process)` |
 | 方法 | `bool HasExited(LaunchedProcess process)` |
 | 方法 | `bool IsInstallationWritable(string installationRoot)` |
 | 方法 | `Task<LaunchedProcess> StartAsync(StartupProcessRequest request, string executableSha256, CancellationToken cancellationToken)` |
@@ -1645,7 +1675,9 @@ record struct，位於 `OmsiLaunch.Api`。穩定性：`STABLE_BETA`。語意： 
 
 | 成員 | 簽章 |
 | --- | --- |
-| 建構函式 | `StartupProcessRequest(string ExecutablePath, string WorkingDirectory, IReadOnlyDictionary<string, string> Environment)` |
+| 建構函式 | `StartupProcessRequest(string ExecutablePath, string WorkingDirectory, IReadOnlyDictionary<string, string> Environment, IReadOnlyList<string> Arguments = null)` |
 | 屬性 | `string ExecutablePath { get; init; }` |
 | 屬性 | `string WorkingDirectory { get; init; }` |
 | 屬性 | `IReadOnlyDictionary<string, string> Environment { get; init; }` |
+| 屬性 | `IReadOnlyList<string> Arguments { get; init; }` |
+| 屬性 | `string CommandLine { get; }` |

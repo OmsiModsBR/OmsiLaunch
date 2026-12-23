@@ -1,6 +1,6 @@
 # パブリック API リファレンス（`OmsiLaunch.Api`）
 
-<!-- l10n: source=reference/public-api.md source-sha256=95146810654f0157a9b29f7669163ad4d484ae5cd34051b80b7ba295512595d0 -->
+<!-- l10n: source=reference/public-api.md source-sha256=ea84fa52f04f0d0cca1224929ebb37edb990b47da454be2ed31f565a439ca0bf -->
 > このページは OmsiLaunch 0.1.0-beta5 の[英語版の原文ページ](../../../reference/public-api.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
 
 このページは、OmsiLaunch 0.1.0-beta5 のマネージドパブリック API に関する規範的なリファレンスです。対象は `OmsiLaunch.Api` アセンブリ（コントラクト）と、`OmsiLaunch.Core` に含まれるインテグレーター向けエントリポイント `OmsiLaunchService` です。記載しているのは現在のコードの動作のみです。インテグレーターが呼び出し、受け取り、観測できるものはすべて安定性レベルとともにここに列挙しています。ここに記載されていないものは統合用のサーフェスではありません。
@@ -154,7 +154,7 @@ finally
 | OMSI の状態を変更するか | いいえ。 |
 | ファイルシステムを変更するか | いいえ（`Omsi.exe`、コンテンツファイル、プラグインクロージャ、マニフェストを読み取ります）。設定値はここでは検証されません（キーの存在と書き込み可否のみ）。無効な値は開始時に `OL_E_INVALID_SETTING_VALUE` で失敗します。 |
 | トランザクション / 復元 | なし。 |
-| 制限事項 | `Date`/`Time`/`Year` のいずれかで `Unset` 以外のモードを要求すること、`Weather` で `Unset` 以外のモードを要求すること、`PlayerVehicle` のいずれかのフィールド、`Input` ドキュメント、`EntrypointIdentity`、または `WorldMode.LastMapState` を要求すると、このビルドでは `OL_E_CAPABILITY_UNAVAILABLE` が発生し、プランは実行不可になります（`UnsupportedRequestedFeatures` に、カタログのエビデンス `UNAVAILABLE` または `PARTIAL` を持つエントリが追加されます）。 |
+| 制限事項 | `Date`、`Time`、`Year`、`PlayerVehicle` は `WorldMode.NewMap` にのみ適用されます。`WorldMode.SavedSituation` または `WorldMode.LastMapState` では `OL_E_CAPABILITY_UNAVAILABLE` となり、プランは実行不可になります（`UnsupportedRequestedFeatures` に項目が入ります）。 |
 | 安定性 | `STABLE_BETA`。 |
 | 例 | `var plan = await launch.PlanSessionAsync(spec); Console.WriteLine(plan.IsRunnable ? "READY" : string.Join(", ", plan.Diagnostics.Where(d => d.Code.StartsWith("OL_E_")).Select(d => d.Code)));` |
 
@@ -173,7 +173,7 @@ finally
 | OMSI の状態を変更するか | はい: 環境変数 `OMSILAUNCH_SESSION_ID`、`OMSILAUNCH_HANDOFF_NAME`、`OMSILAUNCH_TELEMETRY_NAME`、`OMSILAUNCH_RUNTIME_CHANNEL`、`OMSILAUNCH_INTERNET_TEXTURES_MODE` を設定して OMSI プロセスを作成します。 |
 | ファイルシステムを変更するか | はい。インストールルート内で次の変更を行います: `.omsilaunch\diagnostics\<sessionId>-host.log`（保持: 最新 50 セッション）、`.omsilaunch\journal.json`、`.omsilaunch\backup\<sessionId>\*.bin`、`.omsilaunch\assets\splash\*.bmp`（マネージドスプラッシュ用に 1 回だけコピー）、セッションオーバーレイ（`options.cfg` のパッチ、`GUI\NewSplashscreen_*.bmp`、`Texture\standard.itx`）、セッション中の削除（ITX のターゲット、`Texture\standard.ipr`、`closecheck`）、および `SuppressStaleClosecheckWarning` が true の場合は、以前から存在する失効した `closecheck` の恒久的な削除（診断 `closecheck.stale-removed`）。 |
 | トランザクション / 復元 | トランザクションを開きます（`Prepared` → `Applied` → `RuntimeDeployed` → `HandoffCreated` → `ProcessStarted`）。セッションから抜けるすべての経路は復元で終わります。[トランザクションとリカバリ](../concepts/transactions-and-recovery.md) を参照してください。 |
-| 制限事項 | ゲームプレイに到達するのは、`PresentedEntrypointIndex` を指定した `WorldMode.NewMap` と `WorldMode.SavedSituation` のみです。`WorldMode.LastMapState` は `UNAVAILABLE` です。プレイヤー車両の要求は、プランニング時点で実行不可となるため、このメソッドに到達することはありません。 |
+| 制限事項 | `WorldMode.LastMapState` と、開始時の日付・時刻・天候・プレイヤー車両は、実際のセッションではまだ検証されていません。 |
 | 安定性 | `STABLE_BETA`（NEW_MAP と SAVED_SITUATION のライフサイクルはランタイム検証済み）。 |
 | 例 | `var session = await launch.StartSessionAsync(plan); var s = await launch.GetStatusAsync(session); if (s.State == SessionState.Failed) Console.WriteLine(s.Diagnostics.Last(d => d.Code.StartsWith("OL_E_")).Message);` |
 
@@ -212,7 +212,7 @@ finally
 | 項目 | 詳細 |
 | --- | --- |
 | シグネチャ | `Task StopAsync(SessionHandle session, CancellationToken cancellationToken = default)` |
-| 目的 | 正規の停止を要求します。停止フラグを設定してただちに戻ります。スーパーバイザーは 100 ms のループ内でフラグを検出し、`Omsi.exe` に対して `TerminateProcess` を呼び出し、終了を待機し、ジャーナルを `ProcessExited` とマークし、セッションが所有するすべてのファイルを復元してリースを解放します。これは強制終了です。OMSI 自身のシャットダウン処理は実行されず、OMSI は終了時に `options.cfg` を書き換えません（トランザクションを保護するための意図的な動作です）。`WM_CLOSE` による協調的なシャットダウンは実装されていません（製品上の判断です。ランタイムクロージャでは、OMSI は `WM_CLOSE` から 30 s 以内に終了しませんでした。`L05b`）。パブリックケイパビリティ `session.stop`。 |
+| 目的 | 正規の停止を要求します。停止フラグを設定してただちに戻ります。スーパーバイザーは 100 ms のループ内でフラグを検出し、`Omsi.exe` に対して `TerminateProcess` を呼び出し、終了を待機し、ジャーナルを `ProcessExited` とマークし、セッションが所有するすべてのファイルを復元してリースを解放します。これは強制終了です。OMSI 自身のシャットダウン処理は実行されず、OMSI は終了時に `options.cfg` を書き換えません（トランザクションを保護するための意図的な動作です）。`Behavior.CooperativeShutdown`（省略可能、実験的）では、まず OMSI に自身の終了ルーチンで終了するよう求めます。パブリックケイパビリティ `session.stop`。 |
 | パラメーター | `session`。 |
 | 戻り値 | 完了済みのタスク。強制終了や復元は待ちません。完了を確認するには `WaitForAsync(session, SessionState.Completed, ...)` を使用してください。 |
 | スローされる例外 | `KeyNotFoundException`。 |
@@ -375,7 +375,7 @@ finally
 | `WorldSpec`、`WorldMode`、`EntrypointSpec`、`EntrypointMode` | ワールドの選択。`WorldMode`: `NewMap` = 0、`SavedSituation` = 1、`LastMapState` = 2、`LastSituation` = 2（`LastMapState` の旧エイリアス。「最新の .osn」という意味では決してありません）。`EntrypointMode`: `Unset`、`PresentedIndex`、`Identity`（`WorldSpec.Entrypoint` から算出）。 | `NewMap`、`SavedSituation`: `STABLE_BETA`。`LastMapState`: `UNAVAILABLE`。`EntrypointMode.Identity`: `PARTIAL` |
 | `DateSpec`、`TimeSpec`、`YearSpec`、`DateTimeMode` | `DateTimeMode`: `Unset`、`Explicit`、`System`。`Unset` 以外のモードを指定するとプランは実行不可になります。 | `PARTIAL`（プランのエビデンスは `UNAVAILABLE`） |
 | `WeatherSpec`、`WeatherMode` | `WeatherMode`: `Unset`、`Preset`、`Icao`、`RealCurrent`。`Unset` 以外のモードを指定するとプランは実行不可になります。 | `PARTIAL` |
-| `PlayerVehicleSpec` | `Model`、`Repaint`、`Hof`、`FleetNumber`、`Registration`、`Enabled`。いずれかのフィールドを設定するとプランは実行不可になります。 | `PARTIAL` |
+| `PlayerVehicleSpec` | `Model`、`Repaint`、`Hof`、`FleetNumber`、`Registration`、`Enabled`。NEW_MAP のみ。他のフィールドにはすべて `Model` が必要です。 | `EXPERIMENTAL` |
 | `EnvironmentSpec` | セマンティックな `options.cfg` 設定をまとめた 8 つの `IReadOnlyDictionary<string, OptionalValue<string>>` グループ。 | `STABLE_BETA` |
 | `InputSpec` | `KeyboardDocument`、`ControllerDocument`。いずれかの値を設定するとプランは実行不可になります。 | `PARTIAL` |
 | `DiagnosticsSpec` | 6 つのブール値。保持されますが、使用されません。 | `PARTIAL` |
@@ -425,13 +425,14 @@ finally
 | `RuntimeCommand` | `(Guid SessionId, ulong RequestId, string Operation, IReadOnlyDictionary<string, string>? Arguments)` | `STABLE_BETA` |
 | `RuntimeCommandResult` | `(Guid SessionId, ulong RequestId, bool Succeeded, string? ErrorCode, IReadOnlyDictionary<string, string>? Values)` | `STABLE_BETA` |
 | `RuntimeCommandWire` | ホストとプラグインがメールボックスのエンベロープに使用する静的コーデック: マジック `0x4F4C5243`（"OLRC"）、バージョン 1、72 バイトのリトルエンディアンヘッダー（マジック、バージョン、種別 1 = 要求 / 2 = 応答、全体長、セッションの `Guid`、要求 ID、ペイロード長、ペイロードの SHA-256）に続いて UTF-8 の JSON ペイロード。`SerializeRequest`、`SerializeResponse`、`TryDeserializeRequest`、`TryDeserializeResponse`、`TryReadRequestId`。 | `INTERNAL`: ブリッジの両端が共有するためパブリックになっていますが、統合用のサーフェスではありません。フォーマットはプロトコルバージョンとともに変わる可能性があります。 |
-| `StartupHandoff` | `(Guid SessionId, string BuildProfileId, WorldMode WorldMode, string MapIdentity, int PresentedEntrypointIndex, bool HeadlessStart, bool PlayerVehicleEnabled, DateTimeMode DateMode, DateTimeMode TimeMode, string EntrypointIdentity, string SituationIdentity, IReadOnlyList<StartupModule>? Modules, bool PluginTrace, bool NativeTrace, StartDateTime? Start)` — ホストがメモリマップトファイル `OmsiLaunch.Handoff.<sessionId>` でプラグインに公開する内容です。 | `INTERNAL` |
+| `StartupHandoff` | `(Guid SessionId, string BuildProfileId, WorldMode WorldMode, string MapIdentity, int PresentedEntrypointIndex, bool HeadlessStart, bool PlayerVehicleEnabled, DateTimeMode DateMode, DateTimeMode TimeMode, string EntrypointIdentity, string SituationIdentity, IReadOnlyList<StartupModule>? Modules, bool PluginTrace, bool NativeTrace, StartDateTime? Start, StartWeather? Weather, StartPlayerVehicle? PlayerVehicle)` — ホストがメモリマップトファイル `OmsiLaunch.Handoff.<sessionId>` でプラグインに公開する内容です。 | `INTERNAL` |
+| `StartPlayerVehicle` | `(string Model, string Repaint, string Hof, string FleetNumber, string Registration)`: ハンドオフが運ぶプレイヤー車両（`StartupHandoff.PlayerVehicle`）: 車両ファイルと、OMSI が照合する名前。| `INTERNAL` |
 | `StartupModule` | `(string RelativeDirectory, string ManifestSha256, string Settings, string SnapshotSha256)`: ハンドオフ（`StartupHandoff.Modules`）が運ぶ、計画されたモジュール。`SnapshotSha256`（ワイヤーバージョン 8）は、プラン作成時に取得したモジュールのファイルのダイジェストで、プランに含まれていなければ空です。 | `INTERNAL` |
 | `StartDateTime` | `(int? Year, int? DayOfYear, int? Hour, int? Minute, int? Second)`、`IsEmpty`: ハンドオフ（`StartupHandoff.Start`）が運ぶ、NEW_MAP セッションの解決済みの開始クロック。null のフィールドは OMSI 自身の値を保持します。 | `INTERNAL` |
-| `StartupHandoffWire` | コーデック: マジック `0x4F4C5348`、バージョン 8（3 から 8 を読み取り可能。バージョン 5 は計画されたモジュールを、バージョン 6 は各モジュールの有効な設定を、バージョン 7 は開始日時を、バージョン 8 は各モジュールのプラン時ファイルスナップショットを追加します。フラグビット 0x04 と 0x08 は `PluginTrace` と `NativeTrace` を運びます）、SHA-256 によるペイロード整合性を持つ 64 バイトのヘッダー。 | `INTERNAL` |
+| `StartupHandoffWire` | コーデック: マジック `0x4F4C5348`、バージョン 9（3 から 9 を読み取り）、ペイロードの SHA-256 整合性を持つ 64 バイトのヘッダー。後のバージョンでは、予定されたモジュール（5）、その設定（6）、開始時の日付・時刻・天候（7）、モジュールのファイルスナップショット（8）、プレイヤー車両（9）が追加されています。フラグビット 0x04 と 0x08 は `PluginTrace` と `NativeTrace` を運びます。 | `INTERNAL` |
 | `TelemetryRingWire` | マッピング `OMSILAUNCH_TELEMETRY_NAME` 内の、プラグインからホストへのイベントリング: マジック `0x52544C4F`（"OLTR"）、バージョン 1、2048 バイトの番号付きスロット 64 個。`Initialize`、`Write`、`IsRing`、`ReadSince`（シーケンス番号より後のイベントと、失われた数を返します）。 | `INTERNAL` |
 
-プラグインは、`WorldMode` が `NewMap` または `SavedSituation` であり、`HeadlessStart` が true、`PlayerVehicleEnabled` が false、日付/時刻の両モードが `Unset` で、保存済みシチュエーションの場合は ID が空でない、という条件をすべて満たさない限り、ハンドオフを拒否します（`plugin.request.unsupported` → `OL_E_CAPABILITY_UNAVAILABLE`）。プランナーが同じ制約をより早い段階で強制するため、実行可能なプランがこれを引き起こすことはありません。
+プラグインは、[常設プラグイン](../concepts/permanent-plugin.md)で説明されているもの以外のハンドオフをすべて拒否します（`plugin.request.unsupported` → `OL_E_CAPABILITY_UNAVAILABLE`）。プランナーが同じ制約をより早い段階で強制するため、実行可能なプランがこれを引き起こすことはありません。
 
 <a id="capability-registry-types"></a>
 ### ケイパビリティレジストリの型
@@ -557,7 +558,7 @@ static async Task<SessionPlan> PlanProfileAsync(IOmsiLaunch launch, LaunchSpec b
 - `internal.*` ランタイム操作は含まれません。`internal.road-vehicles.make-basic` はレジストリ上 `InternalOnly` であり、API と CLI からは `OL_E_RUNTIME_OPERATION_UNKNOWN` を返します。
 - OMSI メモリの生の読み書きはなく、`LaunchSpec` が宣言するもの以外にインストール環境へのファイルレベルのアクセスもありません。
 - プロセス間ハンドルはありません。[ローカルコントロールプレーン](local-control.md) が唯一のプロセス間経路であり、受け付けるのは `session.status`、`session.events`、`session.stop`、`runtime.execute` のみです。
-- 開始時のプレイヤー車両の適用はありません。協調的シャットダウン、`LAST_MAP_STATE`、開始日時/天候、キーボード/コントローラードキュメントのオーバーレイは `EXPERIMENTAL` です。
+- 開始時のプレイヤー車両、`LAST_MAP_STATE`、開始時の日付/時刻/天候、協調シャットダウン、キーボード/コントローラー文書のオーバーレイは `EXPERIMENTAL` です。
 
 <a id="stability-summary"></a>
 ## 安定性のまとめ

@@ -57,13 +57,14 @@ Exit `0`/`1` as above; `/validate` is an alias of `/plan`. The JSON is the raw `
 
 ```text
 OmsiLaunch.exe /new /map:maps\Grundorf\global.cfg /entrypoint-index:1 /date:2026-09-20 /plan
+OmsiLaunch.exe /new /map:maps\Grundorf\global.cfg /entrypoint-index:1 /vehicle:Vehicles\MAN_SD200\MAN_SD77.bus /plan
 ```
-Exit `1`. `/date`, `/time`, `/year`, `/weather*` and player-vehicle flags are accepted but not applied by this build; the plan carries `OL_E_CAPABILITY_UNAVAILABLE` and is not runnable.
+Exit `0` for a valid request. `/time`, `/year`, `/weather*` and the other player-vehicle flags are planned the same way. With `/saved` or `/last`, a date, time, year or player vehicle makes the plan not runnable: exit `1`, `OL_E_CAPABILITY_UNAVAILABLE`.
 
 ```text
 OmsiLaunch.exe /last /plan
 ```
-Exit `1`. `LAST_MAP_STATE` is unavailable for this profile (`OL_E_CAPABILITY_UNAVAILABLE`).
+Exit `1`: `LAST_MAP_STATE` needs the map (`/map`); without it the plan carries `OL_E_MAP_NOT_FOUND`.
 
 ## Starting sessions (owner mode)
 
@@ -110,7 +111,7 @@ Exit `0` (`2` with `OL_E_ITX_PROFILE_REQUIRED` if the profile is omitted; `1` fo
 ```text
 OmsiLaunch.exe /new /map:maps\Grundorf\global.cfg /entrypoint-index:1 /startup-timeout:300
 ```
-Exit `0`. Waits up to 300 s (+5 s) for `Running` instead of the default 180 s. `/shutdown-timeout:60` is accepted but has no effect in this build.
+Exit `0`. Waits up to 300 s (+5 s) for `Running` instead of the default 180 s. `/shutdown-timeout` only matters with `/cooperative-shutdown`.
 
 ### Predefined session profile
 
@@ -235,7 +236,14 @@ OmsiLaunch.exe camera set --field_of_view=50
 OmsiLaunch.exe camera lock --family=0 --preset=1
 OmsiLaunch.exe camera unlock
 ```
-Exit `0` (`2` when `--family` is missing for `camera lock`). Mutates camera state for the session. `camera lock` needs a PlayerVehicle (for example a `/saved` session); in a headless `/new` session it fails (`OL_E_RUNTIME_PLAYER_VEHICLE_UNAVAILABLE` in `Values.detail`). Lock and unlock were runtime-validated with a saved situation (families 0, 2 and 1 with camera read-back). Not reverted at stop; the lock policy ends with the session.
+Exit `0` (`2` when `--family` is missing for `camera lock`). Mutates camera state for the session. `camera lock` needs a player vehicle (a `/saved` session, or `/new` with `/vehicle`); without one it fails (`OL_E_RUNTIME_PLAYER_VEHICLE_UNAVAILABLE` in `Values.detail`). Lock and unlock were runtime-validated with a saved situation (families 0, 2 and 1 with camera read-back). Not reverted at stop; the lock policy ends with the session.
+
+```text
+OmsiLaunch.exe camera driver get
+OmsiLaunch.exe camera driver set --field_of_view=60 --pitch=-5
+OmsiLaunch.exe language get
+```
+Exit `0`. The first two read and change the driver camera in use (`--preset=<n>` selects another) and need a player vehicle; the last reads the language OMSI started with. Not reverted at stop.
 
 ```text
 OmsiLaunch.exe scripts variable set --handle=rv-000001 --name=Refresh_Strings --value=1

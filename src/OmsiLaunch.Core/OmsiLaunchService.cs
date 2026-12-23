@@ -120,7 +120,9 @@ public sealed class OmsiLaunchService : IOmsiLaunch
         var live = Get(session);
         if (command.SessionId != session.SessionId) throw new InvalidOperationException("OL_E_RUNTIME_SESSION_MISMATCH");
         if (live.State != SessionState.Running) throw new InvalidOperationException("OL_E_SESSION_NOT_RUNNING");
+        var started = System.Diagnostics.Stopwatch.StartNew();
         var result = await live.RequestRuntimeAsync(command, timeout, cancellationToken).ConfigureAwait(false);
+        live.OperationTrace?.Write("RUNTIME_OPERATION", command.Operation + " " + (result.Succeeded ? "ok" : result.ErrorCode) + " " + started.ElapsedMilliseconds + " ms");
         return ScrubInternalValues(result);
     }
     // Defence in depth: whatever the bridge produced, native layout never
@@ -216,7 +218,8 @@ public sealed class OmsiLaunchService : IOmsiLaunch
 
     private async Task StartAsync(LiveSession session, SessionPlan plan, CancellationToken cancellationToken)
     {
-        var trace = new HostTrace(plan.Spec.Installation.RootPath, plan.SessionId); trace.Write("STARTSESSION_ENTER");
+        var trace = new HostTrace(plan.Spec.Installation.RootPath, plan.SessionId, plan.Spec.EffectiveDiagnostics.Log); trace.Write("STARTSESSION_ENTER");
+        if (plan.Spec.EffectiveDiagnostics.Verbose) { TracePlan(trace, plan); session.OperationTrace = trace; }
         if (plan.Spec.Behavior.StartupTimeoutSeconds is < 1 or > 600) throw new ArgumentOutOfRangeException(nameof(plan), "Startup timeout must be between 1 and 600 seconds.");
         InstallationLease? lease = null; FileConfigurationTransaction? transaction = null; CurrentStartupHandoffStore? handoff = null; CurrentTelemetryStore? telemetry = null; CurrentRuntimeCommandStore? runtime = null; LaunchedProcess? process = null; var processExited = false;
         var programs = ModuleSessionPrograms.None;
@@ -264,19 +267,24 @@ public sealed class OmsiLaunchService : IOmsiLaunch
             // own files, and OMSI starts only once they are prepared.
             programs = ModuleSessionPrograms.Start(plan, (name, data) => session.AddRuntimeEvent(name, data), diagnostic => session.AddDiagnostic(diagnostic), (step, detail) => trace.Write(step, detail), cancellationToken);
             var excluded = programs.Excluded;
-            handoff = CurrentStartupHandoffStore.Create(new StartupHandoff(plan.SessionId, plan.BuildProfileId, plan.Spec.World.Mode, plan.Spec.World.MapIdentity.Value ?? string.Empty, plan.Spec.World.PresentedEntrypointIndex.IsSet ? plan.Spec.World.PresentedEntrypointIndex.Value : -1, true, plan.Spec.PlayerVehicle.IsSet, plan.Spec.Date.Mode, plan.Spec.Time.Mode, plan.Spec.World.EntrypointIdentity.IsSet ? EntrypointLabel(plan) : string.Empty, plan.Spec.World.SituationIdentity.IsSet ? plan.Spec.World.SituationIdentity.Value! : string.Empty,
+            var playerVehicle = PlayerVehicleResolver.ResolveForStart(plan.Spec, new FileSystemContentCatalog(root));
+            handoff = CurrentStartupHandoffStore.Create(new StartupHandoff(plan.SessionId, plan.BuildProfileId, plan.Spec.World.Mode, plan.Spec.World.MapIdentity.Value ?? string.Empty, plan.Spec.World.PresentedEntrypointIndex.IsSet ? plan.Spec.World.PresentedEntrypointIndex.Value : -1, true, playerVehicle is not null, plan.Spec.Date.Mode, plan.Spec.Time.Mode, plan.Spec.World.EntrypointIdentity.IsSet ? EntrypointLabel(plan) : string.Empty, plan.Spec.World.SituationIdentity.IsSet ? plan.Spec.World.SituationIdentity.Value! : string.Empty,
                 plan.EffectivePlannedModules.Where(x => x.IsEligible && !excluded.Contains(x.Id)).Select(x => new StartupModule(RuntimeModuleProtocol.ModulesDirectory + "\\" + x.Id, x.ManifestSha256!, ModuleSettingsJson(x), x.SnapshotSha256 ?? string.Empty)).ToArray(),
                 plan.Spec.EffectiveDiagnostics.PluginTrace, plan.Spec.EffectiveDiagnostics.NativeTrace,
                 plan.Spec.World.Mode == WorldMode.NewMap ? StartDateTimeResolver.Resolve(plan.Spec, DateTime.Now, out _) : null,
-                StartWeatherResolver.Resolve(plan.Spec, out _)));
+                StartWeatherResolver.ResolveForStart(plan.Spec),
+                playerVehicle));
             session.PlannedModules = plan.EffectivePlannedModules.Select(x => excluded.Contains(x.Id) ? x with { Status = PlannedModule.Rejected, Code = PublicErrorCodes.MODULE_LOAD_FAILED, Reason = "its session program failed", Operations = Array.Empty<string>() } : x).ToArray();
             telemetry = CurrentTelemetryStore.Create(plan.SessionId);
             runtime = CurrentRuntimeCommandStore.Create(plan.SessionId);
             session.Move(SessionState.CreatingStartupHandoff); await transaction.MarkStateAsync(TransactionState.HandoffCreated, cancellationToken).ConfigureAwait(false); trace.Write("HANDOFF_CREATED");
             var environment = new Dictionary<string, string> { ["OMSILAUNCH_SESSION_ID"] = plan.SessionId.ToString("D"), ["OMSILAUNCH_HANDOFF_NAME"] = handoff.Name, ["OMSILAUNCH_TELEMETRY_NAME"] = telemetry.Name, ["OMSILAUNCH_RUNTIME_CHANNEL"] = runtime.Name, ["OMSILAUNCH_INTERNET_TEXTURES_MODE"] = plan.Spec.EffectiveInternetTextures.Mode.ToString() };
             session.Move(SessionState.StartingProcess); trace.Write("PROCESS_CREATE_ENTER");
-            process = await platform.StartAsync(new StartupProcessRequest(Path.Combine(root, "Omsi.exe"), root, environment), executableSha256, cancellationToken).ConfigureAwait(false);
-            trace.Write("PROCESS_CREATE_RETURN", process.ProcessId.ToString()); programs.NotifyOmsiStarted(process.ProcessId); session.Attach(process); trace.Write("PROCESS_OWNERSHIP_REGISTERED"); await transaction.RecordProcessAsync(process.Identity.ProcessId, process.Identity.CreationTimeUtc, process.Identity.ExecutablePath, cancellationToken).ConfigureAwait(false); trace.Write("JOURNAL_PROCESS_STARTED"); session.Move(SessionState.WaitingForPlugin);
+            // -logall is OMSI's own switch: its logfile.txt then records everything.
+            var request = new StartupProcessRequest(Path.Combine(root, "Omsi.exe"), root, environment, plan.Spec.EffectiveDiagnostics.OmsiLogAll ? new[] { "-logall" } : null);
+            if (plan.Spec.EffectiveDiagnostics.ProcessTrace) trace.Write("PROCESS_TRACE_REQUEST", request.CommandLine + " | directory " + root + " | environment " + string.Join(",", environment.Keys.OrderBy(x => x, StringComparer.Ordinal)));
+            process = await platform.StartAsync(request, executableSha256, cancellationToken).ConfigureAwait(false);
+            trace.Write("PROCESS_CREATE_RETURN", process.ProcessId.ToString()); if (plan.Spec.EffectiveDiagnostics.ProcessTrace) trace.Write("PROCESS_TRACE_CREATED", "pid " + process.ProcessId + " thread " + process.ThreadId + " created " + process.Identity.CreationTimeUtc.ToString("O") + " sha256 " + executableSha256); programs.NotifyOmsiStarted(process.ProcessId); session.Attach(process); trace.Write("PROCESS_OWNERSHIP_REGISTERED"); await transaction.RecordProcessAsync(process.Identity.ProcessId, process.Identity.CreationTimeUtc, process.Identity.ExecutablePath, cancellationToken).ConfigureAwait(false); trace.Write("JOURNAL_PROCESS_STARTED"); session.Move(SessionState.WaitingForPlugin);
             session.AttachRuntime(runtime); runtime = null;
             session.LifecycleTask = Task.Run(() => SuperviseAsync(session, plan, process, lease, transaction, handoff, telemetry, trace, programs)); trace.Write("SUPERVISOR_RUN_TASK_STARTED");
         }
@@ -399,7 +407,9 @@ public sealed class OmsiLaunchService : IOmsiLaunch
             if (!platform.HasExited(process) && session.StopRequested && session.State == SessionState.Running && plan.Spec.Behavior.CooperativeShutdown)
                 await CooperativeExitAsync(session, plan, process, trace).ConfigureAwait(false);
             if (!platform.HasExited(process)) platform.Terminate(process);
-            await platform.WaitForExitAsync(process, CancellationToken.None).ConfigureAwait(false); processExited = true; await transaction.MarkStateAsync(TransactionState.ProcessExited).ConfigureAwait(false); session.Move(SessionState.ProcessExited);
+            await platform.WaitForExitAsync(process, CancellationToken.None).ConfigureAwait(false); processExited = true;
+            if (plan.Spec.EffectiveDiagnostics.ProcessTrace) trace.Write("PROCESS_TRACE_EXITED", "exit code " + (platform.ExitCode(process) is { } exitCode ? "0x" + exitCode.ToString("X8", System.Globalization.CultureInfo.InvariantCulture) : "unknown"));
+            await transaction.MarkStateAsync(TransactionState.ProcessExited).ConfigureAwait(false); session.Move(SessionState.ProcessExited);
         }
         catch (Exception exception)
         {
@@ -435,6 +445,33 @@ public sealed class OmsiLaunchService : IOmsiLaunch
         }
     }
 
+    // DiagnosticsSpec.Verbose: what the plan decided, one line per item.
+    private static void TracePlan(HostTrace trace, SessionPlan plan)
+    {
+        trace.Write("PLAN_WORLD", plan.Spec.World.Mode + " build " + plan.BuildProfileId);
+        foreach (var content in plan.ResolvedContent) trace.Write("PLAN_CONTENT", content.Kind + " " + content.Identity);
+        foreach (var capability in plan.RequiredCapabilities) trace.Write("PLAN_CAPABILITY", capability.Name + " " + capability.EvidenceState);
+        foreach (var mutation in plan.PlannedMutations) trace.Write("PLAN_FILE", mutation.ToString());
+        foreach (var module in plan.EffectivePlannedModules) trace.Write("PLAN_MODULE", module.Id + " " + module.Version + " " + module.Status + (module.Code is null ? "" : " " + module.Code));
+        foreach (var diagnostic in plan.Diagnostics) trace.Write("PLAN_DIAGNOSTIC", diagnostic.Code + " " + diagnostic.Message);
+    }
+
+    // A plugin event as a sentence for people: the failure dialog and the
+    // session status show it. The event itself is in the host trace, and its
+    // fields are the diagnostic's data.
+    internal static LaunchDiagnostic Failure(string code, string summary, JsonElement root)
+    {
+        var data = root.TryGetProperty("data", out var raw) && raw.ValueKind == JsonValueKind.Object
+            ? raw.EnumerateObject().ToDictionary(x => x.Name, x => x.Value.ToString(), StringComparer.Ordinal)
+            : new Dictionary<string, string>(StringComparer.Ordinal);
+        string Value(string name) => data.TryGetValue(name, out var value) ? value : "";
+        var detail = Value("detail");
+        if (detail.Length == 0 && Value("capabilities") is { Length: > 0 } capabilities) detail = capabilities;
+        if (detail.Length == 0 && Value("native_status") is { Length: > 0 } status) detail = "OMSI bridge status " + status;
+        var subject = Value("situation") is { Length: > 0 } situation ? situation : Value("map");
+        return new(code, summary + (subject.Length == 0 ? "" : " (" + subject + ")") + (detail.Length == 0 ? "." : ": " + detail + "."), data);
+    }
+
     private static void ApplyTelemetry(LiveSession session, string json)
     {
         try
@@ -454,21 +491,21 @@ public sealed class OmsiLaunchService : IOmsiLaunch
                 case "plugin.started": session.Move(SessionState.PluginBootstrap); break;
                 case "world.starting": session.Move(SessionState.StartingWorld); break;
                 case "gameplay.entered": session.Move(SessionState.Running); break;
-                case "plugin.handoff.invalid": session.Fail("OL_E_PLUGIN_PROTOCOL_MISMATCH", json); break;
-                case "plugin.build.invalid": session.Fail("OL_E_BUILD_VALIDATION_FAILED", json); break;
+                case "plugin.handoff.invalid": session.Fail(Failure("OL_E_PLUGIN_PROTOCOL_MISMATCH", "The OmsiLaunch plugin in the plugins folder does not understand this version of OmsiLaunch; install both from the same package", root)); break;
+                case "plugin.build.invalid": session.Fail(Failure("OL_E_BUILD_VALIDATION_FAILED", "The running Omsi.exe could not be verified, so nothing was changed in it", root)); break;
                 // Beta 4: the requested world mode needs a native capability
                 // whose targets did not resolve and verify on this OMSI build.
-                case "plugin.capability.unresolved": session.Fail("OL_E_CAPABILITY_UNRESOLVED", json); break;
-                case "headless.arm.failed": session.Fail("OL_E_HEADLESS_ARM_FAILED", json); break;
-                case "plugin.request.unsupported": session.Fail("OL_E_CAPABILITY_UNAVAILABLE", json); break;
+                case "plugin.capability.unresolved": session.Fail(Failure("OL_E_CAPABILITY_UNRESOLVED", "This OMSI build does not offer something the session needs", root)); break;
+                case "headless.arm.failed": session.Fail(Failure("OL_E_HEADLESS_ARM_FAILED", "OMSI's start could not be taken over", root)); break;
+                case "plugin.request.unsupported": session.Fail(Failure("OL_E_CAPABILITY_UNAVAILABLE", "The OmsiLaunch plugin refused the session request", root)); break;
                 // A typed code from the plugin (for example OL_E_DATE_TIME_APPLY_FAILED) is kept.
-                case "world.failed": session.Fail(root.TryGetProperty("data", out var failure) && failure.TryGetProperty("code", out var failureCode) && failureCode.GetString() is { } typed && PublicErrorCodes.FromMessage(typed) == typed ? typed : "OL_E_WORLD_START_FAILED", json); break;
-                case "world.situation.failed": session.Fail("OL_E_SITUATION_LOAD_FAILED", json); break;
+                case "world.failed": session.Fail(Failure(root.TryGetProperty("data", out var failure) && failure.TryGetProperty("code", out var failureCode) && failureCode.GetString() is { } typed && PublicErrorCodes.FromMessage(typed) == typed ? typed : "OL_E_WORLD_START_FAILED", "OMSI did not start the requested world", root)); break;
+                case "world.situation.failed": session.Fail(Failure("OL_E_SITUATION_LOAD_FAILED", "OMSI did not load the requested situation", root)); break;
                 // Runtime modules: a failure is a status diagnostic; a module
                 // whose failure_policy is fail-session fails the session.
                 case "module.failed" or "module.load.failed": session.AddDiagnostic(ModuleDiagnostic(root, PublicErrorCodes.MODULE_PHASE_FAILED)); break;
                 case "module.cleanup" when root.TryGetProperty("data", out var cleanup) && cleanup.TryGetProperty("result", out var result) && result.GetString() == "incomplete": session.AddDiagnostic(ModuleDiagnostic(root, PublicErrorCodes.MODULE_CLEANUP_INCOMPLETE)); break;
-                case "module.session-failure": session.Fail(PublicErrorCodes.MODULE_SESSION_FAILED, json); break;
+                case "module.session-failure": session.Fail(Failure(PublicErrorCodes.MODULE_SESSION_FAILED, "A runtime module ended the session", root)); break;
             }
         }
         catch (JsonException) { session.Fail("OL_E_PLUGIN_PROTOCOL_MISMATCH", "Invalid plugin telemetry."); }
@@ -534,7 +571,10 @@ public sealed class OmsiLaunchService : IOmsiLaunch
         public void AddDiagnostic(LaunchDiagnostic diagnostic) { lock (gate) diagnostics.Add(diagnostic); }
         public void AddRuntimeEvent(string type, IReadOnlyDictionary<string, string> data, long? tick = null) { lock (gate) { runtimeEvents.Add(new(type, DateTimeOffset.UtcNow, ++eventSequence, data, tick)); if (runtimeEvents.Count > 256) runtimeEvents.RemoveAt(0); } }
         public void Move(SessionState state) { lock (gate) { if (State != SessionState.Failed && State != SessionState.Completed) { State = state; if (state == SessionState.PluginBootstrap) PluginStarted = true; } } }
-        public void Fail(string code, string message) { lock (gate) { diagnostics.Add(new(code, message)); State = SessionState.Failed; } }
+        // Set for a verbose session: every runtime operation is traced.
+        public HostTrace? OperationTrace { get; set; }
+        public void Fail(string code, string message) => Fail(new LaunchDiagnostic(code, message));
+        public void Fail(LaunchDiagnostic diagnostic) { lock (gate) { diagnostics.Add(diagnostic); State = SessionState.Failed; } }
         public void RequestStop() { lock (gate) StopRequested = true; }
         public void AttachRuntime(CurrentRuntimeCommandStore value) { lock (gate) runtime = value; }
         public Task<RuntimeCommandResult> RequestRuntimeAsync(RuntimeCommand command, TimeSpan timeout, CancellationToken cancellationToken) { lock (gate) return runtime?.RequestAsync(command, timeout, cancellationToken) ?? Task.FromException<RuntimeCommandResult>(new InvalidOperationException("OL_E_RUNTIME_CHANNEL_CLOSED")); }

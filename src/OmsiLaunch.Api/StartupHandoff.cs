@@ -20,7 +20,14 @@ public sealed record StartupHandoff(
     bool PluginTrace = false,
     bool NativeTrace = false,
     StartDateTime? Start = null,
-    StartWeather? Weather = null);
+    StartWeather? Weather = null,
+    StartPlayerVehicle? PlayerVehicle = null);
+
+// The player's vehicle a NEW_MAP session asks for (wire version 9), resolved by
+// the controller into what OMSI itself compares: the .bus path relative to the
+// installation, the repaint's name in its .cti file and the HOF's own name. An
+// empty text asks for nothing and keeps OMSI's value.
+public sealed record StartPlayerVehicle(string Model, string Repaint = "", string Hof = "", string FleetNumber = "", string Registration = "");
 
 // The weather a session asks for at start (wire version 7, after the start
 // block): an OMSI preset file relative to the installation (Preset), live
@@ -49,11 +56,12 @@ public sealed record StartupModule(string RelativeDirectory, string ManifestSha2
 public static class StartupHandoffWire
 {
     public const uint Magic = 0x4F4C5348;
-    public const ushort Version = 8;
+    public const ushort Version = 9;
     private const int MaxModuleSettingsBytes = 64 * 1024;
     private const int HeaderSize = 64;
     private const int StartBlockSize = 1 + 5 * 4;
     private const int MaxWeatherPresetBytes = 1024;
+    private const int MaxVehicleTextBytes = 1024;
     // The most runtime modules one session can hand over; the reader rejects more.
     public const int MaxModules = 64;
     public static byte[] Serialize(StartupHandoff value)
@@ -67,7 +75,9 @@ public static class StartupHandoffWire
         var weather = value.Weather is { Mode: not WeatherMode.Unset } requested ? requested : null;
         var preset = Encoding.UTF8.GetBytes(weather?.Preset ?? ""); var icao = Encoding.UTF8.GetBytes(weather?.Icao ?? "");
         if (preset.Length > MaxWeatherPresetBytes || icao.Length > 8) throw new ArgumentException("The start weather is too long.", nameof(value));
-        var payload = new byte[4 + profile.Length + 4 + map.Length + 4 + entrypoint.Length + 4 + situation.Length + 8 + 4 + modules.Sum(x => 4 + x.Directory.Length + 32 + 4 + x.Settings.Length + 32) + StartBlockSize + 1 + 4 + preset.Length + 4 + icao.Length]; var p = payload.AsSpan();
+        var vehicle = value.PlayerVehicle is { } player ? new[] { player.Model, player.Repaint, player.Hof, player.FleetNumber, player.Registration }.Select(Encoding.UTF8.GetBytes).ToArray() : Array.Empty<byte[]>();
+        if (vehicle.Any(x => x.Length > MaxVehicleTextBytes)) throw new ArgumentException("The player vehicle request is too long.", nameof(value));
+        var payload = new byte[4 + profile.Length + 4 + map.Length + 4 + entrypoint.Length + 4 + situation.Length + 8 + 4 + modules.Sum(x => 4 + x.Directory.Length + 32 + 4 + x.Settings.Length + 32) + StartBlockSize + 1 + 4 + preset.Length + 4 + icao.Length + 1 + vehicle.Sum(x => 4 + x.Length)]; var p = payload.AsSpan();
         BinaryPrimitives.WriteUInt32LittleEndian(p, (uint)profile.Length); profile.CopyTo(p[4..]); var offset = 4 + profile.Length;
         BinaryPrimitives.WriteUInt32LittleEndian(p[offset..], (uint)map.Length); map.CopyTo(p[(offset + 4)..]); offset += 4 + map.Length;
         BinaryPrimitives.WriteUInt32LittleEndian(p[offset..], (uint)entrypoint.Length); entrypoint.CopyTo(p[(offset + 4)..]); offset += 4 + entrypoint.Length;
@@ -96,6 +106,10 @@ public static class StartupHandoffWire
         p[offset++] = (byte)(weather?.Mode ?? WeatherMode.Unset);
         BinaryPrimitives.WriteUInt32LittleEndian(p[offset..], (uint)preset.Length); preset.CopyTo(p[(offset + 4)..]); offset += 4 + preset.Length;
         BinaryPrimitives.WriteUInt32LittleEndian(p[offset..], (uint)icao.Length); icao.CopyTo(p[(offset + 4)..]); offset += 4 + icao.Length;
+        // Version 9: the player's vehicle. The number of texts (0 or 5), then
+        // model, repaint, HOF, fleet number and registration as length-prefixed UTF-8.
+        p[offset++] = (byte)vehicle.Length;
+        foreach (var text in vehicle) { BinaryPrimitives.WriteUInt32LittleEndian(p[offset..], (uint)text.Length); text.CopyTo(p[(offset + 4)..]); offset += 4 + text.Length; }
         var output = new byte[HeaderSize + payload.Length]; var h = output.AsSpan(); BinaryPrimitives.WriteUInt32LittleEndian(h, Magic); BinaryPrimitives.WriteUInt16LittleEndian(h[4..], Version); BinaryPrimitives.WriteUInt16LittleEndian(h[6..], HeaderSize); BinaryPrimitives.WriteUInt32LittleEndian(h[8..], (uint)output.Length); value.SessionId.TryWriteBytes(h[12..28]); BinaryPrimitives.WriteUInt32LittleEndian(h[28..], (uint)payload.Length); SHA256.HashData(payload, h[32..64]); payload.CopyTo(h[64..]); return output;
     }
     public static bool TryDeserialize(ReadOnlySpan<byte> bytes, out StartupHandoff? value)
@@ -169,7 +183,23 @@ public static class StartupHandoffWire
             var icao = Encoding.UTF8.GetString(payload.Slice(offset, (int)icaoLength)); offset += (int)icaoLength;
             if (weatherMode != WeatherMode.Unset) weatherValue = new StartWeather(weatherMode, preset, icao);
         }
+        StartPlayerVehicle? vehicleValue = null;
+        if (version >= 9)
+        {
+            if (payload.Length - offset < 1) return false;
+            var count = payload[offset++];
+            if (count is not 0 and not 5) return false;
+            var texts = new string[count];
+            for (var textIndex = 0; textIndex < count; textIndex++)
+            {
+                if (payload.Length - offset < 4) return false;
+                var length = BinaryPrimitives.ReadUInt32LittleEndian(payload[offset..]); offset += 4;
+                if (length > MaxVehicleTextBytes || length > payload.Length - offset) return false;
+                texts[textIndex] = Encoding.UTF8.GetString(payload.Slice(offset, (int)length)); offset += (int)length;
+            }
+            if (count != 0) { if (texts[0].Length == 0) return false; vehicleValue = new StartPlayerVehicle(texts[0], texts[1], texts[2], texts[3], texts[4]); }
+        }
         if (offset != payload.Length) return false;
-        value = new StartupHandoff(new Guid(bytes.Slice(12,16)), profile, worldMode, map, index, (flags & 0x01) != 0, (flags & 0x02) != 0, dateMode, timeMode, entrypoint, situation, modules, (flags & 0x04) != 0, (flags & 0x08) != 0, startValue, weatherValue); return true;
+        value = new StartupHandoff(new Guid(bytes.Slice(12,16)), profile, worldMode, map, index, (flags & 0x01) != 0, (flags & 0x02) != 0, dateMode, timeMode, entrypoint, situation, modules, (flags & 0x04) != 0, (flags & 0x08) != 0, startValue, weatherValue, vehicleValue); return true;
     }
 }

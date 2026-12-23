@@ -1,6 +1,6 @@
 # Riferimento di OmsiLaunchW.exe
 
-<!-- l10n: source=reference/omsilaunchw.md source-sha256=1d15bd724a02153b5a30cc0d591754f94a1b1d66e7cba64b62501ac037b54622 -->
+<!-- l10n: source=reference/omsilaunchw.md source-sha256=bb9e5fc72776ce859b32f15db73f329a3768beab83e8182ad07686ca3f5d5182 -->
 > Traduzione della [pagina originale in inglese](../../../reference/omsilaunchw.md) di OmsiLaunch 0.1.0-beta5. La pagina inglese è normativa: in caso di differenze prevalgono la pagina inglese e il codice.
 
 `OmsiLaunchW.exe` è l'host del controller OmsiLaunch per il sottosistema Windows (GUI). Accetta la stessa riga di comando di `OmsiLaunch.exe` ed esegue lo stesso codice del controller (`OmsiLaunch.Controller.dll`). L'unica differenza è il modo in cui comunica l'esito: non c'è alcuna finestra della console, gli errori vengono mostrati come finestre di messaggio e una sessione in esecuzione è visibile solo tramite la sua [icona nell'area di notifica](windows-tray.md).
@@ -122,7 +122,7 @@ Code: OL_E_<CODE>
 See .omsilaunch\diagnostics for details.
 ```
 
-`<message>` è il messaggio di errore oppure, per un errore della sessione, il messaggio dell'ultima diagnostica `OL_E_`. Limitazione nota: per un errore segnalato dal plugin, il messaggio è il payload di errore grezzo del plugin (ad esempio `{"name":"world.failed",...}`); la riga `Code:` è corretta (vedere [limitazioni note](known-limitations.md)). La finestra di dialogo è modale e il processo esce dopo la sua chiusura. Evidenza di runtime: errore di argomento, nessuna sessione attiva ed errore prima del gameplay (chiusura di runtime `T04`).
+`<message>` è il messaggio di errore oppure, per un errore della sessione, il messaggio dell'ultima diagnostica `OL_E_`. Un errore segnalato dal plugin viene spiegato in una frase, con i valori inviati dal plugin. Anche un secondo avvio con una sessione in esecuzione e qualsiasi errore imprevisto mostrano questa finestra di dialogo. La finestra di dialogo è modale e il processo esce dopo la sua chiusura. Evidenza di runtime: errore di argomento, nessuna sessione attiva ed errore prima del gameplay (chiusura di runtime `T04`).
 
 <a id="session-tray-and-exit"></a>
 ## Sessione, area di notifica e uscita

@@ -4,7 +4,7 @@ OMSI reads the HOF files (`*.hof`: destinations, route numbers and stop lists sh
 
 Stability: `STABLE_BETA` for planning, conflict rules, confinement and transactional restore (offline gates `hof.plan-sources-and-modes`, `hof.plan-rejects-unsafe-input`, `hof.transaction-exact-restore`, `hof.recovery-after-crash`, `session-profiles.hofs`). Runtime validated: a mirror session with exact restore and crash recovery through `/recover` (see [runtime validation status](../status/runtime-validation-status.md)).
 
-HOF management is not the same as `PlayerVehicle.Hof` / `/hof:<id>`, which selects the HOF of the player vehicle at start and is `UNAVAILABLE` in this build.
+HOF management is not the same as `PlayerVehicle.Hof` / `/hof:<id>`, which selects the HOF the player vehicle starts with among those in the vehicle's own folder. A HOF that HOF management installs for the session can be selected too.
 
 ## Model
 

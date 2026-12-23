@@ -113,7 +113,7 @@ Code: OL_E_<CODE>
 See .omsilaunch\diagnostics for details.
 ```
 
-`<message>` is the error message, or for a session failure the message of the last `OL_E_` diagnostic. Known limitation: for a failure reported by the plugin, the message is the plugin's raw failure payload (for example `{"name":"world.failed",...}`); the `Code:` line is correct (see [known limitations](known-limitations.md)). The dialog is modal and the process exits after it is closed. Runtime evidence: argument error, no active session and a failure before gameplay (runtime closure `T04`).
+`<message>` is the error message, or for a session failure the message of the last `OL_E_` diagnostic. A failure reported by the plugin is explained in a sentence, with the values the plugin sent. A second launch while a session is running, and any unexpected error, also show this dialog. The dialog is modal and the process exits after it is closed. Runtime evidence: argument error, no active session and a failure before gameplay (runtime closure `T04`).
 
 ## Session, tray and exit
 

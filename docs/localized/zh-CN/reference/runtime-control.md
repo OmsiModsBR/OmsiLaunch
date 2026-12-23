@@ -1,6 +1,6 @@
 # 运行时控制
 
-<!-- l10n: source=reference/runtime-control.md source-sha256=b79a9850e602d765b5b38aa36000259df855a06801f97d18558f1cf962b396d5 -->
+<!-- l10n: source=reference/runtime-control.md source-sha256=e8b256f68150462c808334ff3c5d59833f123a36212f93c3b0713654e1bb4c99 -->
 > 本页是 OmsiLaunch 0.1.0-beta5 [英文原始页面](../../../reference/runtime-control.md) 的译文。英文页面为规范文本：如有出入，以英文页面和代码为准。
 
 运行时控制是 OmsiLaunch 在正在运行的 OMSI 会话内部执行的一组读取、写入和动作操作。本页说明访问它的三种途径（所有者 API、CLI 客户端、本地控制平面），请求如何从调用方传到插件再返回，句柄和请求标识如何工作，适用哪些超时，哪些内容有意不记入事务日志，以及参数与结果的约定，并为每个系列给出一个完整示例。操作清单本身（含参数、结果键和错误）见[能力](capabilities.md)。来源：`OmsiLaunchService.ExecuteRuntimeAsync`、`CurrentRuntimeCommandStore`（`src/OmsiLaunch.Process/RuntimeDeployment.cs`）、`CurrentRuntimeCommandMailbox` 和 `CurrentRuntimeControl`（`src/OmsiLaunch.Plugin/CurrentRuntimeControl.cs`）、`LocalControlPlane` 和 `CliInput`（`tools/OmsiLaunch.Cli/`）。
@@ -52,7 +52,9 @@ CLI 客户端和控制平面在联系所有者之前会自行执行第 1 步，�
 | `hb-` | Human | `humans.list` | `hb-` + 六位十进制数字 |
 | `d3dtex-` | D3D 纹理 | `d3d.texture.create` | `d3dtex-<sessionId N>-<16 hex digits>` |
 
-句柄是不透明的，作用域为会话：它们由插件生成，从不编码地址，在其他会话中没有意义。解析句柄时，插件会检查其映射到的地址是否仍在 OMSI 的活动集合中（以最近一次列表读取为准；`road-vehicles.list` 和 `humans.list` 会刷新该视图），并重新读取对象指纹（Delphi VMT 加车辆定义指针，或 human 模型索引）。不匹配意味着原生对象已被销毁且其地址被复用：`OL_E_RUNTIME_OBJECT_HANDLE_STALE`。在重复的列表读取中，同一个活动对象会再次返回同一个标记。残余盲区：在两次列表读取之间，于同一地址重新创建的同类、同定义对象无法被区分。D3D 句柄由原生桥校验：未知句柄或属于其他会话的句柄返回 `OL_E_D3D_STALE_RESOURCE_HANDLE`，已释放的句柄返回 `OL_E_D3D_RESOURCE_RELEASED`，设备代次变化会将纹理标记为 `STALE`。
+句柄是不透明的，作用域为会话：它们由插件生成，从不编码地址，在其他会话中没有意义。解析句柄时，插件会检查其映射到的地址是否仍在 OMSI 的活动集合中（以最近一次列表读取为准；`road-vehicles.list` 和 `humans.list` 会刷新该视图），并重新读取对象指纹（Delphi VMT 加车辆定义指针，或 human 模型索引）。不匹配意味着原生对象已被销毁且其地址被复用：`OL_E_RUNTIME_OBJECT_HANDLE_STALE`。在重复的列表读取中，同一个活动对象会再次返回同一个标记。OMSI 自身的实例编号（`IDCode`）用于区分在同一地址重新创建的对象。D3D 句柄由原生桥校验：未知句柄或属于其他会话的句柄返回 `OL_E_D3D_STALE_RESOURCE_HANDLE`，已释放的句柄返回 `OL_E_D3D_RESOURCE_RELEASED`，设备代次变化会将纹理标记为 `STALE`。
+
+只要客户端持有句柄，事件 `entity.removed`（`kind`、`count`、`handles`）就会每秒一次报告其对象已离开世界的句柄。
 
 句柄从来不是原生地址，绝不能被解析、按数值比较、跨会话持久保存或传给另一个会话：应将其视为仅在签发它的会话中有效的不透明字符串。
 
@@ -117,6 +119,7 @@ else Console.WriteLine(result.Values!["value"]);
 | 天气 | `OmsiLaunch.exe weather get` 和 `OmsiLaunch.exe weather actual get` | 读取当前天气状态和实际/ICAO 天气状态。`OmsiLaunch.exe weather set --wind_speed=5` 设置手动天气（OMSI 的源记录；实时 METAR 停止），`OmsiLaunch.exe weather metar set --icao=EDDF` 切换到实时 METAR 天气。二者在经运行时验证之前均为 EXPERIMENTAL。 |
 | 地图 | `OmsiLaunch.exe map get` | 地图标识、名称、描述、图块数、年份范围和行车方向。 |
 | 摄像机 | `OmsiLaunch.exe camera set --field_of_view=50`，然后 `OmsiLaunch.exe camera lock --family=0 --preset=1` 和 `OmsiLaunch.exe camera unlock` | 写入 FOV；以预设 1 固定司机视角 family（需要玩家车辆，例如已保存情景）；解除该策略。 |
+| 摄像机 | `OmsiLaunch.exe camera driver get`, `OmsiLaunch.exe camera driver set --field_of_view=60` | 读取并更改玩家车辆的驾驶员摄像机。|
 | 车辆 | `OmsiLaunch.exe vehicles summary`、`OmsiLaunch.exe vehicles list`、`OmsiLaunch.exe vehicles get --handle=rv-000001` | 计数；句柄；单个快照。 |
 | 生成 | `OmsiLaunch.exe vehicles spawn --model=Vehicles\MAN_SD200\MAN_SD77.bus` | 创建一辆 AI RoadVehicle（30 s 超时）；返回 `created_handle`。`OmsiLaunch.exe vehicles place-random --group=1` 调用 `PlaceRandomBus`。 |
 | 玩家 | `OmsiLaunch.exe player get` | headless 启动时为 `present=false`，否则返回玩家快照。 |

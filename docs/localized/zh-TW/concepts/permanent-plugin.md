@@ -1,6 +1,6 @@
 # 永久外掛程式
 
-<!-- l10n: source=concepts/permanent-plugin.md source-sha256=a69d85f83fe085169568ba28d16fe3df39302a339b4ce15a32a57db25549bb65 -->
+<!-- l10n: source=concepts/permanent-plugin.md source-sha256=e6cd4213df5b371175aaf66a617b617bce549132fa2391c874f6eb6df636dab3 -->
 > 本頁為 OmsiLaunch 0.1.0-beta5 [英文原始頁面](../../../concepts/permanent-plugin.md) 的翻譯。英文頁面為規範版本：若有出入，以英文頁面與程式碼為準。
 
 OmsiLaunch 透過一個外掛程式從 OMSI 處理程序內部控制 OMSI；該外掛程式作為產品的一部分，只安裝一次，位於 `plugins\OmsiLaunch.*` 之下。工作階段從不會暫存、複製、建立快照、還原或移除它。本頁說明封閉集合包含哪些檔案、OMSI 如何載入它、主機如何在每次啟動前驗證它、主機與外掛程式如何溝通（交接區、遙測、執行階段信箱），以及在未透過 OmsiLaunch 啟動 OMSI 時外掛程式會做什麼。來源：`src/OmsiLaunch.Process/RuntimeDeployment.cs`（`RuntimeArtifactSet`、`ReleaseManifest`、三個共用記憶體儲存區）、`src/OmsiLaunch.Plugin/CurrentDnneAdapter.cs`、`src/OmsiLaunch.Plugin/PluginRuntime.cs`、`src/OmsiLaunch.Plugin/OmsiLaunch.Plugin.opl`、`src/OmsiLaunch.Api/StartupHandoff.cs` 與 `src/OmsiLaunch.Api/RuntimeControlProtocol.cs`。
@@ -68,9 +68,9 @@ OmsiLaunch 透過一個外掛程式從 OMSI 處理程序內部控制 OMSI；該�
 <a id="the-startup-handoff"></a>
 ## 啟動交接
 
-一個記憶體對應、唯讀、固定配置的記錄（`StartupHandoffWire`，magic `OLSH`，版本 4；讀取器仍接受版本 3）。64 位元組的標頭包含 magic、版本、標頭大小、總大小、工作階段 GUID、承載大小，以及承載的 SHA-256。承載包含 `BuildProfileId`、`MapIdentity`、`EntrypointIdentity`、`SituationIdentity`（長度前綴的 UTF-8）、`PresentedEntrypointIndex`、`WorldMode`、旗標（`HeadlessStart`、`PlayerVehicleEnabled`）、`DateMode` 與 `TimeMode`。外掛程式會重新計算承載的雜湊並拒絕任何不符（`plugin.handoff.invalid`，主機錯誤 `OL_E_PLUGIN_PROTOCOL_MISMATCH`）。大於 1 MiB 或大小不一致的對應也會以相同方式被拒絕。
+一筆記憶體對應的唯讀記錄（`StartupHandoffWire`，魔術數字 `OLSH`，版本 9；讀取器接受版本 3 至 9）。64 位元組的標頭包含 magic、版本、標頭大小、總大小、工作階段 GUID、承載大小，以及承載的 SHA-256。承載包含組建設定檔、要啟動的世界（模式、地圖、entrypoint、情境）、旗標、啟動日期、時間、天氣和玩家車輛，以及計畫的模組及其設定和檔案快照。外掛程式會重新計算承載的雜湊並拒絕任何不符（`plugin.handoff.invalid`，主機錯誤 `OL_E_PLUGIN_PROTOCOL_MISMATCH`）。大於 1 MiB 或大小不一致的對應也會以相同方式被拒絕。
 
-只有當 `WorldMode` 為 `NewMap` 或 `SavedSituation`、已設定 `HeadlessStart`、未設定 `PlayerVehicleEnabled`、日期與時間模式皆為 `Unset`，且已儲存情境指明其 `.osn` 時，外掛程式才接受交接資料。其他任何情況都是 `plugin.request.unsupported`（主機錯誤 `OL_E_CAPABILITY_UNAVAILABLE`）。主機一律設定 `HeadlessStart`。
+僅當 `WorldMode` 為 `NewMap`、`SavedSituation` 或 `LastMapState`、已設定 `HeadlessStart`、已儲存情境指明其 `.osn`、最後狀態指明其地圖時，外掛程式才接受交接；啟動日期、啟動時間或玩家車輛只在 `NewMap` 下被接受。其他任何情況都是 `plugin.request.unsupported`（主機錯誤 `OL_E_CAPABILITY_UNAVAILABLE`）。主機一律設定 `HeadlessStart`。
 
 <a id="telemetry-slot"></a>
 ## 遙測槽位

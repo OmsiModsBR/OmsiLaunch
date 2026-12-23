@@ -1,6 +1,6 @@
 # Referência do OmsiLaunchW.exe
 
-<!-- l10n: source=reference/omsilaunchw.md source-sha256=1d15bd724a02153b5a30cc0d591754f94a1b1d66e7cba64b62501ac037b54622 -->
+<!-- l10n: source=reference/omsilaunchw.md source-sha256=bb9e5fc72776ce859b32f15db73f329a3768beab83e8182ad07686ca3f5d5182 -->
 > Tradução da [página original em inglês](../../../reference/omsilaunchw.md) do OmsiLaunch 0.1.0-beta5. A página em inglês é a referência normativa: se as duas divergirem, valem a página em inglês e o código.
 
 O `OmsiLaunchW.exe` é o host do subsistema Windows (GUI) do controlador do OmsiLaunch. Ele aceita a mesma linha de comando que o `OmsiLaunch.exe` e executa o mesmo código de controlador (`OmsiLaunch.Controller.dll`). A única diferença é a forma como ele informa os resultados: não há janela de console, as falhas são mostradas como caixas de mensagem e uma sessão em execução só fica visível por meio do seu [ícone da bandeja](windows-tray.md).
@@ -122,7 +122,7 @@ Code: OL_E_<CODE>
 See .omsilaunch\diagnostics for details.
 ```
 
-`<message>` é a mensagem de erro ou, para uma falha de sessão, a mensagem do último diagnóstico `OL_E_`. Limitação conhecida: para uma falha informada pelo plugin, a mensagem é o payload bruto da falha do plugin (por exemplo `{"name":"world.failed",...}`); a linha `Code:` está correta (veja [limitações conhecidas](known-limitations.md)). A caixa de diálogo é modal e o processo sai depois que ela é fechada. Evidência de runtime: erro de argumento, nenhuma sessão ativa e uma falha antes do gameplay (fechamento em runtime `T04`).
+`<message>` é a mensagem de erro ou, para uma falha de sessão, a mensagem do último diagnóstico `OL_E_`. Uma falha informada pelo plugin é explicada em uma frase, com os valores que o plugin enviou. Uma segunda inicialização com uma sessão em execução e qualquer erro inesperado também mostram esta caixa de diálogo. A caixa de diálogo é modal e o processo sai depois que ela é fechada. Evidência de runtime: erro de argumento, nenhuma sessão ativa e uma falha antes do gameplay (fechamento em runtime `T04`).
 
 <a id="session-tray-and-exit"></a>
 ## Sessão, bandeja e saída

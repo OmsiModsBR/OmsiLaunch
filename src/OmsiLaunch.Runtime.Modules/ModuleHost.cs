@@ -462,10 +462,12 @@ public sealed class ModuleHost
         private readonly ModuleHost host; private readonly Entry entry;
         public ContentApi(ModuleHost host, Entry entry) { this.host = host; this.entry = entry; }
         public bool IsDeclared(ModuleContentInputKind kind) => entry.Manifest.EffectiveContentInputs.Any(x => x.Kind == kind);
-        public ModuleContentResult LocateRealmapPackage(string mapIdentity) =>
-            !IsDeclared(ModuleContentInputKind.RealmapPackage)
-                ? new(false, null, PublicErrorCodes.MODULE_CONTENT_INPUT_UNDECLARED, "module '" + entry.Manifest.Id + "' does not declare the content input realmap-package")
-                : RealmapPackage.Locate(host.environment.InstallationRoot, mapIdentity);
+        public ModuleContentResult LocateRealmapPackage(string mapIdentity) => Locate(ModuleContentInputKind.RealmapPackage, "realmap-package", mapIdentity, RealmapPackage.FolderName);
+        public ModuleContentResult LocatePausemenuPackage(string mapIdentity) => Locate(ModuleContentInputKind.PausemenuPackage, "pausemenu-package", mapIdentity, RealmapPackage.PausemenuFolderName);
+        private ModuleContentResult Locate(ModuleContentInputKind kind, string name, string mapIdentity, string folder) =>
+            !IsDeclared(kind)
+                ? new(false, null, PublicErrorCodes.MODULE_CONTENT_INPUT_UNDECLARED, "module '" + entry.Manifest.Id + "' does not declare the content input " + name)
+                : RealmapPackage.Locate(host.environment.InstallationRoot, mapIdentity, folder);
     }
 
     private sealed class RuntimeApi : IModuleRuntime

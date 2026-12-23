@@ -1,6 +1,6 @@
 # LaunchSpec 参考
 
-<!-- l10n: source=reference/launchspec.md source-sha256=fc6d2fffb75e37ffbd49ece3a88aa84e08c55696a149f74e35f98b492b79caef -->
+<!-- l10n: source=reference/launchspec.md source-sha256=302ffd4209fb5c47a540dfe9f52e017e5f835b75f1be5347f6cfc1870aac0d28 -->
 > 本页是 OmsiLaunch 0.1.0-beta5 [英文原始页面](../../../reference/launchspec.md) 的译文。英文页面为规范文本：如有出入，以英文页面和代码为准。
 
 本页是 `LaunchSpec` 的规范性参考。`LaunchSpec` 是描述单个 OmsiLaunch 会话的请求记录。本页说明：它的 C# 结构（`OmsiLaunch.Api`）；CLI 加载的 JSON 文件形式（`/spec:<path>`，`tools/OmsiLaunch.Cli/LaunchSpecJson.cs`）；每个属性的类型、默认值、校验规则和当前效果；使计划不可运行的校验规则；以及 CLI 参数、spec 文件和会话配置档之间的优先级。本页只记录当前代码实际执行的行为。
@@ -106,7 +106,7 @@
 | `World` | `WorldSpec` 对象 | 是 | 无 | 是 | `STABLE_BETA` |
 | `Date` | `DateSpec` 对象 | 是 | 无 | 是，仅限 NEW_MAP（参见 [`DateSpec`](#datespec-timespec-yearspec)） | `EXPERIMENTAL` |
 | `Time` | `TimeSpec` 对象 | 是 | 无 | 是，仅限 NEW_MAP | `EXPERIMENTAL` |
-| `PlayerVehicle` | `OptionalValue<PlayerVehicleSpec>` | 否 | `Unset` | 为诊断信息而解析；设置任何字段均不可运行 | `PARTIAL` |
+| `PlayerVehicle` | `OptionalValue<PlayerVehicleSpec>` | 否 | `Unset` | 是，仅 NEW_MAP；在世界启动后创建 | `EXPERIMENTAL` |
 | `Environment` | `EnvironmentSpec` 对象 | 是 | 无 | 是（语义化的 `options.cfg` 覆盖层） | `STABLE_BETA` |
 | `Behavior` | `LaunchBehaviorSpec` 对象 | 是 | 无 | 部分使用（参见该记录） | `STABLE_BETA` / `PARTIAL` |
 | `Year` | `YearSpec` 对象或 null | 否 | `null` → `EffectiveYear` = 模式 `Unset` | 是，仅限 NEW_MAP | `EXPERIMENTAL` |
@@ -160,14 +160,14 @@
 
 | 属性 | 类型 | 默认值 | 有效值 | 使用情况 | 稳定性 |
 | --- | --- | --- | --- | --- | --- |
-| `Model` | `OptionalValue<string>` | `Unset` | 已安装的 `Vehicles\...\<file>.bus` 标识，否则为 `OL_E_VEHICLE_NOT_FOUND`。 | 解析到 `ResolvedContent` 中；随后 `player-vehicle.model` 不支持 → `OL_E_CAPABILITY_UNAVAILABLE` | `PARTIAL` |
-| `Repaint` | `OptionalValue<string>` | `Unset` | `Model` 的涂装标识（`<cti>#item:<n>`），否则为 `OL_E_REPAINT_NOT_FOUND`；仅在设置了 `Model` 时检查。 | 同上 | `PARTIAL` |
-| `Hof` | `OptionalValue<string>` | `Unset` | 已安装的 `Vehicles\...\<file>.hof`，否则为 `OL_E_HOF_NOT_FOUND`。 | 同上 | `PARTIAL` |
-| `FleetNumber` | `OptionalValue<string>` | `Unset` | 任意字符串。 | `OL_E_CAPABILITY_UNAVAILABLE` | `PARTIAL` |
-| `Registration` | `OptionalValue<string>` | `Unset` | 任意字符串。 | `OL_E_CAPABILITY_UNAVAILABLE` | `PARTIAL` |
-| `Enabled` | bool（只读） | 计算得出 | 设置了 `Model` 时为 `true`。交接中作为 `PlayerVehicleEnabled` 携带的是 `PlayerVehicle.IsSet`。 | 派生 | `PARTIAL` |
+| `Model` | `OptionalValue<string>` | `Unset` | 已安装的 `Vehicles\...\<file>.bus` 标识，否则为 `OL_E_VEHICLE_NOT_FOUND`。 | `StartupHandoff.PlayerVehicle` | `EXPERIMENTAL` |
+| `Repaint` | `OptionalValue<string>` | `Unset` | `Model` 的涂装标识（`<cti>#item:<n>`），否则为 `OL_E_REPAINT_NOT_FOUND`；仅在设置了 `Model` 时检查。 | `StartupHandoff.PlayerVehicle` | `EXPERIMENTAL` |
+| `Hof` | `OptionalValue<string>` | `Unset` | 车辆自身文件夹中已安装的 `Vehicles\...\<file>.hof`，否则为 `OL_E_HOF_NOT_FOUND` 或 `OL_E_HOF_INVALID`。 | `StartupHandoff.PlayerVehicle` | `EXPERIMENTAL` |
+| `FleetNumber` | `OptionalValue<string>` | `Unset` | 单行最多 64 个字符，否则为 `OL_E_INVALID_ARGUMENT`。 | `StartupHandoff.PlayerVehicle` | `EXPERIMENTAL` |
+| `Registration` | `OptionalValue<string>` | `Unset` | 单行最多 64 个字符，否则为 `OL_E_INVALID_ARGUMENT`。 | `StartupHandoff.PlayerVehicle` | `EXPERIMENTAL` |
+| `Enabled` | bool（只读） | 计算得出 | 设置了 `Model` 时为 `true`。交接中作为 `PlayerVehicleEnabled` 携带的是 `PlayerVehicle.IsSet`。 | 派生 | `EXPERIMENTAL` |
 
-`Presence` 为 1 但所有字段均未设置的 `PlayerVehicle` 会被接受，且不产生任何效果。在当前版本（build）上，设置任何字段都会使计划不可运行（`UNAVAILABLE`）。
+`Presence` 为 1 但所有字段均未设置的 `PlayerVehicle` 会被接受，且不产生任何效果。其他每个字段都需要 `Model`（`OL_E_INVALID_ARGUMENT`）；在 `NewMap` 以外，计划不可运行（`OL_E_CAPABILITY_UNAVAILABLE`）。
 
 ### `EnvironmentSpec`
 
@@ -234,10 +234,10 @@
 
 | 属性 | 类型 | 默认值 | 使用情况 | 稳定性 |
 | --- | --- | --- | --- | --- |
-| `Log` | bool | `true` | `src/` 中没有使用方。主机跟踪 `<root>\.omsilaunch\diagnostics\<sessionId>-host.log` 总是会被写入。 | `PARTIAL`（仅携带，当前无效果） |
-| `Verbose` | bool | `false` | 没有使用方。 | `PARTIAL` |
-| `OmsiLogAll` | bool | `false` | 没有使用方。 | `PARTIAL` |
-| `ProcessTrace` | bool | `false` | 没有使用方。 | `PARTIAL` |
+| `Log` | bool | `true` | 设为 `false` 时，会话不写入主机跟踪（`<root>\.omsilaunch\diagnostics\<sessionId>-host.log`）。 | `EXPERIMENTAL` |
+| `Verbose` | bool | `false` | 计划和每个运行时操作都会写入主机跟踪。 | `EXPERIMENTAL` |
+| `OmsiLogAll` | bool | `false` | OMSI 以其自身的开关 `-logall` 启动，使其 `logfile.txt` 更详细。 | `EXPERIMENTAL` |
+| `ProcessTrace` | bool | `false` | OMSI 的命令行、目录、环境变量名称、进程 ID 和退出码会写入主机跟踪。 | `EXPERIMENTAL` |
 | `PluginTrace` | bool | `false` | 启动交接标志：插件会为每个运行时操作写入 `plugin.trace.operation` 事件（操作、结果、代码、以微秒计的耗时）；它们通过遥测环到达 `<root>\.omsilaunch\diagnostics\<sessionId>-host.log`。 | `EXPERIMENTAL` |
 | `NativeTrace` | bool | `false` | 启动交接标志：原生层会把每次钩子的安装和移除（`native.trace`：边界、所有者、目标、结果）报告到同一个宿主跟踪中。 | `EXPERIMENTAL` |
 
@@ -316,8 +316,8 @@ CLI 参数 `/log`、`/logall`、`/omsi-logall`、`/verbose`、`/trace`、`/trace
 | `OL_E_UNSUPPORTED_OPERATING_SYSTEM` | 不是 x64 操作系统上以 x64 主机进程运行的 Windows 10+（`runtime.current-windows-x64`） | `SessionPlanner` |
 | `OL_E_INSTALLATION_NOT_WRITABLE` | 根目录不存在、设置了只读属性，或没有 `plugins\` 子目录（`transaction.exact-restore`） | `SessionPlanner` |
 | `OL_E_UNSUPPORTED_BUILD` | 不是 OMSI 2 安装：`Omsi.exe` 不存在、不是 32 位 x86 PE 映像、没有 OMSI 2（2.x）版本，或没有 `maps\` / `Vehicles\` 目录（`omsi.omsi2`）。哈希不是判断标准。 | `SessionPlanner` |
-| `OL_E_CAPABILITY_UNAVAILABLE` | 设置了 `EntrypointIdentity`；`SavedSituation` 下 `Date`/`Time`/`Year` 模式不为 `Unset`；`Weather` 模式不为 `Unset`；设置了任何 `PlayerVehicle` 字段 | `SessionPlanner` |
-| `OL_E_VEHICLE_NOT_FOUND`、`OL_E_REPAINT_NOT_FOUND`、`OL_E_HOF_NOT_FOUND` | `PlayerVehicle.Model` / `Repaint` / `Hof` 未安装（在 `OL_E_CAPABILITY_UNAVAILABLE` 之外额外报告） | `SessionPlanner` |
+| `OL_E_CAPABILITY_UNAVAILABLE` | 在 `NewMap` 以外，`Date`/`Time`/`Year` 的模式不是 `Unset`，或设置了任何 `PlayerVehicle` 字段 | `SessionPlanner` |
+| `OL_E_VEHICLE_NOT_FOUND`、`OL_E_REPAINT_NOT_FOUND`、`OL_E_HOF_NOT_FOUND` | `PlayerVehicle.Model` / `Repaint` / `Hof` 未安装 | `SessionPlanner` |
 | `OL_E_UNKNOWN_SETTING`、`OL_E_SETTING_NOT_WRITABLE` | `Environment` 中的某个键不在目录中 / 不可写 | `SessionPlanner` |
 | `OL_E_SESSION_PRESENTATION_INVALID` | 构建启动画面/ITX 计划时抛出异常；消息中携带 `OL_E_SPLASH_ASSET_DIRECTORY_MISSING`、`OL_E_SPLASH_ASSET_MISSING`、`OL_E_SPLASH_FORMAT_UNSUPPORTED`、`OL_E_ITX_PROFILE_REQUIRED`、`OL_E_ITX_PROFILE_MISSING`、`OL_E_ITX_PROFILE_INVALID` 或 `OL_E_ITX_TARGET_OUTSIDE_TEXTURE_PATH` | `SessionPlanner` |
 | `OL_E_RUNTIME_ARTIFACT_MISSING` | 无法加载插件闭包引用（`OmsiLaunchRuntimePaths`）或发行清单（消息中可能携带 `OL_E_RELEASE_MANIFEST_INVALID`） | `OmsiLaunchService.PlanSessionAsync` |
@@ -360,6 +360,4 @@ CLI 参数 `/log`、`/logall`、`/omsi-logall`、`/verbose`、`/trace`、`/trace
 
 | 字段 | 当前效果 | 稳定性 |
 | --- | --- | --- |
-| `Diagnostics.Log`、`Verbose`、`OmsiLogAll`、`ProcessTrace` | 无（主机跟踪总是写入） | `PARTIAL` |
-| `PlayerVehicle.*`（设置了任何字段） | 为诊断信息解析内容，计划不可运行（`UNAVAILABLE`） | `PARTIAL` |
 | `SessionProfile` | 仅来源诊断信息 | `STABLE_BETA` |

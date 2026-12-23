@@ -1,6 +1,6 @@
 # De permanente plugin
 
-<!-- l10n: source=concepts/permanent-plugin.md source-sha256=a69d85f83fe085169568ba28d16fe3df39302a339b4ce15a32a57db25549bb65 -->
+<!-- l10n: source=concepts/permanent-plugin.md source-sha256=e6cd4213df5b371175aaf66a617b617bce549132fa2391c874f6eb6df636dab3 -->
 > Vertaling van de [oorspronkelijke Engelse pagina](../../../concepts/permanent-plugin.md) voor OmsiLaunch 0.1.0-beta5. De Engelse pagina is normatief: bij verschillen gelden de Engelse pagina en de code.
 
 OmsiLaunch bestuurt OMSI van binnen het OMSI-proces via een plugin die één keer, onder `plugins\OmsiLaunch.*`, als onderdeel van het product wordt geïnstalleerd. Een sessie plaatst, kopieert, maakt snapshots van, herstelt of verwijdert deze plugin nooit. Deze pagina legt uit wat de closure bevat, hoe OMSI deze laadt, hoe de host deze vóór elke start valideert, hoe host en plugin met elkaar communiceren (handoff, telemetrie, runtime-mailbox) en wat de plugin doet als OMSI zonder OmsiLaunch wordt gestart. Bronnen: `src/OmsiLaunch.Process/RuntimeDeployment.cs` (`RuntimeArtifactSet`, `ReleaseManifest`, de drie stores in gedeeld geheugen), `src/OmsiLaunch.Plugin/CurrentDnneAdapter.cs`, `src/OmsiLaunch.Plugin/PluginRuntime.cs`, `src/OmsiLaunch.Plugin/OmsiLaunch.Plugin.opl`, `src/OmsiLaunch.Api/StartupHandoff.cs` en `src/OmsiLaunch.Api/RuntimeControlProtocol.cs`.
@@ -68,9 +68,9 @@ De drie mappings worden door de host aangemaakt voordat het proces start (`Curre
 <a id="the-startup-handoff"></a>
 ## De opstart-handoff
 
-Een memory-mapped, alleen-lezen record met vaste indeling (`StartupHandoffWire`, magic `OLSH`, versie 4; versie 3 wordt door de lezer nog geaccepteerd). De header van 64 bytes bevat de magic, de versie, de headergrootte, de totale grootte, de sessie-GUID, de payloadgrootte en de SHA-256 van de payload. De payload bevat `BuildProfileId`, `MapIdentity`, `EntrypointIdentity`, `SituationIdentity` (UTF-8 met lengtevoorvoegsel), `PresentedEntrypointIndex`, `WorldMode`, vlaggen (`HeadlessStart`, `PlayerVehicleEnabled`), `DateMode` en `TimeMode`. De plugin berekent de hash van de payload opnieuw en wijst elke afwijking af (`plugin.handoff.invalid`, hostfout `OL_E_PLUGIN_PROTOCOL_MISMATCH`). Een mapping groter dan 1 MiB of met een inconsistente grootte wordt op dezelfde manier afgewezen.
+Een memory-mapped, alleen-lezen record (`StartupHandoffWire`, magic `OLSH`, versie 9; de lezer accepteert versies 3 tot en met 9). De header van 64 bytes bevat de magic, de versie, de headergrootte, de totale grootte, de sessie-GUID, de payloadgrootte en de SHA-256 van de payload. De payload bevat het buildprofiel, de te starten wereld (modus, kaart, entrypoint, situatie), de vlaggen, de datum, de tijd, het weer en het spelersvoertuig voor de start, en de geplande modules met hun instellingen en bestandssnapshots. De plugin berekent de hash van de payload opnieuw en wijst elke afwijking af (`plugin.handoff.invalid`, hostfout `OL_E_PLUGIN_PROTOCOL_MISMATCH`). Een mapping groter dan 1 MiB of met een inconsistente grootte wordt op dezelfde manier afgewezen.
 
-De plugin accepteert een handoff alleen als `WorldMode` `NewMap` of `SavedSituation` is, `HeadlessStart` is ingesteld, `PlayerVehicleEnabled` niet is ingesteld, zowel de datum- als de tijdmodus `Unset` zijn en een opgeslagen situatie haar `.osn` noemt. Al het andere is `plugin.request.unsupported` (hostfout `OL_E_CAPABILITY_UNAVAILABLE`). De host stelt `HeadlessStart` altijd in.
+De plugin accepteert een handoff alleen wanneer `WorldMode` gelijk is aan `NewMap`, `SavedSituation` of `LastMapState`, `HeadlessStart` is ingesteld, een opgeslagen situatie haar `.osn` noemt en een laatste status zijn kaart noemt; een startdatum, starttijd of spelersvoertuig wordt alleen met `NewMap` geaccepteerd. Al het andere is `plugin.request.unsupported` (hostfout `OL_E_CAPABILITY_UNAVAILABLE`). De host stelt `HeadlessStart` altijd in.
 
 <a id="telemetry-slot"></a>
 ## Telemetrieslot

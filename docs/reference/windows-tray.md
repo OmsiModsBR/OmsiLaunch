@@ -117,7 +117,7 @@ Observed in real sessions on the authorized installation in the runtime closure 
 - "End session" with confirmation drives the canonical stop and exact restore; `Cancel` keeps the session running (`T01`, `T03`).
 - The icon is re-created after an Explorer restart (`TaskbarCreated`, `T01`).
 - The status and confirmation windows are closed by the owner when a stop arrives while they are open (`T02`).
-- `OmsiLaunchW.exe` failure dialogs for an argument error (`OL_E_INVALID_ARGUMENT`), no active session (`OL_E_NO_ACTIVE_SESSION`) and a session that fails before gameplay (`OL_E_WORLD_START_FAILED`) (`T04`). For the last one the dialog shows the plugin's failure payload as its message.
+- `OmsiLaunchW.exe` failure dialogs for an argument error (`OL_E_INVALID_ARGUMENT`), no active session (`OL_E_NO_ACTIVE_SESSION`) and a session that fails before gameplay (`OL_E_WORLD_START_FAILED`) (`T04`).
 - `/silent` detaches: the launcher returns while the Windows host keeps the session (`T04`).
 - The 4 s `ProcessExit` budget on console close (`L04`, console owner).
 

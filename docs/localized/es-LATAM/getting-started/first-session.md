@@ -1,6 +1,6 @@
 # Primera sesión
 
-<!-- l10n: source=getting-started/first-session.md source-sha256=7abd8f48740053c4a87e79be54714c403f5c4197a616b6dcb8b2715cd8954b0f -->
+<!-- l10n: source=getting-started/first-session.md source-sha256=791d303229da21489b25610c2ecffb79f5f47125053d5284481c0b203e7d0b4a -->
 > Traducción de la [página original en inglés](../../../getting-started/first-session.md) de OmsiLaunch 0.1.0-beta5. La página en inglés es la referencia normativa: si hay diferencias, prevalecen la página en inglés y el código.
 
 Esta página recorre la primera sesión de OMSI administrada con OmsiLaunch `0.1.0-beta5`: planificar sin iniciar OMSI, iniciar con flags explícitos, iniciar con un perfil de sesión predefinido, controlar y detener la sesión, y encontrar los diagnósticos después. Se supone que el paquete está instalado como se describe en [instalación](installation.md). Cada flag se especifica en la [referencia de la CLI](../reference/cli.md); hay más invocaciones en [ejemplos de la CLI](../reference/cli-examples.md).
@@ -51,7 +51,7 @@ Adiciones opcionales para la primera ejecución:
 - `/observe-seconds:30` para detener automáticamente 30 s después de `Running` (útil para una prueba de humo);
 - `--json` para obtener salida estructurada.
 
-Los flags que solicitan una fecha, una hora, un año, el clima o un vehículo del jugador (`/date`, `/time`, `/year`, `/weather*`, `/vehicle`, ...) se aceptan, pero este build no puede aplicarlos: el plan pasa a `NOT RUNNABLE` con `OL_E_CAPABILITY_UNAVAILABLE`. No los incluya.
+`/date`, `/time`, `/year` y el vehículo del jugador (`/vehicle` y los flags que lo acompañan) se aplican solo a sesiones `/new`; con `/saved` o `/last` el plan pasa a `NOT RUNNABLE` con `OL_E_CAPABILITY_UNAVAILABLE`. `/weather*` funciona con cualquier inicio. Nada de esto se ha validado todavía en una sesión real de OMSI.
 
 <a id="3-start-with-a-predefined-session-profile"></a>
 ## 3. Iniciar con un perfil de sesión predefinido

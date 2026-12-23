@@ -12,7 +12,7 @@ public sealed class InstallationLease : IDisposable
     {
         var key = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(OmsiLaunch.Api.InstallationPaths.IdentityKey(installationRoot))));
         var semaphore = new Semaphore(1, 1, "Local\\OmsiLaunch.Installation." + key);
-        if (!semaphore.WaitOne(0)) { semaphore.Dispose(); throw new InvalidOperationException("OL_E_INSTALLATION_BUSY"); }
+        if (!semaphore.WaitOne(0)) { semaphore.Dispose(); throw new InvalidOperationException("OL_E_INSTALLATION_BUSY: another OmsiLaunch session already manages this OMSI installation. End it (tray icon, or OmsiLaunch session stop) before starting another."); }
         return new InstallationLease(semaphore, true);
     }
     // One installation has one lease name however its root is spelled. The

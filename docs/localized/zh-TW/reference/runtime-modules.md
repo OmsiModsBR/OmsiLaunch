@@ -1,6 +1,6 @@
 # 執行階段模組
 
-<!-- l10n: source=reference/runtime-modules.md source-sha256=aaf75fcde73d063dd4c11b2a3d6363bdf9d09ee9beb92ee7ae0a49504a03fb29 -->
+<!-- l10n: source=reference/runtime-modules.md source-sha256=83e127346e93dbd7363c3f370b378674b8ff54040bcb2af7e44db19c0884b69b -->
 > 本頁為 OmsiLaunch 0.1.0-beta5 [英文原始頁面](../../../reference/runtime-modules.md) 的翻譯。英文頁面為規範版本：若有出入，以英文頁面與程式碼為準。
 
 執行階段模組（runtime module）為受管理的 OMSI 工作階段增添行為：一項隨工作階段執行的功能（例如地圖的 HUD 或載入最佳化），而不會成為 OmsiLaunch 本身的一部分。橋接層會載入它、只提供它所宣告的內容，並在工作階段結束或模組失敗時移除它持有的一切。本頁是執行階段模組的規範性參考，涵蓋 `src/OmsiLaunch.Runtime.Modules`（資訊清單、設定、資格、生命週期主機）、規劃器、控制器的工作階段程式（`ModuleSessionPrograms`、`ModuleSessionProcess`）、外掛程式的模組環境，以及 [CLI](cli.md) 的模組旗標。
@@ -82,7 +82,7 @@
 
 資訊清單所指名的每個檔案都必須存在且不得經由連接點（junction）或符號連結到達，作者所固定的每個檔案都必須符合其固定的 SHA-256；否則模組會以 `OL_E_MODULE_INTEGRITY` 被拒絕。這能攔下損毀或只更新一半的模組。這不是信任決策：模組不會對照任何清單、簽章或發行者進行檢查。
 
-從協定 3 起，固定值為選用，因此作者不必手動維護雜湊，而計畫一律會取得**快照**：對資訊清單所指名的每個檔案及其內容計算的單一 SHA-256，記錄於計畫中（`PlannedModule.SnapshotSha256`），並透過啟動 handoff 傳遞給外掛程式（線路版本 8）。快照保證計畫所評估的檔案就是實際執行的檔案：外掛程式只有在模組的 `module.json` 具有規劃所評估的 SHA-256、且其檔案仍具有快照的內容時才載入該模組；控制器與橋接層會在工作階段程式、原生元件或輔助程式啟動前，再次比對快照。規劃之後檔案已變更的模組不會被載入（`OL_E_MODULE_INTEGRITY`，「模組的檔案在規劃之後已變更」）。快照涵蓋每個模組，無論是否有固定值；固定值則讓發行模組的人在模組被探索到時，就能偵測損毀或只更新一半的副本。
+從協定 3 起，固定值為選用，因此作者不必手動維護雜湊，而計畫一律會取得**快照**：對資訊清單所指名的每個檔案及其內容計算的單一 SHA-256，記錄於計畫中（`PlannedModule.SnapshotSha256`），並透過啟動 handoff 傳遞給外掛程式（線路版本 9）。快照保證計畫所評估的檔案就是實際執行的檔案：外掛程式只有在模組的 `module.json` 具有規劃所評估的 SHA-256、且其檔案仍具有快照的內容時才載入該模組；控制器與橋接層會在工作階段程式、原生元件或輔助程式啟動前，再次比對快照。規劃之後檔案已變更的模組不會被載入（`OL_E_MODULE_INTEGRITY`，「模組的檔案在規劃之後已變更」）。快照涵蓋每個模組，無論是否有固定值；固定值則讓發行模組的人在模組被探索到時，就能偵測損毀或只更新一半的副本。
 
 在模組程式碼啟動之處會重複此檢查：外掛程式只有在模組的 `module.json` 仍具有規劃所評估的 SHA-256、且每個固定項與快照仍成立時才載入該模組；控制器只有在驗證該程式的固定項與快照之後，才會啟動工作階段程式。
 
@@ -243,7 +243,7 @@ monitor=false
 | --- | --- | --- |
 | 1. 探索 | 控制器 | 讀取 `plugins\OmsiLaunch.Modules\*`：資訊清單與完整性（`ListRuntimeModulesAsync`、`/list:RuntimeModules`）。 |
 | 2. 資格 | 控制器，規劃時 | 評估[加入工作階段](#choosing-modules-for-a-session)的模組：可用性、橋接協定、功能、內容繫結、外掛程式衝突、設定。結果為 `SessionPlan.PlannedModules`。 |
-| 3. 準備 | 控制器，啟動時 | 啟動並等待模組的[工作階段程式](#session-programs)。接著符合資格的模組透過啟動交接（版本 6）傳送給外掛程式：其目錄、每個已評估 `module.json` 的 SHA-256，以及其有效設定。 |
+| 3. 準備 | 控制器，啟動時 | 啟動並等待模組的[工作階段程式](#session-programs)。接著符合資格的模組透過啟動交接（版本 9）傳送給外掛程式：其目錄、每個已評估 `module.json` 的 SHA-256，以及其有效設定。 |
 | 4. 裝配（Arm） | 外掛程式，世界啟動之前 | 每個模組都會重新驗證並載入（受管理元件位於其自己的載入內容中）。其原生元件（若有）會先載入並啟動，然後呼叫 `Arm(context)`。 |
 | 5. 遊戲就緒 | 外掛程式 | 在 `gameplay.entered` 之後，當已載入的模組宣告 `bridge.hooks.d3d9` 時，橋接層開始觀察 Direct3D 裝置（`d3d.ready`）；然後呼叫原生元件的 `gameplay_ready` 與 `GameplayReady()`。對於 NEW_MAP 工作階段，會再次檢查繫結的地圖與啟動所載入的地圖是否一致。 |
 | 6. 執行階段 | 外掛程式 | 操作 `module.<id>.<operation>` 抵達 `Execute`。具有 `tick_ms` 的模組會收到 tick（請參閱 [tick](#tick)）；具有 `runtime_operations` 的模組會在處理程序內執行它們（請參閱[處理程序內的操作](#operations-in-process)）。 |
@@ -342,9 +342,9 @@ OmsiLaunch.exe /runtime:module.null-test.ping /runtime-arg:text=hello
 
 ## Community content
 
-`content_inputs` 宣告模組所讀取的內容，其作者在建置模組時無法得知，因為這些內容是由社群在模組之後為某張地圖製作的。沒有 SHA-256 可固定；橋接層只負責定位它並檢查讀取是否安全。目前唯一的種類是 `realmap-package`：地圖的 `openomsi-realmap` 資料夾，即 `<OMSI root>\maps\<folder>\openomsi-realmap`，由 openOMSI 地圖套件工具寫入。
+`content_inputs` 宣告模組所讀取的內容，其作者在建置模組時無法得知，因為這些內容是由社群在模組之後為某張地圖製作的。沒有 SHA-256 可固定；橋接層只負責定位它並檢查讀取是否安全。共有兩種，都是由 openOMSI 地圖套件工具寫入的地圖資料夾（`<OMSI root>\maps\<folder>`）：`realmap-package` 是 `openomsi-realmap`，`pausemenu-package` 是 `openomsi-pausemenu`。
 
-`IRuntimeModuleContext.Content.LocateRealmapPackage("maps\\<folder>\\global.cfg")` 回答該地圖是否有套件（沒有套件不是錯誤），有的話則回傳其目錄、檔案數、總大小與 `Fingerprint`。指紋是針對每個檔案的相對路徑、大小與寫入時間的變更偵測器：請將它當作快取鍵；它絕不是完整性檢查或信任決策。套件必須位於安裝之內，其任何部分都不得是重新分析點，且有上限（50,000 個檔案、4 GiB）；否則回應為 `OL_E_MODULE_CONTENT_INPUT_INVALID`。未宣告該種類的模組會收到 `OL_E_MODULE_CONTENT_INPUT_UNDECLARED`。套件是第三方製作的資料：請在受管理程式碼中讀取，將每個值視為不受信任，並依資源降級。當工作階段的地圖沒有套件時，`required: true` 的輸入會使計畫拒絕該模組（`OL_E_MODULE_CONTENT_BINDING`）。
+`IRuntimeModuleContext.Content.LocateRealmapPackage("maps\\<folder>\\global.cfg")` 回答該地圖是否有套件（沒有套件不是錯誤），有的話則回傳其目錄、檔案數、總大小與 `Fingerprint`。指紋是針對每個檔案的相對路徑、大小與寫入時間的變更偵測器：請將它當作快取鍵；它絕不是完整性檢查或信任決策。套件必須位於安裝之內，其任何部分都不得是重新分析點，且有上限（50,000 個檔案、4 GiB）；否則回應為 `OL_E_MODULE_CONTENT_INPUT_INVALID`。未宣告該種類的模組會收到 `OL_E_MODULE_CONTENT_INPUT_UNDECLARED`。套件是第三方製作的資料：請在受管理程式碼中讀取，將每個值視為不受信任，並依資源降級。當工作階段的地圖沒有套件時，`required: true` 的輸入會使計畫拒絕該模組（`OL_E_MODULE_CONTENT_BINDING`）。`LocatePausemenuPackage` 對 `pausemenu-package` 執行相同的作業。
 
 ## Input capture
 
@@ -377,5 +377,6 @@ OmsiLaunch.exe /runtime:module.null-test.ping /runtime-arg:text=hello
 - 暫停選單接管（`ui.pause.*`）與輸入擷取經過靜態設計並於離線驗證；它們尚未在真實的 OMSI 工作階段中觀察到，且 `ui.pause-menu.replace` 僅在已知程式碼身分上解析（其部分欄位沒有與組建無關的推導方式）。
 - 處理程序內的內容繫結檢查使用啟動所要求的地圖（NEW_MAP）；對於已儲存情境，繫結會在規劃時對照該情境的地圖檢查。
 - 裝置 hook 是 vtable hook，而裝置的原始方法會在遊戲開始後不久回到它的 vtable 中（在迴歸安裝上觀察到，大約在 OMSI 第一次重設裝置時）。只要某個方法恰好保存著 hook 所取代的內容，橋接層就會依最舊到最新的順序重新寫入它的裝置 hook：在產品的 `Reset` hook 看到的每次裝置重設之後，以及在定期裝置檢查時（每 250 毫秒）。每一次都會回報為 `d3d.hooks.restored`；在此之前 detour 不會被呼叫，最多持續幾個畫格。這已離線驗證，仍需在真實的 OMSI 工作階段中觀察。保存著其他任何內容的方法屬於另一個元件，絕不會被覆寫：此時 hook 會停止被呼叫且無法移除；清理會回報 `OL_E_MODULE_CLEANUP_INCOMPLETE`，且元件保持載入。已被登錄以外對象 hook 的裝置方法會被拒絕（4）；拒絕事件會指出擁有該方法的模組。
+- 當某個使用中的外掛程式或 OMSI 資料夾中的 `d3d9.dll` 提到模組掛鉤的 Direct3D 函式時，計畫會發出警告（`OL_W_MODULE_HOOK_SHARED`）。依據只是檔案中的名稱，因此該警告並不能證明存在衝突。
 - 模組在 OMSI 正常結束時停止；工作階段停止會終止 OMSI，因此工作階段內的模組清理只會透過失敗原則發生。
 - 通知在系統匣存在之後（即 OMSI 啟動之後）才顯示；工作階段程式對於在此之前必須說的任何內容，會顯示自己的視窗。

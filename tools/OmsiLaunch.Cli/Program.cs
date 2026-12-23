@@ -211,7 +211,7 @@ internal static class CliProgram
         // Any reply, including a typed error, proves an owner holds the endpoint.
         if (existingOwner is not null)
         {
-            CliInput.WriteError("session", "OL_E_SESSION_ALREADY_ACTIVE", "An OmsiLaunch owner is already managing this installation. Use session status, session stop, events, or runtime commands as a client.", input.JsonOutput);
+            CliInput.WriteError("session", "OL_E_SESSION_ALREADY_ACTIVE", "An OmsiLaunch owner is already managing this installation. Use session status, session stop, events, or runtime commands as a client.", input.JsonOutput, dialog: "An OmsiLaunch session is already running for this OMSI installation. End it from its icon in the notification area before starting another.");
             return (int)PublicExitCode.OperationRejected;
         }
         return await OwnerSession.RunAsync(launch, input, spec, plan);
@@ -404,7 +404,7 @@ internal sealed class CliInput
     // Command route ("time get") -> runtime operation, from the canonical catalog.
     internal static readonly IReadOnlyDictionary<string, string> HierarchicalRoutes = PublicCapabilityRegistry.CliRoutes;
     // Every command word the parser accepts in the first position.
-    internal static readonly IReadOnlyList<string> CommandWordsAccepted = new[] { "capabilities", "profiles", "detect", "help", "session", "events", "time", "weather", "map", "camera", "vehicles", "player", "humans", "timetable", "scripts", "constants", "curves", "hof", "drivers", "tickets", "d3d", "ui" };
+    internal static readonly IReadOnlyList<string> CommandWordsAccepted = new[] { "capabilities", "profiles", "detect", "help", "session", "events", "time", "weather", "map", "camera", "language", "vehicles", "player", "humans", "timetable", "scripts", "constants", "curves", "hof", "drivers", "tickets", "d3d", "ui" };
     // Every slash/dash flag the parser accepts (without value suffix), including
     // the compatibility flags that currently have no effect.
     internal static readonly IReadOnlyList<string> KnownFlags = new[] { "?", "help", "version", "json", "quiet", "silent", "verbose", "serve", "log", "logall", "omsi-logall", "trace", "trace-process", "trace-plugin", "trace-native", "plan", "validate", "runtime-batch", "runtime-write-batch", "splash", "splash-language", "splash-assets", "internet-textures", "internet-textures-profile", "d3d-batch", "runtime", "runtime-arg", "new", "saved", "last", "map", "entrypoint", "entrypoint-index", "date", "time", "year", "weather", "weather-icao", "weather-real", "vehicle", "repaint", "hof", "fleet", "registration", "no-vehicle", "set", "predefined-profile", "predefined-profile-index", "hof-source", "hof-target", "hof-file", "hof-mode", "module", "no-module", "module-setting", "clear-module-data", "pack-module", "verify-module", "spec", "list", "vehicle-scope", "startup-timeout", "shutdown-timeout", "cooperative-shutdown", "observe-seconds", "recovery-status", "recover" };
@@ -424,7 +424,7 @@ internal sealed class CliInput
             }
             if (!raw.StartsWith('/') && !raw.StartsWith('-'))
             {
-                if (output.Command is null && raw is "capabilities" or "profiles" or "detect" or "help" or "session" or "events" or "time" or "weather" or "map" or "camera" or "vehicles" or "player" or "humans" or "timetable" or "scripts" or "constants" or "curves" or "hof" or "drivers" or "tickets" or "d3d" or "ui") { output.Command = raw; continue; }
+                if (output.Command is null && raw is "capabilities" or "profiles" or "detect" or "help" or "session" or "events" or "time" or "weather" or "map" or "camera" or "language" or "vehicles" or "player" or "humans" or "timetable" or "scripts" or "constants" or "curves" or "hof" or "drivers" or "tickets" or "d3d" or "ui") { output.Command = raw; continue; }
                 if (output.Command is not null && output.Installation is null) output.CommandWords.Add(raw);
                 else if (output.Installation is null) output.Installation = raw;
                 else output.CommandWords.Add(raw);
@@ -598,7 +598,8 @@ internal sealed class CliInput
         Console.WriteLine(JsonSerializer.Serialize(result, Json));
         if (metadata is not null && metadata.TryGetValue("events_dropped_count", out var dropped)) Console.WriteLine("Note: " + dropped + " older events were omitted to fit the control frame.");
     }
-    public static void WriteError(string command, string code, string message, bool json, string category = PublicErrorCategory.Runtime) { if (!WindowsHost.SuppressConsole || json) Console.WriteLine(json ? JsonSerializer.Serialize(new { ok = false, command, protocol_version = PublicCapabilityRegistry.ProtocolVersion, error = new { code, category, message } }, Json) : $"{code}: {message}"); WindowsHost.ShowFailure(code, message); }
+    // Shows the one failure dialog of OmsiLaunchW.exe too; `dialog` replaces its text.
+    public static void WriteError(string command, string code, string message, bool json, string category = PublicErrorCategory.Runtime, string? dialog = null) { if (!WindowsHost.SuppressConsole || json) Console.WriteLine(json ? JsonSerializer.Serialize(new { ok = false, command, protocol_version = PublicCapabilityRegistry.ProtocolVersion, error = new { code, category, message } }, Json) : $"{code}: {message}"); WindowsHost.ShowFailure(code, dialog ?? WindowsHost.Describe(code, message)); }
     public static object HelpFor(string? family) => new
     {
         usage = Usage,

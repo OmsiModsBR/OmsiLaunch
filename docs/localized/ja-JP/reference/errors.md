@@ -1,6 +1,6 @@
 # エラーコードと診断コード
 
-<!-- l10n: source=reference/errors.md source-sha256=a3335bf22fcb58419c25d20745f040077113f1db8f973e0cb47d0469e852c5f9 -->
+<!-- l10n: source=reference/errors.md source-sha256=2292e5886123a0f24e3ca332e543bd687d924bb7cce6621b2c180191f298abd6 -->
 > このページは OmsiLaunch 0.1.0-beta5 の[英語版の原文ページ](../../../reference/errors.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
 
 このページは `PublicErrorCodes`（`src/OmsiLaunch.Api/PublicErrorCodes.cs`）に含まれるすべてのコードの規範的なリファレンスです。対象はカタログのカテゴリ別に分類した 167 個の `OL_E_` エラーコードと 4 個の `OL_W_` 警告、およびエラーではない情報提供用の診断コードです。各コードについて、現在のコードのどこで発生するか、何を意味するか、どのような形で呼び出し元に届くか（スローされる例外、結果フィールド、診断、コントロールプレーンの応答、CLI エンベロープ）、そしてどう対処すべきかを示します。意味は発生箇所から導いています。コードが定義されているものの現在は発生経路がない場合は、その旨を記載しています。
@@ -49,12 +49,12 @@
 | `OL_E_WEATHER_INVALID` | `SessionPlanner`（`StartWeatherResolver`） | 開始時の天候を適用できません。インストール環境の `weather` フォルダーのファイルではないプリセット、または 4 文字の英字か数字ではない ICAO です。 | プラン診断 | インストール済みのプリセットか有効な観測所コードを使用してください。 |
 | `OL_E_ENTRYPOINT_NOT_PRESENTED` | `SessionPlanner` | 要求されたエントリポイントが、マップ内の先行するレコードとラベルを共有しています。OMSI は各ラベルの最初のレコードだけを提示するため、開始時に選択できません。 | プラン診断 | そのラベルの最初のレコード、または別のエントリポイントを選択してください。 |
 | `OL_E_ENTRYPOINT_REQUIRED` | `SessionPlanner`（`world.presented-entrypoint` が利用不可） | NEW_MAP のマップは解決されましたが、提示インデックスも識別子もありません。常に `OL_E_ENTRYPOINT_NOT_FOUND` と同時に発生します。 | プラン診断 | 同上。 |
-| `OL_E_HOF_NOT_FOUND` | `SessionPlanner` | `PlayerVehicle.Hof` がインストール済みの `Vehicles\...\*.hof` ではありません。 | プラン診断 | `/list:hofs` で得た識別子を使用してください。（いずれにせよ、このビルドではプレイヤー車両のフィールドは実行不可です。） |
+| `OL_E_HOF_NOT_FOUND` | `SessionPlanner` | `PlayerVehicle.Hof` がインストール済みの `Vehicles\...\*.hof` ではありません。 | プラン診断 | `/list:hofs` で得た識別子を使用してください。 |
 | `OL_E_HOF_SOURCE_NOT_FOUND` | `HofPlanner` | [HOF 管理](hof-management.md)のソース（コレクション、ディレクトリ、車両、またはファイル）が存在しない、`.hof` がない、または `Files` で指定されたファイルがありません。 | プラン診断、開始の失敗 | ソースまたはファイルリストを修正してください。 |
 | `OL_E_HOF_TARGET_NOT_FOUND` | `HofPlanner` | HOF のターゲットの車両ファイルまたはフォルダーがインストールされていません。 | プラン診断、開始の失敗 | `/list:vehicles` の車両 ID か、`Vehicles\` 配下の既存のフォルダーを使用してください。 |
 | `OL_E_HOF_PATH_ESCAPE` | `HofPlanner` | HOF のパスがインストール環境の外に出る、ターゲットが `Vehicles\` 配下にない、コレクション名が単純な名前ではない、またはジャンクション/シンボリックリンクをたどっています。 | プラン診断、開始の失敗 | `..` やリンクを含まない、インストール環境からの相対パスを使用してください。 |
 | `OL_E_HOF_CONFLICT` | `HofPlanner`、`OmsiLaunchService` | 2 つの HOF 操作が 1 つのファイルに異なるバイト列を書き込む、またはミラーが別の操作が書き込むファイルを削除します。 | プラン診断、開始の失敗 | 競合する操作の順序を変える、分割する、または削除してください。 |
-| `OL_E_HOF_INVALID` | `HofPlanner` | ターゲットまたはソースのない HOF 操作、`.hof` ではないファイルソース、`.bus`/`.ovh` ではないターゲットファイル、またはサイズ/件数の上限（1 ファイルあたり 8 MiB、1 操作あたり 256 ファイル、1 セッションあたり 256 MiB）の超過です。 | プラン診断、開始の失敗 | 操作を修正してください。 |
+| `OL_E_HOF_INVALID` | `HofPlanner`, `SessionPlanner` | ターゲットまたはソースのない HOF 操作、`.hof` ではないファイルソース、`.bus`/`.ovh` ではないターゲットファイル、またはサイズ/件数の上限（1 ファイルあたり 8 MiB、1 操作あたり 256 ファイル、1 セッションあたり 256 MiB）の超過です。また、`PlayerVehicle.Hof` がプレイヤー車両自身のフォルダーにない場合。 | プラン診断、開始の失敗 | 操作を修正してください。 |
 | `OL_E_MAP_NOT_FOUND` | `LaunchValidation`、`SessionPlanner` | 検証: NEW_MAP で `MapIdentity` が未設定、または `maps\<dir>\global.cfg` の形式ではありません。プランナー: マップがインストールされていません。 | プラン診断 | `/list:maps` で得た識別子を使用してください。 |
 | `OL_E_NOT_FOUND` | `CliProgram.Classify` | コードを持たない `FileNotFoundException`/`DirectoryNotFoundException` が外部に漏れました。たとえば、未知の `/vehicle-scope` を指定した `/list:repaints` や、未知の `/map` を指定した `/list:entrypoints` です。 | CLI エンベロープ、終了コード 6 | 識別子を修正してください。 |
 | `OL_E_REPAINT_NOT_FOUND` | `SessionPlanner` | `PlayerVehicle.Repaint` がモデルの `.cti` 項目ではありません（`Model` が設定されている場合のみチェックされます）。 | プラン診断 | `/list:repaints /vehicle-scope:<bus>` で得た識別子を使用してください。 |
@@ -173,7 +173,8 @@
 | `OL_E_RUNTIME_OPERATION_FAILED` | `CurrentRuntimeControl.Execute`、`CurrentRuntimeCommandMailbox.TryDispatch`、`D3DRuntimeApi` のフォールバック | プラグイン側の汎用的な失敗ラッパーです。`Values["detail"]` にメッセージ（多くの場合より具体的なコード）、`Values["exception"]` に例外の型が入ります。メールボックスのディスパッチャー内で操作から漏れた例外にも、リクエストを未応答のまま残す代わりに、このコード（値なし）で応答します。 | ランタイム結果 | `detail` を確認してください。 |
 | `OL_E_RUNTIME_OPERATION_UNAVAILABLE` | `CurrentRuntimeControl.Execute` | レジストリが許可した操作の実装がプラグインにありません（レジストリとプラグインのバージョンのずれ）。 | ランタイム詳細 | 整合性のあるパッケージを再インストールしてください。 |
 | `OL_E_RUNTIME_OPERATION_UNKNOWN` | `PublicCapabilityRegistry.ValidateRuntimeArguments` | 操作が `PublicRuntimeOperationIds` にありません。すべての `internal.*` 操作も該当します。セッションの検索前にチェックされます。 | ランタイム結果、コントロール応答。CLI 終了コード 2 | 公開の operation id を使用してください。 |
-| `OL_E_RUNTIME_PLAYER_VEHICLE_UNAVAILABLE` | `OmsiCameraLockWriter` | プレイヤー車両がない状態で `preset` 付きの `camera.lock` が呼ばれました（ヘッドレスセッションにはプレイヤー車両がありません）。再適用が失敗したときの `camera.lock.degraded` イベントの `code` としても報告されます。 | ランタイム詳細 / ランタイムイベント | プリセットなしでロックするか、プレイヤー車両のあるセッションを使用してください。 |
+| `OL_E_RUNTIME_PLAYER_VEHICLE_UNAVAILABLE` | `OmsiCameraLockWriter`, `OmsiDriverCamera` | プレイヤー車両がない状態での、`preset` 付きの `camera.lock` または `camera.driver.*`。再適用が失敗したときの `camera.lock.degraded` イベントの `code` としても報告されます。 | ランタイム詳細 / ランタイムイベント | プリセットなしでロックするか、プレイヤー車両のあるセッションを使用してください。 |
+| `OL_E_RUNTIME_DRIVER_CAMERA_UNAVAILABLE` | `OmsiDriverCamera` | プレイヤー車両に運転席カメラがないか、OMSI がまだ読み込んでいません。| ランタイム詳細 | 後で再試行するか、別の車両を使ってください。|
 | `OL_E_RUNTIME_PROTOCOL_MISMATCH` | `D3DRuntimeApi` | 成功した D3D の結果に値がないか、未知のデバイス状態文字列が含まれていました。 | スロー（`OmsiRuntimeException`） | ホストとプラグインのバージョンを一致させてください。 |
 | `OL_E_RUNTIME_REQUEST_ID_REUSED` | `CurrentRuntimeCommandStore.RequestAsync` | 新しいリクエストと同じリクエスト ID を持つ古い応答がスロットに残っています。エラーの発生前に古い応答はクリアされます。 | スロー（`InvalidOperationException`） | 厳密に増加するリクエスト ID を使用してください。 |
 | `OL_E_RUNTIME_REQUEST_TIMEOUT` | `CurrentRuntimeCommandStore.RequestAsync` | `timeout` 内に応答がありませんでした。スロットはリセットされ、遅れて届いた応答は破棄されます。 | スロー（`TimeoutException`）。CLI 終了コード 5 | より長いタイムアウトで再試行してください。OMSI がブロックされていないか（モーダルダイアログ、読み込み中）確認してください。 |
@@ -183,6 +184,7 @@
 | `OL_E_RUNTIME_SCRIPT_OBJECT_UNAVAILABLE` | `OmsiRuntimeReaders` | 車両のスクリプト定義または状態へのポインターが null です。 | ランタイム詳細 | 車両にスクリプトオブジェクトがありません。 |
 | `OL_E_RUNTIME_SESSION_MISMATCH` | `OmsiLaunchService.ExecuteRuntimeAsync`、`CurrentRuntimeCommandStore`、プラグインのメールボックス | `RuntimeCommand.SessionId` がハンドルのセッション ID と異なる（ホストがスロー）か、別のセッションにバインドされたプラグインにリクエストが届きました（プラグインが型付きの結果として返します）。 | スロー（`InvalidOperationException`）/ ランタイム結果 | `session.SessionId` を使ってコマンドを構築してください。 |
 | `OL_E_WEATHER_APPLY_FAILED` | `PluginRuntime`（`world.failed` イベントの `code`） | ワールドの開始後に、開始時の天候を適用できませんでした。`/weather-real` に対して OMSI に ICAO 観測所が設定されていない、または天候オブジェクトが利用できません。セッションは失敗します。 | セッションの失敗 | OMSI に観測所を設定するか、`/weather-icao` を使用してください。 |
+| `OL_E_PLAYER_VEHICLE_APPLY_FAILED` | `PluginRuntime`（`world.failed` イベントの `code`） | ワールドの開始後、OMSI が要求されたプレイヤー車両を作成しませんでした。セッションは失敗します。| セッションの失敗 | OMSI 本体でその車両が読み込めることを確認してから、塗装または HOF なしで試してください。|
 | `OL_E_RUNTIME_SETTING_NOT_PERSISTENT` | `OmsiWeatherWriter.Prepare` | `weather.set` のキーが、OMSI が天候ティックごとに導出する値（湿度、光の係数、雲の透過度、降水フラグ、濡れた地面）を指しています。何も書き込まれません。 | ランタイム結果 | `detail` に示されたソースのキーを設定してください（たとえば `relative_humidity` の代わりに `dew_point`）。 |
 | `OL_E_RUNTIME_SETTING_UNAVAILABLE` | `OmsiWeatherWriter.Prepare` | 未知の `weather.set` キーです。何も書き込まれません。 | ランタイム結果 | [ケイパビリティ](capabilities.md#weather)に一覧されたキーを使用してください。 |
 | `OL_E_RUNTIME_STRING_VARIABLE_NOT_FOUND` | `OmsiRuntimeReaders` | `name` が文字列変数テーブルにありません。 | ランタイム詳細 | 先に文字列変数を一覧表示してください。 |
@@ -277,6 +279,7 @@
 | `OL_W_CAPABILITY_PENDING` | `SessionPlanner` | 開始に必要なケイパビリティを実行ファイルから解決できませんでした（たとえば、読み込まれたイメージがファイルと異なる DRM 保護の実行ファイル）。開始時にプロセス内で解決されます。 | プラン診断（実行可否には影響しません） | 対処は不要です。プロセス内でも解決できない場合、開始は `OL_E_CAPABILITY_UNRESOLVED` で失敗します。 |
 | `OL_W_MODULE_NOT_LOADED` | `SessionPlanner` | 自らセッションに加わったモジュール（設定ファイル、コンテンツ、または既定のアクティベーション）を読み込めません（`Data["code"]` が理由を、`Data["activation"]` が加わった方法を示します）。 | プラン診断（実行可否には影響しません） | モジュールを修正、無効化、または削除してください。 |
 | `OL_W_MODULE_SETTING_IGNORED` | `SessionPlanner`、`ModuleSettingsFile`、`ModuleSettings` | `.omsilaunch\modules.ini` のエントリを使用できません（モジュールのセクションではない、セクションの外にある、未知のキー、無効な値。既定値が使用されます）。または、セッションが読み込まないモジュールの設定が要求されました。 | プラン診断（実行可否には影響しません） | エントリまたはリクエストを修正してください。 |
+| `OL_W_MODULE_HOOK_SHARED` | `SessionPlanner` | 有効なプラグイン、または OMSI フォルダーの `d3d9.dll` が、セッションのモジュールがフックする Direct3D 関数の名前を含んでいます。一方が他方のフックを外す可能性があります。`Data` には `module`、`library`、`function` が入ります。| プラン診断（実行可否には影響しません） | 不具合が出る場合は、どちらか一方を外してセッションを実行してください。|
 | `OL_W_RESTORE_FOREIGN_FILE_RETAINED` | `FileConfigurationTransaction.RestoreAsync` | セッションによる削除対象のパス（ITX ターゲット、`Texture\standard.ipr`、`closecheck`）がセッション前には存在せず現在は存在しますが、このジャーナルの下で OMSI プロセスが一度も開始されていないため、そのファイルはセッションの副産物ではあり得ません。ファイルは保持されて報告され（メッセージ = 相対パス、`Data["sha256"]`）、トランザクションはそのまま完了します。 | セッション診断 / `RecoveryStatus.Diagnostics`（状態には影響しません） | ファイルを調べ、不要であれば自分で削除してください。 |
 
 ## Module
@@ -305,7 +308,7 @@
 | `OL_E_MODULE_CONFLICT` | `ModuleEligibility`、`ModuleHost` | モジュールが `conflicts.plugins` に挙げている OMSI プラグインが有効（`plugins\*.opl`）、または OMSI に読み込まれています。理由に `.opl` が示されます。 | プラン診断、セッション診断 | そのプラグインを無効化または削除してください。OmsiLaunch がそれを変更することはありません。 |
 | `OL_E_MODULE_OPERATION_NOT_DECLARED` | `ModuleHost` | モジュールが、マニフェストの `runtime_operations` に挙げていないカタログ操作のプロセス内実行（`IRuntimeModuleContext.Runtime`、ネイティブの `run_operation`）を要求しました。呼び出しは OMSI に到達しません。 | ランタイム結果 | 操作を `runtime_operations` に挙げてください（`bridge.runtime` と `bridge_protocol.min` 3 が必要です）。 |
 | `OL_E_MODULE_CONTENT_INPUT_UNDECLARED` | `ModuleHost` | モジュールが、マニフェストの `content_inputs` で宣言していない種類のコミュニティコンテンツの検索（`IRuntimeModuleContext.Content`）を要求しました。 | コンテキスト結果 | その種類を `content_inputs` で宣言してください。 |
-| `OL_E_MODULE_CONTENT_INPUT_INVALID` | `RealmapPackage` | マップの `openomsi-realmap` パッケージを安全に読み取れません。リパースポイント経由で到達している、リパースポイントを含んでいる、ファイル数が 50,000 を超えている、サイズが 4 GiB を超えている、または読み取れません。 | コンテキスト結果 | パッケージを修復または再生成してください。モジュールはリソース単位で縮退します。 |
+| `OL_E_MODULE_CONTENT_INPUT_INVALID` | `RealmapPackage` | マップの `openomsi-realmap` パッケージを安全に読み取れません。リパースポイント経由で到達している、リパースポイントを含んでいる、ファイル数が 50,000 を超えている、サイズが 4 GiB を超えている、または読み取れません。`openomsi-pausemenu` も同様です。 | コンテキスト結果 | パッケージを修復または再生成してください。モジュールはリソース単位で縮退します。 |
 | `OL_E_MODULE_HOOK_UNAVAILABLE` | 予約済み | 予約済みです。ネイティブコンポーネントは代わりに、[ランタイムモジュール](runtime-modules.md#native-components-and-hooks)で説明されている数値のフック結果を受け取ります。 | なし | なし |
 
 <a id="non-error-diagnostic-codes"></a>

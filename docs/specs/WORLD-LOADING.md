@@ -6,22 +6,20 @@ Status: NORMATIVE
 are semantic values; a presented entrypoint index is a diagnostic/low-level
 override, not a persistent identity.
 
-Startup handoff v4 can carry an entrypoint selector and canonical saved-situation
-identity to the native startup boundary. The entrypoint selector reaches the native
-`Tform_setpos` presentation boundary. The adapter can match one exact unique
-Unicode presented-list label, then delegates selection to the existing
-`Button1Click` flow. It never falls back silently to an index. The public
-canonical identity remains capability-gated: the raw `global.cfg` labels are
-not necessarily the presented labels and can be duplicated, so their exact
-runtime correlation is required before an identity becomes launchable.
+The startup handoff carries an entrypoint selector and the canonical
+saved-situation identity. The selector reaches the native `Tform_setpos`
+presentation boundary, where the adapter matches one exact Unicode presented-list
+label and delegates selection to the existing `Button1Click` flow. It never falls
+back silently to an index. OMSI presents only the first record of each label, so
+a later record that shares one is refused at plan time
+(`OL_E_ENTRYPOINT_NOT_PRESENTED`). Selection by identity awaits runtime
+validation.
 
 Offline discovery exposes each `[entrypoints]` record as
 `<map>#entrypoint:<sha256-of-normalized-record>`. This is a stable content
-identity rather than an ordinal or label, but it remains discovery-only until
-the profile closes its mapping to the native presented list. The validated
-Grundorf baseline records `presented index 1 -> raw index 0 -> Nordspitze
-Bauernhof`; the VCL presented-text representation is still unresolved.
-correlation requires a structured identity before release.
+identity rather than an ordinal or label, and it can be requested at start. The
+validated Grundorf baseline records `presented index 1 -> raw index 0 ->
+Nordspitze Bauernhof`.
 
 `SAVED_SITUATION` represents a selected canonical `.osn` path and uses the
 native Start-form situation branch. The profile records the evidence boundary:

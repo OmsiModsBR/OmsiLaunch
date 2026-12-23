@@ -1,6 +1,6 @@
 # 永久插件
 
-<!-- l10n: source=concepts/permanent-plugin.md source-sha256=a69d85f83fe085169568ba28d16fe3df39302a339b4ce15a32a57db25549bb65 -->
+<!-- l10n: source=concepts/permanent-plugin.md source-sha256=e6cd4213df5b371175aaf66a617b617bce549132fa2391c874f6eb6df636dab3 -->
 > 本页是 OmsiLaunch 0.1.0-beta5 [英文原始页面](../../../concepts/permanent-plugin.md) 的译文。英文页面为规范文本：如有出入，以英文页面和代码为准。
 
 OmsiLaunch 通过一个插件从 OMSI 进程内部控制 OMSI。该插件作为产品的一部分，只在 `plugins\OmsiLaunch.*` 下安装一次。会话从不对它进行暂存、复制、快照、还原或删除。本页说明插件闭包包含哪些文件、OMSI 如何加载它、主机如何在每次启动前校验它、主机与插件如何通信（交接、遥测、运行时邮箱），以及在未通过 OmsiLaunch 启动 OMSI 时插件会做什么。来源：`src/OmsiLaunch.Process/RuntimeDeployment.cs`（`RuntimeArtifactSet`、`ReleaseManifest`、三个共享内存存储）、`src/OmsiLaunch.Plugin/CurrentDnneAdapter.cs`、`src/OmsiLaunch.Plugin/PluginRuntime.cs`、`src/OmsiLaunch.Plugin/OmsiLaunch.Plugin.opl`、`src/OmsiLaunch.Api/StartupHandoff.cs` 和 `src/OmsiLaunch.Api/RuntimeControlProtocol.cs`。
@@ -68,9 +68,9 @@ OmsiLaunch 通过一个插件从 OMSI 进程内部控制 OMSI。该插件作为�
 <a id="the-startup-handoff"></a>
 ## 启动交接
 
-一个内存映射、只读、固定布局的记录（`StartupHandoffWire`，魔数 `OLSH`，版本 4；读取器仍接受版本 3）。64 字节的头部包含魔数、版本、头部大小、总大小、会话 GUID、载荷大小以及载荷的 SHA-256。载荷包含 `BuildProfileId`、`MapIdentity`、`EntrypointIdentity`、`SituationIdentity`（带长度前缀的 UTF-8）、`PresentedEntrypointIndex`、`WorldMode`、标志位（`HeadlessStart`、`PlayerVehicleEnabled`）、`DateMode` 和 `TimeMode`。插件会重新计算载荷的哈希，并拒绝任何不匹配（`plugin.handoff.invalid`，主机错误 `OL_E_PLUGIN_PROTOCOL_MISMATCH`）。大于 1 MiB 或大小不一致的映射也会以同样方式被拒绝。
+一个内存映射的只读记录（`StartupHandoffWire`，魔数 `OLSH`，版本 9；读取器接受版本 3 至 9）。64 字节的头部包含魔数、版本、头部大小、总大小、会话 GUID、载荷大小以及载荷的 SHA-256。载荷包含构建配置文件、要启动的世界（模式、地图、entrypoint、情景）、标志、启动日期、时间、天气和玩家车辆，以及计划的模块及其设置和文件快照。插件会重新计算载荷的哈希，并拒绝任何不匹配（`plugin.handoff.invalid`，主机错误 `OL_E_PLUGIN_PROTOCOL_MISMATCH`）。大于 1 MiB 或大小不一致的映射也会以同样方式被拒绝。
 
-只有当 `WorldMode` 为 `NewMap` 或 `SavedSituation`、`HeadlessStart` 已设置、`PlayerVehicleEnabled` 未设置、日期和时间模式均为 `Unset`，且已保存情景指定了其 `.osn` 时，插件才接受交接数据。其他任何情况均为 `plugin.request.unsupported`（主机错误 `OL_E_CAPABILITY_UNAVAILABLE`）。主机始终设置 `HeadlessStart`。
+仅当 `WorldMode` 为 `NewMap`、`SavedSituation` 或 `LastMapState`、已设置 `HeadlessStart`、已保存情景指明其 `.osn`、最后状态指明其地图时，插件才接受交接；启动日期、启动时间或玩家车辆只在 `NewMap` 下被接受。其他任何情况均为 `plugin.request.unsupported`（主机错误 `OL_E_CAPABILITY_UNAVAILABLE`）。主机始终设置 `HeadlessStart`。
 
 <a id="telemetry-slot"></a>
 ## 遥测槽

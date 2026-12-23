@@ -195,11 +195,10 @@ non concordano, fa fede la pagina inglese.
 Queste sono le limitazioni più importanti. L'elenco completo si trova in
 [Limitazioni note](../localized/it-IT/reference/known-limitations.md).
 
-- **Sperimentale in questa beta:** l'avvio dall'ultimo stato della mappa (`/last`)
-  e data, ora, anno o meteo espliciti all'avvio sono chiusi tramite analisi statica e
-  attendono la validazione a runtime. **Non disponibile:** l'assegnazione del veicolo del giocatore
-  all'avvio; la sua richiesta rende il piano non eseguibile anziché essere
-  ignorata silenziosamente.
+- **Sperimentale in questa beta:** l'avvio dall'ultimo stato della mappa
+  (`/last`) e data, ora, anno, meteo o veicolo del giocatore espliciti
+  all'avvio sono chiusi tramite analisi statica e attendono la validazione a
+  runtime.
 - **Le scritture runtime sono limitate.** `weather.set`, `weather.metar.set`,
   le scritture delle variabili stringa e i trigger di script sono sperimentali finché non sono
   validati a runtime; le scritture del calendario e il riposizionamento dei veicoli non sono disponibili. Le modifiche runtime non sono

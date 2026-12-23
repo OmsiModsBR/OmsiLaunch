@@ -1,6 +1,6 @@
 # Справочник по LaunchSpec
 
-<!-- l10n: source=reference/launchspec.md source-sha256=fc6d2fffb75e37ffbd49ece3a88aa84e08c55696a149f74e35f98b492b79caef -->
+<!-- l10n: source=reference/launchspec.md source-sha256=302ffd4209fb5c47a540dfe9f52e017e5f835b75f1be5347f6cfc1870aac0d28 -->
 > Перевод [исходной страницы на английском языке](../../../reference/launchspec.md) для OmsiLaunch 0.1.0-beta5. Нормативной является английская страница: при расхождениях приоритет имеют английская страница и код.
 
 Эта страница — нормативный справочник по `LaunchSpec`, записи запроса, которая описывает один сеанс OmsiLaunch. Здесь описаны её форма в C# (`OmsiLaunch.Api`), её форма в виде JSON-файла, который загружает CLI (`/spec:<path>`, `tools/OmsiLaunch.Cli/LaunchSpecJson.cs`), каждое свойство с типом, значением по умолчанию, правилом проверки и текущим действием, правила проверки, делающие план неисполнимым, а также приоритет между флагами CLI, файлами спецификации и профилями сеанса. Документируется только то, что делает текущий код.
@@ -106,7 +106,7 @@
 | `World` | объект `WorldSpec` | да | нет | да | `STABLE_BETA` |
 | `Date` | объект `DateSpec` | да | нет | да, только NEW_MAP (см. [`DateSpec`](#datespec-timespec-yearspec)) | `EXPERIMENTAL` |
 | `Time` | объект `TimeSpec` | да | нет | да, только NEW_MAP | `EXPERIMENTAL` |
-| `PlayerVehicle` | `OptionalValue<PlayerVehicleSpec>` | нет | `Unset` | разрешается для диагностики; любое заданное поле делает план неисполнимым | `PARTIAL` |
+| `PlayerVehicle` | `OptionalValue<PlayerVehicleSpec>` | нет | `Unset` | да, только NEW_MAP; создаётся после запуска мира | `EXPERIMENTAL` |
 | `Environment` | объект `EnvironmentSpec` | да | нет | да (семантический overlay (временная замена файла на время сеанса) файла `options.cfg`) | `STABLE_BETA` |
 | `Behavior` | объект `LaunchBehaviorSpec` | да | нет | частично (см. запись) | `STABLE_BETA` / `PARTIAL` |
 | `Year` | объект `YearSpec` или null | нет | `null` → `EffectiveYear` = режим `Unset` | да, только NEW_MAP | `EXPERIMENTAL` |
@@ -159,14 +159,14 @@
 
 | Свойство | Тип | По умолчанию | Допустимые значения | Использование | Стабильность |
 | --- | --- | --- | --- | --- | --- |
-| `Model` | `OptionalValue<string>` | `Unset` | Идентификатор установленного `Vehicles\...\<file>.bus`, иначе `OL_E_VEHICLE_NOT_FOUND`. | разрешается в `ResolvedContent`; затем `player-vehicle.model` как неподдерживаемая возможность → `OL_E_CAPABILITY_UNAVAILABLE` | `PARTIAL` |
-| `Repaint` | `OptionalValue<string>` | `Unset` | Идентификатор окраски (repaint) для `Model` (`<cti>#item:<n>`), иначе `OL_E_REPAINT_NOT_FOUND`; проверяется только если задан `Model`. | так же | `PARTIAL` |
-| `Hof` | `OptionalValue<string>` | `Unset` | Установленный `Vehicles\...\<file>.hof`, иначе `OL_E_HOF_NOT_FOUND`. | так же | `PARTIAL` |
-| `FleetNumber` | `OptionalValue<string>` | `Unset` | Любая строка. | `OL_E_CAPABILITY_UNAVAILABLE` | `PARTIAL` |
-| `Registration` | `OptionalValue<string>` | `Unset` | Любая строка. | `OL_E_CAPABILITY_UNAVAILABLE` | `PARTIAL` |
-| `Enabled` | bool (только для чтения) | вычисляется | `true`, если задан `Model`. В данных передачи при запуске как `PlayerVehicleEnabled` передаётся значение `PlayerVehicle.IsSet`. | производное | `PARTIAL` |
+| `Model` | `OptionalValue<string>` | `Unset` | Идентификатор установленного `Vehicles\...\<file>.bus`, иначе `OL_E_VEHICLE_NOT_FOUND`. | `StartupHandoff.PlayerVehicle` | `EXPERIMENTAL` |
+| `Repaint` | `OptionalValue<string>` | `Unset` | Идентификатор окраски (repaint) для `Model` (`<cti>#item:<n>`), иначе `OL_E_REPAINT_NOT_FOUND`; проверяется только если задан `Model`. | `StartupHandoff.PlayerVehicle` | `EXPERIMENTAL` |
+| `Hof` | `OptionalValue<string>` | `Unset` | Установленный `Vehicles\...\<file>.hof` в собственном каталоге транспортного средства, иначе `OL_E_HOF_NOT_FOUND` или `OL_E_HOF_INVALID`. | `StartupHandoff.PlayerVehicle` | `EXPERIMENTAL` |
+| `FleetNumber` | `OptionalValue<string>` | `Unset` | Не более 64 символов в одной строке, иначе `OL_E_INVALID_ARGUMENT`. | `StartupHandoff.PlayerVehicle` | `EXPERIMENTAL` |
+| `Registration` | `OptionalValue<string>` | `Unset` | Не более 64 символов в одной строке, иначе `OL_E_INVALID_ARGUMENT`. | `StartupHandoff.PlayerVehicle` | `EXPERIMENTAL` |
+| `Enabled` | bool (только для чтения) | вычисляется | `true`, если задан `Model`. В данных передачи при запуске как `PlayerVehicleEnabled` передаётся значение `PlayerVehicle.IsSet`. | производное | `EXPERIMENTAL` |
 
-`PlayerVehicle` с `Presence` 1 и всеми незаданными полями принимается и ни на что не влияет. Любое заданное поле в этой сборке делает план неисполнимым (`UNAVAILABLE`).
+`PlayerVehicle` с `Presence` 1 и всеми незаданными полями принимается и ни на что не влияет. Любое другое поле требует `Model` (`OL_E_INVALID_ARGUMENT`), а вне `NewMap` план неисполним (`OL_E_CAPABILITY_UNAVAILABLE`).
 
 ### `EnvironmentSpec`
 
@@ -233,10 +233,10 @@
 
 | Свойство | Тип | По умолчанию | Использование | Стабильность |
 | --- | --- | --- | --- | --- |
-| `Log` | bool | `true` | В `src/` не используется. Трассировка хоста `<root>\.omsilaunch\diagnostics\<sessionId>-host.log` записывается всегда. | `PARTIAL` (передаётся, сейчас ни на что не влияет) |
-| `Verbose` | bool | `false` | Не используется. | `PARTIAL` |
-| `OmsiLogAll` | bool | `false` | Не используется. | `PARTIAL` |
-| `ProcessTrace` | bool | `false` | Не используется. | `PARTIAL` |
+| `Log` | bool | `true` | При `false` сеанс не записывает трассировку хоста (`<root>\.omsilaunch\diagnostics\<sessionId>-host.log`). | `EXPERIMENTAL` |
+| `Verbose` | bool | `false` | План и каждая runtime-операция записываются в трассировку хоста. | `EXPERIMENTAL` |
+| `OmsiLogAll` | bool | `false` | OMSI запускается с собственным ключом `-logall`, который делает его `logfile.txt` подробнее. | `EXPERIMENTAL` |
+| `ProcessTrace` | bool | `false` | Командная строка, каталог, имена переменных окружения, идентификатор процесса и код выхода OMSI записываются в трассировку хоста. | `EXPERIMENTAL` |
 | `PluginTrace` | bool | `false` | Флаг данных передачи при запуске: плагин записывает события `plugin.trace.operation` (операция, исход, код, длительность в микросекундах) для каждой runtime-операции; они попадают в `<root>\.omsilaunch\diagnostics\<sessionId>-host.log` через кольцо телеметрии. | `EXPERIMENTAL` |
 | `NativeTrace` | bool | `false` | Флаг данных передачи при запуске: нативный слой сообщает каждую установку и снятие хука (`native.trace`: граница, владелец, цель, результат) в ту же трассировку хоста. | `EXPERIMENTAL` |
 
@@ -315,8 +315,8 @@
 | `OL_E_UNSUPPORTED_OPERATING_SYSTEM` | не Windows 10+ на x64 ОС с x64-процессом хоста (`runtime.current-windows-x64`) | `SessionPlanner` |
 | `OL_E_INSTALLATION_NOT_WRITABLE` | корневой каталог отсутствует, установлен атрибут «только для чтения» или нет подкаталога `plugins\` (`transaction.exact-restore`) | `SessionPlanner` |
 | `OL_E_UNSUPPORTED_BUILD` | Не установка OMSI 2: `Omsi.exe` отсутствует, не является 32-разрядным образом PE x86, нет версии OMSI 2 (2.x) или нет каталога `maps\` / `Vehicles\` (`omsi.omsi2`). Хеш критерием не является. | `SessionPlanner` |
-| `OL_E_CAPABILITY_UNAVAILABLE` | задан `EntrypointIdentity`; режим `Date`/`Time`/`Year` не `Unset` при `SavedSituation`; режим `Weather` не `Unset`; задано любое поле `PlayerVehicle` | `SessionPlanner` |
-| `OL_E_VEHICLE_NOT_FOUND`, `OL_E_REPAINT_NOT_FOUND`, `OL_E_HOF_NOT_FOUND` | `PlayerVehicle.Model` / `Repaint` / `Hof` не установлен (в дополнение к `OL_E_CAPABILITY_UNAVAILABLE`) | `SessionPlanner` |
+| `OL_E_CAPABILITY_UNAVAILABLE` | Режим `Date`/`Time`/`Year` не `Unset` либо задано любое поле `PlayerVehicle`, вне `NewMap` | `SessionPlanner` |
+| `OL_E_VEHICLE_NOT_FOUND`, `OL_E_REPAINT_NOT_FOUND`, `OL_E_HOF_NOT_FOUND` | `PlayerVehicle.Model` / `Repaint` / `Hof` не установлен | `SessionPlanner` |
 | `OL_E_UNKNOWN_SETTING`, `OL_E_SETTING_NOT_WRITABLE` | ключ `Environment`, которого нет в каталоге / который недоступен для записи | `SessionPlanner` |
 | `OL_E_SESSION_PRESENTATION_INVALID` | при построении плана заставки/ITX возникло исключение; сообщение содержит `OL_E_SPLASH_ASSET_DIRECTORY_MISSING`, `OL_E_SPLASH_ASSET_MISSING`, `OL_E_SPLASH_FORMAT_UNSUPPORTED`, `OL_E_ITX_PROFILE_REQUIRED`, `OL_E_ITX_PROFILE_MISSING`, `OL_E_ITX_PROFILE_INVALID` или `OL_E_ITX_TARGET_OUTSIDE_TEXTURE_PATH` | `SessionPlanner` |
 | `OL_E_RUNTIME_ARTIFACT_MISSING` | не удаётся загрузить ссылку на замыкание плагина (набор его файлов) (`OmsiLaunchRuntimePaths`) или релизный манифест (сообщение может содержать `OL_E_RELEASE_MANIFEST_INVALID`) | `OmsiLaunchService.PlanSessionAsync` |
@@ -359,6 +359,4 @@
 
 | Поле | Текущее действие | Стабильность |
 | --- | --- | --- |
-| `Diagnostics.Log`, `Verbose`, `OmsiLogAll`, `ProcessTrace` | нет (трассировка хоста записывается всегда) | `PARTIAL` |
-| `PlayerVehicle.*` (любое заданное поле) | контент разрешается для диагностики, план неисполним (`UNAVAILABLE`) | `PARTIAL` |
 | `SessionProfile` | только диагностика происхождения | `STABLE_BETA` |

@@ -1,13 +1,13 @@
 # HOF 管理
 
-<!-- l10n: source=reference/hof-management.md source-sha256=3127b5f644162d8ac6258531f4b9dd03f4a2985d047eca1609b10fade5432462 -->
+<!-- l10n: source=reference/hof-management.md source-sha256=d787d539ed85ec7d506b28d8f57ff36208380c1d0a8558fd73b28eb7575c33a4 -->
 > 本页是 OmsiLaunch 0.1.0-beta5 [英文原始页面](../../../reference/hof-management.md) 的译文。英文页面为规范文本：如有出入，以英文页面和代码为准。
 
 OMSI 从每辆车辆的文件夹中读取 HOF 文件（`*.hof`：车辆的 IBIS/终点站显示屏所显示的终点站、线路编号和站点列表）。HOF 管理会**在单个会话期间**把 HOF 文件复制到车辆文件夹中：地图或附加内容可以随附其线路所需的 HOF，用户也可以把一辆车辆的 HOF 复用到其他车辆上，而不会永久更改任何车辆。本页是规范性参考，对应的实现为 `src/OmsiLaunch.Core/HofPlanner.cs` 中的 `HofPlanner`、[LaunchSpec](launchspec.md) 的 `HofManagement` 字段、`/hof-source`、`/hof-target`、`/hof-file` 和 `/hof-mode` 这些 [CLI](cli.md) 参数，以及[会话配置档](session-profiles.md)的 `hofs` 块。
 
 稳定性：规划、冲突规则、路径限制以及事务性还原为 `STABLE_BETA`（离线门禁 `hof.plan-sources-and-modes`、`hof.plan-rejects-unsafe-input`、`hof.transaction-exact-restore`、`hof.recovery-after-crash`、`session-profiles.hofs`）。已经过运行时验证：一次镜像会话的精确还原，以及通过 `/recover` 进行的崩溃恢复（参见[运行时验证状态](../status/runtime-validation-status.md)）。
 
-HOF 管理不同于 `PlayerVehicle.Hof` / `/hof:<id>`；后者在启动时选择玩家车辆的 HOF，在当前版本（build）中为 `UNAVAILABLE`。
+HOF 管理与 `PlayerVehicle.Hof` / `/hof:<id>` 不同；后者从车辆自身文件夹中的 HOF 里选择玩家车辆启动时使用的那一个。HOF 管理为会话安装的 HOF 也可以选择。
 
 <a id="model"></a>
 ## 模型

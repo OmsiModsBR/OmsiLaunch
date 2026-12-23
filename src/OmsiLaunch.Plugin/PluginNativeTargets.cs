@@ -55,9 +55,11 @@ internal static class PluginNativeTargets
     private static NativeTargetTable BuildTable(ResolvedImage resolved)
     {
         uint T(string id) => resolved.TryGet(id, out var value) ? value : 0;
+        // Object layouts are known only for a known code identity.
+        uint K(string layout, string field) => resolved.KnownIdentity ? Omsi23004.Profile.ObjectLayouts[layout][field] : 0;
         return new NativeTargetTable
         {
-            Version = 4, Size = (uint)Marshal.SizeOf<NativeTargetTable>(), ImageBase = resolved.ImageBase, ImageEnd = resolved.ImageBase + resolved.ImageSize,
+            Version = 5, Size = (uint)Marshal.SizeOf<NativeTargetTable>(), ImageBase = resolved.ImageBase, ImageEnd = resolved.ImageBase + resolved.ImageSize,
             StartFormShow = T("start.FormShow"), StartFormHide = T("start.FormHide"), StartButton1Click = T("start.Button1Click"),
             StartSituationSelectionChanged = T("start.SituationSelectionChanged"), StartButtonDriverNewClick = T("start.ButtonDriverNewClick"),
             SetposFormShow = T("setpos.FormShow"), SetposButton1Click = T("setpos.Button1Click"),
@@ -101,6 +103,13 @@ internal static class PluginNativeTargets
             Menu2Panel1Click = T("menu2.Panel1Click"), Menu2Panel2Click = T("menu2.Panel2Click"), Menu2Panel3Click = T("menu2.Panel3Click"), Menu2Panel4Click = T("menu2.Panel4Click"), Menu2Panel5Click = T("menu2.Panel5Click"),
             OFormVisible = T("field.TCustomForm.Visible"), OMainInFrame = T("field.TForm_main.InIdleFrame"), OWinControlHandle = T("field.TWinControl.Handle"),
             OMenu2Panel1 = T("field.Tform_menu2.Panel1"), OMenu2Panel2 = T("field.Tform_menu2.Panel2"), OMenu2Panel3 = T("field.Tform_menu2.Panel3"), OMenu2Panel4 = T("field.Tform_menu2.Panel4"), OMenu2Panel5 = T("field.Tform_menu2.Panel5"),
+            RefreshSoundpacks = T("progman.RefreshSoundpacksAISwitch"), CreateTextTextures = T("complobjinst.CreateTextTextures"), InitScript = T("roadvehicleinst.InitScript"),
+            GPlayerVehicleIndex = T("global.PlayerVehicleIndex"), GCreatedVehicleIndex = T("global.CreatedVehicleIndex"), GPlayerVehicleChanged = T("global.PlayerVehicleChanged"),
+            OVehicleObject = K("ScriptVariables", "ComplObjectInstance"), OVehiclePaintIndex = K("RoadVehicle", "PaintIndex"), OVehicleTextTexturesChanged = K("RoadVehicle", "TextTexturesChanged"),
+            OVehicleHofIndex = K("RoadVehicle", "HofIndex"), OVehicleDefinition = K("RoadVehicleDefinition", "Definition"),
+            ODefinitionDefaultPaint = K("RoadVehicleDefinition", "DefaultPaint"), ODefinitionOwnInitScript = K("RoadVehicleDefinition", "OwnInitScript"), ODefinitionPaintSet = K("RoadVehicleDefinition", "PaintSet"),
+            ODefinitionHofs = K("RoadVehicleDefinition", "Hofs"), OHofName = K("RoadVehicleDefinition", "HofName"),
+            OObjectModel = K("VehicleModel", "Model"), OModelPaintSets = K("VehicleModel", "PaintSets"), OPaintSetNames = K("VehicleModel", "PaintSetNames"),
         };
     }
 
@@ -139,6 +148,11 @@ internal static class PluginNativeTargets
         public uint GMenu2Form, VmtMenu2, VmtMainForm, TCustomFormShow;
         public uint Menu2Panel1Click, Menu2Panel2Click, Menu2Panel3Click, Menu2Panel4Click, Menu2Panel5Click;
         public uint OFormVisible, OMainInFrame, OWinControlHandle, OMenu2Panel1, OMenu2Panel2, OMenu2Panel3, OMenu2Panel4, OMenu2Panel5;
+        // Version 5: the player's vehicle of a NEW_MAP session.
+        public uint RefreshSoundpacks, CreateTextTextures, InitScript, GPlayerVehicleIndex, GCreatedVehicleIndex, GPlayerVehicleChanged;
+        public uint OVehicleObject, OVehiclePaintIndex, OVehicleTextTexturesChanged, OVehicleHofIndex, OVehicleDefinition;
+        public uint ODefinitionDefaultPaint, ODefinitionOwnInitScript, ODefinitionPaintSet, ODefinitionHofs, OHofName;
+        public uint OObjectModel, OModelPaintSets, OPaintSetNames;
     }
 
     [DllImport("OmsiLaunch.Native.x86.dll", CallingConvention = CallingConvention.Cdecl)] private static extern int NativeConfigureTargets(ref NativeTargetTable table);

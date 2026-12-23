@@ -1,6 +1,6 @@
 # ケイパビリティ
 
-<!-- l10n: source=reference/capabilities.md source-sha256=3d87b1b2cc9a24ba71ed9087aac558a5deddd752a1b833acb243f7905882b130 -->
+<!-- l10n: source=reference/capabilities.md source-sha256=f8c3d8f6198b649e43c907537c0e757ee372716dd02ad76d66fddb168f6e702a -->
 > このページは OmsiLaunch 0.1.0-beta5 の[英語版の原文ページ](../../../reference/capabilities.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
 
 このページは、OmsiLaunch で何ができるかを示します。その情報源は正規のケイパビリティカタログ `PublicCapabilityRegistry`（`src/OmsiLaunch.Api/PublicCapabilityRegistry.cs`）です。すべてのケイパビリティ、引数・CLI ルート・ネイティブケイパビリティを持つすべての公開ランタイム操作、およびケイパビリティごとの 1 つのエビデンス状態が、そこに一度だけ宣言されています。ランタイム操作の集合、引数の検証、CLI コマンドルート、プラグインの操作ごとのネイティブゲート、`GetCapabilitiesAsync`、および以下の[カタログ表](#capability-catalog)は、そこから導出されます。各ランタイム操作について、このページは引数、結果キー、エラーを示します。操作の呼び出し方法（CLI ルート、API エンベロープ、タイムアウト、ハンドル）は[ランタイム制御](runtime-control.md)に、セッションごとのエビデンスは[ランタイム検証の状況](../status/runtime-validation-status.md)に記載しています。
@@ -79,14 +79,14 @@
 | `world.explicit-time` | `PublicExperimental` | Action | 不要 |  | `world.start-date-time` | RUNTIME_VALIDATION_REQUIRED | `/time:<hh:mm>` | Beta 4: NewSituation の前に OMSI の開始クロックに書き込まれます（静的解析）。ランタイム検証は保留中です。 |
 | `world.explicit-year` | `PublicExperimental` | Action | 不要 |  | `world.start-date-time` | RUNTIME_VALIDATION_REQUIRED | `/year:<n>` | Beta 4: NewSituation の前に OMSI の開始クロックに書き込まれます（静的解析）。ランタイム検証は保留中です。 |
 | `world.weather` | `PublicExperimental` | Action | 不要 |  | `world.start-weather` | RUNTIME_VALIDATION_REQUIRED | `/weather:<preset>`, `/weather-icao:<code>`, `/weather-real` | Beta 4（BI-003）: ワールドの開始直後に、OMSI 自身の loadWeather または METAR フラグを通じて適用されます。保存済みシチュエーションの天候より優先されます。静的に確定済み。ランタイム検証は保留中です。 |
-| `player-vehicle.model` | `Unsupported` | Action | 不要 |  |  | UNAVAILABLE | `/vehicle:<identity>` | BI-007。診断のために解決されますが、適用はされません。 |
-| `player-vehicle.repaint` | `Unsupported` | Action | 不要 |  |  | UNAVAILABLE | `/repaint:<id>` | BI-007。 |
-| `player-vehicle.hof` | `Unsupported` | Action | 不要 |  |  | UNAVAILABLE | `/hof:<id>` | BI-007。 |
-| `player-vehicle.fleet-number` | `Unsupported` | Action | 不要 |  |  | UNAVAILABLE | `/fleet:<n>` | BI-007。 |
-| `player-vehicle.registration` | `Unsupported` | Action | 不要 |  |  | UNAVAILABLE | `/registration:<r>` | BI-007。 |
+| `player-vehicle.model` | `PublicExperimental` | Action | 不要 |  | `player-vehicle.create` | RUNTIME_VALIDATION_REQUIRED | `/vehicle:<identity>` | Beta 5: OMSI の車両ダイアログと同じ方法で、選択した entrypoint に、ワールド開始から数 UI ティック後に作成されます。NEW_MAP のみ（保存済みシチュエーションは自身の車両を持ちます）。静的解析により完了。ランタイム検証待ち。 |
+| `player-vehicle.repaint` | `PublicExperimental` | Action | 不要 |  | `player-vehicle.create` | RUNTIME_VALIDATION_REQUIRED | `/repaint:<id>` | Beta 5: OMSI のダイアログと同じく、塗装の名前で照合します。ランタイム検証待ち。 |
+| `player-vehicle.hof` | `PublicExperimental` | Action | 不要 |  | `player-vehicle.create` | RUNTIME_VALIDATION_REQUIRED | `/hof:<id>` | Beta 5: 車両のフォルダーにある HOF 自身の名前で照合します。ランタイム検証待ち。 |
+| `player-vehicle.fleet-number` | `PublicExperimental` | Action | 不要 |  | `player-vehicle.create` | RUNTIME_VALIDATION_REQUIRED | `/fleet:<n>` | Beta 5: OMSI のスクリプト文字列 'number'。ランタイム検証待ち。 |
+| `player-vehicle.registration` | `PublicExperimental` | Action | 不要 |  | `player-vehicle.create` | RUNTIME_VALIDATION_REQUIRED | `/registration:<r>` | Beta 5: OMSI のスクリプト文字列 'ident'。ランタイム検証待ち。 |
 | `player.read` | `PublicStableBeta` | Read | Running | `player-vehicle.read` | `player.read` | RUNTIME_VALIDATED | `player get` | ヘッドレス開始では present=false、保存済みシチュエーションでは完全なスナップショット。 |
 | `trip.read` | `PublicExperimental` | Read | Running | `trip.read`, `trip.stops.list` (paged) | `trip.read` | RUNTIME_VALIDATION_REQUIRED | `player trip get`, `player trip stops list` | Beta 5: 読み取り専用で、静的に確定済みです。実際のセッションではまだ値が観測されていません。 |
-| `player.assign-headless` | `Unsupported` | Action | Running |  |  | UNAVAILABLE |  | BI-007: ネイティブの割り当て手順は静的に確定済み（research/reports/beta4-static/entrypoint-last-player-vehicle.md の 3 節）ですが、ランタイム検証の前には実装されません。後のベータで計画しています。 |
+| `player.assign-headless` | `Unsupported` | Action | Running |  |  | UNAVAILABLE |  | プレイヤーの車両は開始時に選びます（player-vehicle.model）。すでにマップ上にある車両を引き継ぐ安全なネイティブ手順はありません。 |
 | `configuration.options.semantic` | `PublicStableBeta` | Write | 不要 |  |  | RUNTIME_VALIDATED | `/set:<key>=<value>` | RV-005。 |
 | `input.keyboard` | `PublicExperimental` | Write | 不要 |  |  | STATICALLY_VALIDATED |  | Beta 4: トランザクションによるオーバーレイ。オフラインで検証済み。 |
 | `input.controller` | `PublicExperimental` | Write | 不要 |  |  | STATICALLY_VALIDATED |  | Beta 4: トランザクションによるオーバーレイ。オフラインで検証済み。 |
@@ -105,15 +105,17 @@
 | `content.hof` | `PublicStableBeta` | Read | 不要 |  |  | STATICALLY_VALIDATED |  |  |
 | `time.read` | `PublicStableBeta` | Read | Running | `time.read` | `time.read` | RUNTIME_VALIDATED | `time get` |  |
 | `time.set` | `PublicExperimental` | Write | Running | `time.set` (omsi-state) | `time.set` | RUNTIME_VALIDATED | `time set` |  |
-| `calendar.set-actual-date-time` | `Unsupported` | Write | Running |  |  | UNAVAILABLE |  | BI-002 は静的に確定済み: SetActualDateTime は PC のクロックを開始クロックにコピーするだけです。開始日は world.explicit-date を使用します。置き換え済み: ネイティブ ABI と事後条件は確定していません。 |
+| `calendar.set-actual-date-time` | `Unsupported` | Write | Running |  |  | UNAVAILABLE |  | OMSI 自身の日付ルーチンは PC の時計を開始時計にコピーするだけなので、公開できる実行中カレンダーの書き込みはありません。開始日付には world.explicit-date を使います。 |
+| `language.read` | `PublicExperimental` | Read | Running | `language.read` |  | RUNTIME_VALIDATION_REQUIRED | `language get` | Beta 5: OMSI 開始時点の options.cfg（セッション自身のオーバーレイを含む）。例: ENG、DEU、FRA、PTB。ファイルに記載がない場合は空です。|
 | `weather.read` | `PublicStableBeta` | Read | Running | `weather.read` | `weather.read` | RUNTIME_VALIDATED | `weather get` |  |
 | `weather.set` | `PublicExperimental` | Write | Running | `weather.set` (omsi-state), `weather.metar.set` (omsi-state) | `weather.set`, `weather.metar.set` | RUNTIME_VALIDATION_REQUIRED | `weather set` | Beta 4: OMSI の天候ティックが導出元とするレコード actWeather（Weather+0x08）に書き込みます。静的に確定済み。導出される値（湿度、光の係数、実際の風）は読み取り専用のままです（OL_E_RUNTIME_SETTING_NOT_PERSISTENT）。ランタイム検証は保留中です。 |
 | `weather.actual.read` | `PublicExperimental` | Read | Running | `weather.actual.read` | `weather.actual.read` | RUNTIME_VALIDATED | `weather actual get` |  |
 | `map.read` | `PublicStableBeta` | Read | Running | `map.read`, `map.tiles.list` （ページング対象） | `map.read` | RUNTIME_VALIDATED | `map get` |  |
 | `camera.read` | `PublicStableBeta` | Read | Running | `camera.read` | `camera.read` | RUNTIME_VALIDATED | `camera get` |  |
 | `camera.set` | `PublicExperimental` | Write | Running | `camera.set` (omsi-state) | `camera.set` | RUNTIME_VALIDATED | `camera set` |  |
+| `camera.driver` | `PublicExperimental` | Write | Running | `camera.driver.read`, `camera.driver.set` (omsi-state) | `camera.driver` | RUNTIME_VALIDATION_REQUIRED | `camera driver get [--preset=<n>]`, `camera driver set [--preset=<n>] --field_of_view=<degrees>` | Beta 5: OMSI 自身のマウス視点とズームと同じように、OMSI が毎フレーム運転席視点へコピーするカメラプリセットに書き込みます。OMSI の視点リセットコマンドで元に戻ります。プレイヤー車両が必要です。静的解析により完了。ランタイム検証待ち。|
 | `camera.lock` | `PublicExperimental` | Action | Running | `camera.lock` (session-policy), `camera.unlock` (session-policy) | `camera.lock` | RUNTIME_VALIDATED | `camera lock --family=<0..3> [--preset=<n>]` | PlayerVehicle が必要です（保存済みシチュエーションが提供します）。ヘッドレスの NEW_MAP では OL_E_RUNTIME_PLAYER_VEHICLE_UNAVAILABLE。 |
-| `ui.pause` | `PublicExperimental` | Action | Running | `ui.pause.state`, `ui.pause.take-over` (omsi-state), `ui.pause.restore-native` (omsi-state), `ui.pause.action` (omsi-state) | `ui.pause-menu.replace` | RUNTIME_VALIDATION_REQUIRED | `ui pause-state`, `ui pause-take-over`, `ui pause-restore`, `ui pause-action --action=<resume|new-game|save|options|quit>` | Beta 5: 静的に検証された設計（research beta4-static pause-menu-and-input.md）。ネイティブ呼び出しは実際のセッションではまだ観測されていません。 |
+| `ui.pause` | `PublicExperimental` | Action | Running | `ui.pause.state`, `ui.pause.take-over` (omsi-state), `ui.pause.restore-native` (omsi-state), `ui.pause.action` (omsi-state) | `ui.pause-menu.replace` | RUNTIME_VALIDATION_REQUIRED | `ui pause-state`, `ui pause-take-over`, `ui pause-restore`, `ui pause-action --action=<resume|new-game|save|options|quit>` | Beta 5: 静的に検証された設計。ネイティブ呼び出しは実際のセッションではまだ観測されていません。 |
 | `vehicles.list` | `PublicStableBeta` | Read | Running | `road-vehicles.list` （ページング対象） | `vehicles.list` | RUNTIME_VALIDATED | `vehicles list` |  |
 | `vehicles.get` | `PublicStableBeta` | Read | Running | `road-vehicle.read` | `vehicles.get` | RUNTIME_VALIDATED | `vehicles get` | 自然な削除後の失効検出（RV-002）には安全なランタイム上の発生手段がなく、オフラインで検証されています。 |
 | `vehicles.summary` | `PublicStableBeta` | Read | Running | `road-vehicles.read` | `vehicles.summary` | RUNTIME_VALIDATED | `vehicles summary` |  |
@@ -187,14 +189,17 @@
 | 操作 | 種類 | 引数 | 結果キー | エラー |
 | --- | --- | --- | --- | --- |
 | `map.read` | Read | なし | `loaded`、`loaded_tiles`、`left_hand_traffic`、`name`、`filename`、`friendly_name`、`description`、`max_speed`、`year_start`、`year_end` | |
+| `language.read` | Read | なし | `language` | |
 
 <a id="camera"></a>
 ### カメラ
 
 | 操作 | 種類 | 引数 | 結果キー | エラー |
 | --- | --- | --- | --- | --- |
-| `camera.read` | Read | なし | `family`（0 運転士、1 乗客、2 外部、3 マップ）、`name`、`field_of_view`、`normal_field_of_view`、`distance` | |
+| `camera.read` | Read | なし | `family`（0 運転士、1 乗客、2 外部、3 マップ）、`name`、`field_of_view`、`normal_field_of_view`、`distance`, `active_family` | |
 | `camera.set` | Write | 省略可能な `family`（0..3）、`field_of_view`（10..170）。少なくとも 1 つ | `camera.read` のキー | `OL_E_RUNTIME_ARGUMENT_REQUIRED`、`OL_E_RUNTIME_VALUE_OUT_OF_RANGE` |
+| `camera.driver.read` | Read | 省略可能な `preset`（既定: 使用中のもの） | `preset`, `active_preset`, `preset_count`, `in_view`, `heading`, `pitch`, `field_of_view`, `position_x`, `position_y`, `position_z`, `distance`, `normal_*` | `OL_E_RUNTIME_PLAYER_VEHICLE_UNAVAILABLE`, `OL_E_RUNTIME_DRIVER_CAMERA_UNAVAILABLE`, `OL_E_RUNTIME_VALUE_OUT_OF_RANGE` |
+| `camera.driver.set` | Write | 省略可能な `preset`。`heading`（±360）、`pitch`（±90）、`field_of_view`（10..170）、`position_x`、`position_y`、`position_z`（±100）のうち少なくとも 1 つ | `camera.driver.read` のキー | `OL_E_RUNTIME_ARGUMENT_REQUIRED`, `OL_E_RUNTIME_VALUE_OUT_OF_RANGE`, `OL_E_RUNTIME_VALUE_INVALID` |
 | `camera.lock` | Action | 必須の `family`（0..3）。省略可能な `preset`（0..255、ファミリー 0 または 1 の場合のみ） | `locked`（`true`）、`family`、`preset`、`head_look`（`preserved`）、`field_of_view`（`preserved`） | `OL_E_RUNTIME_ARGUMENT_REQUIRED`、`OL_E_RUNTIME_VALUE_OUT_OF_RANGE`、`OL_E_CAMERA_PRESET_FAMILY_UNSUPPORTED`、`OL_E_RUNTIME_PLAYER_VEHICLE_UNAVAILABLE`。このポリシーは `camera.unlock` まで 100 ms ごとに再適用されます。再適用が失敗すると、異なるエラーごとに 1 回ずつイベント `camera.lock.degraded` が発行されます。 |
 | `camera.unlock` | Action | なし | `locked`（`false`） | |
 
@@ -305,4 +310,4 @@ D3D 操作は、ネイティブブリッジを介して OMSI のメイン/レン
 
 - ハンドルはセッション単位で、そのオブジェクトがなくなると `OL_E_RUNTIME_OBJECT_HANDLE_STALE` として報告されます。車両ハンドルは、その VMT、定義、および OMSI の `IDCode`（構築時にすべてのマップオブジェクトに付与される、プロセス内で一意で再利用されない番号）に結び付けられるため、同じアドレスに再作成されたオブジェクトは常に区別されます。人物オブジェクトはマップセッション全体にわたって存在するプール済みのスロットです。人物ハンドルは、その人物が消滅した場合（`RenderMe` 0）、またはスロットが再びスポーンされた場合（新しい目標停留所または出発）に解決されなくなります。
 - 結果は 64 KiB のメールボックスに制限されます。すべてのリストはページングされます（[ページネーション](#pagination)を参照）。
-- タイルをまたいだ車両の移動、カレンダーの書き込み、ヘッドレスでの PlayerVehicle の割り当てはいずれもできません。文字列変数の書き込み、スクリプトトリガー、天候の書き込みは `EXPERIMENTAL` です（ランタイム検証は保留中）。[既知の制限事項](known-limitations.md)を参照してください。
+- タイルをまたぐ車両の移動、カレンダーの書き込み、すでにマップ上にある車両の引き継ぎはありません。文字列変数の書き込み、スクリプトトリガー、天候の書き込みは `EXPERIMENTAL` です（ランタイム検証は保留中）。[既知の制限事項](known-limitations.md)を参照してください。

@@ -1,6 +1,6 @@
 # Eerste sessie
 
-<!-- l10n: source=getting-started/first-session.md source-sha256=7abd8f48740053c4a87e79be54714c403f5c4197a616b6dcb8b2715cd8954b0f -->
+<!-- l10n: source=getting-started/first-session.md source-sha256=791d303229da21489b25610c2ecffb79f5f47125053d5284481c0b203e7d0b4a -->
 > Vertaling van de [oorspronkelijke Engelse pagina](../../../getting-started/first-session.md) voor OmsiLaunch 0.1.0-beta5. De Engelse pagina is normatief: bij verschillen gelden de Engelse pagina en de code.
 
 Deze pagina doorloopt de eerste beheerde OMSI-sessie met OmsiLaunch `0.1.0-beta5`: plannen zonder OMSI te starten, starten met expliciete vlaggen, starten met een vooraf gedefinieerd sessieprofiel, de sessie besturen en stoppen, en daarna de diagnosegegevens vinden. Er wordt van uitgegaan dat het pakket is geïnstalleerd zoals beschreven in [installatie](installation.md). Elke vlag is gespecificeerd in de [CLI-referentie](../reference/cli.md); meer aanroepen staan in [CLI-voorbeelden](../reference/cli-examples.md).
@@ -51,7 +51,7 @@ Optionele toevoegingen voor de eerste keer:
 - `/observe-seconds:30` om automatisch te stoppen 30 s na `Running` (handig voor een smoketest);
 - `--json` voor gestructureerde uitvoer.
 
-Vlaggen die een datum, tijd, jaar, weer of spelersvoertuig vragen (`/date`, `/time`, `/year`, `/weather*`, `/vehicle`, ...) worden geaccepteerd, maar kunnen door deze build niet worden toegepast: het plan wordt `NOT RUNNABLE` met `OL_E_CAPABILITY_UNAVAILABLE`. Laat ze weg.
+`/date`, `/time`, `/year` en het spelersvoertuig (`/vehicle` en de bijbehorende vlaggen) gelten alleen voor `/new`-sessies; met `/saved` of `/last` wordt het plan `NOT RUNNABLE` met `OL_E_CAPABILITY_UNAVAILABLE`. `/weather*` werkt bij elke start. Niets hiervan is al gevalideerd in een echte OMSI-sessie.
 
 <a id="3-start-with-a-predefined-session-profile"></a>
 ## 3. Starten met een vooraf gedefinieerd sessieprofiel

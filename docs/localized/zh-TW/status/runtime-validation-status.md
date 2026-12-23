@@ -1,6 +1,6 @@
 # 執行階段驗證狀態
 
-<!-- l10n: source=status/runtime-validation-status.md source-sha256=364859b3a355b8b8ef69b37d48496eb9c0b08a66eb00b35c2e6a63201a5c4411 -->
+<!-- l10n: source=status/runtime-validation-status.md source-sha256=afcccbccf1335395344c9e4c759079060574c6e89edd80ab12e716603ecfbec2 -->
 > 本頁為 OmsiLaunch 0.1.0-beta5 [英文原始頁面](../../../status/runtime-validation-status.md) 的翻譯。英文頁面為規範版本：若有出入，以英文頁面與程式碼為準。
 
 本頁是 OmsiLaunch 0.1.0-beta5 唯一的證據總表。每一列列出一項功能（capability）或特性及其證據狀態。`RUNTIME_VALIDATED` 可引用 `research/reports/OMSILAUNCH-RUNTIME-VALIDATION-MATRIX.md`（矩陣 id RV-nnn、阻礙項 BI-nnn，以及其 2026-09-20 執行表中的工作階段 id），或引用 post-Fable Round A 報告 `research/reports/OMSILAUNCH-RUNTIME-VALIDATION-ROUND-A-001.md`（RA-nnn）；其餘一切皆由程式碼與離線測試套件推導而來。2026-09-21 的強化回合（`research/reports/OMSILAUNCH-SECURITY-ROBUSTNESS-REVIEW-001.md`，發現項目 S-01 至 S-34）變更了還原、復原、控制平面與邊界行為；這些變更當時只有離線證據。2026-09-23 的最終執行階段收尾回合（`research/reports/runtime-closure/FINAL-RUNTIME-VALIDATION-REPORT.md`，情境 id 例如 `F01`、`S05`、`T01`，候選版本 2 與 3）在經授權的安裝上以實際工作階段執行了這些變更；由該回合提升狀態的列會引用其情境 id 與工作階段 id。因此 `RUNTIME_VALIDATED` 也可以引用該報告。
@@ -36,7 +36,7 @@
 | 在 `StartSessionAsync` 重新規劃，過時計畫回傳 `OL_E_PLAN_NOT_RUNNABLE`（S-15） | RUNTIME_VALIDATED | 執行階段收尾回合（`research/reports/runtime-closure/FINAL-RUNTIME-VALIDATION-REPORT.md`）`R02`：規劃後將一個資訊清單所列的外掛程式移開，`StartSessionAsync` 在任何工作階段存在之前就擲出 `OL_E_PLAN_NOT_RUNNABLE: OL_E_PERMANENT_PLUGIN_MISSING`（計畫 `4797c9ce-6eb3-47b1-b09d-03562dd3bd44`，候選版本 2，修正 BUG-01 之後） |
 | 擁有者生命週期：管道停止、Ctrl+C、系統匣停止、OMSI 結束、擁有者被終止、`/observe-seconds` | RUNTIME_VALIDATED | 執行階段收尾回合（`research/reports/runtime-closure/FINAL-RUNTIME-VALIDATION-REPORT.md`）：在 `/observe-seconds` 期間以管道停止 `L06` 工作階段 `300a563e-7b0e-4f01-afbd-9e15df32c7e6`；Ctrl+C `L03` 工作階段 `5e2aca54-bae2-4fc6-a106-93699e755bfc`（擁有者在訊號後 577 ms 結束）；OMSI 被終止 `L05a` 工作階段 `d69658f9-16f6-43e9-8e36-682114b97e14`；關閉 OMSI 主視窗 `L05b` 工作階段 `76b11ba4-8ddb-4611-9a1c-8be317cd0337`（OMSI 忽略 `WM_CLOSE`；以終止結束）；系統匣停止 `T01`/`T03` 工作階段 `6d827c13-caf8-4221-832a-c91d26f130e0`、`7e6e805d-69c2-47a3-9fa3-4cdccbe3ccb8`；擁有者被終止 `S05`。每條路徑都以精確還原結束。擁有者被直接終止時，`Omsi.exe` 會繼續執行（依設計）；在其結束前復原會被拒絕（`S04`）。 |
 | 主控台關閉或登出時 ProcessExit 的 4 s 時間上限 | RUNTIME_VALIDATED（主控台關閉） | 執行階段收尾回合（`research/reports/runtime-closure/FINAL-RUNTIME-VALIDATION-REPORT.md`）`L04` 工作階段 `559d0f1d-7d5b-4b6b-b70c-0acb272d53db`：關閉主控台視窗；還原在時間上限內完成，工作階段達到 `Completed` 且無日誌；Windows 在關閉後約 5 s 結束擁有者（結束代碼 `0xC000013A`）。登出未經實測。 |
-| 協同式 WM_CLOSE 關閉 | UNAVAILABLE | 未實作（產品決策，S-11）。執行階段收尾 `L05b`：對 OMSI 主視窗送出 `WM_CLOSE` 後，OMSI 在 30 s 內未關閉。`ShutdownTimeoutSeconds` 未被使用。 |
+| 合作式關閉（`/cooperative-shutdown`，S-11） | RUNTIME_VALIDATION_REQUIRED | 執行 OMSI 自身的結束常式，並在 `ShutdownTimeoutSeconds` 後終止 OMSI；僅離線關卡。不使用 `WM_CLOSE`：傳送後 OMSI 在 30 s 內沒有關閉（執行階段收尾 `L05b`）。|
 | 安裝租約語意（`Local\` 號誌） | STATICALLY_VALIDATED | `lease.cross-thread-release`；限制已記載為已接受的風險（S-18） |
 | 修補 OMSI 檔案時保留 CP1252（S-07） | RUNTIME_VALIDATED | 執行階段收尾回合（`research/reports/runtime-closure/FINAL-RUNTIME-VALIDATION-REPORT.md`）`C01` 工作階段 `84a71235-d618-4917-9af4-c2a6025742f4`：以 `/set` 修補含有重音 CP1252 值（包括 0x80 與 0x96）的 `options.cfg`；執行中的檔案保留 CP1252 位元組，沒有出現 `EF BF BD`，且工作階段結束後檔案逐位元組相同 |
 | 內容探索略過重新剖析點（S-23） | STATICALLY_VALIDATED | `discovery.*` 測試 |
@@ -53,7 +53,7 @@
 | 發行套件一致性：乾淨的暫存區、`Native.x86` 組建收據（依內容而非時間戳記）、不含 BOM 的資訊清單、已暫存封閉集與重新解壓縮封存檔的完整性、安裝程式會複製資訊清單（修正回合 CP-01、Round A RA-007、附錄 F/G/H） | STATICALLY_VALIDATED；已於安裝中觀察到 | `Test-PackagingPipeline.ps1`（候選套件一致，外加 16 個負面案例）、`runtime.release-manifest-bom`、`runtime.release-manifest-strict-parser`。執行階段收尾：安裝到經授權安裝中的套件都與其資訊清單一致，且每個工作階段都以 `plugin.integrity.reference = manifest` 進行規劃（候選版本台帳 `research/reports/runtime-closure/CANDIDATES.md`）。 |
 | 外掛程式封閉集對照 `release-manifest.json` 的完整性（S-09） | RUNTIME_VALIDATED | Round A 工作階段 `47efd323-4ce1-400a-ac83-74893cf82f26`；在已安裝發行套件上的執行階段收尾工作階段（例如 `R01` 工作階段 `878b5e3c-2f9d-46bf-a918-11bb2e227e55`，候選版本 3）以 `plugin.integrity.reference = manifest` 進行規劃；`R02` 顯示缺少一個列出的外掛程式會阻擋啟動。 |
 | 處理程序內組建驗證（`plugin.build.invalid` -> `OL_E_BUILD_VALIDATION_FAILED`） | RUNTIME_VALIDATED | 矩陣工作階段；先前兩個在過時外掛程式上發生 `plugin.build.invalid` 的工作階段 |
-| 使用 SHA-256 的 Handoff v4 | RUNTIME_VALIDATED | 整合測試 `handoff.*`；每個工作階段 |
+| 帶 SHA-256 的啟動交接 | RUNTIME_VALIDATED | 整合測試 `handoff.*`；每個工作階段；版本 7 至 9 加入的欄位僅經過離線驗證 |
 | 沒有 OmsiLaunch 時外掛程式不作用（無 handoff） | RUNTIME_VALIDATED | 執行階段收尾回合（`research/reports/runtime-closure/FINAL-RUNTIME-VALIDATION-REPORT.md`）`P01`（單純啟動 OMSI，沒有 OmsiLaunch 工作階段；OMSI pid 35564）：外掛程式封閉集與 .NET 主機已載入，`OmsiLaunch.Native.x86.dll` 未載入，三個原生修補位置保持未修補的 `Omsi.exe` 位元組，且沒有出現控制管道、日誌或診斷資料 |
 | DLL 搜尋原則（`AssemblyDirectory | System32`）（S-24） | STATICALLY_VALIDATED | 組件屬性 |
 | Windows 10+ x64 偵測以及拒絕其他平台 | STATICALLY_VALIDATED | `CurrentWindowsX64Platform.Detect` |
@@ -81,10 +81,11 @@
 | --- | --- | --- |
 | `time.read`、`time.set` | RUNTIME_VALIDATED | 工作階段 `e5454061`（寫入、`SetTime`、讀回、還原） |
 | `weather.read`、`weather.actual.read` | RUNTIME_VALIDATED | 工作階段 `e5454061` |
-| `weather.set` | UNAVAILABLE | 以 `OL_E_RUNTIME_SETTING_NOT_PERSISTENT` 拒絕；在工作階段 `e5454061` 與 `5f641c8d` 中持續性檢查 FAIL；在 `50a1f1ec` 中拒絕檢查 PASS |
+| `weather.set`, `weather.metar.set` | RUNTIME_VALIDATION_REQUIRED | 寫入 OMSI 的來源天氣記錄；僅離線關卡。早期實作未能保持（工作階段 `e5454061`、`5f641c8d`）。|
 | `map.read` | RUNTIME_VALIDATED | 在修正 Map 全域槽位之後，於工作階段 `9dd62626-94c6-4cd7-bb6f-0288327696f4` 中重新驗證：`loaded=true`、19 個圖塊，Grundorf 的識別、檔名、描述與年份範圍一致。 |
 | `camera.read`、`camera.set` | RUNTIME_VALIDATED | 工作階段 `e5454061`（FOV 寫入、讀回、還原） |
 | `camera.lock`、`camera.unlock` | RUNTIME_VALIDATED | 執行階段收尾回合（`research/reports/runtime-closure/FINAL-RUNTIME-VALIDATION-REPORT.md`）`CAM01` 工作階段 `5dfd9b96-fa94-4060-85af-0c9d19823a73`：已儲存情境 `Linie 5` 提供了 PlayerVehicle（`rv-000001`）；對家族 0、2 與 1 的鎖定皆經攝影機讀回確認；解除鎖定釋放了該原則 |
+| `camera.driver.read`, `camera.driver.set` | RUNTIME_VALIDATION_REQUIRED | 已透過靜態分析完成；僅離線關卡。|
 | `road-vehicles.read`、`road-vehicles.list`、`road-vehicle.read` | RUNTIME_VALIDATED | 工作階段 `e5454061`、`5f641c8d` |
 | RoadVehicle handle 存續期間與失效偵測（RV-002） | PARTIAL | 沒有安全的移除產生方式：在三個執行階段收尾時間窗（`H01`、`H01b`、`H01c`，最長 180 s，並包含時鐘跳躍）中，Grundorf 的 RoadVehicle 與 Human 數量只增不減；沒有任何公開操作會移除物件。失效偵測仍以離線方式涵蓋（S-19）。generation／ABA 規則已針對 D3D 材質於執行階段驗證（`H02`）。 |
 | `road-vehicles.spawn`（RV-003） | RUNTIME_VALIDATED | 工作階段 `5f641c8d`：`2 -> 3`，`rv-000003` 已解析 |
@@ -96,11 +97,13 @@
 | 以有界清單截斷取代 `OL_E_RUNTIME_RESPONSE_TOO_LARGE`（文件稽核 BUG-05） | RUNTIME_VALIDATED | 在套件 `9F8CC87B...`、已儲存情境 `situations\Linie 5.osn`（Berlin-Spandau）上的文件稽核重測：`timetable.track-entries.list` 回傳 825 筆中的 137 筆，`timetable.tour-entries.list` 回傳 4747 筆中的 224 筆，且皆為 `truncated=true`（工作階段 `08df97b8-06cc-4faa-be8b-f49ca1538dce` 與文件擷取重測）；修正前兩者皆以 `OL_E_RUNTIME_RESPONSE_TOO_LARGE` 失敗（工作階段 `f51dcb59-a723-4570-b6c5-b61e628a7993`）。證據：`research/reports/documentation-audit/runtime/`。 |
 | `drivers.read`、`tickets.read` | RUNTIME_VALIDATED | 工作階段 `e5454061` |
 | `vehicle.variables.list`、`vehicle.variable.get`、`vehicle.variable.set` | RUNTIME_VALIDATED | `Refresh_Strings` 0 -> 1 -> 0，發生於 `research/reports/OmsiHook-Parity-Wave-A-Closure-001.md` 中記錄為 Runtime-Proven 的執行階段工作階段（依 `OMSILAUNCH-AUTONOMOUS-BUILD-001.md`，列舉了 1,025 個名稱）；該報告未記錄工作階段 id |
-| `vehicle.string-variables.list`、`vehicle.string-variable.get` | RUNTIME_VALIDATED（僅讀取） | 工作階段 `e5454061`；寫入為 BI-004 UNAVAILABLE |
+| `vehicle.string-variables.list`、`vehicle.string-variable.get` | RUNTIME_VALIDATED（僅讀取） | 工作階段 `e5454061` |
+| `vehicle.string-variable.set`, `vehicle.trigger`, `vehicle.sound-trigger` | RUNTIME_VALIDATION_REQUIRED | 已透過靜態分析完成；僅離線關卡。|
 | `vehicle.constants.list`、`vehicle.constant.get`、`vehicle.curves.list`、`vehicle.curve.evaluate`、`vehicle.hofs.read` | RUNTIME_VALIDATED | 工作階段 `e5454061` |
 | `d3d.status`、`d3d.texture.create`、`d3d.texture.describe`、`d3d.texture.update`、`d3d.texture.release`、拒絕已釋放的 handle | RUNTIME_VALIDATED | 矩陣「basic D3D texture lifecycle」；`runtime.d3d.*` 功能附註（裝置槽位為工作階段 `4378899d`） |
 | D3D 裝置遺失／重設／復原事件、generation 失效（RV-007） | RUNTIME_VALIDATED（resetting/restored） | 執行階段收尾回合（`research/reports/runtime-closure/FINAL-RUNTIME-VALIDATION-REPORT.md`）`D01` 工作階段 `fc07946e-58dd-4ddc-af7e-10c7e61a899a`：一次暫時的顯示模式變更（測試用產生方式，絕不公開，沒有合成的重設呼叫）使 OMSI 重設其裝置兩次。發出了 `d3d.resetting`/`d3d.restored`，每個循環 generation 都遞增，重設期間的要求得到 `OL_E_D3D_RESET_IN_PROGRESS`，遺失前的材質以 `OL_E_D3D_STALE_RESOURCE_HANDLE` 被拒絕，新材質可正常運作。OMSI 直接進入 `DEVICENOTRESET`，因此未產生獨立的 `lost` 轉換。有一次嘗試使 OMSI 在 `DSound.dll` 中當機（顯示器音訊端點變更；擁有者精確還原）。 |
 | `events.read` / `events watch` | RUNTIME_VALIDATED | 每個工作階段（遙測驅動的生命週期） |
+| `ui.pause.*`, `language.read`, `entity.removed` | RUNTIME_VALIDATION_REQUIRED | 已透過靜態分析完成；僅離線關卡。|
 | `internal.road-vehicles.make-basic` | INTERNAL | 無法透過公開介面觸及 |
 
 <a id="launch-features"></a>
@@ -112,17 +115,15 @@
 | 工作階段設定檔（嚴格編譯器、衝突、路徑限制，包括重新剖析點 S-17） | RUNTIME_VALIDATED（設定檔啟動範圍） | Round A RA-009，`Test-Beta3SessionProfile.ps1`，2026-09-22：managed 啟動畫面、停用 Internet Textures（網路材質）以及 `graphics.maxFPS=30` 預設組合（preset）；`options.cfg` 已還原，測試固件完好，無日誌／租約／處理程序殘留。 |
 | `/spec` 載入（1 MiB 上限、拒絕未知屬性、遵守逾時）（S-20） | STATICALLY_VALIDATED | `cli.*` 測試 |
 | Managed 啟動畫面 `PTB`/`ENG`/`DEU`/`FRA` | RUNTIME_VALIDATED | RV-006 |
-| Internet Textures `Disabled`（處理程序內下載器抑制） | STATICALLY_VALIDATED | `internet-textures.suppressed` 遙測路徑；矩陣中未引用 |
+| Internet Textures `Disabled`（處理程序內下載器抑制） | RUNTIME_VALIDATED | `0c5ae237-c587-47b4-a409-a55989e7e38b` (B03) |
 | Internet Textures `.itx` 目標防護（Round A RA-011/RA-012、修正回合 CP-05、附錄 E）：標準根目錄、標準目標、相對路徑、區段規則；只有根目錄之下名為 `texture` 的目錄區段才符合（`mytexture`、`texture_backup`、`texture2` 以及絕對根目錄中的 `texture` 皆不符合）；拒絕周遊、絕對、相對於根目錄及連接點（junction）目標；各種拼寫會收斂為同一個標準交易路徑 | STATICALLY_VALIDATED | `presentation.itx-target-root-normalization`、`presentation.itx-target-guard-rejections` |
 | Internet Textures `Override` | RUNTIME_VALIDATED | 執行階段收尾回合（`research/reports/runtime-closure/FINAL-RUNTIME-VALIDATION-REPORT.md`）：`I01` 工作階段 `6eac2dac-c7e9-49a1-acbf-2a5d59c1c0d3`：OMSI 的下載器針對一個既有目標與一個原本不存在的目標，向回送（loopback）伺服器送出 `HEAD` 與 `GET`，並寫入兩者；標準停止後，原本不存在的目標被移除，既有目標逐位元組精確還原；`I02` 工作階段 `a8f2b720-e41a-4e34-86bf-125bf519a5bd`：在擁有者與 OMSI 都被終止後，透過 `/recover` 得到相同結果。 |
-| `/date`、`/time`、`/year`、天氣旗標、玩家車輛旗標 | UNAVAILABLE | 規劃器將計畫標示為不可執行（`OL_E_CAPABILITY_UNAVAILABLE`）；外掛程式拒絕非 `Unset` 的日期／時間模式 |
-| `/entrypoint:<identity>`（BI-001） | PARTIAL | 計畫不可執行（計畫證據 `PARTIAL`） |
-| `/last`（`LastMapState`，BI-006） | UNAVAILABLE | 計畫不可執行；沒有 `.osn` 退路 |
-| `InputSpec` 鍵盤／控制器 overlay（BI-005） | UNAVAILABLE | 剖析器存在；未套用 |
-| 無頭 PlayerVehicle 指派（BI-007）、`SetActualDateTime`（BI-002）、ICAO 天氣控制（BI-003）、字串變數寫入（BI-004）、跨圖塊重新定位（BI-008） | UNAVAILABLE | 在實作完成前受阻 |
+| `/date`、`/time`、`/year`、天氣旗標、玩家車輛旗標、`/entrypoint:<identity>`、`/last` | RUNTIME_VALIDATION_REQUIRED | 已透過靜態分析完成；僅離線關卡。|
+| `InputSpec` 鍵盤／控制器 overlay（BI-005） | STATICALLY_VALIDATED | 整個檔案在工作階段期間被取代，之後還原（`input-documents.planned-as-overlays`） |
+| 跨圖磚的車輛遷移（BI-008），接管地圖上已有的車輛（BI-007） | UNAVAILABLE | 尚無已知的安全原生呼叫序列 |
 | `/list` 探索（`content.*`） | STATICALLY_VALIDATED；已於執行階段觀察到 | `discovery.fixture`；執行階段收尾對經授權的安裝使用了 `/list:situations`（識別包括非 ASCII 的 `situations\Nur für Fortgeschrittene.osn`） |
-| `/quiet`、`/serve` | UNAVAILABLE | ACCEPTED_FOR_COMPATIBILITY / CURRENTLY_NO_EFFECT |
-| 診斷旗標（`/log`、`/logall`、`/omsi-logall`、`/verbose`、`/trace*`） | PARTIAL | 攜帶於 `DiagnosticsSpec` 中；效果僅限於主機追蹤記錄 |
+| 診斷旗標（`/log`、`/logall`、`/omsi-logall`、`/verbose`、`/trace*`） | STATICALLY_VALIDATED | `session.diagnostics-switches` |
+| 執行階段模組，協定 2 和 3 | RUNTIME_VALIDATION_REQUIRED | 已透過靜態分析完成；僅離線關卡。|
 
 <a id="windows-host-and-tray"></a>
 ## Windows 主機與系統匣
@@ -183,7 +184,7 @@
 
 1. RV-002 RoadVehicle 與 Human 的移除：沒有安全的移除產生方式（上方對應列為 `PARTIAL`）。
 
-在該輪之後新增、尚未在真實工作階段中執行的有：`trip.read` 與 `trip.stops.list`（見上面的列），以及 Direct3D 裝置 hook 的重新寫入（`d3d.hooks.restored`，B 輪表格）。
+該輪次之後新增、尚未在真實工作階段中執行的內容： `trip.read`, `trip.stops.list`, `d3d.hooks.restored`, `weather.set`, `weather.metar.set`, `vehicle.string-variable.set`, `vehicle.trigger`, `vehicle.sound-trigger`, `ui.pause.*`, `camera.driver.*`, `language.read`, `entity.removed`, `/date`, `/time`, `/year`, `/weather*`, `/last`, `/entrypoint:<identity>`, `/vehicle`, `/cooperative-shutdown`; 以及模組協定 2 和 3。
 
 因無法從產品外部產生而維持離線的項目，已在各自的列中標註，不屬於此佇列：信箱回應損毀、超大回覆、事件歷程截斷、D3D 的 `lost` 轉換、登出、shim 結束代碼 100-106，以及延後的 pre-fingerprint 復原分支。
 

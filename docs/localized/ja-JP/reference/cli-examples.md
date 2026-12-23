@@ -1,6 +1,6 @@
 # CLI の使用例
 
-<!-- l10n: source=reference/cli-examples.md source-sha256=60938933a93f02e3feca44b0084b5f64065ed6cc082cd0c8525397b713e69714 -->
+<!-- l10n: source=reference/cli-examples.md source-sha256=dc18c14d0f1c84a221c169a4214a5058a080589b8470b78d653b884684f7c9de -->
 > このページは OmsiLaunch 0.1.0-beta5 の[英語版の原文ページ](../../../reference/cli-examples.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
 
 OmsiLaunch `0.1.0-beta5` 向けの、最小限かつ正しい `OmsiLaunch.exe` の呼び出し例です。各例には、期待されるプロセスの終了コードと、何が変更され何が復元されるかの注記を付けています。特に断りがない限り、すべての例は OMSI のインストールルート（`<OMSI_PATH>`）から実行します。構文は [CLI リファレンス](cli.md)で、終了コードは[終了コード](exit-codes.md)で定義されています。構造化されたエンベロープを得るには、任意のコマンドに `--json` を追加できます。
@@ -63,13 +63,14 @@ OmsiLaunch.exe /new /map:maps\Grundorf\global.cfg /entrypoint-index:1 /validate 
 
 ```text
 OmsiLaunch.exe /new /map:maps\Grundorf\global.cfg /entrypoint-index:1 /date:2026-09-20 /plan
+OmsiLaunch.exe /new /map:maps\Grundorf\global.cfg /entrypoint-index:1 /vehicle:Vehicles\MAN_SD200\MAN_SD77.bus /plan
 ```
-終了コード `1`。`/date`、`/time`、`/year`、`/weather*`、およびプレイヤー車両のフラグは受け付けられますが、このビルドでは適用されません。プランは `OL_E_CAPABILITY_UNAVAILABLE` を含み、実行不可です。
+有効な要求では終了コード `0`。`/time`、`/year`、`/weather*` と、プレイヤー車両のその他のフラグも同じように計画されます。`/saved` または `/last` では、日付、時刻、年、プレイヤー車両を指定するとプランは実行不可になります: 終了コード `1`、`OL_E_CAPABILITY_UNAVAILABLE`。
 
 ```text
 OmsiLaunch.exe /last /plan
 ```
-終了コード `1`。`LAST_MAP_STATE` はこのプロファイルでは利用不可です（`OL_E_CAPABILITY_UNAVAILABLE`）。
+終了コード `1`: `LAST_MAP_STATE` にはマップ（`/map`）が必要です。ない場合、プランに `OL_E_MAP_NOT_FOUND` が入ります。
 
 <a id="starting-sessions-owner-mode"></a>
 ## セッションの開始（オーナーモード）
@@ -117,7 +118,7 @@ OmsiLaunch.exe /new /map:maps\Grundorf\global.cfg /entrypoint-index:1 /internet-
 ```text
 OmsiLaunch.exe /new /map:maps\Grundorf\global.cfg /entrypoint-index:1 /startup-timeout:300
 ```
-終了コード `0`。デフォルトの 180 s の代わりに、最大 300 s（+5 s）`Running` を待機します。`/shutdown-timeout:60` は受け付けられますが、このビルドでは効果がありません。
+終了コード `0`。デフォルトの 180 s の代わりに、最大 300 s（+5 s）`Running` を待機します。`/shutdown-timeout` は `/cooperative-shutdown` と併用した場合にのみ効果があります。
 
 <a id="predefined-session-profile"></a>
 ### 定義済みセッションプロファイル
@@ -248,7 +249,14 @@ OmsiLaunch.exe camera set --field_of_view=50
 OmsiLaunch.exe camera lock --family=0 --preset=1
 OmsiLaunch.exe camera unlock
 ```
-終了コード `0`（`camera lock` で `--family` がない場合は `2`）。セッションのカメラ状態を変更します。`camera lock` には PlayerVehicle が必要です（例: `/saved` セッション）。ヘッドレスの `/new` セッションでは失敗します（`Values.detail` に `OL_E_RUNTIME_PLAYER_VEHICLE_UNAVAILABLE`）。ロックとアンロックは、保存済みシチュエーションを使用してランタイム検証済みです（ファミリー 0、2、1 とカメラの読み戻し）。停止時に元に戻されることはありません。ロックポリシーはセッションとともに終了します。
+終了コード `0`（`camera lock` で `--family` がない場合は `2`）。セッションのカメラ状態を変更します。`camera lock` にはプレイヤー車両が必要です（`/saved` セッション、または `/vehicle` を付けた `/new`）。ない場合は失敗します（`Values.detail` に `OL_E_RUNTIME_PLAYER_VEHICLE_UNAVAILABLE`）。ロックとアンロックは、保存済みシチュエーションを使用してランタイム検証済みです（ファミリー 0、2、1 とカメラの読み戻し）。停止時に元に戻されることはありません。ロックポリシーはセッションとともに終了します。
+
+```text
+OmsiLaunch.exe camera driver get
+OmsiLaunch.exe camera driver set --field_of_view=60 --pitch=-5
+OmsiLaunch.exe language get
+```
+終了コード `0`。最初の 2 つは使用中の運転席カメラを読み取り、変更します（`--preset=<n>` で別のカメラを選択）。プレイヤー車両が必要です。最後のコマンドは OMSI が開始時に使った言語を読み取ります。停止時に元へは戻しません。
 
 ```text
 OmsiLaunch.exe scripts variable set --handle=rv-000001 --name=Refresh_Strings --value=1

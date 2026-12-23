@@ -1,6 +1,6 @@
 # LaunchSpec-referentie
 
-<!-- l10n: source=reference/launchspec.md source-sha256=fc6d2fffb75e37ffbd49ece3a88aa84e08c55696a149f74e35f98b492b79caef -->
+<!-- l10n: source=reference/launchspec.md source-sha256=302ffd4209fb5c47a540dfe9f52e017e5f835b75f1be5347f6cfc1870aac0d28 -->
 > Vertaling van de [oorspronkelijke Engelse pagina](../../../reference/launchspec.md) voor OmsiLaunch 0.1.0-beta5. De Engelse pagina is normatief: bij verschillen gelden de Engelse pagina en de code.
 
 Deze pagina is de normatieve referentie voor `LaunchSpec`, het aanvraagrecord dat één OmsiLaunch-sessie beschrijft: de C#-vorm (`OmsiLaunch.Api`), de JSON-bestandsvorm zoals de CLI die laadt (`/spec:<path>`, `tools/OmsiLaunch.Cli/LaunchSpecJson.cs`), elke eigenschap met type, standaardwaarde, validatieregel en huidig effect, de validatieregels die een plan niet uitvoerbaar maken, en de voorrang tussen CLI-vlaggen, spec-bestanden en sessieprofielen. Alleen wat de huidige code doet, is gedocumenteerd.
@@ -106,7 +106,7 @@ De kolom "Verwerkt" vermeldt wat de huidige code met de waarde doet. Stabiliteit
 | `World` | object `WorldSpec` | ja | geen | ja | `STABLE_BETA` |
 | `Date` | object `DateSpec` | ja | geen | ja, alleen NEW_MAP (zie [`DateSpec`](#datespec-timespec-yearspec)) | `EXPERIMENTAL` |
 | `Time` | object `TimeSpec` | ja | geen | ja, alleen NEW_MAP | `EXPERIMENTAL` |
-| `PlayerVehicle` | `OptionalValue<PlayerVehicleSpec>` | nee | `Unset` | opgelost voor diagnose; elk ingesteld veld is niet uitvoerbaar | `PARTIAL` |
+| `PlayerVehicle` | `OptionalValue<PlayerVehicleSpec>` | nee | `Unset` | ja, alleen NEW_MAP; aangemaakt nadat de wereld is gestart | `EXPERIMENTAL` |
 | `Environment` | object `EnvironmentSpec` | ja | geen | ja (semantische overlay van `options.cfg`) | `STABLE_BETA` |
 | `Behavior` | object `LaunchBehaviorSpec` | ja | geen | gedeeltelijk (zie record) | `STABLE_BETA` / `PARTIAL` |
 | `Year` | object `YearSpec` of null | nee | `null` → `EffectiveYear` = modus `Unset` | ja, alleen NEW_MAP | `EXPERIMENTAL` |
@@ -159,14 +159,14 @@ Alleen-lezen accessors (aanwezig in JSON-uitvoer van de CLI, genegeerd bij het l
 
 | Eigenschap | Type | Standaard | Geldige waarden | Verwerkt | Stabiliteit |
 | --- | --- | --- | --- | --- | --- |
-| `Model` | `OptionalValue<string>` | `Unset` | Geïnstalleerde identiteit `Vehicles\...\<file>.bus`, anders `OL_E_VEHICLE_NOT_FOUND`. | opgelost in `ResolvedContent`; daarna niet-ondersteund `player-vehicle.model` → `OL_E_CAPABILITY_UNAVAILABLE` | `PARTIAL` |
-| `Repaint` | `OptionalValue<string>` | `Unset` | Een repaint-identiteit van `Model` (`<cti>#item:<n>`), anders `OL_E_REPAINT_NOT_FOUND`; wordt alleen gecontroleerd wanneer `Model` is ingesteld. | idem | `PARTIAL` |
-| `Hof` | `OptionalValue<string>` | `Unset` | Geïnstalleerd `Vehicles\...\<file>.hof`, anders `OL_E_HOF_NOT_FOUND`. | idem | `PARTIAL` |
-| `FleetNumber` | `OptionalValue<string>` | `Unset` | Elke string. | `OL_E_CAPABILITY_UNAVAILABLE` | `PARTIAL` |
-| `Registration` | `OptionalValue<string>` | `Unset` | Elke string. | `OL_E_CAPABILITY_UNAVAILABLE` | `PARTIAL` |
-| `Enabled` | bool (alleen-lezen) | berekend | `true` wanneer `Model` is ingesteld. `PlayerVehicle.IsSet` is wat de handoff meeneemt als `PlayerVehicleEnabled`. | afgeleid | `PARTIAL` |
+| `Model` | `OptionalValue<string>` | `Unset` | Geïnstalleerde identiteit `Vehicles\...\<file>.bus`, anders `OL_E_VEHICLE_NOT_FOUND`. | `StartupHandoff.PlayerVehicle` | `EXPERIMENTAL` |
+| `Repaint` | `OptionalValue<string>` | `Unset` | Een repaint-identiteit van `Model` (`<cti>#item:<n>`), anders `OL_E_REPAINT_NOT_FOUND`; wordt alleen gecontroleerd wanneer `Model` is ingesteld. | `StartupHandoff.PlayerVehicle` | `EXPERIMENTAL` |
+| `Hof` | `OptionalValue<string>` | `Unset` | Geïnstalleerde `Vehicles\...\<file>.hof` in de eigen map van het voertuig, anders `OL_E_HOF_NOT_FOUND` of `OL_E_HOF_INVALID`. | `StartupHandoff.PlayerVehicle` | `EXPERIMENTAL` |
+| `FleetNumber` | `OptionalValue<string>` | `Unset` | Maximaal 64 tekens op één regel, anders `OL_E_INVALID_ARGUMENT`. | `StartupHandoff.PlayerVehicle` | `EXPERIMENTAL` |
+| `Registration` | `OptionalValue<string>` | `Unset` | Maximaal 64 tekens op één regel, anders `OL_E_INVALID_ARGUMENT`. | `StartupHandoff.PlayerVehicle` | `EXPERIMENTAL` |
+| `Enabled` | bool (alleen-lezen) | berekend | `true` wanneer `Model` is ingesteld. `PlayerVehicle.IsSet` is wat de handoff meeneemt als `PlayerVehicleEnabled`. | afgeleid | `EXPERIMENTAL` |
 
-Een `PlayerVehicle` met `Presence` 1 en alle velden niet ingesteld wordt geaccepteerd en heeft geen effect. Elk ingesteld veld maakt het plan in deze build niet uitvoerbaar (`UNAVAILABLE`).
+Een `PlayerVehicle` met `Presence` 1 en alle velden niet ingesteld wordt geaccepteerd en heeft geen effect. Elk ander veld vereist `Model` (`OL_E_INVALID_ARGUMENT`), en buiten `NewMap` is het plan niet uitvoerbaar (`OL_E_CAPABILITY_UNAVAILABLE`).
 
 ### `EnvironmentSpec`
 
@@ -233,10 +233,10 @@ Gepatchte bestanden behouden hun codering (Windows-1252-bytes blijven behouden; 
 
 | Eigenschap | Type | Standaard | Verwerkt | Stabiliteit |
 | --- | --- | --- | --- | --- |
-| `Log` | bool | `true` | Geen verwerking in `src/`. De hosttrace `<root>\.omsilaunch\diagnostics\<sessionId>-host.log` wordt altijd geschreven. | `PARTIAL` (meegenomen, momenteel zonder effect) |
-| `Verbose` | bool | `false` | Geen verwerking. | `PARTIAL` |
-| `OmsiLogAll` | bool | `false` | Geen verwerking. | `PARTIAL` |
-| `ProcessTrace` | bool | `false` | Geen verwerking. | `PARTIAL` |
+| `Log` | bool | `true` | Met `false` schrijft de sessie geen hosttrace (`<root>\.omsilaunch\diagnostics\<sessionId>-host.log`). | `EXPERIMENTAL` |
+| `Verbose` | bool | `false` | Het plan en elke runtimebewerking worden naar de hosttrace geschreven. | `EXPERIMENTAL` |
+| `OmsiLogAll` | bool | `false` | OMSI start met zijn eigen schakeloptie `-logall`, die zijn `logfile.txt` gedetailleerder maakt. | `EXPERIMENTAL` |
+| `ProcessTrace` | bool | `false` | De opdrachtregel, de map, de namen van de omgevingsvariabelen, de proces-id en de exitcode van OMSI worden naar de hosttrace geschreven. | `EXPERIMENTAL` |
 | `PluginTrace` | bool | `false` | Vlag in de opstart-handoff: de plugin schrijft `plugin.trace.operation`-events (operatie, uitkomst, code, duur in microseconden) voor elke runtime-operatie; ze bereiken `<root>\.omsilaunch\diagnostics\<sessionId>-host.log` via de telemetriering. | `EXPERIMENTAL` |
 | `NativeTrace` | bool | `false` | Vlag in de opstart-handoff: de native laag meldt elke installatie en verwijdering van een hook (`native.trace`: grens, eigenaar, doel, resultaat) in dezelfde hosttrace. | `EXPERIMENTAL` |
 
@@ -315,8 +315,8 @@ Gehele getallen buiten het gedeclareerde bereik worden door de serializer ongewi
 | `OL_E_UNSUPPORTED_OPERATING_SYSTEM` | niet Windows 10+ op een x64-besturingssysteem met een x64-hostproces (`runtime.current-windows-x64`) | `SessionPlanner` |
 | `OL_E_INSTALLATION_NOT_WRITABLE` | hoofdmap ontbreekt, kenmerk alleen-lezen ingesteld of geen submap `plugins\` (`transaction.exact-restore`) | `SessionPlanner` |
 | `OL_E_UNSUPPORTED_BUILD` | Geen OMSI 2-installatie: `Omsi.exe` ontbreekt, is geen 32-bits x86 PE-image, heeft geen OMSI 2-versie (2.x), of er is geen map `maps\` / `Vehicles\` (`omsi.omsi2`). De hash is geen criterium. | `SessionPlanner` |
-| `OL_E_CAPABILITY_UNAVAILABLE` | `EntrypointIdentity` ingesteld; modus van `Date`/`Time`/`Year` niet `Unset` met `SavedSituation`; modus van `Weather` niet `Unset`; een veld van `PlayerVehicle` ingesteld | `SessionPlanner` |
-| `OL_E_VEHICLE_NOT_FOUND`, `OL_E_REPAINT_NOT_FOUND`, `OL_E_HOF_NOT_FOUND` | `PlayerVehicle.Model` / `Repaint` / `Hof` niet geïnstalleerd (naast `OL_E_CAPABILITY_UNAVAILABLE`) | `SessionPlanner` |
+| `OL_E_CAPABILITY_UNAVAILABLE` | Modus van `Date`/`Time`/`Year` niet `Unset`, of een ingesteld veld van `PlayerVehicle`, buiten `NewMap` | `SessionPlanner` |
+| `OL_E_VEHICLE_NOT_FOUND`, `OL_E_REPAINT_NOT_FOUND`, `OL_E_HOF_NOT_FOUND` | `PlayerVehicle.Model` / `Repaint` / `Hof` niet geïnstalleerd | `SessionPlanner` |
 | `OL_E_UNKNOWN_SETTING`, `OL_E_SETTING_NOT_WRITABLE` | een `Environment`-sleutel die niet in de catalogus staat / niet schrijfbaar is | `SessionPlanner` |
 | `OL_E_SESSION_PRESENTATION_INVALID` | het opbouwen van het splash-/ITX-plan gaf een exceptie; het bericht bevat `OL_E_SPLASH_ASSET_DIRECTORY_MISSING`, `OL_E_SPLASH_ASSET_MISSING`, `OL_E_SPLASH_FORMAT_UNSUPPORTED`, `OL_E_ITX_PROFILE_REQUIRED`, `OL_E_ITX_PROFILE_MISSING`, `OL_E_ITX_PROFILE_INVALID` of `OL_E_ITX_TARGET_OUTSIDE_TEXTURE_PATH` | `SessionPlanner` |
 | `OL_E_RUNTIME_ARTIFACT_MISSING` | de verwijzing naar de plugin-closure (`OmsiLaunchRuntimePaths`) of het releasemanifest kan niet worden geladen (het bericht kan `OL_E_RELEASE_MANIFEST_INVALID` bevatten) | `OmsiLaunchService.PlanSessionAsync` |
@@ -359,6 +359,4 @@ Resultaat: expliciete CLI-vlag > sessieprofiel > spec-bestand > ingebouwde stand
 
 | Veld | Huidig effect | Stabiliteit |
 | --- | --- | --- |
-| `Diagnostics.Log`, `Verbose`, `OmsiLogAll`, `ProcessTrace` | geen (hosttrace wordt altijd geschreven) | `PARTIAL` |
-| `PlayerVehicle.*` (elk ingesteld veld) | inhoud opgelost voor diagnose, plan niet uitvoerbaar (`UNAVAILABLE`) | `PARTIAL` |
 | `SessionProfile` | alleen herkomstdiagnose | `STABLE_BETA` |

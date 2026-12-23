@@ -1,6 +1,6 @@
 # 錯誤碼與診斷碼
 
-<!-- l10n: source=reference/errors.md source-sha256=a3335bf22fcb58419c25d20745f040077113f1db8f973e0cb47d0469e852c5f9 -->
+<!-- l10n: source=reference/errors.md source-sha256=2292e5886123a0f24e3ca332e543bd687d924bb7cce6621b2c180191f298abd6 -->
 > 本頁為 OmsiLaunch 0.1.0-beta5 [英文原始頁面](../../../reference/errors.md) 的翻譯。英文頁面為規範版本：若有出入，以英文頁面與程式碼為準。
 
 本頁是 `PublicErrorCodes`（`src/OmsiLaunch.Api/PublicErrorCodes.cs`）中每個代碼的規範性參考：共 167 個 `OL_E_` 錯誤碼與 4 個 `OL_W_` 警告，依目錄類別分組，另外列出不屬於錯誤的資訊性診斷碼。對每個代碼，本頁說明目前程式碼在何處引發它、其意義、它以何種方式傳達給您（擲回的例外、結果欄位、診斷訊息、控制平面回覆或 CLI 封套），以及應採取的處置。各項意義取自實際引發位置；若某代碼已定義但目前沒有任何引發路徑，本頁會明確註明。
@@ -49,12 +49,12 @@
 | `OL_E_WEATHER_INVALID` | `SessionPlanner`（`StartWeatherResolver`） | 起始天氣無法套用：預設組合不是安裝的 `weather` 資料夾中的檔案，或 ICAO 不是四個字母或數字。 | 計畫診斷訊息 | 使用已安裝的預設組合或有效的測站代碼。 |
 | `OL_E_ENTRYPOINT_NOT_PRESENTED` | `SessionPlanner` | 所要求的進入點與該地圖較早的一筆記錄共用標籤；OMSI 只呈現每個標籤的第一筆記錄，因此無法在啟動時選取它。 | 計畫診斷訊息 | 選擇具有該標籤的第一筆記錄，或另一個進入點。 |
 | `OL_E_ENTRYPOINT_REQUIRED` | `SessionPlanner`（`world.presented-entrypoint` 無法使用） | NEW_MAP 地圖已解析，但沒有呈現索引也沒有識別。一定與 `OL_E_ENTRYPOINT_NOT_FOUND` 同時出現。 | 計畫診斷訊息 | 同上。 |
-| `OL_E_HOF_NOT_FOUND` | `SessionPlanner` | `PlayerVehicle.Hof` 不是已安裝的 `Vehicles\...\*.hof`。 | 計畫診斷訊息 | 使用 `/list:hofs` 列出的識別。（無論如何，玩家車輛欄位在此組建上都不可執行。） |
+| `OL_E_HOF_NOT_FOUND` | `SessionPlanner` | `PlayerVehicle.Hof` 不是已安裝的 `Vehicles\...\*.hof`。 | 計畫診斷訊息 | 使用 `/list:hofs` 列出的識別。 |
 | `OL_E_HOF_SOURCE_NOT_FOUND` | `HofPlanner` | [HOF 管理](hof-management.md)的來源（集合、目錄、車輛或檔案）不存在、沒有 `.hof`，或缺少 `Files` 中指名的檔案。 | 計畫診斷訊息；啟動失敗 | 修正來源或檔案清單。 |
 | `OL_E_HOF_TARGET_NOT_FOUND` | `HofPlanner` | HOF 目標車輛檔案或資料夾未安裝。 | 計畫診斷訊息；啟動失敗 | 使用 `/list:vehicles` 的車輛識別，或 `Vehicles\` 之下已存在的資料夾。 |
 | `OL_E_HOF_PATH_ESCAPE` | `HofPlanner` | HOF 路徑離開了安裝、目標不在 `Vehicles\` 之下、集合名稱不是單純的名稱，或經過了 junction/symlink。 | 計畫診斷訊息；啟動失敗 | 使用相對於安裝、不含 `..` 且不含連結的路徑。 |
 | `OL_E_HOF_CONFLICT` | `HofPlanner`、`OmsiLaunchService` | 兩個 HOF 操作將不同的位元組寫入同一個檔案，或鏡像移除了另一個操作寫入的檔案。 | 計畫診斷訊息；啟動失敗 | 重新排序、拆分或移除衝突的操作。 |
-| `OL_E_HOF_INVALID` | `HofPlanner` | HOF 操作沒有目標或來源、檔案來源不是 `.hof`、目標檔案不是 `.bus`/`.ovh`，或超出大小／數量限制（每個檔案 8 MiB、每個操作 256 個檔案、每個工作階段 256 MiB）。 | 計畫診斷訊息；啟動失敗 | 修正該操作。 |
+| `OL_E_HOF_INVALID` | `HofPlanner`, `SessionPlanner` | HOF 操作沒有目標或來源、檔案來源不是 `.hof`、目標檔案不是 `.bus`/`.ovh`，或超出大小／數量限制（每個檔案 8 MiB、每個操作 256 個檔案、每個工作階段 256 MiB）。另外：`PlayerVehicle.Hof` 不在玩家車輛自身的資料夾中。 | 計畫診斷訊息；啟動失敗 | 修正該操作。 |
 | `OL_E_MAP_NOT_FOUND` | `LaunchValidation`；`SessionPlanner` | 驗證：NEW_MAP 的 `MapIdentity` 未設定，或格式不是 `maps\<dir>\global.cfg`。規劃器：該地圖未安裝。 | 計畫診斷訊息 | 使用 `/list:maps` 列出的識別。 |
 | `OL_E_NOT_FOUND` | `CliProgram.Classify` | 有不含代碼的 `FileNotFoundException`／`DirectoryNotFoundException` 傳出，例如 `/list:repaints` 搭配未知的 `/vehicle-scope`，或 `/list:entrypoints` 搭配未知的 `/map`。 | CLI 封套，結束代碼 6 | 修正識別。 |
 | `OL_E_REPAINT_NOT_FOUND` | `SessionPlanner` | `PlayerVehicle.Repaint` 不是該車型的 `.cti` 項目（僅在設定 `Model` 時檢查）。 | 計畫診斷訊息 | 使用 `/list:repaints /vehicle-scope:<bus>` 列出的識別。 |
@@ -173,7 +173,8 @@
 | `OL_E_RUNTIME_OPERATION_FAILED` | `CurrentRuntimeControl.Execute`；`CurrentRuntimeCommandMailbox.TryDispatch`；`D3DRuntimeApi` 備援 | 通用的外掛程式端失敗包裝；`Values["detail"]` 保存訊息（通常是更具體的代碼），`Values["exception"]` 保存例外型別。在信箱分派器內從操作中傳出的例外，也會以此代碼（不含值）回應，而不是讓請求無人回應。 | 執行階段結果 | 閱讀 `detail`。 |
 | `OL_E_RUNTIME_OPERATION_UNAVAILABLE` | `CurrentRuntimeControl.Execute` | 登錄允許的某項操作在外掛程式中沒有實作（登錄／外掛程式版本不一致）。 | 執行階段細節 | 重新安裝一致的套件。 |
 | `OL_E_RUNTIME_OPERATION_UNKNOWN` | `PublicCapabilityRegistry.ValidateRuntimeArguments` | 該操作不在 `PublicRuntimeOperationIds` 中，包括所有 `internal.*` 操作。在查詢工作階段之前檢查。 | 執行階段結果；控制回覆；CLI 結束代碼 2 | 使用公開的 operation id。 |
-| `OL_E_RUNTIME_PLAYER_VEHICLE_UNAVAILABLE` | `OmsiCameraLockWriter` | `camera.lock` 帶有 `preset`，但沒有玩家車輛（無頭工作階段沒有玩家車輛）。重新套用失敗時，也會作為 `camera.lock.degraded` 事件的 `code` 回報。 | 執行階段細節／執行階段事件 | 不使用預設組合進行鎖定，或使用有玩家車輛的工作階段。 |
+| `OL_E_RUNTIME_PLAYER_VEHICLE_UNAVAILABLE` | `OmsiCameraLockWriter`, `OmsiDriverCamera` | 沒有玩家車輛時使用帶 `preset` 的 `camera.lock` 或 `camera.driver.*`。重新套用失敗時，也會作為 `camera.lock.degraded` 事件的 `code` 回報。 | 執行階段細節／執行階段事件 | 不使用預設組合進行鎖定，或使用有玩家車輛的工作階段。 |
+| `OL_E_RUNTIME_DRIVER_CAMERA_UNAVAILABLE` | `OmsiDriverCamera` | 玩家車輛沒有駕駛攝影機，或 OMSI 尚未載入它。| 執行階段細節 | 稍後重試，或使用其他車輛。|
 | `OL_E_RUNTIME_PROTOCOL_MISMATCH` | `D3DRuntimeApi` | 成功的 D3D 結果沒有值，或裝置狀態字串未知。 | 擲回（`OmsiRuntimeException`） | 使用相符的主機與外掛程式版本。 |
 | `OL_E_RUNTIME_REQUEST_ID_REUSED` | `CurrentRuntimeCommandStore.RequestAsync` | 槽位保存了一個與新請求具有相同 request id 的過時回應。該過時回應會在引發錯誤前被清除。 | 擲回（`InvalidOperationException`） | 使用嚴格遞增的 request id。 |
 | `OL_E_RUNTIME_REQUEST_TIMEOUT` | `CurrentRuntimeCommandStore.RequestAsync` | 在 `timeout` 內沒有回應；槽位會被重設，延遲到達的回應會被捨棄。 | 擲回（`TimeoutException`）；CLI 結束代碼 5 | 以較長的逾時重試；確認 OMSI 沒有被阻塞（強制回應對話方塊、載入中）。 |
@@ -183,6 +184,7 @@
 | `OL_E_RUNTIME_SCRIPT_OBJECT_UNAVAILABLE` | `OmsiRuntimeReaders` | 車輛的腳本定義或狀態指標為 null。 | 執行階段細節 | 該車輛沒有腳本物件。 |
 | `OL_E_RUNTIME_SESSION_MISMATCH` | `OmsiLaunchService.ExecuteRuntimeAsync`；`CurrentRuntimeCommandStore`；外掛程式信箱 | `RuntimeCommand.SessionId` 與 handle 的 session id 不同（由主機擲回），或請求送達了繫結於另一個工作階段的外掛程式（由外掛程式以具型別結果回傳）。 | 擲回（`InvalidOperationException`）／執行階段結果 | 以 `session.SessionId` 建構命令。 |
 | `OL_E_WEATHER_APPLY_FAILED` | `PluginRuntime`（`world.failed` 事件的 `code`） | 世界啟動後無法套用起始天氣：OMSI 沒有為 `/weather-real` 設定 ICAO 測站，或其天氣物件無法使用。工作階段失敗。 | 工作階段失敗 | 在 OMSI 中設定測站，或使用 `/weather-icao`。 |
+| `OL_E_PLAYER_VEHICLE_APPLY_FAILED` | `PluginRuntime`（`world.failed` 事件的 `code`） | 世界啟動後，OMSI 未建立所要求的玩家車輛。工作階段失敗。| 工作階段失敗 | 先確認該車輛能在 OMSI 中載入，然後去掉塗裝或 HOF 再試。|
 | `OL_E_RUNTIME_SETTING_NOT_PERSISTENT` | `OmsiWeatherWriter.Prepare` | `weather.set` 的某個索引鍵指名了 OMSI 在每個天氣更新週期都會推導的值（濕度、光線係數、雲透明度、降水旗標、潮濕地面）；不會寫入任何內容。 | 執行階段結果 | 設定 `detail` 中指名的來源索引鍵（例如以 `dew_point` 取代 `relative_humidity`）。 |
 | `OL_E_RUNTIME_SETTING_UNAVAILABLE` | `OmsiWeatherWriter.Prepare` | 未知的 `weather.set` 索引鍵；不會寫入任何內容。 | 執行階段結果 | 使用[功能](capabilities.md#weather)中列出的索引鍵。 |
 | `OL_E_RUNTIME_STRING_VARIABLE_NOT_FOUND` | `OmsiRuntimeReaders` | `name` 不在字串變數表中。 | 執行階段細節 | 先列出字串變數。 |
@@ -277,6 +279,7 @@
 | `OL_W_CAPABILITY_PENDING` | `SessionPlanner` | 啟動所需的功能無法由執行檔解析（例如受 DRM 保護、載入映像與檔案不同的執行檔）。它會在啟動時於處理程序內解析。 | 計畫診斷訊息（不影響可執行性） | 無需處理；若在處理程序內也無法解析，啟動會以 `OL_E_CAPABILITY_UNRESOLVED` 失敗。 |
 | `OL_W_MODULE_NOT_LOADED` | `SessionPlanner` | 自行加入工作階段的模組（設定檔、內容或預設啟用）無法載入（`Data["code"]` 指出原因，`Data["activation"]` 指出加入方式）。 | 計畫診斷訊息（不影響可執行性） | 修正、停用或移除該模組。 |
 | `OL_W_MODULE_SETTING_IGNORED` | `SessionPlanner`、`ModuleSettingsFile`、`ModuleSettings` | `.omsilaunch\modules.ini` 的某個項目無法使用（不是模組區段、位於區段之外、未知的索引鍵、無效值；改用預設值），或為工作階段未載入的模組要求了設定。 | 計畫診斷訊息（不影響可執行性） | 更正該項目或要求。 |
+| `OL_W_MODULE_HOOK_SHARED` | `SessionPlanner` | 某個使用中的外掛程式或 OMSI 資料夾中的 `d3d9.dll` 提到了工作階段模組掛鉤的 Direct3D 函式：其中一方可能復原另一方的掛鉤。`Data` 包含 `module`、`library` 和 `function`。| 計畫診斷訊息（不影響可執行性） | 如果出現異常，請去掉其中之一再執行工作階段。|
 | `OL_W_RESTORE_FOREIGN_FILE_RETAINED` | `FileConfigurationTransaction.RestoreAsync` | 某個工作階段刪除路徑（ITX 目標、`Texture\standard.ipr`、`closecheck`）在工作階段之前不存在、現在卻存在，但此日誌下從未啟動過任何 OMSI 處理程序，因此該檔案不可能是工作階段的副產物。它會被保留並回報（訊息 = 相對路徑，`Data["sha256"]`）；交易仍會完成。 | 工作階段診斷訊息／`RecoveryStatus.Diagnostics`（不影響狀態） | 檢查該檔案；若不需要請自行移除。 |
 
 ## Module
@@ -305,7 +308,7 @@
 | `OL_E_MODULE_CONFLICT` | `ModuleEligibility`、`ModuleHost` | 模組在 `conflicts.plugins` 下列出的某個 OMSI 外掛程式已啟用（`plugins\*.opl`），或已在 OMSI 中載入。原因會指出該 `.opl`。 | 計畫診斷訊息；工作階段診斷訊息 | 停用或移除該外掛程式。OmsiLaunch 絕不會變更它。 |
 | `OL_E_MODULE_OPERATION_NOT_DECLARED` | `ModuleHost` | 模組要求在處理程序內執行某個目錄操作（`IRuntimeModuleContext.Runtime`、原生 `run_operation`），但其資訊清單的 `runtime_operations` 並未列出該操作。此呼叫不會抵達 OMSI。 | 執行階段結果 | 在 `runtime_operations` 中列出該操作（需要 `bridge.runtime` 與 `bridge_protocol.min` 3）。 |
 | `OL_E_MODULE_CONTENT_INPUT_UNDECLARED` | `ModuleHost` | 模組要求定位某種社群內容（`IRuntimeModuleContext.Content`），但其資訊清單未在 `content_inputs` 中宣告該種類。 | 內容結果 | 在 `content_inputs` 中宣告該種類。 |
-| `OL_E_MODULE_CONTENT_INPUT_INVALID` | `RealmapPackage` | 無法安全讀取該地圖的 `openomsi-realmap` 套件：它是經由重新分析點到達、內含重新分析點、檔案超過 50,000 個或大於 4 GiB，或無法讀取。 | 內容結果 | 修復或重新產生該套件；模組會依資源降級。 |
+| `OL_E_MODULE_CONTENT_INPUT_INVALID` | `RealmapPackage` | 無法安全讀取該地圖的 `openomsi-realmap` 套件：它是經由重新分析點到達、內含重新分析點、檔案超過 50,000 個或大於 4 GiB，或無法讀取。`openomsi-pausemenu` 亦同。 | 內容結果 | 修復或重新產生該套件；模組會依資源降級。 |
 | `OL_E_MODULE_HOOK_UNAVAILABLE` | 保留 | 保留；原生元件改為接收[執行階段模組](runtime-modules.md#native-components-and-hooks)中所述的數值 hook 結果。 | 無 | 無 |
 
 <a id="non-error-diagnostic-codes"></a>
