@@ -1,6 +1,6 @@
 # Status van de runtimevalidatie
 
-<!-- l10n: source=status/runtime-validation-status.md source-sha256=c789535a45c77027a6019a24ed56d3ec2969c8446d84981a1ce2902ace3adfe5 -->
+<!-- l10n: source=status/runtime-validation-status.md source-sha256=f3a36139579ce9f14144d10eb22184d6ee37588e9a2fbc3d8852336f7bc3b5f0 -->
 > Vertaling van de [oorspronkelijke Engelse pagina](../../../status/runtime-validation-status.md) voor OmsiLaunch 0.1.0-beta4. De Engelse pagina is normatief: bij verschillen gelden de Engelse pagina en de code.
 
 Deze pagina is de enige bewijstabel voor OmsiLaunch 0.1.0-beta4. Elke rij noemt een capability of functie en de bewijsstatus ervan. `RUNTIME_VALIDATED` kan verwijzen naar `research/reports/OMSILAUNCH-RUNTIME-VALIDATION-MATRIX.md` (matrix-id's RV-nnn, blockers BI-nnn, sessie-id's uit de uitvoeringstabel van 2026-09-20) of naar het post-Fable Round A-rapport `research/reports/OMSILAUNCH-RUNTIME-VALIDATION-ROUND-A-001.md` (RA-nnn); al het andere is afgeleid uit de code en de offline testsuites. De hardeningronde van 2026-09-21 (`research/reports/OMSILAUNCH-SECURITY-ROBUSTNESS-REVIEW-001.md`, bevindingen S-01 tot en met S-34) wijzigde het gedrag van herstel, recovery, control plane en grenzen; voor die wijzigingen bestond alleen offline bewijs. De afsluitende runtimeronde van 2026-09-23 (`research/reports/runtime-closure/FINAL-RUNTIME-VALIDATION-REPORT.md`, scenario-id's zoals `F01`, `S05`, `T01`, kandidaten 2 en 3) heeft ze in echte sessies op de geautoriseerde installatie uitgevoerd; rijen die door die ronde zijn gepromoveerd, verwijzen naar de scenario-id's en sessie-id's daarvan. `RUNTIME_VALIDATED` kan dus ook naar dat rapport verwijzen.
@@ -92,6 +92,7 @@ Bewijsstatussen:
 | `player-vehicle.read` | RUNTIME_VALIDATED | Round A RA-002 sessie `9dd62626-94c6-4cd7-bb6f-0288327696f4` (`present=false`); afsluitende runtimeronde `CAM01` sessie `5dfd9b96-fa94-4060-85af-0c9d19823a73` las een aanwezig PlayerVehicle uit een opgeslagen situatie |
 | `humans.read`, `humans.list`, `human.read` | RUNTIME_VALIDATED | Sessie `e5454061` |
 | `timetable.read`, `timetable.*.list`, `timetable.logs.read` | RUNTIME_VALIDATED | Sessie `e5454061`; trackitems 91 records |
+| `trip.read`, `trip.stops.list` | RUNTIME_VALIDATION_REQUIRED | Alleen-lezen, afgesloten met statische analyse; offline gate `interop.trip-read` op een gesimuleerd geheugen. Er is nog geen waarde waargenomen in een echte sessie. |
 | Afkappen van begrensde lijsten in plaats van `OL_E_RUNTIME_RESPONSE_TOO_LARGE` (documentatieaudit BUG-05) | RUNTIME_VALIDATED | Hertest van de documentatieaudit op pakket `9F8CC87B...`, opgeslagen situatie `situations\Linie 5.osn` (Berlin-Spandau): `timetable.track-entries.list` retourneerde 137 van 825 items en `timetable.tour-entries.list` 224 van 4747, met `truncated=true` (sessies `08df97b8-06cc-4faa-be8b-f49ca1538dce` en de hertest voor de documentatieopname); vóór de fix mislukten beide met `OL_E_RUNTIME_RESPONSE_TOO_LARGE` (sessie `f51dcb59-a723-4570-b6c5-b61e628a7993`). Bewijs: `research/reports/documentation-audit/runtime/`. |
 | `drivers.read`, `tickets.read` | RUNTIME_VALIDATED | Sessie `e5454061` |
 | `vehicle.variables.list`, `vehicle.variable.get`, `vehicle.variable.set` | RUNTIME_VALIDATED | `Refresh_Strings` 0 -> 1 -> 0 in de runtimesessie die als Runtime-Proven is vastgelegd in `research/reports/OmsiHook-Parity-Wave-A-Closure-001.md` (1.025 namen opgesomd, volgens `OMSILAUNCH-AUTONOMOUS-BUILD-001.md`); het rapport vermeldt de sessie-id niet |
@@ -181,6 +182,8 @@ Ontwikkelkandidaten `beta4-b2` tot `beta4-b5` op de bekende indeling `Omsi23004`
 De afsluitende runtimeronde van 2026-09-23 heeft de vorige wachtrij afgesloten. Die blijft leeg, op items na die op deze installatie niet veilig kunnen worden geproduceerd:
 
 1. RV-002, verwijdering van RoadVehicle en Human: geen veilige producent voor verwijdering (de rij hierboven is `PARTIAL`).
+
+Toegevoegd na die ronde en nog niet in een echte sessie uitgevoerd: `trip.read` en `trip.stops.list` (rij hierboven) en het opnieuw schrijven van de Direct3D-apparaathooks (`d3d.hooks.restored`, tabel van ronde B).
 
 Items die offline blijven omdat ze niet van buiten het product kunnen worden geproduceerd, zijn in hun rijen gemarkeerd en maken geen deel uit van de wachtrij: beschadiging van mailboxantwoorden, te grote antwoorden, afkapping van de eventgeschiedenis, de D3D-overgang `lost`, afmelden, shim-exitcodes 100-106 en de uitgestelde recoverytak van vóór de vingerafdrukken.
 

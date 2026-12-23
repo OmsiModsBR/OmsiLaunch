@@ -1,6 +1,6 @@
 # Stan weryfikacji w runtime
 
-<!-- l10n: source=status/runtime-validation-status.md source-sha256=c789535a45c77027a6019a24ed56d3ec2969c8446d84981a1ce2902ace3adfe5 -->
+<!-- l10n: source=status/runtime-validation-status.md source-sha256=f3a36139579ce9f14144d10eb22184d6ee37588e9a2fbc3d8852336f7bc3b5f0 -->
 > Tłumaczenie [oryginalnej strony w języku angielskim](../../../status/runtime-validation-status.md) dla OmsiLaunch 0.1.0-beta4. Wiążąca jest strona angielska: w razie rozbieżności obowiązują strona angielska i kod.
 
 Ta strona jest jedyną tabelą dowodów dla OmsiLaunch 0.1.0-beta4. Każdy wiersz wskazuje możliwość (capability) lub funkcję oraz stan jej dowodów. `RUNTIME_VALIDATED` może powoływać się na `research/reports/OMSILAUNCH-RUNTIME-VALIDATION-MATRIX.md` (identyfikatory macierzy RV-nnn, blokery BI-nnn, identyfikatory sesji z tabeli wykonania z 2026-09-20) albo na raport rundy post-Fable Round A `research/reports/OMSILAUNCH-RUNTIME-VALIDATION-ROUND-A-001.md` (RA-nnn); wszystko inne wynika z kodu i zestawów testów offline. Runda utwardzania z 2026-09-21 (`research/reports/OMSILAUNCH-SECURITY-ROBUSTNESS-REVIEW-001.md`, ustalenia od S-01 do S-34) zmieniła zachowanie przywracania, odzyskiwania, płaszczyzny sterowania i granic; zmiany te miały wyłącznie dowody offline. Końcowa runda domknięcia runtime z 2026-09-23 (`research/reports/runtime-closure/FINAL-RUNTIME-VALIDATION-REPORT.md`, identyfikatory scenariuszy takie jak `F01`, `S05`, `T01`, kandydaci 2 i 3) wykonała je w rzeczywistych sesjach na autoryzowanej instalacji; wiersze awansowane w tej rundzie powołują się na jej identyfikatory scenariuszy i sesji. `RUNTIME_VALIDATED` może zatem powoływać się również na ten raport.
@@ -92,6 +92,7 @@ Stany dowodów:
 | `player-vehicle.read` | RUNTIME_VALIDATED | Round A RA-002 sesja `9dd62626-94c6-4cd7-bb6f-0288327696f4` (`present=false`); domknięcie runtime `CAM01` sesja `5dfd9b96-fa94-4060-85af-0c9d19823a73` odczytało obecny PlayerVehicle z zapisanej sytuacji |
 | `humans.read`, `humans.list`, `human.read` | RUNTIME_VALIDATED | Sesja `e5454061` |
 | `timetable.read`, `timetable.*.list`, `timetable.logs.read` | RUNTIME_VALIDATED | Sesja `e5454061`; wpisy tras: 91 rekordów |
+| `trip.read`, `trip.stops.list` | RUNTIME_VALIDATION_REQUIRED | Tylko odczyt, zamknięte analizą statyczną; bramka offline `interop.trip-read` na symulowanej pamięci. W prawdziwej sesji nie zaobserwowano jeszcze żadnej wartości. |
 | Obcinanie list ograniczonych zamiast `OL_E_RUNTIME_RESPONSE_TOO_LARGE` (audyt dokumentacji BUG-05) | RUNTIME_VALIDATED | Ponowny test audytu dokumentacji na pakiecie `9F8CC87B...`, zapisana sytuacja `situations\Linie 5.osn` (Berlin-Spandau): `timetable.track-entries.list` zwróciło 137 z 825 wpisów, a `timetable.tour-entries.list` 224 z 4747, z `truncated=true` (sesje `08df97b8-06cc-4faa-be8b-f49ca1538dce` i ponowny test doc-capture); przed poprawką obie operacje kończyły się błędem `OL_E_RUNTIME_RESPONSE_TOO_LARGE` (sesja `f51dcb59-a723-4570-b6c5-b61e628a7993`). Dowody: `research/reports/documentation-audit/runtime/`. |
 | `drivers.read`, `tickets.read` | RUNTIME_VALIDATED | Sesja `e5454061` |
 | `vehicle.variables.list`, `vehicle.variable.get`, `vehicle.variable.set` | RUNTIME_VALIDATED | `Refresh_Strings` 0 -> 1 -> 0 w sesji runtime zapisanej jako Runtime-Proven w `research/reports/OmsiHook-Parity-Wave-A-Closure-001.md` (wyliczono 1,025 nazw, zgodnie z `OMSILAUNCH-AUTONOMOUS-BUILD-001.md`); raport nie zapisuje identyfikatora sesji |
@@ -181,6 +182,8 @@ Kandydaci rozwojowi `beta4-b2` do `beta4-b5` w znanym układzie `Omsi23004` (`re
 Runda domknięcia runtime z 2026-09-23 zamknęła poprzednią kolejkę. Pozostaje ona pusta z wyjątkiem pozycji, których nie da się bezpiecznie wywołać na tej instalacji:
 
 1. Usuwanie RoadVehicle i Human (RV-002): brak bezpiecznego źródła usuwania (powyższy wiersz ma stan `PARTIAL`).
+
+Dodane po tej rundzie i jeszcze nieuruchomione w prawdziwej sesji: `trip.read` i `trip.stops.list` (wiersz powyżej) oraz ponowne zapisywanie hooków urządzenia Direct3D (`d3d.hooks.restored`, tabela rundy B).
 
 Pozycje, które pozostają offline, ponieważ nie da się ich wywołać spoza produktu, są oznaczone w swoich wierszach i nie należą do kolejki: uszkodzenie odpowiedzi w skrzynce, zbyt duże odpowiedzi, obcinanie historii zdarzeń, przejście D3D `lost`, wylogowanie, kody wyjścia shimu 100-106 oraz odroczona gałąź odzyskiwania sprzed odcisków.
 
