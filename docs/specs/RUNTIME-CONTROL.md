@@ -45,10 +45,10 @@ terminates OMSI by force (`TerminateProcess`): OMSI's own shutdown routine does
 not run and OMSI does not rewrite `options.cfg` on exit. This is deliberate; it
 protects the transaction from OMSI writing over files that are about to be
 restored. The `closecheck` marker OMSI leaves behind is a session deletion and
-is removed at restore. Cooperative `WM_CLOSE` shutdown is not implemented (see
-[`POST-RELEASE-BACKLOG.md`](../project/POST-RELEASE-BACKLOG.md)).
-`LaunchBehaviorSpec.ShutdownTimeoutSeconds` is carried in the spec but is
-currently not consumed by the supervisor.
+is removed at restore. The opt-in
+`LaunchBehaviorSpec.CooperativeShutdown` first asks OMSI to quit through its own
+exit routine and terminates it only after `ShutdownTimeoutSeconds`; it awaits
+runtime validation.
 
 `/observe-seconds:N` is the only opt-in timed policy. It exists for validation
 and automation: after `RUNNING`, it waits at most `N` seconds and then requests
@@ -84,7 +84,7 @@ end with `_address`, `_pointer` or `_vmt` are stripped.
 | --- | --- | --- |
 | Time | `time.read`, `time.set` | runtime validated |
 | Weather | `weather.read`, `weather.actual.read` | runtime validated |
-| Weather | `weather.set` | UNAVAILABLE: always rejected with `OL_E_RUNTIME_SETTING_NOT_PERSISTENT` |
+| Weather | `weather.set`, `weather.metar.set` | RUNTIME_VALIDATION_REQUIRED: write OMSI's source weather record |
 | Map | `map.read` | runtime validated (revalidated after the map slot correction) |
 | Camera | `camera.read`, `camera.set` | runtime validated |
 | Camera | `camera.lock`, `camera.unlock` | runtime validated with a PlayerVehicle (runtime closure `CAM01`) |
@@ -114,13 +114,8 @@ response can no longer wedge the channel as busy; the plugin never publishes a
 response for an abandoned request. Oversized results are reported as
 `OL_E_RUNTIME_RESPONSE_TOO_LARGE`. Default timeouts: CLI client 8 s (30 s for
 `road-vehicles.spawn`); owner single operation 5 s / 15 s. Telemetry uses a
-latest-value slot with a producer sequence, so identical consecutive events
-are distinct and torn samples are skipped.
-
-`weather.set` is recognized but currently rejects scalar writes with
-`OL_E_RUNTIME_SETTING_NOT_PERSISTENT`. Both profiled wind candidates were
-overwritten by the next normal OMSI weather tick during validation; a native
-weather-application lifecycle must be reconciled before mutation is exposed.
+ring of 64 numbered events, so events arrive in order and a host that falls
+behind is told how many it lost (`telemetry.lost`).
 
 `timetable.track-entries.list` is a validated, bounded immutable snapshot of
 each track entry's semantic path identity and timing-relevant metadata. The

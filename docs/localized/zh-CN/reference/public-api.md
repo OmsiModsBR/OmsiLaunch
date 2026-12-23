@@ -1,6 +1,6 @@
 # 公共 API 参考（`OmsiLaunch.Api`）
 
-<!-- l10n: source=reference/public-api.md source-sha256=95146810654f0157a9b29f7669163ad4d484ae5cd34051b80b7ba295512595d0 -->
+<!-- l10n: source=reference/public-api.md source-sha256=ea84fa52f04f0d0cca1224929ebb37edb990b47da454be2ed31f565a439ca0bf -->
 > 本页是 OmsiLaunch 0.1.0-beta5 [英文原始页面](../../../reference/public-api.md) 的译文。英文页面为规范文本：如有出入，以英文页面和代码为准。
 
 本页是 OmsiLaunch 0.1.0-beta5 托管公共 API 的规范性参考：包括 `OmsiLaunch.Api` 程序集（契约）以及 `OmsiLaunch.Core` 中面向集成方的入口点 `OmsiLaunchService`。本页只记录当前代码的实际行为。集成方可以调用、接收或观察到的一切内容都连同其稳定性级别列于此处；未列出的内容均不属于集成接口。
@@ -154,7 +154,7 @@ finally
 | 是否修改 OMSI 状态 | 否。 |
 | 是否修改文件系统 | 否（读取 `Omsi.exe`、内容文件、插件闭包、清单）。此处不校验设置项的值（只校验键是否存在以及是否可写）；无效值会在启动时以 `OL_E_INVALID_SETTING_VALUE` 失败。 |
 | 事务 / 还原 | 无。 |
-| 限制 | 在此版本（build）上，请求 `Date`/`Time`/`Year` 中任意一个为 `Unset` 以外的模式、`Weather` 为 `Unset` 以外的任何模式、任何 `PlayerVehicle` 字段、`Input` 文档、`EntrypointIdentity` 或 `WorldMode.LastMapState`，都会产生 `OL_E_CAPABILITY_UNAVAILABLE` 和不可运行的计划（`UnsupportedRequestedFeatures` 中带有其目录证据 `UNAVAILABLE` 或 `PARTIAL` 的条目）。 |
+| 限制 | `Date`、`Time`、`Year` 和 `PlayerVehicle` 只适用于 `WorldMode.NewMap`。与 `WorldMode.SavedSituation` 或 `WorldMode.LastMapState` 一起使用时，会产生 `OL_E_CAPABILITY_UNAVAILABLE` 和不可运行的计划（`UnsupportedRequestedFeatures` 中的条目）。 |
 | 稳定性 | `STABLE_BETA`。 |
 | 示例 | `var plan = await launch.PlanSessionAsync(spec); Console.WriteLine(plan.IsRunnable ? "READY" : string.Join(", ", plan.Diagnostics.Where(d => d.Code.StartsWith("OL_E_")).Select(d => d.Code)));` |
 
@@ -173,7 +173,7 @@ finally
 | 是否修改 OMSI 状态 | 是：使用环境变量 `OMSILAUNCH_SESSION_ID`、`OMSILAUNCH_HANDOFF_NAME`、`OMSILAUNCH_TELEMETRY_NAME`、`OMSILAUNCH_RUNTIME_CHANNEL`、`OMSILAUNCH_INTERNET_TEXTURES_MODE` 创建 OMSI 进程。 |
 | 是否修改文件系统 | 是，在安装根目录内：`.omsilaunch\diagnostics\<sessionId>-host.log`（保留最新的 50 个会话）、`.omsilaunch\journal.json`、`.omsilaunch\backup\<sessionId>\*.bin`、`.omsilaunch\assets\splash\*.bmp`（为托管启动画面复制一次）、会话覆盖层（`options.cfg` 补丁、`GUI\NewSplashscreen_*.bmp`、`Texture\standard.itx`）、会话删除项（ITX 目标、`Texture\standard.ipr`、`closecheck`），以及当 `SuppressStaleClosecheckWarning` 为 true 时永久删除预先存在的失效 `closecheck`（诊断信息 `closecheck.stale-removed`）。 |
 | 事务 / 还原 | 开启事务（`Prepared` → `Applied` → `RuntimeDeployed` → `HandoffCreated` → `ProcessStarted`）。离开会话的每条路径都以还原结束。参见[事务与恢复](../concepts/transactions-and-recovery.md)。 |
-| 限制 | 只有带 `PresentedEntrypointIndex` 的 `WorldMode.NewMap` 和 `WorldMode.SavedSituation` 能够进入游戏。`WorldMode.LastMapState` 为 `UNAVAILABLE`。玩家车辆请求永远不会到达此方法，因为它们在规划时就是不可运行的。 |
+| 限制 | `WorldMode.LastMapState` 以及启动日期、时间、天气和玩家车辆尚未在真实会话中验证。 |
 | 稳定性 | `STABLE_BETA`（NEW_MAP 和 SAVED_SITUATION 生命周期已经运行时验证）。 |
 | 示例 | `var session = await launch.StartSessionAsync(plan); var s = await launch.GetStatusAsync(session); if (s.State == SessionState.Failed) Console.WriteLine(s.Diagnostics.Last(d => d.Code.StartsWith("OL_E_")).Message);` |
 
@@ -212,7 +212,7 @@ finally
 | 方面 | 详情 |
 | --- | --- |
 | 签名 | `Task StopAsync(SessionHandle session, CancellationToken cancellationToken = default)` |
-| 用途 | 请求规范停止。它设置停止标志后立即返回；监管器在其 100 ms 循环内观察到该标志，对 `Omsi.exe` 调用 `TerminateProcess`，等待其退出，将事务日志标记为 `ProcessExited`，还原每个会话所拥有的文件并释放租约。这是一次强制终止：OMSI 自身的关闭例程不会运行，OMSI 也不会在退出时重写 `options.cfg`（有意为之，用于保护事务）。基于 `WM_CLOSE` 的协作式关闭未实现（产品决策；在运行时收尾验证中，OMSI 在收到 `WM_CLOSE` 后 30 s 内未关闭，`L05b`）。公共能力 `session.stop`。 |
+| 用途 | 请求规范停止。它设置停止标志后立即返回；监管器在其 100 ms 循环内观察到该标志，对 `Omsi.exe` 调用 `TerminateProcess`，等待其退出，将事务日志标记为 `ProcessExited`，还原每个会话所拥有的文件并释放租约。这是一次强制终止：OMSI 自身的关闭例程不会运行，OMSI 也不会在退出时重写 `options.cfg`（有意为之，用于保护事务）。使用 `Behavior.CooperativeShutdown`（可选，实验性）时，会先请求 OMSI 通过其自身的退出例程退出。公共能力 `session.stop`。 |
 | 参数 | `session`。 |
 | 返回值 | 已完成的任务；不等待终止或还原。请使用 `WaitForAsync(session, SessionState.Completed, ...)` 观察完成情况。 |
 | 抛出的异常 | `KeyNotFoundException`。 |
@@ -375,7 +375,7 @@ finally
 | `WorldSpec`、`WorldMode`、`EntrypointSpec`、`EntrypointMode` | 世界选择。`WorldMode`：`NewMap` = 0，`SavedSituation` = 1，`LastMapState` = 2，`LastSituation` = 2（`LastMapState` 的已过时别名；绝不表示“最新的 .osn”）。`EntrypointMode`：`Unset`、`PresentedIndex`、`Identity`（由 `WorldSpec.Entrypoint` 计算得出）。 | `NewMap`、`SavedSituation`：`STABLE_BETA`；`LastMapState`：`UNAVAILABLE`；`EntrypointMode.Identity`：`PARTIAL` |
 | `DateSpec`、`TimeSpec`、`YearSpec`、`DateTimeMode` | `DateTimeMode`：`Unset`、`Explicit`、`System`。`Unset` 以外的任何模式都会使计划不可运行。 | `PARTIAL`（计划证据 `UNAVAILABLE`） |
 | `WeatherSpec`、`WeatherMode` | `WeatherMode`：`Unset`、`Preset`、`Icao`、`RealCurrent`。`Unset` 以外的任何模式都会使计划不可运行。 | `PARTIAL` |
-| `PlayerVehicleSpec` | `Model`、`Repaint`、`Hof`、`FleetNumber`、`Registration`、`Enabled`。设置任何字段都会使计划不可运行。 | `PARTIAL` |
+| `PlayerVehicleSpec` | `Model`、`Repaint`、`Hof`、`FleetNumber`、`Registration`、`Enabled`。仅 NEW_MAP；其他每个字段都需要 `Model`。 | `EXPERIMENTAL` |
 | `EnvironmentSpec` | 八组 `IReadOnlyDictionary<string, OptionalValue<string>>`，包含语义化的 `options.cfg` 设置项。 | `STABLE_BETA` |
 | `InputSpec` | `KeyboardDocument`、`ControllerDocument`；设置任何值都会使计划不可运行。 | `PARTIAL` |
 | `DiagnosticsSpec` | 六个布尔值；会被携带，但不被使用。 | `PARTIAL` |
@@ -425,13 +425,14 @@ finally
 | `RuntimeCommand` | `(Guid SessionId, ulong RequestId, string Operation, IReadOnlyDictionary<string, string>? Arguments)` | `STABLE_BETA` |
 | `RuntimeCommandResult` | `(Guid SessionId, ulong RequestId, bool Succeeded, string? ErrorCode, IReadOnlyDictionary<string, string>? Values)` | `STABLE_BETA` |
 | `RuntimeCommandWire` | 宿主和插件用于邮箱信封（envelope）的静态编解码器：魔数 `0x4F4C5243`（“OLRC”），版本 1，72 字节小端序头部（魔数、版本、种类 1 = 请求 / 2 = 响应、总长度、会话 `Guid`、请求 id、负载长度、负载的 SHA-256），后跟 UTF-8 JSON 负载。`SerializeRequest`、`SerializeResponse`、`TryDeserializeRequest`、`TryDeserializeResponse`、`TryReadRequestId`。 | `INTERNAL`：因桥的两端共享而为 public；不是集成接口；格式可能随协议版本变化。 |
-| `StartupHandoff` | `(Guid SessionId, string BuildProfileId, WorldMode WorldMode, string MapIdentity, int PresentedEntrypointIndex, bool HeadlessStart, bool PlayerVehicleEnabled, DateTimeMode DateMode, DateTimeMode TimeMode, string EntrypointIdentity, string SituationIdentity, IReadOnlyList<StartupModule>? Modules, bool PluginTrace, bool NativeTrace, StartDateTime? Start)`——宿主在内存映射文件 `OmsiLaunch.Handoff.<sessionId>` 中发布给插件的内容。 | `INTERNAL` |
+| `StartupHandoff` | `(Guid SessionId, string BuildProfileId, WorldMode WorldMode, string MapIdentity, int PresentedEntrypointIndex, bool HeadlessStart, bool PlayerVehicleEnabled, DateTimeMode DateMode, DateTimeMode TimeMode, string EntrypointIdentity, string SituationIdentity, IReadOnlyList<StartupModule>? Modules, bool PluginTrace, bool NativeTrace, StartDateTime? Start, StartWeather? Weather, StartPlayerVehicle? PlayerVehicle)`——宿主在内存映射文件 `OmsiLaunch.Handoff.<sessionId>` 中发布给插件的内容。 | `INTERNAL` |
+| `StartPlayerVehicle` | `(string Model, string Repaint, string Hof, string FleetNumber, string Registration)`: 交接所携带的玩家车辆（`StartupHandoff.PlayerVehicle`）：车辆文件以及 OMSI 用于比对的名称。| `INTERNAL` |
 | `StartupModule` | `(string RelativeDirectory, string ManifestSha256, string Settings, string SnapshotSha256)`：由交接（`StartupHandoff.Modules`）携带的已计划模块；`SnapshotSha256`（线路版本 8）是计划时获取的模块文件摘要，计划未携带时为空。 | `INTERNAL` |
 | `StartDateTime` | `(int? Year, int? DayOfYear, int? Hour, int? Minute, int? Second)`，`IsEmpty`：由交接（`StartupHandoff.Start`）携带的 NEW_MAP 会话已解析的启动时钟；字段为 null 时保留 OMSI 自身的值。 | `INTERNAL` |
-| `StartupHandoffWire` | 编解码器：魔数 `0x4F4C5348`，版本 8（可读取 3 至 8；版本 5 追加已计划的模块，版本 6 追加每个模块的生效设置，版本 7 追加启动日期/时间，版本 8 追加每个模块在计划时的文件快照；标志位 0x04 和 0x08 分别携带 `PluginTrace` 和 `NativeTrace`），64 字节头部，使用 SHA-256 保证负载完整性。 | `INTERNAL` |
+| `StartupHandoffWire` | 编解码器：魔数 `0x4F4C5348`，版本 9（可读取 3 至 9），64 字节标头，载荷带 SHA-256 完整性校验。后续版本依次增加计划的模块（5）、模块设置（6）、启动日期、时间和天气（7）、模块的文件快照（8）和玩家车辆（9）；标志位 0x04 和 0x08 携带 `PluginTrace` 和 `NativeTrace`。 | `INTERNAL` |
 | `TelemetryRingWire` | 插件到宿主的事件环，位于映射 `OMSILAUNCH_TELEMETRY_NAME` 中：魔数 `0x52544C4F`（"OLTR"），版本 1，64 个带编号的 2048 字节槽。`Initialize`、`Write`、`IsRing`、`ReadSince`（返回某个序号之后的事件以及丢失了多少个）。 | `INTERNAL` |
 
-除非 `WorldMode` 为 `NewMap` 或 `SavedSituation`、`HeadlessStart` 为 true、`PlayerVehicleEnabled` 为 false、日期/时间模式均为 `Unset`，并且已保存情景具有非空标识，否则插件会拒绝该交接（`plugin.request.unsupported` → `OL_E_CAPABILITY_UNAVAILABLE`）。规划器会更早地强制执行相同的约束，因此可运行的计划永远不会触发这种情况。
+插件会拒绝[永久插件](../concepts/permanent-plugin.md)所述以外的任何交接（`plugin.request.unsupported` → `OL_E_CAPABILITY_UNAVAILABLE`）。规划器会更早地强制执行相同的约束，因此可运行的计划永远不会触发这种情况。
 
 <a id="capability-registry-types"></a>
 ### 能力注册表类型
@@ -557,7 +558,7 @@ static async Task<SessionPlan> PlanProfileAsync(IOmsiLaunch launch, LaunchSpec b
 - 不包含 `internal.*` 运行时操作：`internal.road-vehicles.make-basic` 在注册表中为 `InternalOnly`，从 API 和 CLI 调用都会返回 `OL_E_RUNTIME_OPERATION_UNKNOWN`。
 - 不提供对 OMSI 内存的原始读写，除 `LaunchSpec` 所声明的内容外，不提供对安装实例的文件级访问。
 - 不提供跨进程句柄：[本地控制平面](local-control.md)是唯一的跨进程途径，并且只接受 `session.status`、`session.events`、`session.stop` 和 `runtime.execute`。
-- 不在启动时应用玩家车辆。协作式关闭、`LAST_MAP_STATE`、启动日期/时间/天气以及键盘/控制器文档覆盖层均为 `EXPERIMENTAL`。
+- 启动时的玩家车辆、`LAST_MAP_STATE`、启动日期/时间/天气、协作式关闭以及键盘/控制器文档覆盖均为 `EXPERIMENTAL`。
 
 <a id="stability-summary"></a>
 ## 稳定性汇总

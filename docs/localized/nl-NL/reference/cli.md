@@ -1,6 +1,6 @@
 # CLI-referentie
 
-<!-- l10n: source=reference/cli.md source-sha256=9315444199389116f1d99571c639b7f2ccfef86380f1842f90b3e032372b6cdb -->
+<!-- l10n: source=reference/cli.md source-sha256=d46ae86e215fc05972cb0f23c799f0e7ae19a48978c9fc585b4e4421a9ffce91 -->
 > Vertaling van de [oorspronkelijke Engelse pagina](../../../reference/cli.md) voor OmsiLaunch 0.1.0-beta5. De Engelse pagina is normatief: bij verschillen gelden de Engelse pagina en de code.
 
 Deze pagina is de volledige, normatieve referentie voor de opdrachtregel van OmsiLaunch `0.1.0-beta5`: de drie uitvoerbare bestanden, de argumentgrammatica, de dispatchvolgorde, elk opdrachtwoord, elke hiërarchische route, elke vlag, de uitvoer-envelopes en het foutgedrag van elke opdracht. De pagina is gegenereerd uit `tools\OmsiLaunch.Cli\Program.cs` (`CliProgram.RunAsync`, `OwnerSession.RunAsync`, `CliInput.Parse`, `CliInput.KnownFlags`, `CliInput.AcceptedNoEffectFlags`, `CliInput.CommandWordsAccepted`, `CliInput.HierarchicalRoutes`, `CliInput.BuildSpecAsync`, `CliEventWatch`), `tools\OmsiLaunch.Cli\LaunchSpecJson.cs` en de twee native shims onder `tools\OmsiLaunch.Bootstrapper`. Procesresultaten staan in [exitcodes](exit-codes.md), foutcodes in [fouten](errors.md) en uitgewerkte aanroepen in [CLI-voorbeelden](cli-examples.md).
@@ -125,6 +125,8 @@ Elk woord dat op de eerste positie wordt geaccepteerd (`CliInput.CommandWordsAcc
 | `camera set` | `camera.set` | Write | Ja | Ja (camerascalairen, bijv. `--field_of_view=`) | Geen, niet teruggedraaid | EXPERIMENTAL | Schrijven/teruglezen van FOV gevalideerd. |
 | `camera lock` | `camera.lock` | Action | Ja | Ja (beleid binnen de sessie) | Geen | EXPERIMENTAL | Vereist `--family=<0..3>` (chauffeur=0, passagier=1, extern=2, kaart=3), optioneel `--preset=<n>` (familie 0 of 1). Heeft een spelersvoertuig nodig (bijvoorbeeld een opgeslagen situatie). Runtime-gevalideerd in de runtime-closure (`CAM01`); de `RuntimeValidation`-tekenreeks van het register zegt nog steeds `STATICALLY_VALIDATED` (zie [capabilities](capabilities.md)). |
 | `camera unlock` | `camera.unlock` | Action | Ja | Ja | Geen | EXPERIMENTAL | Heft het beleid op dat door `camera lock` is ingesteld (`CAM01`). |
+| `camera driver get` | `camera.driver.read` | Read | Ja | Nee | Geen | EXPERIMENTAL | De bestuurderscamera die in gebruik is, of die welke `--preset=<n>` kiest. Vereist een spelersvoertuig. |
+| `camera driver set` | `camera.driver.set` | Write | Ja | Ja | Geen, niet teruggedraaid | EXPERIMENTAL | Ten minste één van `--heading`, `--pitch`, `--field_of_view`, `--position_x`, `--position_y`, `--position_z`; `--preset=<n>` is optioneel. Het OMSI-commando om het beeld te herstellen maakt de wijziging ongedaan. Runtimevalidatie in afwachting. |
 | `ui pause-state` | `ui.pause.state` | Read | Ja | Nee | Geen | EXPERIMENTAL | De pauzebyte van OMSI en de status van het native pauzemenu. |
 | `ui pause-take-over` | `ui.pause.take-over` | Action | Ja | Ja (verbergt het native pauzemenu via de VCL; OMSI blijft gepauzeerd) | Geen, niet teruggedraaid | EXPERIMENTAL | Vereist dat OMSI gepauzeerd is met het menu zichtbaar. Nog niet waargenomen in een echte sessie. |
 | `ui pause-restore` | `ui.pause.restore-native` | Action | Ja | Ja (toont het native pauzemenu opnieuw) | Geen | EXPERIMENTAL | Geeft het native menu terug. |
@@ -151,6 +153,7 @@ Elk woord dat op de eerste positie wordt geaccepteerd (`CliInput.CommandWordsAcc
 | `timetable logs list` | `timetable.logs.read` | Read | Ja | Nee | Geen | STABLE_BETA | Zoals hierboven. |
 | `timetable no-rv-numbers list` | `timetable.no-rv-numbers.list` | Read | Ja | Nee | Geen | EXPERIMENTAL | Voertuignummers die OMSI buiten het vrije AI-gebruik houdt (gereserveerd door omlopen van de dienstregeling of vaste AI-lijsten). Gepagineerd (`cursor`, `limit`, hoogstens 256 per pagina). |
 | `map tiles list` | `map.tiles.list` | Read | Ja | Nee | Geen | EXPERIMENTAL | De tiles van de kaart: rasterpositie, eigen index, bestand en laadtoestand, aantallen objecten, paden en splines. Gepagineerd (`cursor`, `limit`, hoogstens 256 per pagina). |
+| `language get` | `language.read` | Read | Ja | Nee | Geen | EXPERIMENTAL | De interfacetaal waarmee OMSI is gestart, bijvoorbeeld `ENG`. |
 | `drivers list` | `drivers.read` | Read | Ja | Nee | Geen | EXPERIMENTAL | Chauffeursrecords. |
 | `tickets get` | `tickets.read` | Read | Ja | Nee | Geen | EXPERIMENTAL | Records van kaartjespakketten. |
 | `hof get` | `vehicle.hofs.read` | Read | Ja | Nee | Geen | STABLE_BETA | Vereist `--handle=`. |
@@ -189,12 +192,12 @@ Elke vlag van `CliInput.KnownFlags`. "Fase" is *starttijd* (bepaalt de `LaunchSp
 | `/quiet` | `/quiet` | uit | control | STABLE_BETA | Onderdrukt de voor mensen leesbare succesuitvoer. JSON-uitvoer (`/json`) en fouten worden nog steeds geschreven; de exitcode verandert niet. |
 | `/silent` | `/silent` (ook `--silent`) | uit | control | EXPERIMENTAL | Delegeer de volledige opdrachtregel aan `OmsiLaunchW.exe` en retourneer `0` zodra het hostproces is gestart. De uitkomst van de sessie wordt gerapporteerd door `OmsiLaunchW.exe` (berichtvensters, systeemvakpictogram), `.omsilaunch\diagnostics` en het lokale control-endpoint. De delegatie en de foutdialoogvensters zijn runtime-gevalideerd (runtime-closure `T04`); zie [OmsiLaunchW.exe](omsilaunchw.md). |
 | `/serve` | `/serve` | — | control | REMOVED | Verwijderd in 0.1.0-beta4: geweigerd met `OL_E_INVALID_ARGUMENT` (exitcode `2`). De sessie-eigenaar serveert het lokale control-endpoint altijd. |
-| `/verbose` | `/verbose` | uit | starttijd | PARTIAL | `DiagnosticsSpec.Verbose`. Waarden worden in de spec meegenomen; hun effect is beperkt tot de host-trace onder `.omsilaunch\diagnostics`. |
-| `/log` | `/log` | aan (`DiagnosticsSpec.Log` staat standaard op `true`) | starttijd | PARTIAL | `DiagnosticsSpec.Log`. In de praktijk altijd aan. |
-| `/logall` | `/logall` | uit | starttijd | PARTIAL | Stelt `Verbose`, `ProcessTrace`, `PluginTrace` en `NativeTrace` tegelijk in. |
-| `/omsi-logall` | `/omsi-logall` | uit | starttijd | PARTIAL | `DiagnosticsSpec.OmsiLogAll`. |
-| `/trace` | `/trace` | uit | starttijd | PARTIAL | Alias van `/trace-process`. |
-| `/trace-process` | `/trace-process` | uit | starttijd | PARTIAL | `DiagnosticsSpec.ProcessTrace`. |
+| `/verbose` | `/verbose` | uit | starttijd | EXPERIMENTAL | `DiagnosticsSpec.Verbose`. Het plan en elke runtimebewerking worden naar de hosttrace geschreven. |
+| `/log` | `/log` | aan (`DiagnosticsSpec.Log` staat standaard op `true`) | starttijd | EXPERIMENTAL | `DiagnosticsSpec.Log`. De hosttrace wordt geschreven tenzij de spec `Log` op `false` zet; deze vlag schakelt hem weer in. |
+| `/logall` | `/logall` | uit | starttijd | EXPERIMENTAL | Stelt `Verbose`, `ProcessTrace`, `PluginTrace` en `NativeTrace` tegelijk in. |
+| `/omsi-logall` | `/omsi-logall` | uit | starttijd | EXPERIMENTAL | `DiagnosticsSpec.OmsiLogAll`. OMSI start met zijn eigen schakeloptie `-logall`, die zijn `logfile.txt` gedetailleerder maakt. |
+| `/trace` | `/trace` | uit | starttijd | EXPERIMENTAL | Alias van `/trace-process`. |
+| `/trace-process` | `/trace-process` | uit | starttijd | EXPERIMENTAL | `DiagnosticsSpec.ProcessTrace`. De opdrachtregel, de map, de namen van de omgevingsvariabelen, de proces-id en de exitcode van OMSI worden naar de hosttrace geschreven. |
 | `/trace-plugin` | `/trace-plugin` | uit | starttijd | EXPERIMENTAL | `DiagnosticsSpec.PluginTrace`: de plugin meldt elke runtime-operatie (`plugin.trace.operation`: operatie, uitkomst, code, duur) aan de hosttrace van de sessie. |
 | `/trace-native` | `/trace-native` | uit | starttijd | EXPERIMENTAL | `DiagnosticsSpec.NativeTrace`: de native laag meldt elke installatie en verwijdering van een hook (`native.trace`) aan de hosttrace van de sessie. |
 
@@ -240,13 +243,13 @@ Deze vlaggen worden geaccepteerd en in de `LaunchSpec` meegenomen. De startdatum
 <a id="player-vehicle"></a>
 ### Spelersvoertuig
 
-Geaccepteerd en bepaald aan de hand van de installatie, maar niet toegepast door de runtime: elk ingesteld veld is `UNAVAILABLE` en voegt `OL_E_CAPABILITY_UNAVAILABLE` toe (plan NIET UITVOERBAAR, exit `1`).
+Het spelersvoertuig van een `/new`-sessie, aangemaakt bij het entrypoint direct nadat de wereld is gestart. De overige vlaggen vereisen `/vehicle`. Met `/saved` of `/last` is het plan NOT RUNNABLE (`OL_E_CAPABILITY_UNAVAILABLE`, exit `1`). Runtimevalidatie in afwachting.
 
 | Vlag | Syntaxis en waarden | Standaard | Fase | Stabiliteit | Gedrag |
 |---|---|---|---|---|---|
-| `/vehicle` | `/vehicle:<identity>` (`Vehicles\...\*.bus`) | niet ingesteld | starttijd | UNAVAILABLE | Wordt als eerste bepaald (`OL_E_VEHICLE_NOT_FOUND` als onbekend). |
-| `/repaint` | `/repaint:<id>` | niet ingesteld | starttijd | UNAVAILABLE | Wordt alleen samen met `/vehicle` bepaald (`OL_E_REPAINT_NOT_FOUND`). |
-| `/hof` | `/hof:<id>` | niet ingesteld | starttijd | UNAVAILABLE | `OL_E_HOF_NOT_FOUND` als onbekend. |
+| `/vehicle` | `/vehicle:<identity>` (`Vehicles\...\*.bus`) | niet ingesteld | starttijd | EXPERIMENTAL | Wordt als eerste bepaald (`OL_E_VEHICLE_NOT_FOUND` als onbekend). |
+| `/repaint` | `/repaint:<id>` | niet ingesteld | starttijd | EXPERIMENTAL | Wordt alleen samen met `/vehicle` bepaald (`OL_E_REPAINT_NOT_FOUND`). |
+| `/hof` | `/hof:<id>` | niet ingesteld | starttijd | EXPERIMENTAL | Een HOF in de eigen map van het voertuig: `OL_E_HOF_NOT_FOUND` als deze onbekend is, `OL_E_HOF_INVALID` als deze in een andere map staat. |
 | `/hof-source` | `/hof-source:<collection\|directory\|vehicle\|file>:<value>` | geen | starttijd | STABLE_BETA | Eén sessiebewerking voor [HOF-beheer](hof-management.md): `HofSourceKind` en `Source`. Vereist minstens één `/hof-target`. Vervangt de `HofManagement` van een `/spec`; met een sessieprofielpreset die `hofs` heeft: `OL_E_SESSION_PROFILE_OVERRIDE_CONFLICT`. Onjuist gevormd: exit `2`. |
 | `/hof-target` | `/hof-target:<vehicle identity or folder>` (herhaalbaar) | geen | starttijd | STABLE_BETA | Een doelvoertuig onder `Vehicles\`. Zonder `/hof-source`: exit `2`. |
 | `/hof-file` | `/hof-file:<name.hof>` (herhaalbaar) | alle bestanden | starttijd | STABLE_BETA | Beperkt de bron tot deze bestandsnamen. Zonder `/hof-source`: exit `2`. |
@@ -255,8 +258,8 @@ Geaccepteerd en bepaald aan de hand van de installatie, maar niet toegepast door
 | `/no-module` | `/no-module:<id>` (herhaalbaar) | geen | starttijd | EXPERIMENTAL | Houdt een module buiten de sessie, ook een module die standaard, door zijn kaart of door het instellingenbestand wordt geladen (`LaunchSpec.Modules.Disable`). Met een preset die er `enabled: true` voor instelt: `OL_E_SESSION_PROFILE_OVERRIDE_CONFLICT`. Zonder waarde: exit `2`. |
 | `/module-setting` | `/module-setting:<module id>.<key>=<value>` (herhaalbaar) | geen | starttijd | EXPERIMENTAL | Stelt een moduleinstelling in (`LaunchSpec.Modules.Settings`); heeft voorrang op het `/spec`-bestand, het instellingenbestand en de standaardwaarde. Een sleutel die ook de geselecteerde preset instelt: `OL_E_SESSION_PROFILE_OVERRIDE_CONFLICT`. Niet van de vorm `<id>.<key>=<value>`: exit `2`. Ongeldige waarde of niet gedeclareerde sleutel: plandiagnose `OL_E_MODULE_SETTING_INVALID` (exit `1`). |
 | `/<module flag>` | `/<flag>:<value>`; `/<flag>` alleen betekent `true` voor een booleaanse instelling | geen | starttijd | EXPERIMENTAL | Een vlag die een geïnstalleerde module declareert voor een van zijn instellingen (`flag` in zijn manifest; weergegeven door `/list:RuntimeModules`). Hij wordt bepaald wanneer een sessie wordt gepland en is gelijk aan `/module-setting:<id>.<key>=<value>`. Een vlag die geen geïnstalleerde module declareert, of een vlag buiten een start: `Unknown argument`, exit `2`. Een vlag die twee modules declareren: `OL_E_MODULE_SETTING_INVALID`, exit `2`. Een modulevlag vervangt nooit een ingebouwde vlag. |
-| `/fleet` | `/fleet:<n>` | niet ingesteld | starttijd | UNAVAILABLE | Wagennummer. |
-| `/registration` | `/registration:<text>` | niet ingesteld | starttijd | UNAVAILABLE | Kenteken. |
+| `/fleet` | `/fleet:<n>` | niet ingesteld | starttijd | EXPERIMENTAL | Wagennummer. Maximaal 64 tekens op één regel, anders `OL_E_INVALID_ARGUMENT`. |
+| `/registration` | `/registration:<text>` | niet ingesteld | starttijd | EXPERIMENTAL | Kenteken. Maximaal 64 tekens op één regel, anders `OL_E_INVALID_ARGUMENT`. |
 | `/no-vehicle` | `/no-vehicle` | uit | starttijd | STABLE_BETA | Wist elk spelersvoertuig uit de basis (`/spec` of profiel). Onschadelijk. |
 
 <a id="configuration-overlays"></a>

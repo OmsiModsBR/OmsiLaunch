@@ -1,6 +1,6 @@
 # Ciclo de vida da sessão
 
-<!-- l10n: source=concepts/session-lifecycle.md source-sha256=194e5c6b6e898198afc88c5a22d907ae619dcef4d88ed7f5b658adb2cdd11093 -->
+<!-- l10n: source=concepts/session-lifecycle.md source-sha256=af3d4b6762e6c0935759de01c23842ee5ce90727d4683a4fb8868df114503c65 -->
 > Tradução da [página original em inglês](../../../concepts/session-lifecycle.md) do OmsiLaunch 0.1.0-beta5. A página em inglês é a referência normativa: em caso de divergência, prevalecem a página em inglês e o código.
 
 Esta página descreve como uma sessão do OmsiLaunch percorre `SessionState` desde `Created` até `Completed` ou `Failed`: que componente define cada estado, que eventos de telemetria do plugin provocam as transições, como funciona o timeout de arranque, o que significa parar (terminação forçada), o que `WaitForAsync` devolve, que estados são terminais, que estados nunca ou quase nunca são observáveis e que garantias o proprietário CLI oferece. Tudo o que aqui se descreve foi extraído de `OmsiLaunchService.StartAsync`, `SuperviseAsync` e `ApplyTelemetry` (`src/OmsiLaunch.Core/OmsiLaunchService.cs`), `PluginRuntime` (`src/OmsiLaunch.Plugin/PluginRuntime.cs`) e `OwnerSession` (`tools/OmsiLaunch.Cli/Program.cs`).
@@ -97,7 +97,7 @@ O plugin publica amostras JSON `{ "name": ..., "data": {...} }` no slot de telem
 | --- | --- | --- |
 | `plugin.started` (`session_id`) | `PluginRuntime.Start` depois de ler um handoff válido | `Move(PluginBootstrap)`; `PluginStarted = true` |
 | `plugin.handoff.invalid` | `PluginRuntime.Start`: sem `OMSILAUNCH_HANDOFF_NAME`, handoff ilegível ou não verificável | `Fail(OL_E_PLUGIN_PROTOCOL_MISMATCH)` |
-| `plugin.request.unsupported` | `PluginRuntime.Start`: o handoff pede um modo de mundo diferente de NEW_MAP/SAVED_SITUATION, um arranque não headless, veículo do jogador, modos de data/hora ou uma identidade de situação vazia | `Fail(OL_E_CAPABILITY_UNAVAILABLE)` |
+| `plugin.request.unsupported` | `PluginRuntime.Start`: o handoff pede um modo de mundo desconhecido, um início não headless, data, hora ou veículo do jogador fora de NEW_MAP, ou um mundo sem o seu mapa ou situação | `Fail(OL_E_CAPABILITY_UNAVAILABLE)` |
 | `plugin.build.invalid` | `PluginRuntime.Start`: a validação da build dentro do processo falhou | `Fail(OL_E_BUILD_VALIDATION_FAILED)` |
 | `plugin.build.validated` | `PluginRuntime.Start` | apenas registado |
 | `headless.arm.failed` | `PluginRuntime.Start`: não foi possível armar o hook nativo de arranque headless | `Fail(OL_E_HEADLESS_ARM_FAILED)` |
@@ -106,16 +106,18 @@ O plugin publica amostras JSON `{ "name": ..., "data": {...} }` no slot de telem
 | `world.starting` (`map`, `presented_index`, `entrypoint_identity`) | `PluginRuntime.ConsumePendingWorld` (NEW_MAP) | `Move(StartingWorld)` |
 | `world.waiting-native-ready` (`native_status` 3 ou 4) | NEW_MAP: o OMSI ainda não está pronto; o arranque é tentado de novo no próximo tick do temporizador de UI | apenas registado |
 | `world.loaded`, `world.entrypoint.selected` (`presented_index`, `raw_index`, `presented_label`, `raw_label`) | Caminho de sucesso NEW_MAP | apenas registado |
-| `world.failed` (`native_status`) | NEW_MAP: o arranque nativo devolveu uma falha | `Fail(OL_E_WORLD_START_FAILED)` |
+| `world.player-vehicle.creating`, `world.player-vehicle.created` (`model`, `repaint`, `hof`, `parts`) | NEW_MAP com veículo do jogador, entre `world.loaded` e `gameplay.entered` | apenas registado |
+| `world.failed` (`code`, `native_status`) | O início do mundo, a meteorologia inicial ou o veículo do jogador falhou | `Fail(<code> ?? OL_E_WORLD_START_FAILED)` |
 | `world.situation.starting`, `world.situation.loaded` (`situation`) | Caminho SAVED_SITUATION | apenas registado (sem mudança de estado) |
 | `world.situation.failed` (`native_status`, `situation`) | SAVED_SITUATION: o arranque nativo devolveu uma falha | `Fail(OL_E_SITUATION_LOAD_FAILED)` |
 | `gameplay.entered` (NEW_MAP: campos de seleção do ponto de entrada ou `entrypoint_diagnostics = unavailable`; SAVED_SITUATION: `situation`) | fim do arranque do mundo | `Move(Running)` |
 | `d3d.ready`, `d3d.lost`, `d3d.resetting`, `d3d.restored`, `d3d.stopped` (`state`, `generation`, `execution_thread_id`, `live_textures`) | `CurrentRuntimeControl.PollLifecycle` assim que qualquer operação `d3d.*` tenha ativado a sonda | apenas registado |
 | `d3d.hooks.restored` (`hooks`, `total`) | `CurrentRuntimeControl.PollLifecycle` quando a ponte voltou a escrever hooks em métodos do dispositivo Direct3D, depois de a tabela de métodos do dispositivo ter recebido de volta os métodos originais (comunicado de imediato nas cinco primeiras vezes, depois no máximo a cada dez segundos) | apenas registado |
 | `camera.lock.degraded` (`code`) | `CurrentRuntimeControl.PollLifecycle` quando reaplicar um `camera.lock` ativo lança uma exceção (comunicado uma vez por erro distinto) | apenas registado |
+| `entity.removed` (`kind`, `count`, `handles`) | `CurrentRuntimeControl.PollLifecycle`, uma vez por segundo: objetos cujo handle o cliente mantém saíram do mundo | apenas registado |
 | JSON inválido | qualquer | `Fail(OL_E_PLUGIN_PROTOCOL_MISMATCH)` |
 
-Ressalvas: o slot contém uma única amostra, pelo que eventos emitidos dentro de uma mesma consulta de 100 ms do anfitrião podem perder-se (o plugin suprime os eventos de ciclo de vida durante 2 s após `gameplay.entered` e nunca publica um evento D3D no tick que publica `gameplay.entered`, pelo que a fronteira de `Running` não é perdida). `RuntimeEvents` mantém os 256 eventos mais recentes; os mais antigos são descartados. Não é um registo sem perdas. Os eventos devem ser lidos através de `GetStatusAsync`, de `session.events` no plano de controlo ou de `events read|watch` na CLI.
+Ressalvas: os eventos chegam ao host em ordem, e um host que se atrasa recebe `telemetry.lost` com o número de eventos perdidos. `RuntimeEvents` mantém os 256 eventos mais recentes; os mais antigos são descartados. Não é um registo sem perdas. Os eventos devem ser lidos através de `GetStatusAsync`, de `session.events` no plano de controlo ou de `events read|watch` na CLI.
 
 <a id="startup-timeout"></a>
 ## Timeout de arranque
@@ -129,7 +131,7 @@ Ressalvas: o slot contém uma única amostra, pelo que eventos emitidos dentro d
 | Depois de `Running` | Não se aplica nenhum timeout; a sessão dura até o OMSI terminar ou ser pedida uma paragem. |
 | Proprietário CLI | Aguarda `StartupTimeoutSeconds + 5` segundos por `Running`; em caso de falha imprime o estado, sob `OmsiLaunchW.exe` mostra uma caixa de diálogo com o último diagnóstico `OL_E_` (código de recurso `OL_E_SESSION_START_FAILED`) e sai com 1 após `CloseAsync`. |
 
-`ShutdownTimeoutSeconds` é transportado na especificação, mas não é consumido: não existe espera de encerramento.
+`ShutdownTimeoutSeconds` vale apenas com `Behavior.CooperativeShutdown` (veja abaixo).
 
 <a id="stop-semantics"></a>
 ## Semântica da paragem
@@ -142,7 +144,7 @@ Todos os pedidos de paragem são o mesmo pedido canónico: `StopAsync(handle)` a
 | 2 | Em menos de 100 ms, o supervisor sai do seu ciclo e chama `TerminateProcess(Omsi.exe, 1)`. Trata-se de uma terminação forçada: a rotina de encerramento do OMSI não é executada, o OMSI não reescreve `options.cfg` e não aparece nenhuma caixa de diálogo para guardar. Isto é intencional, para que o OMSI não possa escrever por cima dos ficheiros que a transação está prestes a restaurar. |
 | 3 | O supervisor aguarda a saída do processo, regista `ProcessExited`, restaura exatamente cada ficheiro pertencente à sessão (incluindo o marcador `closecheck` que o OMSI escreveu durante a sessão, que se torna uma nota `restore.session-artifact-removed`), remove o journal e as cópias de segurança, liberta os armazenamentos de runtime (as chamadas posteriores a `ExecuteRuntimeAsync` lançam `OL_E_RUNTIME_CHANNEL_CLOSED` ou `OL_E_SESSION_NOT_RUNNING`), liberta o lease e passa para `Completed`. |
 | Saída natural | Se o OMSI terminar por si próprio depois de `Running` (o utilizador fecha o OMSI), é executado o mesmo caminho sem terminação e a sessão conclui normalmente. Antes de `Running`, é `OL_E_PROCESS_EXITED_EARLY`. |
-| Encerramento cooperativo | Não implementado. Enviar `WM_CLOSE` e aguardar `ShutdownTimeoutSeconds` não está implementado (decisão de produto; o OMSI ignorou `WM_CLOSE` enviado para a sua janela principal na ronda de fecho de runtime, `L05b`) ([estado da validação em runtime](../status/runtime-validation-status.md)). |
+| Encerramento cooperativo | Opcional e experimental (`Behavior.CooperativeShutdown`, `/cooperative-shutdown`): a etapa 2 primeiro pede que o OMSI saia pela própria rotina de saída e só o encerra à força se ele ainda estiver em execução após `ShutdownTimeoutSeconds`. |
 | Estado do lado do runtime | Tudo o que é alterado através de operações de runtime (relógio, câmara, veículos criados, variáveis de script, texturas D3D) é estado dentro do processo e desaparece com o processo; nunca é restaurado nem persistido. |
 
 <a id="waitforasync-semantics"></a>

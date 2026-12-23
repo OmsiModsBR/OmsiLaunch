@@ -1,6 +1,6 @@
 # Inventario dell’API pubblica
 
-<!-- l10n: source=reference/public-api-inventory.md source-sha256=1038165496fa7e22c0b936388cb2dde7b90ed33b193b8f77d462d10d9eff149a -->
+<!-- l10n: source=reference/public-api-inventory.md source-sha256=314323eaf83acff5dd41dba6b734617ef171ee113f91e71afe1fee6aad6f249a -->
 > Traduzione della [pagina originale in inglese](../../../reference/public-api-inventory.md) di OmsiLaunch 0.1.0-beta5. La pagina inglese è normativa: in caso di differenze prevalgono la pagina inglese e il codice.
 
 Questa pagina è generata dagli assembly compilati tramite `tests/OmsiLaunch.DocumentationTests` (`dotnet run --project tests/OmsiLaunch.DocumentationTests -- --write-inventory`); il controllo della documentazione fallisce quando non corrisponde più al codice. Elenca ogni tipo esportato da `OmsiLaunch.Api`, `OmsiLaunch.Core` e `OmsiLaunch.Process`, con la sua stabilità e la firma di ogni membro pubblico. Semantica, precondizioni, errori ed esempi sono documentati nella pagina indicata in ciascun titolo (predefinita: [API pubblica](public-api.md)). Vocabolario di stabilità: `STABLE_BETA`, `EXPERIMENTAL`, `PARTIAL`, `INTERNAL` (pubblico per motivi tecnici, non è una superficie di integrazione), `UNAVAILABLE` (vedere [API pubblica](public-api.md#stability-vocabulary)). I membri dei record generati dal compilatore (`Equals`, `GetHashCode`, `ToString`, `Deconstruct`, `<Clone>$`, `EqualityContract`) sono omessi.
@@ -682,6 +682,8 @@ Classe statica in `OmsiLaunch.Api`. Stabilità: `STABLE_BETA`. Semantica: [error
 | costante | `string RUNTIME_OPERATION_FAILED = "OL_E_RUNTIME_OPERATION_FAILED"` |
 | costante | `string RUNTIME_OPERATION_UNAVAILABLE = "OL_E_RUNTIME_OPERATION_UNAVAILABLE"` |
 | costante | `string RUNTIME_OPERATION_UNKNOWN = "OL_E_RUNTIME_OPERATION_UNKNOWN"` |
+| costante | `string RUNTIME_DRIVER_CAMERA_UNAVAILABLE = "OL_E_RUNTIME_DRIVER_CAMERA_UNAVAILABLE"` |
+| costante | `string PLAYER_VEHICLE_APPLY_FAILED = "OL_E_PLAYER_VEHICLE_APPLY_FAILED"` |
 | costante | `string RUNTIME_PLAYER_VEHICLE_UNAVAILABLE = "OL_E_RUNTIME_PLAYER_VEHICLE_UNAVAILABLE"` |
 | costante | `string RUNTIME_PROTOCOL_MISMATCH = "OL_E_RUNTIME_PROTOCOL_MISMATCH"` |
 | costante | `string RUNTIME_REQUEST_ID_REUSED = "OL_E_RUNTIME_REQUEST_ID_REUSED"` |
@@ -770,6 +772,7 @@ Classe statica in `OmsiLaunch.Api`. Stabilità: `STABLE_BETA`. Semantica: [error
 | costante | `string CAPABILITY_PENDING = "OL_W_CAPABILITY_PENDING"` |
 | costante | `string MODULE_NOT_LOADED_WARNING = "OL_W_MODULE_NOT_LOADED"` |
 | costante | `string MODULE_SETTING_IGNORED = "OL_W_MODULE_SETTING_IGNORED"` |
+| costante | `string MODULE_HOOK_SHARED = "OL_W_MODULE_HOOK_SHARED"` |
 | campo statico | `IReadOnlyList<PublicErrorDescriptor> All` |
 | metodo statico | `string FromMessage(string message)` |
 
@@ -1169,6 +1172,19 @@ Record sealed in `OmsiLaunch.Api`. Stabilità: `STABLE_BETA`. Semantica: [public
 | proprietà | `int? Second { get; init; }` |
 | proprietà | `bool IsEmpty { get; }` |
 
+### `StartPlayerVehicle`
+
+Record sealed in `OmsiLaunch.Api`. Stabilità: `STABLE_BETA`. Semantica: [public-api](public-api.md).
+
+| Membro | Firma |
+| --- | --- |
+| costruttore | `StartPlayerVehicle(string Model, string Repaint = "", string Hof = "", string FleetNumber = "", string Registration = "")` |
+| proprietà | `string Model { get; init; }` |
+| proprietà | `string Repaint { get; init; }` |
+| proprietà | `string Hof { get; init; }` |
+| proprietà | `string FleetNumber { get; init; }` |
+| proprietà | `string Registration { get; init; }` |
+
 ### `StartWeather`
 
 Record sealed in `OmsiLaunch.Api`. Stabilità: `STABLE_BETA`. Semantica: [public-api](public-api.md).
@@ -1186,7 +1202,7 @@ Record sealed in `OmsiLaunch.Api`. Stabilità: `INTERNAL`. Semantica: [public-ap
 
 | Membro | Firma |
 | --- | --- |
-| costruttore | `StartupHandoff(Guid SessionId, string BuildProfileId, WorldMode WorldMode, string MapIdentity, int PresentedEntrypointIndex, bool HeadlessStart, bool PlayerVehicleEnabled, DateTimeMode DateMode, DateTimeMode TimeMode, string EntrypointIdentity = "", string SituationIdentity = "", IReadOnlyList<StartupModule> Modules = null, bool PluginTrace = false, bool NativeTrace = false, StartDateTime Start = null, StartWeather Weather = null)` |
+| costruttore | `StartupHandoff(Guid SessionId, string BuildProfileId, WorldMode WorldMode, string MapIdentity, int PresentedEntrypointIndex, bool HeadlessStart, bool PlayerVehicleEnabled, DateTimeMode DateMode, DateTimeMode TimeMode, string EntrypointIdentity = "", string SituationIdentity = "", IReadOnlyList<StartupModule> Modules = null, bool PluginTrace = false, bool NativeTrace = false, StartDateTime Start = null, StartWeather Weather = null, StartPlayerVehicle PlayerVehicle = null)` |
 | proprietà | `Guid SessionId { get; init; }` |
 | proprietà | `string BuildProfileId { get; init; }` |
 | proprietà | `WorldMode WorldMode { get; init; }` |
@@ -1203,6 +1219,7 @@ Record sealed in `OmsiLaunch.Api`. Stabilità: `INTERNAL`. Semantica: [public-ap
 | proprietà | `bool NativeTrace { get; init; }` |
 | proprietà | `StartDateTime Start { get; init; }` |
 | proprietà | `StartWeather Weather { get; init; }` |
+| proprietà | `StartPlayerVehicle PlayerVehicle { get; init; }` |
 
 ### `StartupHandoffWire`
 
@@ -1211,7 +1228,7 @@ Classe statica in `OmsiLaunch.Api`. Stabilità: `INTERNAL`. Semantica: [public-a
 | Membro | Firma |
 | --- | --- |
 | costante | `uint Magic = 1330402120` |
-| costante | `ushort Version = 8` |
+| costante | `ushort Version = 9` |
 | costante | `int MaxModules = 64` |
 | metodo statico | `byte[] Serialize(StartupHandoff value)` |
 | metodo statico | `bool TryDeserialize(ReadOnlySpan<byte> bytes, out StartupHandoff value)` |
@@ -1373,6 +1390,15 @@ Classe sealed in `OmsiLaunch.Core`. Stabilità: `STABLE_BETA`. Semantica: [publi
 | metodo | `Task StopAsync(SessionHandle session, CancellationToken cancellationToken = default)` |
 | metodo | `Task<SessionStatus> WaitForAsync(SessionHandle session, SessionState state, TimeSpan timeout, CancellationToken cancellationToken = default)` |
 
+### `PlayerVehicleResolver`
+
+Classe statica in `OmsiLaunch.Core`. Stabilità: `STABLE_BETA`. Semantica: [public-api](public-api.md).
+
+| Membro | Firma |
+| --- | --- |
+| costante | `int MaxTextLength = 64` |
+| metodo statico | `Result Resolve(LaunchSpec spec, FileSystemContentCatalog catalog)` |
+
 ### `ProfileNew`
 
 Record sealed in `OmsiLaunch.Core`. Stabilità: `EXPERIMENTAL`. Semantica: [session-profiles](session-profiles.md).
@@ -1514,6 +1540,7 @@ Classe sealed in `OmsiLaunch.Process`. Stabilità: `STABLE_BETA`. Semantica: [pu
 | --- | --- |
 | costruttore | `CurrentWindowsX64Platform()` |
 | metodo | `RuntimePlatformInfo Detect(string root)` |
+| metodo | `uint? ExitCode(LaunchedProcess p)` |
 | metodo | `bool HasExited(LaunchedProcess p)` |
 | metodo | `bool IsInstallationWritable(string root)` |
 | metodo | `Task<LaunchedProcess> StartAsync(StartupProcessRequest request, string executableSha256, CancellationToken cancellationToken)` |
@@ -1538,6 +1565,7 @@ Interfaccia in `OmsiLaunch.Process`. Stabilità: `STABLE_BETA`. Semantica: [publ
 | Membro | Firma |
 | --- | --- |
 | metodo | `RuntimePlatformInfo Detect(string installationRoot)` |
+| metodo | `uint? ExitCode(LaunchedProcess process)` |
 | metodo | `bool HasExited(LaunchedProcess process)` |
 | metodo | `bool IsInstallationWritable(string installationRoot)` |
 | metodo | `Task<LaunchedProcess> StartAsync(StartupProcessRequest request, string executableSha256, CancellationToken cancellationToken)` |
@@ -1645,7 +1673,9 @@ Record sealed in `OmsiLaunch.Process`. Stabilità: `INTERNAL`. Semantica: [publi
 
 | Membro | Firma |
 | --- | --- |
-| costruttore | `StartupProcessRequest(string ExecutablePath, string WorkingDirectory, IReadOnlyDictionary<string, string> Environment)` |
+| costruttore | `StartupProcessRequest(string ExecutablePath, string WorkingDirectory, IReadOnlyDictionary<string, string> Environment, IReadOnlyList<string> Arguments = null)` |
 | proprietà | `string ExecutablePath { get; init; }` |
 | proprietà | `string WorkingDirectory { get; init; }` |
 | proprietà | `IReadOnlyDictionary<string, string> Environment { get; init; }` |
+| proprietà | `IReadOnlyList<string> Arguments { get; init; }` |
+| proprietà | `string CommandLine { get; }` |

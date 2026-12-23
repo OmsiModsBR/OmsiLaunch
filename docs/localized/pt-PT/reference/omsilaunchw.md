@@ -1,6 +1,6 @@
 # Referência do OmsiLaunchW.exe
 
-<!-- l10n: source=reference/omsilaunchw.md source-sha256=1d15bd724a02153b5a30cc0d591754f94a1b1d66e7cba64b62501ac037b54622 -->
+<!-- l10n: source=reference/omsilaunchw.md source-sha256=bb9e5fc72776ce859b32f15db73f329a3768beab83e8182ad07686ca3f5d5182 -->
 > Tradução da [página original em inglês](../../../reference/omsilaunchw.md) do OmsiLaunch 0.1.0-beta5. A página em inglês é a referência normativa: em caso de divergência, prevalecem a página em inglês e o código.
 
 `OmsiLaunchW.exe` é o host do subsistema Windows (GUI) do controlador do OmsiLaunch. Aceita a mesma linha de comando que `OmsiLaunch.exe` e executa o mesmo código do controlador (`OmsiLaunch.Controller.dll`). A única diferença está na forma como reporta: não há janela de consola, as falhas são mostradas como caixas de mensagem e uma sessão em execução só é visível através do seu [ícone da área de notificação](windows-tray.md).
@@ -122,7 +122,7 @@ Code: OL_E_<CODE>
 See .omsilaunch\diagnostics for details.
 ```
 
-`<message>` é a mensagem de erro ou, no caso de uma falha de sessão, a mensagem do último diagnóstico `OL_E_`. Limitação conhecida: numa falha reportada pelo plugin, a mensagem é o payload de falha em bruto do plugin (por exemplo `{"name":"world.failed",...}`); a linha `Code:` está correta (ver [limitações conhecidas](known-limitations.md)). A caixa de diálogo é modal e o processo termina depois de ser fechada. Evidência de runtime: erro de argumento, nenhuma sessão ativa e uma falha antes da entrada no jogo (fecho de runtime `T04`).
+`<message>` é a mensagem de erro ou, no caso de uma falha de sessão, a mensagem do último diagnóstico `OL_E_`. Uma falha comunicada pelo plugin é explicada numa frase, com os valores que o plugin enviou. Um segundo arranque com uma sessão em execução e qualquer erro inesperado também mostram esta caixa de diálogo. A caixa de diálogo é modal e o processo termina depois de ser fechada. Evidência de runtime: erro de argumento, nenhuma sessão ativa e uma falha antes da entrada no jogo (fecho de runtime `T04`).
 
 <a id="session-tray-and-exit"></a>
 ## Sessão, área de notificação e saída

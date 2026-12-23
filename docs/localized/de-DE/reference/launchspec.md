@@ -1,6 +1,6 @@
 # LaunchSpec-Referenz
 
-<!-- l10n: source=reference/launchspec.md source-sha256=fc6d2fffb75e37ffbd49ece3a88aa84e08c55696a149f74e35f98b492b79caef -->
+<!-- l10n: source=reference/launchspec.md source-sha256=302ffd4209fb5c47a540dfe9f52e017e5f835b75f1be5347f6cfc1870aac0d28 -->
 > Übersetzung der [englischen Originalseite](../../../reference/launchspec.md) für OmsiLaunch 0.1.0-beta5. Maßgeblich ist die englische Seite: Bei Abweichungen gelten die englische Seite und der Code.
 
 Diese Seite ist die normative Referenz für `LaunchSpec`, den Anforderungsdatensatz, der eine OmsiLaunch-Sitzung beschreibt: seine C#-Form (`OmsiLaunch.Api`), seine JSON-Dateiform, wie sie von der CLI geladen wird (`/spec:<path>`, `tools/OmsiLaunch.Cli/LaunchSpecJson.cs`), jede Eigenschaft mit Typ, Standardwert, Validierungsregel und aktueller Wirkung, die Validierungsregeln, die einen Plan nicht ausführbar machen, sowie die Rangfolge zwischen CLI-Flags, Spec-Dateien und Sitzungsprofilen. Dokumentiert wird nur, was der aktuelle Code tut.
@@ -105,7 +105,7 @@ Die Spalte „Verwendet“ gibt an, was der aktuelle Code mit dem Wert tut. Die 
 | `World` | `WorldSpec`-Objekt | ja | keiner | ja | `STABLE_BETA` |
 | `Date` | `DateSpec`-Objekt | ja | keiner | ja, nur NEW_MAP (siehe [`DateSpec`](#datespec-timespec-yearspec)) | `EXPERIMENTAL` |
 | `Time` | `TimeSpec`-Objekt | ja | keiner | ja, nur NEW_MAP | `EXPERIMENTAL` |
-| `PlayerVehicle` | `OptionalValue<PlayerVehicleSpec>` | nein | `Unset` | für Diagnosen aufgelöst; jedes gesetzte Feld ist nicht ausführbar | `PARTIAL` |
+| `PlayerVehicle` | `OptionalValue<PlayerVehicleSpec>` | nein | `Unset` | ja, nur NEW_MAP; nach dem Start der Welt erzeugt | `EXPERIMENTAL` |
 | `Environment` | `EnvironmentSpec`-Objekt | ja | keiner | ja (semantisches `options.cfg`-Overlay) | `STABLE_BETA` |
 | `Behavior` | `LaunchBehaviorSpec`-Objekt | ja | keiner | teilweise (siehe Datensatz) | `STABLE_BETA` / `PARTIAL` |
 | `Year` | `YearSpec`-Objekt oder null | nein | `null` → `EffectiveYear` = Modus `Unset` | ja, nur NEW_MAP | `EXPERIMENTAL` |
@@ -158,14 +158,14 @@ Schreibgeschützte Accessoren (in der JSON-Ausgabe der CLI vorhanden, beim Laden
 
 | Eigenschaft | Typ | Standardwert | Gültige Werte | Verwendet | Stabilität |
 | --- | --- | --- | --- | --- | --- |
-| `Model` | `OptionalValue<string>` | `Unset` | Installierte `Vehicles\...\<file>.bus`-Identität, sonst `OL_E_VEHICLE_NOT_FOUND`. | in `ResolvedContent` aufgelöst; danach `player-vehicle.model` nicht unterstützt → `OL_E_CAPABILITY_UNAVAILABLE` | `PARTIAL` |
-| `Repaint` | `OptionalValue<string>` | `Unset` | Eine Lackierungsidentität von `Model` (`<cti>#item:<n>`), sonst `OL_E_REPAINT_NOT_FOUND`; wird nur geprüft, wenn `Model` gesetzt ist. | ebenso | `PARTIAL` |
-| `Hof` | `OptionalValue<string>` | `Unset` | Installierte `Vehicles\...\<file>.hof`, sonst `OL_E_HOF_NOT_FOUND`. | ebenso | `PARTIAL` |
-| `FleetNumber` | `OptionalValue<string>` | `Unset` | Beliebiger String. | `OL_E_CAPABILITY_UNAVAILABLE` | `PARTIAL` |
-| `Registration` | `OptionalValue<string>` | `Unset` | Beliebiger String. | `OL_E_CAPABILITY_UNAVAILABLE` | `PARTIAL` |
-| `Enabled` | bool (schreibgeschützt) | berechnet | `true`, wenn `Model` gesetzt ist. `PlayerVehicle.IsSet` ist das, was die Übergabe als `PlayerVehicleEnabled` transportiert. | abgeleitet | `PARTIAL` |
+| `Model` | `OptionalValue<string>` | `Unset` | Installierte `Vehicles\...\<file>.bus`-Identität, sonst `OL_E_VEHICLE_NOT_FOUND`. | `StartupHandoff.PlayerVehicle` | `EXPERIMENTAL` |
+| `Repaint` | `OptionalValue<string>` | `Unset` | Eine Lackierungsidentität von `Model` (`<cti>#item:<n>`), sonst `OL_E_REPAINT_NOT_FOUND`; wird nur geprüft, wenn `Model` gesetzt ist. | `StartupHandoff.PlayerVehicle` | `EXPERIMENTAL` |
+| `Hof` | `OptionalValue<string>` | `Unset` | Installierte `Vehicles\...\<file>.hof` im eigenen Ordner des Fahrzeugs, sonst `OL_E_HOF_NOT_FOUND` oder `OL_E_HOF_INVALID`. | `StartupHandoff.PlayerVehicle` | `EXPERIMENTAL` |
+| `FleetNumber` | `OptionalValue<string>` | `Unset` | Höchstens 64 Zeichen in einer Zeile, sonst `OL_E_INVALID_ARGUMENT`. | `StartupHandoff.PlayerVehicle` | `EXPERIMENTAL` |
+| `Registration` | `OptionalValue<string>` | `Unset` | Höchstens 64 Zeichen in einer Zeile, sonst `OL_E_INVALID_ARGUMENT`. | `StartupHandoff.PlayerVehicle` | `EXPERIMENTAL` |
+| `Enabled` | bool (schreibgeschützt) | berechnet | `true`, wenn `Model` gesetzt ist. `PlayerVehicle.IsSet` ist das, was die Übergabe als `PlayerVehicleEnabled` transportiert. | abgeleitet | `EXPERIMENTAL` |
 
-Ein `PlayerVehicle` mit `Presence` 1 und lauter nicht gesetzten Feldern wird akzeptiert und hat keine Wirkung. Jedes gesetzte Feld macht den Plan in diesem Build nicht ausführbar (`UNAVAILABLE`).
+Ein `PlayerVehicle` mit `Presence` 1 und lauter nicht gesetzten Feldern wird akzeptiert und hat keine Wirkung. Jedes andere Feld erfordert `Model` (`OL_E_INVALID_ARGUMENT`), und außerhalb von `NewMap` ist der Plan nicht ausführbar (`OL_E_CAPABILITY_UNAVAILABLE`).
 
 ### `EnvironmentSpec`
 
@@ -232,10 +232,10 @@ Gepatchte Dateien behalten ihre Codierung (Windows-1252-Bytes bleiben erhalten; 
 
 | Eigenschaft | Typ | Standardwert | Verwendet | Stabilität |
 | --- | --- | --- | --- | --- |
-| `Log` | bool | `true` | Kein Verbraucher in `src/`. Der Host-Trace `<root>\.omsilaunch\diagnostics\<sessionId>-host.log` wird immer geschrieben. | `PARTIAL` (mitgeführt, derzeit ohne Wirkung) |
-| `Verbose` | bool | `false` | Kein Verbraucher. | `PARTIAL` |
-| `OmsiLogAll` | bool | `false` | Kein Verbraucher. | `PARTIAL` |
-| `ProcessTrace` | bool | `false` | Kein Verbraucher. | `PARTIAL` |
+| `Log` | bool | `true` | Mit `false` schreibt die Sitzung keinen Host-Trace (`<root>\.omsilaunch\diagnostics\<sessionId>-host.log`). | `EXPERIMENTAL` |
+| `Verbose` | bool | `false` | Der Plan und jede Runtime-Operation werden in den Host-Trace geschrieben. | `EXPERIMENTAL` |
+| `OmsiLogAll` | bool | `false` | OMSI startet mit seinem eigenen Schalter `-logall`, der seine `logfile.txt` ausführlicher macht. | `EXPERIMENTAL` |
+| `ProcessTrace` | bool | `false` | Befehlszeile, Verzeichnis, Namen der Umgebungsvariablen, Prozess-ID und Exit-Code von OMSI werden in den Host-Trace geschrieben. | `EXPERIMENTAL` |
 | `PluginTrace` | bool | `false` | Flag der Start-Übergabe: Das Plugin schreibt für jede Runtime-Operation `plugin.trace.operation`-Ereignisse (Operation, Ergebnis, Code, Dauer in Mikrosekunden); sie erreichen `<root>\.omsilaunch\diagnostics\<sessionId>-host.log` über den Telemetrie-Ring. | `EXPERIMENTAL` |
 | `NativeTrace` | bool | `false` | Flag der Start-Übergabe: Die native Schicht meldet jede Installation und Entfernung eines Hooks (`native.trace`: Grenze, Eigentümer, Ziel, Ergebnis) in denselben Host-Trace. | `EXPERIMENTAL` |
 
@@ -314,8 +314,8 @@ Ganzzahlen außerhalb des deklarierten Bereichs werden vom Serializer unverände
 | `OL_E_UNSUPPORTED_OPERATING_SYSTEM` | nicht Windows 10+ auf einem x64-Betriebssystem mit einem x64-Hostprozess (`runtime.current-windows-x64`) | `SessionPlanner` |
 | `OL_E_INSTALLATION_NOT_WRITABLE` | Stammverzeichnis fehlt, Schreibschutzattribut gesetzt oder kein Unterverzeichnis `plugins\` (`transaction.exact-restore`) | `SessionPlanner` |
 | `OL_E_UNSUPPORTED_BUILD` | Keine OMSI-2-Installation: `Omsi.exe` fehlt, ist kein 32-Bit-x86-PE-Image, hat keine OMSI-2-Version (2.x), oder das Verzeichnis `maps\` / `Vehicles\` fehlt (`omsi.omsi2`). Der Hash ist kein Kriterium. | `SessionPlanner` |
-| `OL_E_CAPABILITY_UNAVAILABLE` | `EntrypointIdentity` gesetzt; Modus von `Date`/`Time`/`Year` nicht `Unset` bei `SavedSituation`; Modus von `Weather` nicht `Unset`; irgendein `PlayerVehicle`-Feld gesetzt | `SessionPlanner` |
-| `OL_E_VEHICLE_NOT_FOUND`, `OL_E_REPAINT_NOT_FOUND`, `OL_E_HOF_NOT_FOUND` | `PlayerVehicle.Model` / `Repaint` / `Hof` nicht installiert (zusätzlich zu `OL_E_CAPABILITY_UNAVAILABLE`) | `SessionPlanner` |
+| `OL_E_CAPABILITY_UNAVAILABLE` | Modus von `Date`/`Time`/`Year` nicht `Unset` oder ein gesetztes `PlayerVehicle`-Feld, außerhalb von `NewMap` | `SessionPlanner` |
+| `OL_E_VEHICLE_NOT_FOUND`, `OL_E_REPAINT_NOT_FOUND`, `OL_E_HOF_NOT_FOUND` | `PlayerVehicle.Model` / `Repaint` / `Hof` nicht installiert | `SessionPlanner` |
 | `OL_E_UNKNOWN_SETTING`, `OL_E_SETTING_NOT_WRITABLE` | ein `Environment`-Schlüssel, der nicht im Katalog steht / nicht beschreibbar ist | `SessionPlanner` |
 | `OL_E_SESSION_PRESENTATION_INVALID` | beim Erstellen des Startbild-/ITX-Plans wurde eine Exception ausgelöst; die Meldung enthält `OL_E_SPLASH_ASSET_DIRECTORY_MISSING`, `OL_E_SPLASH_ASSET_MISSING`, `OL_E_SPLASH_FORMAT_UNSUPPORTED`, `OL_E_ITX_PROFILE_REQUIRED`, `OL_E_ITX_PROFILE_MISSING`, `OL_E_ITX_PROFILE_INVALID` oder `OL_E_ITX_TARGET_OUTSIDE_TEXTURE_PATH` | `SessionPlanner` |
 | `OL_E_RUNTIME_ARTIFACT_MISSING` | die Referenz der Plugin-Gesamtheit (Closure) (`OmsiLaunchRuntimePaths`) oder das Release-Manifest kann nicht geladen werden (die Meldung kann `OL_E_RELEASE_MANIFEST_INVALID` enthalten) | `OmsiLaunchService.PlanSessionAsync` |
@@ -358,6 +358,4 @@ Ergebnis: explizites CLI-Flag > Sitzungsprofil > Spec-Datei > eingebauter Standa
 
 | Feld | Aktuelle Wirkung | Stabilität |
 | --- | --- | --- |
-| `Diagnostics.Log`, `Verbose`, `OmsiLogAll`, `ProcessTrace` | keine (Host-Trace wird immer geschrieben) | `PARTIAL` |
-| `PlayerVehicle.*` (jedes gesetzte Feld) | Inhalt für Diagnosen aufgelöst, Plan nicht ausführbar (`UNAVAILABLE`) | `PARTIAL` |
 | `SessionProfile` | nur Herkunftsdiagnose | `STABLE_BETA` |

@@ -1,6 +1,6 @@
 # 第一个会话
 
-<!-- l10n: source=getting-started/first-session.md source-sha256=7abd8f48740053c4a87e79be54714c403f5c4197a616b6dcb8b2715cd8954b0f -->
+<!-- l10n: source=getting-started/first-session.md source-sha256=791d303229da21489b25610c2ecffb79f5f47125053d5284481c0b203e7d0b4a -->
 > 本页是 OmsiLaunch 0.1.0-beta5 [英文原始页面](../../../getting-started/first-session.md) 的译文。英文页面为规范文本：如有出入，以英文页面和代码为准。
 
 本页逐步介绍使用 OmsiLaunch `0.1.0-beta5` 进行的第一个受管 OMSI 会话：在不启动 OMSI 的情况下进行规划、使用显式参数启动、使用预定义的会话配置档启动、控制和停止会话，以及事后查找诊断信息。本页假定已按照[安装](installation.md)中的说明安装了包。每个参数都在 [CLI 参考](../reference/cli.md)中规定；更多调用示例见 [CLI 示例](../reference/cli-examples.md)。
@@ -51,7 +51,7 @@ OmsiLaunch.exe /new /map:maps\Grundorf\global.cfg /entrypoint-index:1
 - `/observe-seconds:30` 在 `Running` 之后 30 s 自动停止（适用于冒烟测试）；
 - `--json` 输出结构化结果。
 
-请求日期、时间、年份、天气或玩家车辆的参数（`/date`、`/time`、`/year`、`/weather*`、`/vehicle` 等）会被接受，但本版本（build）无法应用它们：计划会变为 `NOT RUNNABLE`，并报告 `OL_E_CAPABILITY_UNAVAILABLE`。请不要使用这些参数。
+`/date`、`/time`、`/year` 和玩家车辆（`/vehicle` 及其相关参数）只适用于 `/new` 会话；与 `/saved` 或 `/last` 一起使用时，计划会因 `OL_E_CAPABILITY_UNAVAILABLE` 变为 `NOT RUNNABLE`。`/weather*` 适用于任何启动方式。以上功能均尚未在真实的 OMSI 会话中验证。
 
 <a id="3-start-with-a-predefined-session-profile"></a>
 ## 3. 使用预定义的会话配置档启动

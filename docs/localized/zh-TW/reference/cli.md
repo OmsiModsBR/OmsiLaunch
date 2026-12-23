@@ -1,6 +1,6 @@
 # CLI 參考
 
-<!-- l10n: source=reference/cli.md source-sha256=9315444199389116f1d99571c639b7f2ccfef86380f1842f90b3e032372b6cdb -->
+<!-- l10n: source=reference/cli.md source-sha256=d46ae86e215fc05972cb0f23c799f0e7ae19a48978c9fc585b4e4421a9ffce91 -->
 > 本頁為 OmsiLaunch 0.1.0-beta5 [英文原始頁面](../../../reference/cli.md) 的翻譯。英文頁面為規範版本：若有出入，以英文頁面與程式碼為準。
 
 本頁是 OmsiLaunch `0.1.0-beta5` 命令列完整的規範性參考：涵蓋三個可執行檔、引數文法、分派順序、每個命令字、每個階層式路由、每個旗標、輸出封套，以及每個命令的錯誤行為。本頁內容產生自 `tools\OmsiLaunch.Cli\Program.cs`（`CliProgram.RunAsync`、`OwnerSession.RunAsync`、`CliInput.Parse`、`CliInput.KnownFlags`、`CliInput.AcceptedNoEffectFlags`、`CliInput.CommandWordsAccepted`、`CliInput.HierarchicalRoutes`、`CliInput.BuildSpecAsync`、`CliEventWatch`）、`tools\OmsiLaunch.Cli\LaunchSpecJson.cs`，以及 `tools\OmsiLaunch.Bootstrapper` 下的兩個原生 shim。處理程序結果列於[結束代碼](exit-codes.md)；錯誤碼列於[錯誤](errors.md)；實際呼叫範例請見 [CLI 範例](cli-examples.md)。
@@ -125,6 +125,8 @@
 | `camera set` | `camera.set` | Write | 是 | 是（攝影機純量，例如 `--field_of_view=`） | 無，不會還原 | EXPERIMENTAL | FOV 寫入／讀回已驗證。 |
 | `camera lock` | `camera.lock` | Action | 是 | 是（工作階段範圍的原則） | 無 | EXPERIMENTAL | 需要 `--family=<0..3>`（駕駛員=0、乘客=1、外部=2、地圖=3），可選 `--preset=<n>`（family 0 或 1）。需要玩家車輛（例如已儲存情境）。已在執行階段封閉驗證中於執行階段驗證（`CAM01`）；功能登錄的 `RuntimeValidation` 字串仍顯示 `STATICALLY_VALIDATED`（請見[功能](capabilities.md)）。 |
 | `camera unlock` | `camera.unlock` | Action | 是 | 是 | 無 | EXPERIMENTAL | 解除由 `camera lock` 設定的原則（`CAM01`）。 |
+| `camera driver get` | `camera.driver.read` | Read | 是 | 否 | 無 | EXPERIMENTAL | 使用中的駕駛攝影機，或 `--preset=<n>` 選擇的攝影機。需要玩家車輛。|
+| `camera driver set` | `camera.driver.set` | Write | 是 | 是 | 無，不會還原 | EXPERIMENTAL | 至少需要 `--heading`、`--pitch`、`--field_of_view`、`--position_x`、`--position_y`、`--position_z` 其中之一；`--preset=<n>` 為選用。OMSI 自身的重設視角命令會復原變更。執行階段驗證待完成。|
 | `ui pause-state` | `ui.pause.state` | Read | 是 | 否 | 無 | EXPERIMENTAL | OMSI 的暫停位元組與原生暫停選單的狀態。 |
 | `ui pause-take-over` | `ui.pause.take-over` | Action | 是 | 是（透過 VCL 隱藏原生暫停選單；OMSI 仍維持暫停） | 無，不會還原 | EXPERIMENTAL | 需要 OMSI 處於暫停且顯示選單。尚未在真實工作階段中觀察到。 |
 | `ui pause-restore` | `ui.pause.restore-native` | Action | 是 | 是（再次顯示原生暫停選單） | 無 | EXPERIMENTAL | 將原生選單交還。 |
@@ -151,6 +153,7 @@
 | `timetable logs list` | `timetable.logs.read` | Read | 是 | 否 | 無 | STABLE_BETA | 同上。 |
 | `timetable no-rv-numbers list` | `timetable.no-rv-numbers.list` | Read | 是 | 否 | 無 | EXPERIMENTAL | OMSI 不讓其自由用於 AI 的車輛編號（由時刻表班次或固定 AI 清單保留）。分頁（`cursor`、`limit`，每頁最多 256 筆）。 |
 | `map tiles list` | `map.tiles.list` | Read | 是 | 否 | 無 | EXPERIMENTAL | 地圖的圖磚：格線位置、自身索引、檔案與載入狀態，以及物件、路徑與曲線的數量。分頁（`cursor`、`limit`，每頁最多 256 筆）。 |
+| `language get` | `language.read` | Read | 是 | 否 | 無 | EXPERIMENTAL | OMSI 啟動時使用的介面語言，例如 `ENG`。|
 | `drivers list` | `drivers.read` | Read | 是 | 否 | 無 | EXPERIMENTAL | 駕駛員記錄。 |
 | `tickets get` | `tickets.read` | Read | 是 | 否 | 無 | EXPERIMENTAL | 車票套組記錄。 |
 | `hof get` | `vehicle.hofs.read` | Read | 是 | 否 | 無 | STABLE_BETA | 需要 `--handle=`。 |
@@ -189,12 +192,12 @@
 | `/quiet` | `/quiet` | 關閉 | control | STABLE_BETA | 抑制供人閱讀的成功輸出。JSON 輸出（`/json`）與錯誤仍會寫出；結束代碼不變。 |
 | `/silent` | `/silent`（亦可 `--silent`） | 關閉 | control | EXPERIMENTAL | 將整個命令列委派給 `OmsiLaunchW.exe`，主機處理程序一啟動即回傳 `0`。工作階段結果由 `OmsiLaunchW.exe`（訊息方塊、系統匣圖示）、`.omsilaunch\diagnostics` 與本機控制端點回報。委派與失敗對話方塊已於執行階段驗證（執行階段封閉驗證 `T04`）；請見 [OmsiLaunchW.exe](omsilaunchw.md)。 |
 | `/serve` | `/serve` | — | control | REMOVED | 已於 0.1.0-beta4 移除：以 `OL_E_INVALID_ARGUMENT` 拒絕（結束代碼 `2`）。工作階段擁有者一律提供本機控制端點。 |
-| `/verbose` | `/verbose` | 關閉 | launch-time | PARTIAL | `DiagnosticsSpec.Verbose`。值會帶入規格中；其效果僅限於 `.omsilaunch\diagnostics` 下的主機追蹤。 |
-| `/log` | `/log` | 開啟（`DiagnosticsSpec.Log` 預設為 `true`） | launch-time | PARTIAL | `DiagnosticsSpec.Log`。實際上一律開啟。 |
-| `/logall` | `/logall` | 關閉 | launch-time | PARTIAL | 同時設定 `Verbose`、`ProcessTrace`、`PluginTrace` 與 `NativeTrace`。 |
-| `/omsi-logall` | `/omsi-logall` | 關閉 | launch-time | PARTIAL | `DiagnosticsSpec.OmsiLogAll`。 |
-| `/trace` | `/trace` | 關閉 | launch-time | PARTIAL | `/trace-process` 的別名。 |
-| `/trace-process` | `/trace-process` | 關閉 | launch-time | PARTIAL | `DiagnosticsSpec.ProcessTrace`。 |
+| `/verbose` | `/verbose` | 關閉 | launch-time | EXPERIMENTAL | `DiagnosticsSpec.Verbose`. 計畫和每個執行階段作業都會寫入主機追蹤。 |
+| `/log` | `/log` | 開啟（`DiagnosticsSpec.Log` 預設為 `true`） | launch-time | EXPERIMENTAL | `DiagnosticsSpec.Log`. 除非 spec 將 `Log` 設為 `false`，否則會寫入主機追蹤；此旗標會重新啟用它。 |
+| `/logall` | `/logall` | 關閉 | launch-time | EXPERIMENTAL | 同時設定 `Verbose`、`ProcessTrace`、`PluginTrace` 與 `NativeTrace`。 |
+| `/omsi-logall` | `/omsi-logall` | 關閉 | launch-time | EXPERIMENTAL | `DiagnosticsSpec.OmsiLogAll`. OMSI 以其自身的參數 `-logall` 啟動，使其 `logfile.txt` 更詳細。 |
+| `/trace` | `/trace` | 關閉 | launch-time | EXPERIMENTAL | `/trace-process` 的別名。 |
+| `/trace-process` | `/trace-process` | 關閉 | launch-time | EXPERIMENTAL | `DiagnosticsSpec.ProcessTrace`. OMSI 的命令列、目錄、環境變數名稱、處理程序 ID 和結束代碼會寫入主機追蹤。 |
 | `/trace-plugin` | `/trace-plugin` | 關閉 | launch-time | EXPERIMENTAL | `DiagnosticsSpec.PluginTrace`：外掛程式會將每個執行階段操作（`plugin.trace.operation`：操作、結果、代碼、耗時）回報到工作階段的主機追蹤。 |
 | `/trace-native` | `/trace-native` | 關閉 | launch-time | EXPERIMENTAL | `DiagnosticsSpec.NativeTrace`：原生層會將每次 hook 的安裝與移除（`native.trace`）回報到工作階段的主機追蹤。 |
 
@@ -240,13 +243,13 @@
 <a id="player-vehicle"></a>
 ### 玩家車輛
 
-會被接受並依安裝內容解析，但 runtime 不會套用：每個已設定的欄位都為 `UNAVAILABLE`，並加入 `OL_E_CAPABILITY_UNAVAILABLE`（計畫 NOT RUNNABLE，結束代碼 `1`）。
+`/new` 工作階段的玩家車輛，在世界啟動後立即於 entrypoint 建立。其餘旗標需要 `/vehicle`。與 `/saved` 或 `/last` 一起使用時，計畫為 NOT RUNNABLE（`OL_E_CAPABILITY_UNAVAILABLE`，結束代碼 `1`）。執行階段驗證待完成。
 
 | 旗標 | 語法與值 | 預設 | 階段 | 穩定性 | 行為 |
 |---|---|---|---|---|---|
-| `/vehicle` | `/vehicle:<identity>`（`Vehicles\...\*.bus`） | 未設定 | launch-time | UNAVAILABLE | 最先解析（未知時為 `OL_E_VEHICLE_NOT_FOUND`）。 |
-| `/repaint` | `/repaint:<id>` | 未設定 | launch-time | UNAVAILABLE | 只有與 `/vehicle` 一起時才會解析（`OL_E_REPAINT_NOT_FOUND`）。 |
-| `/hof` | `/hof:<id>` | 未設定 | launch-time | UNAVAILABLE | 未知時為 `OL_E_HOF_NOT_FOUND`。 |
+| `/vehicle` | `/vehicle:<identity>`（`Vehicles\...\*.bus`） | 未設定 | launch-time | EXPERIMENTAL | 最先解析（未知時為 `OL_E_VEHICLE_NOT_FOUND`）。 |
+| `/repaint` | `/repaint:<id>` | 未設定 | launch-time | EXPERIMENTAL | 只有與 `/vehicle` 一起時才會解析（`OL_E_REPAINT_NOT_FOUND`）。 |
+| `/hof` | `/hof:<id>` | 未設定 | launch-time | EXPERIMENTAL | 車輛自身資料夾中的 HOF：未知時為 `OL_E_HOF_NOT_FOUND`，位於其他資料夾時為 `OL_E_HOF_INVALID`。 |
 | `/hof-source` | `/hof-source:<collection\|directory\|vehicle\|file>:<value>` | 無 | launch-time | STABLE_BETA | 一項工作階段 [HOF 管理](hof-management.md)操作：`HofSourceKind` 與 `Source`。至少需要一個 `/hof-target`。會取代 `/spec` 的 `HofManagement`；與含有 `hofs` 的工作階段設定檔預設組合並用時：`OL_E_SESSION_PROFILE_OVERRIDE_CONFLICT`。格式錯誤：結束代碼 `2`。 |
 | `/hof-target` | `/hof-target:<vehicle identity or folder>`（可重複） | 無 | launch-time | STABLE_BETA | `Vehicles\` 之下的目標車輛。沒有 `/hof-source`：結束代碼 `2`。 |
 | `/hof-file` | `/hof-file:<name.hof>`（可重複） | 所有檔案 | launch-time | STABLE_BETA | 將來源限制為這些檔名。沒有 `/hof-source`：結束代碼 `2`。 |
@@ -255,8 +258,8 @@
 | `/no-module` | `/no-module:<id>`（可重複） | 無 | launch-time | EXPERIMENTAL | 讓某個模組不加入工作階段，包括預設載入、由其地圖載入或由設定檔載入的模組（`LaunchSpec.Modules.Disable`）。若預設組合對它設定了 `enabled: true`：`OL_E_SESSION_PROFILE_OVERRIDE_CONFLICT`。沒有值：結束代碼 `2`。 |
 | `/module-setting` | `/module-setting:<module id>.<key>=<value>`（可重複） | 無 | launch-time | EXPERIMENTAL | 設定模組設定（`LaunchSpec.Modules.Settings`）；優先於 `/spec` 檔案、設定檔與預設值。所選預設組合也設定的索引鍵：`OL_E_SESSION_PROFILE_OVERRIDE_CONFLICT`。不是 `<id>.<key>=<value>`：結束代碼 `2`。無效值或未宣告的索引鍵：計畫診斷 `OL_E_MODULE_SETTING_INVALID`（結束代碼 `1`）。 |
 | `/<module flag>` | `/<flag>:<value>`；布林設定單獨使用 `/<flag>` 表示 `true` | 無 | launch-time | EXPERIMENTAL | 已安裝模組為其某項設定所宣告的旗標（其資訊清單中的 `flag`；由 `/list:RuntimeModules` 列出）。在規劃工作階段時解析，等同 `/module-setting:<id>.<key>=<value>`。沒有任何已安裝模組宣告的旗標，或在啟動之外使用的旗標：`Unknown argument`，結束代碼 `2`。由兩個模組宣告的旗標：`OL_E_MODULE_SETTING_INVALID`，結束代碼 `2`。模組旗標絕不會取代內建旗標。 |
-| `/fleet` | `/fleet:<n>` | 未設定 | launch-time | UNAVAILABLE | 車隊編號。 |
-| `/registration` | `/registration:<text>` | 未設定 | launch-time | UNAVAILABLE | 車牌號碼。 |
+| `/fleet` | `/fleet:<n>` | 未設定 | launch-time | EXPERIMENTAL | 車隊編號。單行最多 64 個字元，否則為 `OL_E_INVALID_ARGUMENT`。 |
+| `/registration` | `/registration:<text>` | 未設定 | launch-time | EXPERIMENTAL | 車牌號碼。單行最多 64 個字元，否則為 `OL_E_INVALID_ARGUMENT`。 |
 | `/no-vehicle` | `/no-vehicle` | 關閉 | launch-time | STABLE_BETA | 清除種子（`/spec` 或設定檔）中的任何玩家車輛。無副作用。 |
 
 <a id="configuration-overlays"></a>

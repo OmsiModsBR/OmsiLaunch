@@ -1,6 +1,6 @@
 # Справочник по CLI
 
-<!-- l10n: source=reference/cli.md source-sha256=9315444199389116f1d99571c639b7f2ccfef86380f1842f90b3e032372b6cdb -->
+<!-- l10n: source=reference/cli.md source-sha256=d46ae86e215fc05972cb0f23c799f0e7ae19a48978c9fc585b4e4421a9ffce91 -->
 > Перевод [исходной страницы на английском языке](../../../reference/cli.md) для OmsiLaunch 0.1.0-beta5. Нормативной является английская страница: при расхождениях приоритет имеют английская страница и код.
 
 Эта страница — полный нормативный справочник по командной строке OmsiLaunch `0.1.0-beta5`: три исполняемых файла, грамматика аргументов, порядок диспетчеризации, все командные слова, все иерархические маршруты, все флаги, выходные конверты и поведение каждой команды при ошибках. Она составлена на основе `tools\OmsiLaunch.Cli\Program.cs` (`CliProgram.RunAsync`, `OwnerSession.RunAsync`, `CliInput.Parse`, `CliInput.KnownFlags`, `CliInput.AcceptedNoEffectFlags`, `CliInput.CommandWordsAccepted`, `CliInput.HierarchicalRoutes`, `CliInput.BuildSpecAsync`, `CliEventWatch`), `tools\OmsiLaunch.Cli\LaunchSpecJson.cs` и двух нативных shim-обёрток в `tools\OmsiLaunch.Bootstrapper`. Результаты процесса перечислены в разделе [коды выхода](exit-codes.md), коды ошибок — в разделе [ошибки](errors.md), готовые примеры вызовов — в разделе [примеры CLI](cli-examples.md).
@@ -125,6 +125,8 @@
 | `camera set` | `camera.set` | Write | Да | Да (скалярные параметры камеры, например `--field_of_view=`) | Нет, не откатывается | EXPERIMENTAL | Запись и обратное чтение FOV проверены. |
 | `camera lock` | `camera.lock` | Action | Да | Да (политика в пределах сеанса) | Нет | EXPERIMENTAL | Требует `--family=<0..3>` (водитель=0, пассажир=1, внешняя=2, карта=3), необязательно `--preset=<n>` (семейство 0 или 1). Нужно транспортное средство игрока (например, сохранённая ситуация). Проверено в runtime в итоговом наборе runtime-проверок (`CAM01`); строка `RuntimeValidation` в реестре по-прежнему содержит `STATICALLY_VALIDATED` (см. [возможности](capabilities.md)). |
 | `camera unlock` | `camera.unlock` | Action | Да | Да | Нет | EXPERIMENTAL | Снимает политику, установленную `camera lock` (`CAM01`). |
+| `camera driver get` | `camera.driver.read` | Read | Да | Нет | Нет | EXPERIMENTAL | Используемая камера водителя или та, которую выбирает `--preset=<n>`. Требует транспортного средства игрока. |
+| `camera driver set` | `camera.driver.set` | Write | Да | Да | Нет, не откатывается | EXPERIMENTAL | Хотя бы один из флагов `--heading`, `--pitch`, `--field_of_view`, `--position_x`, `--position_y`, `--position_z`; `--preset=<n>` необязателен. Команда сброса вида в самом OMSI отменяет изменение. Runtime-проверка ещё не выполнена. |
 | `ui pause-state` | `ui.pause.state` | Read | Да | Нет | Нет | EXPERIMENTAL | Байт паузы OMSI и состояние нативного меню паузы. |
 | `ui pause-take-over` | `ui.pause.take-over` | Action | Да | Да (скрывает нативное меню паузы через VCL; OMSI остаётся на паузе) | Нет, не откатывается | EXPERIMENTAL | Требуется OMSI на паузе с показанным меню. В реальном сеансе пока не наблюдалось. |
 | `ui pause-restore` | `ui.pause.restore-native` | Action | Да | Да (снова показывает нативное меню паузы) | Нет | EXPERIMENTAL | Возвращает нативное меню. |
@@ -151,6 +153,7 @@
 | `timetable logs list` | `timetable.logs.read` | Read | Да | Нет | Нет | STABLE_BETA | То же. |
 | `timetable no-rv-numbers list` | `timetable.no-rv-numbers.list` | Read | Да | Нет | Нет | EXPERIMENTAL | Номера ТС, которые OMSI не отдаёт свободному ИИ (зарезервированы рейсами расписания или фиксированными списками ИИ). Постраничный список (`cursor`, `limit`, не более 256 на страницу). |
 | `map tiles list` | `map.tiles.list` | Read | Да | Нет | Нет | EXPERIMENTAL | Тайлы карты: позиция в сетке, собственный индекс, файл и состояние загрузки, количество объектов, путей и сплайнов. Постраничный список (`cursor`, `limit`, не более 256 на страницу). |
+| `language get` | `language.read` | Read | Да | Нет | Нет | EXPERIMENTAL | Язык интерфейса, с которым запущен OMSI, например `ENG`. |
 | `drivers list` | `drivers.read` | Read | Да | Нет | Нет | EXPERIMENTAL | Записи водителей. |
 | `tickets get` | `tickets.read` | Read | Да | Нет | Нет | EXPERIMENTAL | Записи наборов билетов. |
 | `hof get` | `vehicle.hofs.read` | Read | Да | Нет | Нет | STABLE_BETA | Требует `--handle=`. |
@@ -189,12 +192,12 @@
 | `/quiet` | `/quiet` | выкл. | control | STABLE_BETA | Подавляет вывод об успехе, предназначенный для человека. Вывод JSON (`/json`) и ошибки по-прежнему записываются; код выхода не меняется. |
 | `/silent` | `/silent` (также `--silent`) | выкл. | control | EXPERIMENTAL | Передаёт всю командную строку в `OmsiLaunchW.exe` и возвращает `0`, как только процесс хоста запущен. Результат сеанса сообщают `OmsiLaunchW.exe` (окна сообщений, значок в трее), `.omsilaunch\diagnostics` и конечная точка локального управления. Делегирование и диалоги ошибок проверены в runtime (итоговый набор runtime-проверок `T04`); см. [OmsiLaunchW.exe](omsilaunchw.md). |
 | `/serve` | `/serve` | — | control | REMOVED | Удалён в 0.1.0-beta4: отклоняется с `OL_E_INVALID_ARGUMENT` (код выхода `2`). Владелец сеанса всегда обслуживает конечную точку локального управления. |
-| `/verbose` | `/verbose` | выкл. | launch-time | PARTIAL | `DiagnosticsSpec.Verbose`. Значения переносятся в спецификацию; их действие ограничено трассировкой хоста в `.omsilaunch\diagnostics`. |
-| `/log` | `/log` | вкл. (`DiagnosticsSpec.Log` по умолчанию `true`) | launch-time | PARTIAL | `DiagnosticsSpec.Log`. Фактически всегда включён. |
-| `/logall` | `/logall` | выкл. | launch-time | PARTIAL | Одновременно устанавливает `Verbose`, `ProcessTrace`, `PluginTrace` и `NativeTrace`. |
-| `/omsi-logall` | `/omsi-logall` | выкл. | launch-time | PARTIAL | `DiagnosticsSpec.OmsiLogAll`. |
-| `/trace` | `/trace` | выкл. | launch-time | PARTIAL | Псевдоним `/trace-process`. |
-| `/trace-process` | `/trace-process` | выкл. | launch-time | PARTIAL | `DiagnosticsSpec.ProcessTrace`. |
+| `/verbose` | `/verbose` | выкл. | launch-time | EXPERIMENTAL | `DiagnosticsSpec.Verbose`. План и каждая runtime-операция записываются в трассировку хоста. |
+| `/log` | `/log` | вкл. (`DiagnosticsSpec.Log` по умолчанию `true`) | launch-time | EXPERIMENTAL | `DiagnosticsSpec.Log`. Трассировка хоста записывается, если spec не задаёт для `Log` значение `false`; этот флаг снова включает её. |
+| `/logall` | `/logall` | выкл. | launch-time | EXPERIMENTAL | Одновременно устанавливает `Verbose`, `ProcessTrace`, `PluginTrace` и `NativeTrace`. |
+| `/omsi-logall` | `/omsi-logall` | выкл. | launch-time | EXPERIMENTAL | `DiagnosticsSpec.OmsiLogAll`. OMSI запускается с собственным ключом `-logall`, который делает его `logfile.txt` подробнее. |
+| `/trace` | `/trace` | выкл. | launch-time | EXPERIMENTAL | Псевдоним `/trace-process`. |
+| `/trace-process` | `/trace-process` | выкл. | launch-time | EXPERIMENTAL | `DiagnosticsSpec.ProcessTrace`. Командная строка, каталог, имена переменных окружения, идентификатор процесса и код выхода OMSI записываются в трассировку хоста. |
 | `/trace-plugin` | `/trace-plugin` | выкл. | launch-time | EXPERIMENTAL | `DiagnosticsSpec.PluginTrace`: плагин сообщает каждую runtime-операцию (`plugin.trace.operation`: операция, исход, код, длительность) в трассировку хоста сеанса. |
 | `/trace-native` | `/trace-native` | выкл. | launch-time | EXPERIMENTAL | `DiagnosticsSpec.NativeTrace`: нативный слой сообщает каждую установку и снятие хука (`native.trace`) в трассировку хоста сеанса. |
 
@@ -240,13 +243,13 @@
 <a id="player-vehicle"></a>
 ### Транспортное средство игрока
 
-Принимаются и сопоставляются с установкой, но не применяются runtime: каждое заданное поле получает `UNAVAILABLE` и добавляет `OL_E_CAPABILITY_UNAVAILABLE` (план НЕИСПОЛНИМ, код выхода `1`).
+Транспортное средство игрока в сеансе `/new`, создаваемое в entrypoint сразу после запуска мира. Остальные флаги требуют `/vehicle`. С `/saved` или `/last` план получает состояние NOT RUNNABLE (`OL_E_CAPABILITY_UNAVAILABLE`, код выхода `1`). Runtime-проверка ещё не выполнена.
 
 | Флаг | Синтаксис и значения | По умолчанию | Фаза | Стабильность | Поведение |
 |---|---|---|---|---|---|
-| `/vehicle` | `/vehicle:<identity>` (`Vehicles\...\*.bus`) | не задано | launch-time | UNAVAILABLE | Определяется первым (`OL_E_VEHICLE_NOT_FOUND`, если неизвестно). |
-| `/repaint` | `/repaint:<id>` | не задано | launch-time | UNAVAILABLE | Определяется только вместе с `/vehicle` (`OL_E_REPAINT_NOT_FOUND`). |
-| `/hof` | `/hof:<id>` | не задано | launch-time | UNAVAILABLE | `OL_E_HOF_NOT_FOUND`, если неизвестно. |
+| `/vehicle` | `/vehicle:<identity>` (`Vehicles\...\*.bus`) | не задано | launch-time | EXPERIMENTAL | Определяется первым (`OL_E_VEHICLE_NOT_FOUND`, если неизвестно). |
+| `/repaint` | `/repaint:<id>` | не задано | launch-time | EXPERIMENTAL | Определяется только вместе с `/vehicle` (`OL_E_REPAINT_NOT_FOUND`). |
+| `/hof` | `/hof:<id>` | не задано | launch-time | EXPERIMENTAL | HOF из собственного каталога транспортного средства: `OL_E_HOF_NOT_FOUND`, если неизвестен, `OL_E_HOF_INVALID`, если находится в другом каталоге. |
 | `/hof-source` | `/hof-source:<collection\|directory\|vehicle\|file>:<value>` | нет | launch-time | STABLE_BETA | Одна операция [управления HOF](hof-management.md) сеанса: `HofSourceKind` и `Source`. Требует хотя бы один `/hof-target`. Заменяет `HofManagement` из `/spec`; при пресете профиля сеанса с `hofs`: `OL_E_SESSION_PROFILE_OVERRIDE_CONFLICT`. Неверный формат: код выхода `2`. |
 | `/hof-target` | `/hof-target:<vehicle identity or folder>` (можно повторять) | нет | launch-time | STABLE_BETA | Целевое ТС ниже `Vehicles\`. Без `/hof-source`: код выхода `2`. |
 | `/hof-file` | `/hof-file:<name.hof>` (можно повторять) | все файлы | launch-time | STABLE_BETA | Ограничивает источник этими именами файлов. Без `/hof-source`: код выхода `2`. |
@@ -255,8 +258,8 @@
 | `/no-module` | `/no-module:<id>` (можно повторять) | нет | launch-time | EXPERIMENTAL | Не допускает модуль в сеанс, включая модуль, загружаемый по умолчанию, по его карте или по файлу параметров (`LaunchSpec.Modules.Disable`). При пресете, задающем для него `enabled: true`: `OL_E_SESSION_PROFILE_OVERRIDE_CONFLICT`. Без значения: код выхода `2`. |
 | `/module-setting` | `/module-setting:<module id>.<key>=<value>` (можно повторять) | нет | launch-time | EXPERIMENTAL | Задаёт параметр модуля (`LaunchSpec.Modules.Settings`); имеет приоритет над файлом `/spec`, файлом параметров и значением по умолчанию. Ключ, который задаёт и выбранный пресет: `OL_E_SESSION_PROFILE_OVERRIDE_CONFLICT`. Не в формате `<id>.<key>=<value>`: код выхода `2`. Неверное значение или необъявленный ключ: диагностическое сообщение плана `OL_E_MODULE_SETTING_INVALID` (код выхода `1`). |
 | `/<module flag>` | `/<flag>:<value>`; `/<flag>` без значения означает `true` для булева параметра | нет | launch-time | EXPERIMENTAL | Флаг, который установленный модуль объявляет для одного из своих параметров (`flag` в его манифесте; перечисляются через `/list:RuntimeModules`). Разрешается при планировании сеанса и равносилен `/module-setting:<id>.<key>=<value>`. Флаг, который не объявляет ни один установленный модуль, или флаг вне запуска: `Unknown argument`, код выхода `2`. Флаг, объявленный двумя модулями: `OL_E_MODULE_SETTING_INVALID`, код выхода `2`. Флаг модуля никогда не заменяет встроенный флаг. |
-| `/fleet` | `/fleet:<n>` | не задано | launch-time | UNAVAILABLE | Бортовой номер. |
-| `/registration` | `/registration:<text>` | не задано | launch-time | UNAVAILABLE | Регистрационный номер. |
+| `/fleet` | `/fleet:<n>` | не задано | launch-time | EXPERIMENTAL | Бортовой номер. Не более 64 символов в одной строке, иначе `OL_E_INVALID_ARGUMENT`. |
+| `/registration` | `/registration:<text>` | не задано | launch-time | EXPERIMENTAL | Регистрационный номер. Не более 64 символов в одной строке, иначе `OL_E_INVALID_ARGUMENT`. |
 | `/no-vehicle` | `/no-vehicle` | выкл. | launch-time | STABLE_BETA | Удаляет транспортное средство игрока из исходных данных (`/spec` или профиль). Безвреден. |
 
 <a id="configuration-overlays"></a>

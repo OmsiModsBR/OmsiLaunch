@@ -66,10 +66,10 @@ process supervision are established. It does not promise gameplay. Consumers
 wait for `SessionState.Running`; for headless launch requests this means the
 host observed `gameplay.entered` from the in-process runtime.
 
-`World.EntrypointIdentity` remains capability-gated until its structured raw
-entrypoint-to-presented-list mapping is closed for the active profile. The
-native adapter already rejects absent or ambiguous presented labels, but callers
-use `PresentedEntrypointIndex` as the supported low-level selector meanwhile.
+`World.EntrypointIdentity` is matched against the labels OMSI presents for the
+map; an absent or ambiguous label is rejected. It is closed by static analysis
+and not validated in a real session yet, so `PresentedEntrypointIndex` remains
+the runtime-validated selector.
 
 `DiscoverAsync` is read-only. Add-on discovery is inventory only: OmsiLaunch
 does not activate, deactivate, modify entitlement, or alter Steam add-ons.

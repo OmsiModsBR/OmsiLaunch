@@ -1,6 +1,6 @@
 # Inventaris van de publieke API
 
-<!-- l10n: source=reference/public-api-inventory.md source-sha256=1038165496fa7e22c0b936388cb2dde7b90ed33b193b8f77d462d10d9eff149a -->
+<!-- l10n: source=reference/public-api-inventory.md source-sha256=314323eaf83acff5dd41dba6b734617ef171ee113f91e71afe1fee6aad6f249a -->
 > Vertaling van de [oorspronkelijke Engelse pagina](../../../reference/public-api-inventory.md) voor OmsiLaunch 0.1.0-beta5. De Engelse pagina is normatief: bij verschillen gelden de Engelse pagina en de code.
 
 Deze pagina wordt door `tests/OmsiLaunch.DocumentationTests` gegenereerd uit de gecompileerde assemblies (`dotnet run --project tests/OmsiLaunch.DocumentationTests -- --write-inventory`); de documentatiecontrole faalt zodra ze niet meer overeenkomt met de code. Ze vermeldt elk geëxporteerd type van `OmsiLaunch.Api`, `OmsiLaunch.Core` en `OmsiLaunch.Process` met de stabiliteit en de signatuur van elk publiek lid. Semantiek, voorwaarden, fouten en voorbeelden staan op de pagina die in elke kop wordt genoemd (standaard: [publieke API](public-api.md)). Stabiliteitsniveaus: `STABLE_BETA`, `EXPERIMENTAL`, `PARTIAL`, `INTERNAL` (om technische redenen publiek, geen integratie-oppervlak), `UNAVAILABLE` (zie [publieke API](public-api.md#stability-vocabulary)). Door de compiler gegenereerde recordleden (`Equals`, `GetHashCode`, `ToString`, `Deconstruct`, `<Clone>$`, `EqualityContract`) zijn weggelaten.
@@ -682,6 +682,8 @@ Statische klasse in `OmsiLaunch.Api`. Stabiliteit: `STABLE_BETA`. Semantiek: [er
 | constante | `string RUNTIME_OPERATION_FAILED = "OL_E_RUNTIME_OPERATION_FAILED"` |
 | constante | `string RUNTIME_OPERATION_UNAVAILABLE = "OL_E_RUNTIME_OPERATION_UNAVAILABLE"` |
 | constante | `string RUNTIME_OPERATION_UNKNOWN = "OL_E_RUNTIME_OPERATION_UNKNOWN"` |
+| constante | `string RUNTIME_DRIVER_CAMERA_UNAVAILABLE = "OL_E_RUNTIME_DRIVER_CAMERA_UNAVAILABLE"` |
+| constante | `string PLAYER_VEHICLE_APPLY_FAILED = "OL_E_PLAYER_VEHICLE_APPLY_FAILED"` |
 | constante | `string RUNTIME_PLAYER_VEHICLE_UNAVAILABLE = "OL_E_RUNTIME_PLAYER_VEHICLE_UNAVAILABLE"` |
 | constante | `string RUNTIME_PROTOCOL_MISMATCH = "OL_E_RUNTIME_PROTOCOL_MISMATCH"` |
 | constante | `string RUNTIME_REQUEST_ID_REUSED = "OL_E_RUNTIME_REQUEST_ID_REUSED"` |
@@ -770,6 +772,7 @@ Statische klasse in `OmsiLaunch.Api`. Stabiliteit: `STABLE_BETA`. Semantiek: [er
 | constante | `string CAPABILITY_PENDING = "OL_W_CAPABILITY_PENDING"` |
 | constante | `string MODULE_NOT_LOADED_WARNING = "OL_W_MODULE_NOT_LOADED"` |
 | constante | `string MODULE_SETTING_IGNORED = "OL_W_MODULE_SETTING_IGNORED"` |
+| constante | `string MODULE_HOOK_SHARED = "OL_W_MODULE_HOOK_SHARED"` |
 | statisch veld | `IReadOnlyList<PublicErrorDescriptor> All` |
 | statische methode | `string FromMessage(string message)` |
 
@@ -1169,6 +1172,19 @@ Sealed record in `OmsiLaunch.Api`. Stabiliteit: `STABLE_BETA`. Semantiek: [publi
 | eigenschap | `int? Second { get; init; }` |
 | eigenschap | `bool IsEmpty { get; }` |
 
+### `StartPlayerVehicle`
+
+Sealed record in `OmsiLaunch.Api`. Stabiliteit: `STABLE_BETA`. Semantiek: [public-api](public-api.md).
+
+| Lid | Signatuur |
+| --- | --- |
+| constructor | `StartPlayerVehicle(string Model, string Repaint = "", string Hof = "", string FleetNumber = "", string Registration = "")` |
+| eigenschap | `string Model { get; init; }` |
+| eigenschap | `string Repaint { get; init; }` |
+| eigenschap | `string Hof { get; init; }` |
+| eigenschap | `string FleetNumber { get; init; }` |
+| eigenschap | `string Registration { get; init; }` |
+
 ### `StartWeather`
 
 Sealed record in `OmsiLaunch.Api`. Stabiliteit: `STABLE_BETA`. Semantiek: [public-api](public-api.md).
@@ -1186,7 +1202,7 @@ Sealed record in `OmsiLaunch.Api`. Stabiliteit: `INTERNAL`. Semantiek: [public-a
 
 | Lid | Signatuur |
 | --- | --- |
-| constructor | `StartupHandoff(Guid SessionId, string BuildProfileId, WorldMode WorldMode, string MapIdentity, int PresentedEntrypointIndex, bool HeadlessStart, bool PlayerVehicleEnabled, DateTimeMode DateMode, DateTimeMode TimeMode, string EntrypointIdentity = "", string SituationIdentity = "", IReadOnlyList<StartupModule> Modules = null, bool PluginTrace = false, bool NativeTrace = false, StartDateTime Start = null, StartWeather Weather = null)` |
+| constructor | `StartupHandoff(Guid SessionId, string BuildProfileId, WorldMode WorldMode, string MapIdentity, int PresentedEntrypointIndex, bool HeadlessStart, bool PlayerVehicleEnabled, DateTimeMode DateMode, DateTimeMode TimeMode, string EntrypointIdentity = "", string SituationIdentity = "", IReadOnlyList<StartupModule> Modules = null, bool PluginTrace = false, bool NativeTrace = false, StartDateTime Start = null, StartWeather Weather = null, StartPlayerVehicle PlayerVehicle = null)` |
 | eigenschap | `Guid SessionId { get; init; }` |
 | eigenschap | `string BuildProfileId { get; init; }` |
 | eigenschap | `WorldMode WorldMode { get; init; }` |
@@ -1203,6 +1219,7 @@ Sealed record in `OmsiLaunch.Api`. Stabiliteit: `INTERNAL`. Semantiek: [public-a
 | eigenschap | `bool NativeTrace { get; init; }` |
 | eigenschap | `StartDateTime Start { get; init; }` |
 | eigenschap | `StartWeather Weather { get; init; }` |
+| eigenschap | `StartPlayerVehicle PlayerVehicle { get; init; }` |
 
 ### `StartupHandoffWire`
 
@@ -1211,7 +1228,7 @@ Statische klasse in `OmsiLaunch.Api`. Stabiliteit: `INTERNAL`. Semantiek: [publi
 | Lid | Signatuur |
 | --- | --- |
 | constante | `uint Magic = 1330402120` |
-| constante | `ushort Version = 8` |
+| constante | `ushort Version = 9` |
 | constante | `int MaxModules = 64` |
 | statische methode | `byte[] Serialize(StartupHandoff value)` |
 | statische methode | `bool TryDeserialize(ReadOnlySpan<byte> bytes, out StartupHandoff value)` |
@@ -1373,6 +1390,15 @@ Sealed klasse in `OmsiLaunch.Core`. Stabiliteit: `STABLE_BETA`. Semantiek: [publ
 | methode | `Task StopAsync(SessionHandle session, CancellationToken cancellationToken = default)` |
 | methode | `Task<SessionStatus> WaitForAsync(SessionHandle session, SessionState state, TimeSpan timeout, CancellationToken cancellationToken = default)` |
 
+### `PlayerVehicleResolver`
+
+Statische klasse in `OmsiLaunch.Core`. Stabiliteit: `STABLE_BETA`. Semantiek: [public-api](public-api.md).
+
+| Lid | Signatuur |
+| --- | --- |
+| constante | `int MaxTextLength = 64` |
+| statische methode | `Result Resolve(LaunchSpec spec, FileSystemContentCatalog catalog)` |
+
 ### `ProfileNew`
 
 Sealed record in `OmsiLaunch.Core`. Stabiliteit: `EXPERIMENTAL`. Semantiek: [session-profiles](session-profiles.md).
@@ -1514,6 +1540,7 @@ Sealed klasse in `OmsiLaunch.Process`. Stabiliteit: `STABLE_BETA`. Semantiek: [p
 | --- | --- |
 | constructor | `CurrentWindowsX64Platform()` |
 | methode | `RuntimePlatformInfo Detect(string root)` |
+| methode | `uint? ExitCode(LaunchedProcess p)` |
 | methode | `bool HasExited(LaunchedProcess p)` |
 | methode | `bool IsInstallationWritable(string root)` |
 | methode | `Task<LaunchedProcess> StartAsync(StartupProcessRequest request, string executableSha256, CancellationToken cancellationToken)` |
@@ -1538,6 +1565,7 @@ Interface in `OmsiLaunch.Process`. Stabiliteit: `STABLE_BETA`. Semantiek: [publi
 | Lid | Signatuur |
 | --- | --- |
 | methode | `RuntimePlatformInfo Detect(string installationRoot)` |
+| methode | `uint? ExitCode(LaunchedProcess process)` |
 | methode | `bool HasExited(LaunchedProcess process)` |
 | methode | `bool IsInstallationWritable(string installationRoot)` |
 | methode | `Task<LaunchedProcess> StartAsync(StartupProcessRequest request, string executableSha256, CancellationToken cancellationToken)` |
@@ -1645,7 +1673,9 @@ Sealed record in `OmsiLaunch.Process`. Stabiliteit: `INTERNAL`. Semantiek: [publ
 
 | Lid | Signatuur |
 | --- | --- |
-| constructor | `StartupProcessRequest(string ExecutablePath, string WorkingDirectory, IReadOnlyDictionary<string, string> Environment)` |
+| constructor | `StartupProcessRequest(string ExecutablePath, string WorkingDirectory, IReadOnlyDictionary<string, string> Environment, IReadOnlyList<string> Arguments = null)` |
 | eigenschap | `string ExecutablePath { get; init; }` |
 | eigenschap | `string WorkingDirectory { get; init; }` |
 | eigenschap | `IReadOnlyDictionary<string, string> Environment { get; init; }` |
+| eigenschap | `IReadOnlyList<string> Arguments { get; init; }` |
+| eigenschap | `string CommandLine { get; }` |

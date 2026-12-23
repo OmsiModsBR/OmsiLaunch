@@ -1,6 +1,6 @@
 # Indicatore nell'area di notifica di Windows
 
-<!-- l10n: source=reference/windows-tray.md source-sha256=d38220bd1069b7c27c4e384abad4bd439883255437821375a4118a1750d01b4a -->
+<!-- l10n: source=reference/windows-tray.md source-sha256=9c19d71d3afec58210bd68eef7f6d46ba9498d1900b3775e2865e46f1092142f -->
 > Traduzione della [pagina originale in inglese](../../../reference/windows-tray.md) di OmsiLaunch 0.1.0-beta5. La pagina inglese è normativa: in caso di differenze prevalgono la pagina inglese e il codice.
 
 Ogni sessione owner autonoma (avviata con `OmsiLaunch.exe` o `OmsiLaunchW.exe`) mostra un'icona nell'area di notifica che segnala la sessione e consente all'utente di terminarla. Questa pagina specifica l'indicatore così come è implementato da `SessionTrayIndicator`, `StatusWindow` e `StopConfirmationWindow` in `tools\OmsiLaunch.Cli\WindowsHost.cs`, dal presenter di sola lettura `SessionStatusPresenter` (`tools\OmsiLaunch.Cli\SessionStatusPresenter.cs`) e dal registro delle stringhe `WindowsUiStrings` (`tools\OmsiLaunch.Cli\WindowsUiStrings.cs`), insieme alle finestre di dialogo di errore di `OmsiLaunchW.exe` gestite da `WindowsHost`. Il tray è soltanto un adattatore di presentazione: non possiede né OMSI né il recupero, e la sua azione di arresto segnala lo stesso percorso di arresto canonico dell'owner usato da `session stop` (vedere [riferimento CLI](cli.md) e [controllo locale](local-control.md)).
@@ -132,7 +132,7 @@ Osservata in sessioni reali sull'installazione autorizzata durante il ciclo di c
 - «End session» con conferma avvia l'arresto canonico e il ripristino esatto; `Cancel` mantiene la sessione in esecuzione (`T01`, `T03`).
 - L'icona viene ricreata dopo un riavvio di Esplora risorse (`TaskbarCreated`, `T01`).
 - Le finestre di stato e di conferma vengono chiuse dall'owner quando arriva un arresto mentre sono aperte (`T02`).
-- Finestre di dialogo di errore di `OmsiLaunchW.exe` per un errore negli argomenti (`OL_E_INVALID_ARGUMENT`), per l'assenza di una sessione attiva (`OL_E_NO_ACTIVE_SESSION`) e per una sessione che fallisce prima del gameplay (`OL_E_WORLD_START_FAILED`) (`T04`). In quest'ultimo caso la finestra di dialogo mostra come messaggio il payload di errore del plugin.
+- Finestre di dialogo di errore di `OmsiLaunchW.exe` per un errore negli argomenti (`OL_E_INVALID_ARGUMENT`), per l'assenza di una sessione attiva (`OL_E_NO_ACTIVE_SESSION`) e per una sessione che fallisce prima del gameplay (`OL_E_WORLD_START_FAILED`) (`T04`).
 - `/silent` si scollega: il launcher ritorna mentre l'host Windows mantiene la sessione (`T04`).
 - Il budget `ProcessExit` di 4 s alla chiusura della console (`L04`, owner su console).
 

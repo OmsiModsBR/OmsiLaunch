@@ -1,13 +1,13 @@
 # HOF-beheer
 
-<!-- l10n: source=reference/hof-management.md source-sha256=3127b5f644162d8ac6258531f4b9dd03f4a2985d047eca1609b10fade5432462 -->
+<!-- l10n: source=reference/hof-management.md source-sha256=d787d539ed85ec7d506b28d8f57ff36208380c1d0a8558fd73b28eb7575c33a4 -->
 > Vertaling van de [oorspronkelijke Engelse pagina](../../../reference/hof-management.md) voor OmsiLaunch 0.1.0-beta5. De Engelse pagina is normatief: bij verschillen gelden de Engelse pagina en de code.
 
 OMSI leest de HOF-bestanden (`*.hof`: bestemmingen, lijnnummers en haltelijsten die door het IBIS/de bestemmingsaanduiding van het voertuig worden getoond) uit de map van elk voertuig. HOF-beheer kopieert HOF-bestanden **voor de duur van één sessie** naar voertuigmappen: een kaart of add-on kan de HOF's meeleveren die haar lijnen nodig hebben, en een gebruiker kan de HOF's van één voertuig voor andere voertuigen hergebruiken, zonder dat een voertuig permanent wordt gewijzigd. Deze pagina is de normatieve referentie, zoals geïmplementeerd door `HofPlanner` in `src/OmsiLaunch.Core/HofPlanner.cs`, het veld `HofManagement` van de [LaunchSpec](launchspec.md), de [CLI](cli.md)-vlaggen `/hof-source`, `/hof-target`, `/hof-file` en `/hof-mode` en het blok `hofs` van [sessieprofielen](session-profiles.md).
 
 Stabiliteit: `STABLE_BETA` voor planning, conflictregels, afbakening en transactioneel herstel (offline gates `hof.plan-sources-and-modes`, `hof.plan-rejects-unsafe-input`, `hof.transaction-exact-restore`, `hof.recovery-after-crash`, `session-profiles.hofs`). Runtime-gevalideerd: een mirror-sessie met exact herstel en crashrecovery via `/recover` (zie [status van de runtimevalidatie](../status/runtime-validation-status.md)).
 
-HOF-beheer is niet hetzelfde als `PlayerVehicle.Hof` / `/hof:<id>`, dat bij de start de HOF van het spelersvoertuig selecteert en in deze build `UNAVAILABLE` is.
+HOF-beheer is niet hetzelfde als `PlayerVehicle.Hof` / `/hof:<id>`, waarmee u uit de HOF's in de eigen map van het voertuig de HOF kiest waarmee het spelersvoertuig start. Een HOF die HOF-beheer voor de sessie installeert, kan ook worden gekozen.
 
 ## Model
 

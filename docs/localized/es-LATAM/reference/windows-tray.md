@@ -1,6 +1,6 @@
 # Indicador de la bandeja de Windows
 
-<!-- l10n: source=reference/windows-tray.md source-sha256=d38220bd1069b7c27c4e384abad4bd439883255437821375a4118a1750d01b4a -->
+<!-- l10n: source=reference/windows-tray.md source-sha256=9c19d71d3afec58210bd68eef7f6d46ba9498d1900b3775e2865e46f1092142f -->
 > Traducción de la [página original en inglés](../../../reference/windows-tray.md) de OmsiLaunch 0.1.0-beta5. La página en inglés es la referencia normativa: si hay diferencias, prevalecen la página en inglés y el código.
 
 Cada sesión de propietario independiente (iniciada con `OmsiLaunch.exe` o `OmsiLaunchW.exe`) muestra un ícono en el área de notificación que informa sobre la sesión y permite al usuario finalizarla. Esta página especifica el indicador tal como lo implementan `SessionTrayIndicator`, `StatusWindow` y `StopConfirmationWindow` en `tools\OmsiLaunch.Cli\WindowsHost.cs`, el presentador de solo lectura `SessionStatusPresenter` (`tools\OmsiLaunch.Cli\SessionStatusPresenter.cs`) y el registro de cadenas `WindowsUiStrings` (`tools\OmsiLaunch.Cli\WindowsUiStrings.cs`), junto con los diálogos de error de `OmsiLaunchW.exe` de `WindowsHost`. La bandeja es solo un adaptador de presentación: no es propietaria ni de OMSI ni de la recuperación, y su acción de detención señaliza la misma ruta de detención canónica del propietario que `session stop` (consulte la [referencia de la CLI](cli.md) y el [control local](local-control.md)).
@@ -132,7 +132,7 @@ Observado en sesiones reales sobre la instalación autorizada en la ronda de clo
 - "End session" con confirmación ejecuta la detención canónica y la restauración exacta; `Cancel` mantiene la sesión en ejecución (`T01`, `T03`).
 - El ícono se vuelve a crear después de un reinicio del Explorador de Windows (`TaskbarCreated`, `T01`).
 - El propietario cierra las ventanas de estado y de confirmación cuando llega una detención mientras están abiertas (`T02`).
-- Diálogos de error de `OmsiLaunchW.exe` para un error de argumento (`OL_E_INVALID_ARGUMENT`), la ausencia de sesión activa (`OL_E_NO_ACTIVE_SESSION`) y una sesión que falla antes de llegar al juego (`OL_E_WORLD_START_FAILED`) (`T04`). En el último caso, el diálogo muestra como mensaje los datos de la falla enviados por el plugin.
+- Diálogos de error de `OmsiLaunchW.exe` para un error de argumento (`OL_E_INVALID_ARGUMENT`), la ausencia de sesión activa (`OL_E_NO_ACTIVE_SESSION`) y una sesión que falla antes de llegar al juego (`OL_E_WORLD_START_FAILED`) (`T04`).
 - `/silent` se desvincula: el lanzador retorna mientras el host de Windows mantiene la sesión (`T04`).
 - El presupuesto de 4 s de `ProcessExit` al cerrar la consola (`L04`, propietario de consola).
 

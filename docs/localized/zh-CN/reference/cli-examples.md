@@ -1,6 +1,6 @@
 # CLI 示例
 
-<!-- l10n: source=reference/cli-examples.md source-sha256=60938933a93f02e3feca44b0084b5f64065ed6cc082cd0c8525397b713e69714 -->
+<!-- l10n: source=reference/cli-examples.md source-sha256=dc18c14d0f1c84a221c169a4214a5058a080589b8470b78d653b884684f7c9de -->
 > 本页是 OmsiLaunch 0.1.0-beta5 [英文原始页面](../../../reference/cli-examples.md) 的译文。英文页面为规范文本：如有出入，以英文页面和代码为准。
 
 以下是 OmsiLaunch `0.1.0-beta5` 中 `OmsiLaunch.exe` 的最简且正确的调用方式，每个示例都附有预期的进程退出码，并说明会修改和还原哪些内容。除非另有说明，每个示例都从 OMSI 安装根目录（`<OMSI_PATH>`）运行；语法定义见 [CLI 参考](cli.md)，退出码见[退出码](exit-codes.md)。任何命令都可以加上 `--json` 以获取结构化信封（envelope）。
@@ -63,13 +63,14 @@ OmsiLaunch.exe /new /map:maps\Grundorf\global.cfg /entrypoint-index:1 /validate 
 
 ```text
 OmsiLaunch.exe /new /map:maps\Grundorf\global.cfg /entrypoint-index:1 /date:2026-09-20 /plan
+OmsiLaunch.exe /new /map:maps\Grundorf\global.cfg /entrypoint-index:1 /vehicle:Vehicles\MAN_SD200\MAN_SD77.bus /plan
 ```
-退出码 `1`。`/date`、`/time`、`/year`、`/weather*` 和玩家车辆参数会被接受，但此构建不会应用它们；计划带有 `OL_E_CAPABILITY_UNAVAILABLE`，不可运行。
+请求有效时退出码为 `0`。`/time`、`/year`、`/weather*` 和其余玩家车辆参数以相同方式计划。与 `/saved` 或 `/last` 一起使用时，日期、时间、年份或玩家车辆会使计划不可运行：退出码 `1`，`OL_E_CAPABILITY_UNAVAILABLE`。
 
 ```text
 OmsiLaunch.exe /last /plan
 ```
-退出码 `1`。`LAST_MAP_STATE` 对此构建配置不可用（`OL_E_CAPABILITY_UNAVAILABLE`）。
+退出码 `1`：`LAST_MAP_STATE` 需要地图（`/map`）；没有地图时，计划包含 `OL_E_MAP_NOT_FOUND`。
 
 <a id="starting-sessions-owner-mode"></a>
 ## 启动会话（所有者模式）
@@ -117,7 +118,7 @@ OmsiLaunch.exe /new /map:maps\Grundorf\global.cfg /entrypoint-index:1 /internet-
 ```text
 OmsiLaunch.exe /new /map:maps\Grundorf\global.cfg /entrypoint-index:1 /startup-timeout:300
 ```
-退出码 `0`。等待 `Running` 最多 300 s（+5 s），而不是默认的 180 s。`/shutdown-timeout:60` 会被接受，但在此构建中没有效果。
+退出码 `0`。等待 `Running` 最多 300 s（+5 s），而不是默认的 180 s。`/shutdown-timeout` 仅在使用 `/cooperative-shutdown` 时有效。
 
 <a id="predefined-session-profile"></a>
 ### 预定义会话配置档
@@ -248,7 +249,14 @@ OmsiLaunch.exe camera set --field_of_view=50
 OmsiLaunch.exe camera lock --family=0 --preset=1
 OmsiLaunch.exe camera unlock
 ```
-退出码 `0`（`camera lock` 缺少 `--family` 时为 `2`）。在会话期间修改摄像机状态。`camera lock` 需要一个 PlayerVehicle（例如 `/saved` 会话）；在没有玩家车辆的 `/new` 会话中它会失败（`Values.detail` 中为 `OL_E_RUNTIME_PLAYER_VEHICLE_UNAVAILABLE`）。锁定和解锁已使用已保存情景经运行时验证（族 0、2 和 1，并进行了摄像机回读）。停止时不撤销；锁定策略随会话结束而结束。
+退出码 `0`（`camera lock` 缺少 `--family` 时为 `2`）。在会话期间修改摄像机状态。`camera lock` 需要玩家车辆（`/saved` 会话，或带 `/vehicle` 的 `/new`）；没有玩家车辆时会失败（`Values.detail` 中为 `OL_E_RUNTIME_PLAYER_VEHICLE_UNAVAILABLE`）。锁定和解锁已使用已保存情景经运行时验证（族 0、2 和 1，并进行了摄像机回读）。停止时不撤销；锁定策略随会话结束而结束。
+
+```text
+OmsiLaunch.exe camera driver get
+OmsiLaunch.exe camera driver set --field_of_view=60 --pitch=-5
+OmsiLaunch.exe language get
+```
+退出码 `0`。前两条读取并更改正在使用的驾驶员摄像机（`--preset=<n>` 选择另一个），需要玩家车辆；最后一条读取 OMSI 启动时使用的语言。停止时不会还原。
 
 ```text
 OmsiLaunch.exe scripts variable set --handle=rv-000001 --name=Refresh_Strings --value=1

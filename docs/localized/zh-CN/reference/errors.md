@@ -1,6 +1,6 @@
 # 错误码与诊断码
 
-<!-- l10n: source=reference/errors.md source-sha256=a3335bf22fcb58419c25d20745f040077113f1db8f973e0cb47d0469e852c5f9 -->
+<!-- l10n: source=reference/errors.md source-sha256=2292e5886123a0f24e3ca332e543bd687d924bb7cce6621b2c180191f298abd6 -->
 > 本页是 OmsiLaunch 0.1.0-beta5 [英文原始页面](../../../reference/errors.md) 的译文。英文页面为规范文本：如有出入，以英文页面和代码为准。
 
 本页是 `PublicErrorCodes`（`src/OmsiLaunch.Api/PublicErrorCodes.cs`）中每个代码的规范性参考：共 167 个 `OL_E_` 错误码和 4 个 `OL_W_` 警告，按目录类别分组，另附不属于错误的信息性诊断码。对于每个代码，本页说明当前代码在何处引发它、它的含义、它以何种方式到达您（抛出的异常、结果字段、诊断信息、控制平面回复或 CLI 信封）以及应如何处理。含义取自各引发位置；如果某个代码已定义但当前没有引发路径，本页会明确说明。
@@ -49,12 +49,12 @@
 | `OL_E_WEATHER_INVALID` | `SessionPlanner`（`StartWeatherResolver`） | 无法应用启动天气：预设不是安装的 `weather` 文件夹中的文件，或 ICAO 不是四个字母或数字。 | 计划诊断信息 | 使用已安装的预设或有效的站点代码。 |
 | `OL_E_ENTRYPOINT_NOT_PRESENTED` | `SessionPlanner` | 所请求的入口点与地图中较早的一条记录共用同一标签；OMSI 只呈现每个标签的第一条记录，因此无法在启动时选择它。 | 计划诊断信息 | 选择具有该标签的第一条记录，或另一个入口点。 |
 | `OL_E_ENTRYPOINT_REQUIRED` | `SessionPlanner`（`world.presented-entrypoint` 不可用） | NEW_MAP 的地图已解析，但既没有呈现索引也没有标识。总是与 `OL_E_ENTRYPOINT_NOT_FOUND` 一同出现。 | 计划诊断信息 | 同上。 |
-| `OL_E_HOF_NOT_FOUND` | `SessionPlanner` | `PlayerVehicle.Hof` 不是已安装的 `Vehicles\...\*.hof`。 | 计划诊断信息 | 使用 `/list:hofs` 中的标识。（在此版本上，玩家车辆字段无论如何都不可运行。） |
+| `OL_E_HOF_NOT_FOUND` | `SessionPlanner` | `PlayerVehicle.Hof` 不是已安装的 `Vehicles\...\*.hof`。 | 计划诊断信息 | 使用 `/list:hofs` 中的标识。 |
 | `OL_E_HOF_SOURCE_NOT_FOUND` | `HofPlanner` | [HOF 管理](hof-management.md)的某个来源（集合、目录、车辆或文件）不存在、没有 `.hof`，或缺少 `Files` 中指定的文件。 | 计划诊断信息；启动失败 | 修正来源或文件列表。 |
 | `OL_E_HOF_TARGET_NOT_FOUND` | `HofPlanner` | HOF 目标车辆文件或文件夹未安装。 | 计划诊断信息；启动失败 | 使用来自 `/list:vehicles` 的车辆标识，或 `Vehicles\` 之下已存在的文件夹。 |
 | `OL_E_HOF_PATH_ESCAPE` | `HofPlanner` | HOF 路径离开了安装目录，目标不在 `Vehicles\` 之下，集合名称不是普通名称，或经过了联接点/符号链接。 | 计划诊断信息；启动失败 | 使用不含 `..` 且不含链接的相对于安装目录的路径。 |
 | `OL_E_HOF_CONFLICT` | `HofPlanner`、`OmsiLaunchService` | 两个 HOF 操作向同一文件写入不同的字节，或某个镜像操作删除了另一个操作要写入的文件。 | 计划诊断信息；启动失败 | 重新排序、拆分或移除相冲突的操作。 |
-| `OL_E_HOF_INVALID` | `HofPlanner` | HOF 操作没有目标或来源、文件来源不是 `.hof`、目标文件不是 `.bus`/`.ovh`，或违反大小/数量限制（每个文件 8 MiB、每个操作 256 个文件、每个会话 256 MiB）。 | 计划诊断信息；启动失败 | 修正该操作。 |
+| `OL_E_HOF_INVALID` | `HofPlanner`, `SessionPlanner` | HOF 操作没有目标或来源、文件来源不是 `.hof`、目标文件不是 `.bus`/`.ovh`，或违反大小/数量限制（每个文件 8 MiB、每个操作 256 个文件、每个会话 256 MiB）。另外：`PlayerVehicle.Hof` 不在玩家车辆自身的文件夹中。 | 计划诊断信息；启动失败 | 修正该操作。 |
 | `OL_E_MAP_NOT_FOUND` | `LaunchValidation`；`SessionPlanner` | 校验：NEW_MAP 的 `MapIdentity` 未设置，或其形式不是 `maps\<dir>\global.cfg`。规划器：该地图未安装。 | 计划诊断信息 | 使用 `/list:maps` 中的标识。 |
 | `OL_E_NOT_FOUND` | `CliProgram.Classify` | 有不带代码的 `FileNotFoundException`/`DirectoryNotFoundException` 逸出，例如带未知 `/vehicle-scope` 的 `/list:repaints`，或带未知 `/map` 的 `/list:entrypoints`。 | CLI 信封，退出码 6 | 更正标识。 |
 | `OL_E_REPAINT_NOT_FOUND` | `SessionPlanner` | `PlayerVehicle.Repaint` 不是该车型的 `.cti` 条目（仅在设置了 `Model` 时检查）。 | 计划诊断信息 | 使用 `/list:repaints /vehicle-scope:<bus>` 中的标识。 |
@@ -173,7 +173,8 @@
 | `OL_E_RUNTIME_OPERATION_FAILED` | `CurrentRuntimeControl.Execute`；`CurrentRuntimeCommandMailbox.TryDispatch`；`D3DRuntimeApi` 后备路径 | 通用的插件侧失败包装；`Values["detail"]` 保存消息（通常是更具体的代码），`Values["exception"]` 保存异常类型。在邮箱调度器内从某个操作中逸出的异常也会以此代码（不带值）作答，而不是让请求得不到回复。 | 运行时结果 | 阅读 `detail`。 |
 | `OL_E_RUNTIME_OPERATION_UNAVAILABLE` | `CurrentRuntimeControl.Execute` | 插件没有注册表所允许的某个操作的实现（注册表/插件版本漂移）。 | 运行时详情 | 重新安装版本一致的包。 |
 | `OL_E_RUNTIME_OPERATION_UNKNOWN` | `PublicCapabilityRegistry.ValidateRuntimeArguments` | 该操作不在 `PublicRuntimeOperationIds` 中，包括所有 `internal.*` 操作。在查找会话之前检查。 | 运行时结果；控制回复；CLI 退出码 2 | 使用公共操作 ID。 |
-| `OL_E_RUNTIME_PLAYER_VEHICLE_UNAVAILABLE` | `OmsiCameraLockWriter` | `camera.lock` 带有 `preset`，但没有玩家车辆（无头会话没有玩家车辆）。重新应用失败时，也会作为 `camera.lock.degraded` 事件的 `code` 报告。 | 运行时详情 / 运行时事件 | 不带预设进行锁定，或使用有玩家车辆的会话。 |
+| `OL_E_RUNTIME_PLAYER_VEHICLE_UNAVAILABLE` | `OmsiCameraLockWriter`, `OmsiDriverCamera` | 没有玩家车辆时使用带 `preset` 的 `camera.lock` 或 `camera.driver.*`。重新应用失败时，也会作为 `camera.lock.degraded` 事件的 `code` 报告。 | 运行时详情 / 运行时事件 | 不带预设进行锁定，或使用有玩家车辆的会话。 |
+| `OL_E_RUNTIME_DRIVER_CAMERA_UNAVAILABLE` | `OmsiDriverCamera` | 玩家车辆没有驾驶员摄像机，或 OMSI 尚未加载它。| 运行时详情 | 稍后重试，或使用其他车辆。|
 | `OL_E_RUNTIME_PROTOCOL_MISMATCH` | `D3DRuntimeApi` | 某个成功的 D3D 结果没有值，或设备状态字符串未知。 | 抛出（`OmsiRuntimeException`） | 使主机与插件版本一致。 |
 | `OL_E_RUNTIME_REQUEST_ID_REUSED` | `CurrentRuntimeCommandStore.RequestAsync` | 槽中存有一个过期响应，其请求 ID 与新请求相同。该过期响应在引发错误之前被清除。 | 抛出（`InvalidOperationException`） | 使用严格递增的请求 ID。 |
 | `OL_E_RUNTIME_REQUEST_TIMEOUT` | `CurrentRuntimeCommandStore.RequestAsync` | 在 `timeout` 内没有响应；该槽被重置，迟到的响应会被丢弃。 | 抛出（`TimeoutException`）；CLI 退出码 5 | 使用更长的超时重试；检查 OMSI 是否被阻塞（模态对话框、加载中）。 |
@@ -183,6 +184,7 @@
 | `OL_E_RUNTIME_SCRIPT_OBJECT_UNAVAILABLE` | `OmsiRuntimeReaders` | 车辆的脚本定义或状态指针为 null。 | 运行时详情 | 该车辆没有脚本对象。 |
 | `OL_E_RUNTIME_SESSION_MISMATCH` | `OmsiLaunchService.ExecuteRuntimeAsync`；`CurrentRuntimeCommandStore`；插件邮箱 | `RuntimeCommand.SessionId` 与句柄的会话 ID 不同（由主机抛出），或者某个请求到达了绑定到另一会话的插件（由插件作为类型化结果返回）。 | 抛出（`InvalidOperationException`）/ 运行时结果 | 使用 `session.SessionId` 构建命令。 |
 | `OL_E_WEATHER_APPLY_FAILED` | `PluginRuntime`（`world.failed` 事件的 `code`） | 世界启动后无法应用启动天气：OMSI 没有为 `/weather-real` 配置 ICAO 站点，或其天气对象不可用。会话失败。 | 会话失败 | 在 OMSI 中配置一个站点，或使用 `/weather-icao`。 |
+| `OL_E_PLAYER_VEHICLE_APPLY_FAILED` | `PluginRuntime`（`world.failed` 事件的 `code`） | 世界启动后，OMSI 未创建所请求的玩家车辆。会话失败。| 会话失败 | 先确认该车辆能在 OMSI 中加载，然后去掉涂装或 HOF 再试。|
 | `OL_E_RUNTIME_SETTING_NOT_PERSISTENT` | `OmsiWeatherWriter.Prepare` | `weather.set` 的某个键所指的值是 OMSI 在每个天气刻都会推导的值（湿度、光照系数、云透明度、降水标志、潮湿地面）；不会写入任何内容。 | 运行时结果 | 设置 `detail` 中指明的源键（例如用 `dew_point` 代替 `relative_humidity`）。 |
 | `OL_E_RUNTIME_SETTING_UNAVAILABLE` | `OmsiWeatherWriter.Prepare` | 未知的 `weather.set` 键；不会写入任何内容。 | 运行时结果 | 使用[能力](capabilities.md#weather)中列出的键。 |
 | `OL_E_RUNTIME_STRING_VARIABLE_NOT_FOUND` | `OmsiRuntimeReaders` | `name` 不在字符串变量表中。 | 运行时详情 | 先列出字符串变量。 |
@@ -277,6 +279,7 @@
 | `OL_W_CAPABILITY_PENDING` | `SessionPlanner` | 启动所需的某项能力无法从可执行文件中解析（例如受 DRM 保护的可执行文件，其已加载映像与文件不同）。它会在启动时于进程内解析。 | 计划诊断信息（不影响可运行性） | 无需处理；若在进程内也无法解析，启动会以 `OL_E_CAPABILITY_UNRESOLVED` 失败。 |
 | `OL_W_MODULE_NOT_LOADED` | `SessionPlanner` | 自行加入会话的模块（设置文件、内容或默认激活）无法加载（`Data["code"]` 说明原因，`Data["activation"]` 说明其加入方式）。 | 计划诊断信息（不影响可运行性） | 修复、禁用或移除该模块。 |
 | `OL_W_MODULE_SETTING_IGNORED` | `SessionPlanner`、`ModuleSettingsFile`、`ModuleSettings` | `.omsilaunch\modules.ini` 的某个条目无法使用（不是模块段、位于段之外、未知键、值无效；将使用默认值），或为会话未加载的模块请求了设置。 | 计划诊断信息（不影响可运行性） | 更正该条目或请求。 |
+| `OL_W_MODULE_HOOK_SHARED` | `SessionPlanner` | 某个活动插件或 OMSI 文件夹中的 `d3d9.dll` 提到了会话模块挂钩的 Direct3D 函数：其中一方可能撤销另一方的钩子。`Data` 包含 `module`、`library` 和 `function`。| 计划诊断信息（不影响可运行性） | 如果出现异常，请去掉其中之一再运行会话。|
 | `OL_W_RESTORE_FOREIGN_FILE_RETAINED` | `FileConfigurationTransaction.RestoreAsync` | 某个会话删除类路径（ITX 目标、`Texture\standard.ipr`、`closecheck`）在会话之前不存在、现在存在，但在此事务日志下从未启动过 OMSI 进程，因此该文件不可能是会话的副产物。它会被保留并报告（消息 = 相对路径，`Data["sha256"]`）；事务仍会完成。 | 会话诊断信息 / `RecoveryStatus.Diagnostics`（不影响状态） | 检查该文件；如果不需要，请自行删除。 |
 
 ## Module
@@ -305,7 +308,7 @@
 | `OL_E_MODULE_CONFLICT` | `ModuleEligibility`、`ModuleHost` | 模块在 `conflicts.plugins` 下列出的某个 OMSI 插件已被启用（`plugins\*.opl`），或已在 OMSI 中加载。原因会指明 `.opl`。 | 计划诊断信息；会话诊断信息 | 关闭或移除该插件。OmsiLaunch 绝不会更改它。 |
 | `OL_E_MODULE_OPERATION_NOT_DECLARED` | `ModuleHost` | 模块请求在进程内运行某个目录操作（`IRuntimeModuleContext.Runtime`、原生 `run_operation`），而其清单没有在 `runtime_operations` 中列出该操作。该调用不会到达 OMSI。 | 运行时结果 | 在 `runtime_operations` 中列出该操作（它需要 `bridge.runtime` 以及 `bridge_protocol.min` 为 3）。 |
 | `OL_E_MODULE_CONTENT_INPUT_UNDECLARED` | `ModuleHost` | 模块请求定位社区内容（`IRuntimeModuleContext.Content`），而其种类并未在清单的 `content_inputs` 中声明。 | 上下文结果 | 在 `content_inputs` 中声明该种类。 |
-| `OL_E_MODULE_CONTENT_INPUT_INVALID` | `RealmapPackage` | 无法安全读取该地图的 `openomsi-realmap` 包：它是通过重解析点访问的、包含重解析点、文件超过 50,000 个或大小超过 4 GiB，或无法读取。 | 上下文结果 | 修复或重新生成该包；模块按资源降级。 |
+| `OL_E_MODULE_CONTENT_INPUT_INVALID` | `RealmapPackage` | 无法安全读取该地图的 `openomsi-realmap` 包：它是通过重解析点访问的、包含重解析点、文件超过 50,000 个或大小超过 4 GiB，或无法读取。`openomsi-pausemenu` 同理。 | 上下文结果 | 修复或重新生成该包；模块按资源降级。 |
 | `OL_E_MODULE_HOOK_UNAVAILABLE` | 保留 | 保留；原生组件会改为收到[运行时模块](runtime-modules.md#native-components-and-hooks)中描述的数值钩子结果。 | 无 | 无 |
 
 <a id="non-error-diagnostic-codes"></a>

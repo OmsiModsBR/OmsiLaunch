@@ -1,6 +1,6 @@
 # セッションのライフサイクル
 
-<!-- l10n: source=concepts/session-lifecycle.md source-sha256=194e5c6b6e898198afc88c5a22d907ae619dcef4d88ed7f5b658adb2cdd11093 -->
+<!-- l10n: source=concepts/session-lifecycle.md source-sha256=af3d4b6762e6c0935759de01c23842ee5ce90727d4683a4fb8868df114503c65 -->
 > このページは OmsiLaunch 0.1.0-beta5 の[英語版の原文ページ](../../../concepts/session-lifecycle.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
 
 このページでは、OmsiLaunch のセッションが `SessionState` 上で `Created` から `Completed` または `Failed` へどのように遷移するかを説明します。具体的には、各状態をどのコンポーネントが設定するか、どのプラグインテレメトリイベントが遷移を駆動するか、起動タイムアウトの仕組み、停止が何を意味するか（強制終了）、`WaitForAsync` が何を返すか、どの状態が終端状態か、どの状態がまったく（またはほとんど）観測できないか、そして CLI オーナーがどのような保証を提供するかを扱います。ここに記載する内容はすべて `OmsiLaunchService.StartAsync`、`SuperviseAsync` および `ApplyTelemetry`（`src/OmsiLaunch.Core/OmsiLaunchService.cs`）、`PluginRuntime`（`src/OmsiLaunch.Plugin/PluginRuntime.cs`）、`OwnerSession`（`tools/OmsiLaunch.Cli/Program.cs`）に基づいています。
@@ -97,7 +97,7 @@ SuperviseAsync ─ background task ───────────────
 | --- | --- | --- |
 | `plugin.started` (`session_id`) | 有効なハンドオフを読み取った後の `PluginRuntime.Start` | `Move(PluginBootstrap)`、`PluginStarted = true` |
 | `plugin.handoff.invalid` | `PluginRuntime.Start`: `OMSILAUNCH_HANDOFF_NAME` がない、またはハンドオフが読み取れない・検証できない | `Fail(OL_E_PLUGIN_PROTOCOL_MISMATCH)` |
-| `plugin.request.unsupported` | `PluginRuntime.Start`: ハンドオフが NEW_MAP/SAVED_SITUATION 以外のワールドモード、ヘッドレスでない開始、プレイヤー車両、日付・時刻モード、または空のシチュエーション識別子を要求している | `Fail(OL_E_CAPABILITY_UNAVAILABLE)` |
+| `plugin.request.unsupported` | `PluginRuntime.Start`: ハンドオフが、不明なワールドモード、headless でない開始、NEW_MAP 以外での開始日付・開始時刻・プレイヤー車両、またはマップやシチュエーションのないワールドを要求している | `Fail(OL_E_CAPABILITY_UNAVAILABLE)` |
 | `plugin.build.invalid` | `PluginRuntime.Start`: プロセス内でのビルド検証に失敗した | `Fail(OL_E_BUILD_VALIDATION_FAILED)` |
 | `plugin.build.validated` | `PluginRuntime.Start` | 記録のみ |
 | `headless.arm.failed` | `PluginRuntime.Start`: ネイティブのヘッドレス開始フックを有効化できなかった | `Fail(OL_E_HEADLESS_ARM_FAILED)` |
@@ -106,16 +106,18 @@ SuperviseAsync ─ background task ───────────────
 | `world.starting` (`map`, `presented_index`, `entrypoint_identity`) | `PluginRuntime.ConsumePendingWorld`（NEW_MAP） | `Move(StartingWorld)` |
 | `world.waiting-native-ready` (`native_status` 3 or 4) | NEW_MAP: OMSI の準備がまだ整っておらず、次の UI タイマーのティックで開始が再試行される | 記録のみ |
 | `world.loaded`, `world.entrypoint.selected` (`presented_index`, `raw_index`, `presented_label`, `raw_label`) | NEW_MAP の成功経路 | 記録のみ |
-| `world.failed` (`native_status`) | NEW_MAP: ネイティブの開始処理が失敗を返した | `Fail(OL_E_WORLD_START_FAILED)` |
+| `world.player-vehicle.creating`, `world.player-vehicle.created` (`model`, `repaint`, `hof`, `parts`) | プレイヤー車両を指定した NEW_MAP、`world.loaded` と `gameplay.entered` の間 | 記録のみ |
+| `world.failed` (`code`, `native_status`) | ワールドの開始、開始時の天候、またはプレイヤー車両が失敗した | `Fail(<code> ?? OL_E_WORLD_START_FAILED)` |
 | `world.situation.starting`, `world.situation.loaded` (`situation`) | SAVED_SITUATION の経路 | 記録のみ（状態は変化しない） |
 | `world.situation.failed` (`native_status`, `situation`) | SAVED_SITUATION: ネイティブの開始処理が失敗を返した | `Fail(OL_E_SITUATION_LOAD_FAILED)` |
 | `gameplay.entered`（NEW_MAP: エントリポイント選択のフィールドまたは `entrypoint_diagnostics = unavailable`、SAVED_SITUATION: `situation`） | ワールド開始処理の終わり | `Move(Running)` |
 | `d3d.ready`, `d3d.lost`, `d3d.resetting`, `d3d.restored`, `d3d.stopped` (`state`, `generation`, `execution_thread_id`, `live_textures`) | いずれかの `d3d.*` 操作がプローブを有効化した後の `CurrentRuntimeControl.PollLifecycle` | 記録のみ |
 | `d3d.hooks.restored` (`hooks`, `total`) | デバイスのメソッドテーブルに元のメソッドが戻った後、ブリッジが Direct3D デバイスメソッドのフックを書き直したときの `CurrentRuntimeControl.PollLifecycle`（最初の 5 回は即時に報告、その後は多くても 10 秒に 1 回） | 記録のみ |
 | `camera.lock.degraded` (`code`) | 有効な `camera.lock` の再適用が例外をスローしたときの `CurrentRuntimeControl.PollLifecycle`（異なるエラーごとに 1 回報告） | 記録のみ |
+| `entity.removed` (`kind`, `count`, `handles`) | `CurrentRuntimeControl.PollLifecycle`、1 秒に 1 回: クライアントがハンドルを保持しているオブジェクトがワールドから消えた | 記録のみ |
 | 不正な JSON | 任意 | `Fail(OL_E_PLUGIN_PROTOCOL_MISMATCH)` |
 
-注意事項: スロットは 1 つのサンプルしか保持しないため、ホストの 1 回の 100 ms ポーリング内に発行された複数のイベントは失われる可能性があります（プラグインは `gameplay.entered` の後 2 s の間ライフサイクルイベントを抑制し、`gameplay.entered` を公開したティックでは D3D イベントを決して公開しないため、`Running` の境界が見落とされることはありません）。`RuntimeEvents` は最新 256 件のイベントを保持し、それより古いものは破棄されます。これは欠落のないログではありません。イベントは `GetStatusAsync`、コントロールプレーンの `session.events`、または CLI の `events read|watch` で読み取ってください。
+注意点: イベントは順番どおりにホストへ届き、遅れたホストは失われたイベント数を示す `telemetry.lost` を受け取ります。`RuntimeEvents` は最新 256 件のイベントを保持し、それより古いものは破棄されます。これは欠落のないログではありません。イベントは `GetStatusAsync`、コントロールプレーンの `session.events`、または CLI の `events read|watch` で読み取ってください。
 
 <a id="startup-timeout"></a>
 ## 起動タイムアウト
@@ -129,7 +131,7 @@ SuperviseAsync ─ background task ───────────────
 | `Running` 以降 | タイムアウトは適用されません。セッションは OMSI が終了するか停止が要求されるまで続きます。 |
 | CLI オーナー | `Running` になるまで `StartupTimeoutSeconds + 5` 秒待機します。失敗時はステータスを出力し、`OmsiLaunchW.exe` の下では最後の `OL_E_` 診断（フォールバックコードは `OL_E_SESSION_START_FAILED`）を示すダイアログを表示し、`CloseAsync` の後に終了コード 1 で終了します。 |
 
-`ShutdownTimeoutSeconds` はスペックに含まれていますが、使用されません。シャットダウンの待機は存在しません。
+`ShutdownTimeoutSeconds` は `Behavior.CooperativeShutdown` と併用した場合にのみ適用されます（下記参照）。
 
 <a id="stop-semantics"></a>
 ## 停止のセマンティクス
@@ -142,7 +144,7 @@ SuperviseAsync ─ background task ───────────────
 | 2 | 100 ms 以内にスーパーバイザーがループを抜け、`TerminateProcess(Omsi.exe, 1)` を呼び出します。これは強制終了です。OMSI のシャットダウン処理は実行されず、OMSI は `options.cfg` を書き換えず、保存ダイアログも表示されません。これは、トランザクションがこれから復元するファイルを OMSI が上書きできないようにするための意図的な設計です。 |
 | 3 | スーパーバイザーはプロセスの終了を待機し、`ProcessExited` を記録し、セッションが所有するすべてのファイルを正確に復元し（セッション中に OMSI が書き込んだ `closecheck` マーカーも含みます。これは `restore.session-artifact-removed` の注記になります）、ジャーナルとバックアップを削除し、ランタイムストアを破棄し（以降の `ExecuteRuntimeAsync` 呼び出しは `OL_E_RUNTIME_CHANNEL_CLOSED` または `OL_E_SESSION_NOT_RUNNING` をスローします）、リースを解放し、`Completed` に遷移します。 |
 | 自然終了 | `Running` の後に OMSI が自ら終了した場合（ユーザーが OMSI を閉じた場合）は、強制終了なしで同じ経路が実行され、セッションは正常に完了します。`Running` より前であれば `OL_E_PROCESS_EXITED_EARLY` になります。 |
-| 協調的シャットダウン | 実装されていません。`WM_CLOSE` を送信して `ShutdownTimeoutSeconds` の間待機する処理は実装されていません（製品上の判断です。ランタイムクロージャーラウンドでは、OMSI はメインウィンドウへの `WM_CLOSE` を無視しました。`L05b`）（[ランタイム検証ステータス](../status/runtime-validation-status.md)）。 |
+| 協調的シャットダウン | 省略可能で実験的（`Behavior.CooperativeShutdown`、`/cooperative-shutdown`）: 手順 2 はまず OMSI に自身の終了ルーチンで終了するよう求め、`ShutdownTimeoutSeconds` の経過後もまだ動作している場合にのみ強制終了します。 |
 | ランタイム側の状態 | ランタイム操作によって変更されたもの（時計、カメラ、スポーンした車両、スクリプト変数、D3D テクスチャ）はプロセス内の状態であり、プロセスとともに消えます。復元も永続化もされません。 |
 
 <a id="waitforasync-semantics"></a>

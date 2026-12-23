@@ -198,11 +198,9 @@ i strona angielska są niezgodne, wiążąca jest strona angielska.
 Poniżej wymieniono najważniejsze ograniczenia. Pełna lista znajduje się w
 [Znanych ograniczeniach](../localized/pl-PL/reference/known-limitations.md).
 
-- **Eksperymentalne w tej becie:** uruchamianie od ostatniego stanu mapy (`/last`)
-  oraz jawne ustawienie daty, godziny, roku lub pogody przy uruchomieniu są domknięte
-  statycznie i oczekują na weryfikację runtime. **Niedostępne:** przypisanie pojazdu
-  gracza przy uruchomieniu; zażądanie go sprawia, że plan jest niemożliwy do
-  uruchomienia, zamiast być po cichu ignorowanym.
+- **Eksperymentalne w tej becie:** uruchamianie od ostatniego stanu mapy
+  (`/last`) oraz jawna data, godzina, rok, pogoda lub pojazd gracza przy
+  uruchomieniu są domknięte statycznie i oczekują na weryfikację w runtime.
 - **Zapisy runtime są ograniczone.** `weather.set`, `weather.metar.set`, zapisy
   zmiennych tekstowych i wyzwalacze skryptów są eksperymentalne do czasu weryfikacji
   w runtime; zapisy kalendarza i przenoszenie pojazdów są niedostępne. Zmiany runtime

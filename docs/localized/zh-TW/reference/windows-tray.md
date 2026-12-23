@@ -1,6 +1,6 @@
 # Windows 系統匣指示器
 
-<!-- l10n: source=reference/windows-tray.md source-sha256=d38220bd1069b7c27c4e384abad4bd439883255437821375a4118a1750d01b4a -->
+<!-- l10n: source=reference/windows-tray.md source-sha256=9c19d71d3afec58210bd68eef7f6d46ba9498d1900b3775e2865e46f1092142f -->
 > 本頁為 OmsiLaunch 0.1.0-beta5 [英文原始頁面](../../../reference/windows-tray.md) 的翻譯。英文頁面為規範版本：若有出入，以英文頁面與程式碼為準。
 
 每個獨立的擁有者工作階段（以 `OmsiLaunch.exe` 或 `OmsiLaunchW.exe` 啟動）都會在通知區域顯示一個圖示，用來回報工作階段狀態，並讓使用者結束工作階段。本頁規範此指示器的實作，涵蓋 `tools\OmsiLaunch.Cli\WindowsHost.cs` 中的 `SessionTrayIndicator`、`StatusWindow` 與 `StopConfirmationWindow`、唯讀呈現器 `SessionStatusPresenter`（`tools\OmsiLaunch.Cli\SessionStatusPresenter.cs`）與字串登錄 `WindowsUiStrings`（`tools\OmsiLaunch.Cli\WindowsUiStrings.cs`），以及 `WindowsHost` 的 `OmsiLaunchW.exe` 失敗對話方塊。系統匣只是一個呈現配接器：它既不擁有 OMSI，也不負責復原，其停止動作所觸發的是與 `session stop` 相同的擁有者標準停止路徑（請參閱 [CLI 參考](cli.md)與[本機控制](local-control.md)）。
@@ -132,7 +132,7 @@
 - 經確認的「End session」會驅動標準停止與精確還原；`Cancel` 會讓工作階段繼續執行（`T01`、`T03`）。
 - 檔案總管重新啟動後圖示會重新建立（`TaskbarCreated`、`T01`）。
 - 當停止在狀態視窗與確認視窗開啟時到達，擁有者會關閉這些視窗（`T02`）。
-- `OmsiLaunchW.exe` 針對參數錯誤（`OL_E_INVALID_ARGUMENT`）、沒有作用中工作階段（`OL_E_NO_ACTIVE_SESSION`）以及在進入遊戲前失敗的工作階段（`OL_E_WORLD_START_FAILED`）顯示的失敗對話方塊（`T04`）。對於最後一種情況，對話方塊會以外掛程式的失敗酬載作為其訊息。
+- `OmsiLaunchW.exe` 針對參數錯誤（`OL_E_INVALID_ARGUMENT`）、沒有作用中工作階段（`OL_E_NO_ACTIVE_SESSION`）以及在進入遊戲前失敗的工作階段（`OL_E_WORLD_START_FAILED`）顯示的失敗對話方塊（`T04`）。
 - `/silent` 會分離執行：啟動器會返回，而 Windows 主機則持續維持工作階段（`T04`）。
 - 關閉主控台時的 4 s `ProcessExit` 時間上限（`L04`，主控台擁有者）。
 

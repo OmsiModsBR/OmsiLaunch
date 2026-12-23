@@ -1,6 +1,6 @@
 # CLI 範例
 
-<!-- l10n: source=reference/cli-examples.md source-sha256=60938933a93f02e3feca44b0084b5f64065ed6cc082cd0c8525397b713e69714 -->
+<!-- l10n: source=reference/cli-examples.md source-sha256=dc18c14d0f1c84a221c169a4214a5058a080589b8470b78d653b884684f7c9de -->
 > 本頁為 OmsiLaunch 0.1.0-beta5 [英文原始頁面](../../../reference/cli-examples.md) 的翻譯。英文頁面為規範版本：若有出入，以英文頁面與程式碼為準。
 
 OmsiLaunch `0.1.0-beta5` 的 `OmsiLaunch.exe` 最精簡且正確的呼叫方式，每個範例都附有預期的處理程序結束代碼，以及會變更與還原哪些內容的說明。除非另有說明，每個範例都從 OMSI 安裝根目錄（`<OMSI_PATH>`）執行；語法定義於 [CLI 參考](cli.md)，結束代碼定義於[結束代碼](exit-codes.md)。任何命令都可加上 `--json` 以取得結構化封套。
@@ -63,13 +63,14 @@ OmsiLaunch.exe /new /map:maps\Grundorf\global.cfg /entrypoint-index:1 /validate 
 
 ```text
 OmsiLaunch.exe /new /map:maps\Grundorf\global.cfg /entrypoint-index:1 /date:2026-09-20 /plan
+OmsiLaunch.exe /new /map:maps\Grundorf\global.cfg /entrypoint-index:1 /vehicle:Vehicles\MAN_SD200\MAN_SD77.bus /plan
 ```
-結束代碼 `1`。`/date`、`/time`、`/year`、`/weather*` 與玩家車輛旗標會被接受，但此組建不會套用；計畫帶有 `OL_E_CAPABILITY_UNAVAILABLE`，且不可執行。
+要求有效時結束代碼為 `0`。`/time`、`/year`、`/weather*` 和其餘玩家車輛旗標以相同方式計畫。與 `/saved` 或 `/last` 一起使用時，日期、時間、年份或玩家車輛會使計畫不可執行：結束代碼 `1`，`OL_E_CAPABILITY_UNAVAILABLE`。
 
 ```text
 OmsiLaunch.exe /last /plan
 ```
-結束代碼 `1`。`LAST_MAP_STATE` 在此設定檔上無法使用（`OL_E_CAPABILITY_UNAVAILABLE`）。
+結束代碼 `1`：`LAST_MAP_STATE` 需要地圖（`/map`）；沒有地圖時，計畫包含 `OL_E_MAP_NOT_FOUND`。
 
 <a id="starting-sessions-owner-mode"></a>
 ## 啟動工作階段（擁有者模式）
@@ -117,7 +118,7 @@ OmsiLaunch.exe /new /map:maps\Grundorf\global.cfg /entrypoint-index:1 /internet-
 ```text
 OmsiLaunch.exe /new /map:maps\Grundorf\global.cfg /entrypoint-index:1 /startup-timeout:300
 ```
-結束代碼 `0`。等待 `Running` 最長 300 s（+5 s），而非預設的 180 s。`/shutdown-timeout:60` 會被接受，但在此組建中沒有效果。
+結束代碼 `0`。等待 `Running` 最長 300 s（+5 s），而非預設的 180 s。`/shutdown-timeout` 僅在使用 `/cooperative-shutdown` 時有效。
 
 <a id="predefined-session-profile"></a>
 ### 預先定義的工作階段設定檔
@@ -248,7 +249,14 @@ OmsiLaunch.exe camera set --field_of_view=50
 OmsiLaunch.exe camera lock --family=0 --preset=1
 OmsiLaunch.exe camera unlock
 ```
-結束代碼 `0`（`camera lock` 缺少 `--family` 時為 `2`）。變更工作階段的攝影機狀態。`camera lock` 需要 PlayerVehicle（例如 `/saved` 工作階段）；在無頭的 `/new` 工作階段中會失敗（`Values.detail` 中為 `OL_E_RUNTIME_PLAYER_VEHICLE_UNAVAILABLE`）。鎖定與解除鎖定已使用已儲存情境於執行階段驗證（family 0、2 與 1，並讀回攝影機狀態）。停止時不會還原；鎖定原則隨工作階段結束。
+結束代碼 `0`（`camera lock` 缺少 `--family` 時為 `2`）。變更工作階段的攝影機狀態。`camera lock` 需要玩家車輛（`/saved` 工作階段，或帶 `/vehicle` 的 `/new`）；沒有玩家車輛時會失敗（`Values.detail` 中為 `OL_E_RUNTIME_PLAYER_VEHICLE_UNAVAILABLE`）。鎖定與解除鎖定已使用已儲存情境於執行階段驗證（family 0、2 與 1，並讀回攝影機狀態）。停止時不會還原；鎖定原則隨工作階段結束。
+
+```text
+OmsiLaunch.exe camera driver get
+OmsiLaunch.exe camera driver set --field_of_view=60 --pitch=-5
+OmsiLaunch.exe language get
+```
+結束代碼 `0`。前兩個讀取並變更使用中的駕駛攝影機（`--preset=<n>` 選擇另一個），需要玩家車輛；最後一個讀取 OMSI 啟動時使用的語言。停止時不會還原。
 
 ```text
 OmsiLaunch.exe scripts variable set --handle=rv-000001 --name=Refresh_Strings --value=1

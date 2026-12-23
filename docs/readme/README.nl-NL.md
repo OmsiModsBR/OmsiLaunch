@@ -204,10 +204,8 @@ Dit zijn de belangrijkste beperkingen. De volledige lijst staat in
 [Bekende beperkingen](../localized/nl-NL/reference/known-limitations.md).
 
 - **Experimenteel in deze bèta:** starten vanuit de laatste kaartstatus
-  (`/last`) en een expliciete datum, tijd, jaar of expliciet weer bij de start
-  zijn statisch afgesloten en wachten op runtimevalidatie. **Niet beschikbaar:**
-  het toewijzen van een spelersvoertuig bij de start; wie dit aanvraagt, maakt
-  het plan niet uitvoerbaar in plaats van dat het stilzwijgend wordt genegeerd.
+  (`/last`) en een expliciete datum, tijd, jaar, weer of spelersvoertuig bij de
+  start zijn statisch afgesloten en wachten op runtimevalidatie.
 - **Runtime-schrijfacties zijn beperkt.** `weather.set`, `weather.metar.set`,
   schrijfacties naar stringvariabelen en scripttriggers zijn experimenteel tot
   ze runtime-gevalideerd zijn; schrijfacties naar de kalender en het

@@ -1,6 +1,6 @@
 # 既知の制限事項
 
-<!-- l10n: source=reference/known-limitations.md source-sha256=946864f13576f9c3b79a5286638d03a87418233819b8d8ffb39fedf5a55257c3 -->
+<!-- l10n: source=reference/known-limitations.md source-sha256=2c86e65c250ac5b16a0e2fbacb07ce5445549f63604f25e6c37b2c2f47bbc756 -->
 > このページは OmsiLaunch 0.1.0-beta5 の[英語版の原文ページ](../../../reference/known-limitations.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
 
 このページでは、OmsiLaunch 0.1.0-beta5 において `UNAVAILABLE`、`PARTIAL`、または受容済みリスクであるものをすべて、コードに基づいて列挙します。これは、利用者やインテグレーターが、製品が提供しない動作を前提に構築してしまうことを防ぐためです。各行には、制限事項、その安定性、それが存在する理由、および詳細が記載されている場所を示します。英語のドキュメントが規範です。`docs/localized/` 配下のローカライズ版は同じ水準では保守されておらず、内容が遅れている場合があります（最後のセクションを参照）。
@@ -23,13 +23,12 @@
 | `LAST_MAP_STATE`（`/last /map:<identity>`）は、OMSI の last-state 分岐の静的解析から実装されており、オフラインでのみ検証されています | `EXPERIMENTAL` | [CLI](cli.md) |
 | 明示的な日付・時刻・年、またはシステムの日付・時刻・年（`/date`、`/time`、`/year`、プロファイルの `new.date`/`new.time`/`new.year`）は NEW_MAP の開始にのみ適用され、オフラインで検証されています。ランタイム検証は保留中です。うるう年の 12 月 31 日は要求できません（OMSI のカレンダーは 366 日目で折り返します） | `EXPERIMENTAL` | [launchspec](launchspec.md#datespec-timespec-yearspec) |
 | 開始時の天候プリセット、ICAO、現在の実天候（`/weather*`、`new.weather`）は、ワールドの開始直後に OMSI 自身の天候読み込みと METAR フラグを通じて適用されます（静的に確定済み、BI-003）。ランタイム検証は保留中です。最初のフレームで OMSI が表示する天候は、マップの既定のままである可能性があります | `EXPERIMENTAL` | [CLI](cli.md) |
-| 開始時のプレイヤー車両のモデル、リペイント、HOF、車両番号、ナンバープレート（`/vehicle` 系、`PlayerVehicleSpec`）はコンテンツカタログに照らして解決されますが、適用はされません。これらを要求するとプランは実行不可になります。ネイティブの割り当て手順（OMSI の位置ダイアログによる配置、`MakeVehicle`、ユニットごとの終了処理ステップ、`CopyTempListIntoMainList`、プレイヤーのインデックス）は静的に確定していますが、稼働中の車両を作成して登録するものであり、ランタイムで検証できるようになるまでは実装されません。後のベータで計画しています。保存済みシチュエーションまたは `/last` は、それ自身のプレイヤー車両を復元します | `UNAVAILABLE`（BI-007） | [ケイパビリティ](capabilities.md) の `player.assign-headless` |
+| 開始時のプレイヤー車両（`/vehicle` 系、`PlayerVehicleSpec`）は NEW_MAP でのみ機能し、オフラインで検証済みです。ランタイム検証待ちです。すでにマップ上にある車両を、セッション中にプレイヤーの車両にすることはできません | `EXPERIMENTAL` | [CLI](cli.md) |
 | ID によるエントリポイント指定（`/entrypoint:<identity>`）は、OMSI が提示する正確なラベルを選択します（静的に確定済み、BI-001）。ラベルを共有する後続のレコードは、OMSI 自身のダイアログと同様に選択できません。ランタイム検証は保留中です | `EXPERIMENTAL` | プランのケイパビリティ `world.entrypoint-identity` |
 | キーによるキーボードおよびコントローラーの設定（`Environment.Keyboard`、`Environment.Controllers`）にはカタログ化されたキーがありません。代わりに `InputSpec` でファイル全体が置き換えられます | `UNAVAILABLE` | [launchspec](launchspec.md#inputspec) |
 
 | 協調的なシャットダウン（`/cooperative-shutdown`、`Behavior.CooperativeShutdown`）はオプトインで、オフラインでのみ検証されています。既定では、セッション終了時に OMSI は強制終了され、`ShutdownTimeoutSeconds` は効果を持ちません | `EXPERIMENTAL` | [CLI](cli.md) |
 
-| 診断フラグ `/log`、`/omsi-logall`、`/verbose`、`/trace`、`/trace-process` は `DiagnosticsSpec` に値を設定するだけで、それ以上の効果はありません（`.omsilaunch\diagnostics` 配下のホストトレースは常に書き込まれます）。`/trace-plugin` と `/trace-native` は、プラグインとネイティブのトレースイベントをそこに追加します | `PARTIAL` | [CLI](cli.md) |
 | `/runtime-batch`、`/runtime-write-batch`、`/d3d-batch` は検証ハーネスです | `INTERNAL` | [CLI](cli.md) |
 
 <a id="session-end-and-process-control"></a>
@@ -38,7 +37,6 @@
 | 制限事項 | 安定性 | 詳細 |
 | --- | --- | --- |
 | セッションの停止は強制終了です。`session.stop`、トレイの "End session"、Ctrl+C、`CloseAsync` はいずれも `TerminateProcess` に至ります。OMSI のシャットダウン処理は実行されず、OMSI は終了時に `options.cfg` やログを書き直さず、OMSI の未保存の状態はすべて失われます。これは意図的なもので、復元されたファイルを OMSI が上書きすることを防ぎます。 | 設計上の仕様 | [セッションライフサイクル](../concepts/session-lifecycle.md) |
-| タイムアウトと強制終了へのフォールバックを備えた、WM_CLOSE による協調的なシャットダウンは未実装です | `UNAVAILABLE`（製品としての判断、S-11。ランタイムクロージャーラウンドでは、OMSI はメインウィンドウへの `WM_CLOSE` を無視しました） | [ランタイム検証ステータス](../status/runtime-validation-status.md) |
 | コンソールのクローズまたはログオフ時、オーナーには停止と復元のために 4 s の猶予があります。残ったものは次回の開始時にジャーナルによってリカバリされます | コンソールのクローズはランタイム検証済み。ログオフは未実施 | [トランザクションとリカバリ](../concepts/transactions-and-recovery.md) |
 
 <a id="transaction-recovery-and-lease"></a>
@@ -62,15 +60,15 @@
 | `SetActualDateTime` は PC のクロックを OMSI の開始クロックにコピーするだけです（静的解析）。OmsiLaunch はこれを呼び出さず、開始クロックを自ら設定します | 設計上の仕様 | `calendar.set-actual-date-time` |
 | 文字列変数の書き込み、名前付きトリガー、サウンドトリガーは OMSI 自身のメソッドを通じて行われます（静的に確定済み、BI-004）。車両スクリプトへの影響は、ランタイム検証を待っています。対象は道路車両のみです | `EXPERIMENTAL` | `scripts.string.write`、`scripts.trigger` |
 | 車両の再配置、タイルをまたいだ空間的な再バインド、ODE に対して安全な変換権限はいずれもありません。位置フィールドは読み取り専用です | `UNAVAILABLE`（BI-008） | `road-vehicle.read` |
-| `camera.lock` / `camera.unlock` には PlayerVehicle が必要です。ヘッドレスの NEW_MAP 開始には PlayerVehicle がありません（保存済みシチュエーションでは提供されます） | 設計上の仕様（BI-007） | RV-004 |
+| `camera.lock`、`camera.unlock`、`camera.driver.*` にはプレイヤー車両が必要です（保存済みシチュエーション、または開始時の `/vehicle` による） | 設計上の仕様（BI-007） | RV-004 |
 | ランタイムでの変更（`time.set`、`camera.set`、`camera.lock`、`vehicle.variable.set`、スポーン、ランダム配置、D3D テクスチャ）はジャーナルに記録されず、復元もされません | 設計上の仕様 | [ランタイム制御](runtime-control.md) |
-| ハンドルの失効は、OMSI 自身の再利用されないインスタンス番号（`IDCode`）と、人物については消滅と再出現から判定され、オフラインで検証されています。自然な削除（RV-002: ロードされたパスネットワークから出る AI 車両）は、まだランタイムで観測されておらず、`entity.removed` イベントもまだ発行されません | `PARTIAL` | [ランタイム制御](runtime-control.md) |
+| ハンドルの失効は、OMSI 自身の再利用されないインスタンス番号（`IDCode`）と、人物については消滅と再出現から判定され、オフラインで検証されています。`entity.removed` を発行する自然な削除（RV-002: 読み込まれたパス網を離れる AI 車両）は、まだランタイムで観測する必要があります | `PARTIAL` | [ランタイム制御](runtime-control.md) |
 | 結果は 64 KiB のメールボックスによって上限が設けられます。長いリストは切り詰められます（`truncated=true`）。ピクセルペイロードは `d3d.texture.update` 1 回あたり 48 KiB に制限されます | 設計上の仕様 | [ケイパビリティ](capabilities.md) |
 | シングルフライトのチャネル: セッションごとに一度に 1 リクエストのみです。スロットがビジーの場合は `OL_E_RUNTIME_CHANNEL_BUSY` になります。リクエスト ID を再利用してはなりません | 設計上の仕様 | [ランタイム制御](runtime-control.md) |
 | テレメトリは 64 イベントのリングです。64 イベントを超えて遅れたホストは最も古いものを失い、その件数が通知されます（`telemetry.lost`） | `EXPERIMENTAL` | [常駐プラグイン](../concepts/permanent-plugin.md) |
 | モジュールの Direct3D デバイスフックは vtable フックであり、デバイスの元のメソッドはゲームプレイの開始直後にその vtable に戻ります（リグレッション用のインストール環境で、OMSI による最初のデバイスリセットの前後に観測されました）。ブリッジは、デバイスリセットのたびに、また定期的なデバイス確認の際に、フックを書き直します（`d3d.hooks.restored`）。これはオフラインで検証済みで、実際の OMSI セッションでの観測はまだ必要です。別のコンポーネントが自らフックしたメソッドには手を付けません。その場合、モジュールのフックは呼び出されず、クリーンアップ時にも取り除けません（`OL_E_MODULE_CLEANUP_INCOMPLETE`。コンポーネントは読み込まれたままです） | `PARTIAL` | [ランタイムモジュール](runtime-modules.md#native-components-and-hooks) |
 | ランタイムモジュールの読み込みはオープンです。OmsiLaunch はモジュールを誰が作ったかを確認しません。保証するのは、モジュールが OmsiLaunch プロセス内で決して実行されないこと、およびセッションプログラムがそのジョブに閉じ込められること（2 つ目のプロセスなし、セッションとともに終了）だけです | 設計上の仕様（E21） | [ランタイムモジュール](runtime-modules.md#security-boundary) |
-| モジュールプロトコル 2（設定、既定のアクティベーション、設定ファイル、セッションプログラム、プラグインの競合、通知、`get_value`）は、オフラインでのみ検証されています | `EXPERIMENTAL` | [ランタイムモジュール](runtime-modules.md) |
+| モジュールプロトコル 2 と 3 はオフラインでのみ検証済みです | `EXPERIMENTAL` | [ランタイムモジュール](runtime-modules.md) |
 | D3D のデバイスリセットはランタイムで観測されました（`resetting`、`restored`、世代の無効化）。OMSI のデバイスが直接 `DEVICENOTRESET` に移行したため、独立した `lost` 遷移は発生しませんでした | `PARTIAL`（RV-007） | [ランタイム検証ステータス](../status/runtime-validation-status.md) |
 | ランタイムのリストはページングされます（`cursor`、`limit`、`next_cursor`）。1 ページが保持するのは、リストの最大行数と、64 KiB のランタイムスロットに収まる分までです | `EXPERIMENTAL` | [ケイパビリティ](capabilities.md#pagination) |
 
@@ -95,8 +93,6 @@
 | 診断情報はローカルファイル（`.omsilaunch\diagnostics`）のみです。何もアップロードされず、リモートへのレポート送信もありません | 設計上の仕様 | [トランザクションとリカバリ](../concepts/transactions-and-recovery.md) |
 | 保持されるのは最新 50 セッション分です。新しいセッションの開始時に、それより古いセッション接頭辞付きの診断情報は削除されます | 設計上の仕様 | 同上 |
 | JSON 出力と診断情報にはインストールパス（`RootPath`、アセットディレクトリ、`.itx` パス）が含まれます | 設計上の仕様（ローカルデータ） | |
-| `OmsiLaunchW.exe` のセッション失敗ダイアログは、メッセージとして文章ではなくプラグインの失敗ペイロード（たとえば `{"name":"world.failed",...}`）を表示します。`Code:` 行は正しい内容です | 表示上の問題 | [Windows トレイ](windows-tray.md) |
-| Direct3D の呼び出しより前にネイティブブリッジによって拒否された D3D リクエストは、`native_status` を正しく報告しますが、その `detail` テキストは `HRESULT 0x00000000` となります | 表示上の問題 | [ケイパビリティ](capabilities.md) |
 | トレイのステータスウィンドウは、開いた時点で取得された、プランニングされたセッションのスナップショットです。更新されず、OMSI のライブ値は表示されません | 設計上の仕様 | [Windows トレイ](windows-tray.md) |
 
 <a id="documentation"></a>

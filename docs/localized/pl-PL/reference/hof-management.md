@@ -1,13 +1,13 @@
 # Zarządzanie HOF
 
-<!-- l10n: source=reference/hof-management.md source-sha256=3127b5f644162d8ac6258531f4b9dd03f4a2985d047eca1609b10fade5432462 -->
+<!-- l10n: source=reference/hof-management.md source-sha256=d787d539ed85ec7d506b28d8f57ff36208380c1d0a8558fd73b28eb7575c33a4 -->
 > Tłumaczenie [oryginalnej strony w języku angielskim](../../../reference/hof-management.md) dla OmsiLaunch 0.1.0-beta5. Wiążąca jest strona angielska: w razie rozbieżności obowiązują strona angielska i kod.
 
 OMSI odczytuje pliki HOF (`*.hof`: cele podróży, numery linii i listy przystanków wyświetlane przez IBIS/wyświetlacz kierunkowy pojazdu) z katalogu każdego pojazdu. Zarządzanie HOF kopiuje pliki HOF do katalogów pojazdów **na czas trwania jednej sesji**: mapa lub dodatek może dostarczyć pliki HOF potrzebne jego liniom, a użytkownik może ponownie wykorzystać pliki HOF jednego pojazdu w innych pojazdach, bez trwałej zmiany któregokolwiek pojazdu. Ta strona jest normatywną dokumentacją referencyjną w postaci zaimplementowanej przez `HofPlanner` w `src/OmsiLaunch.Core/HofPlanner.cs`, pole `HofManagement` rekordu [LaunchSpec](launchspec.md), flagi [CLI](cli.md) `/hof-source`, `/hof-target`, `/hof-file` i `/hof-mode` oraz blok `hofs` [profili sesji](session-profiles.md).
 
 Stabilność: `STABLE_BETA` dla planowania, reguł konfliktów, ograniczenia do instalacji i transakcyjnego przywracania (bramki offline `hof.plan-sources-and-modes`, `hof.plan-rejects-unsafe-input`, `hof.transaction-exact-restore`, `hof.recovery-after-crash`, `session-profiles.hofs`). Zweryfikowane w runtime: sesja z kopią lustrzaną wraz z dokładnym przywróceniem oraz odzyskiwaniem po awarii przez `/recover` (zob. [stan weryfikacji w runtime](../status/runtime-validation-status.md)).
 
-Zarządzanie HOF to nie to samo co `PlayerVehicle.Hof` / `/hof:<id>`, które wybiera plik HOF pojazdu gracza przy starcie i jest w tym buildzie `UNAVAILABLE`.
+Zarządzanie HOF to nie to samo co `PlayerVehicle.Hof` / `/hof:<id>`, które wybiera spośród plików HOF z własnego folderu pojazdu ten, z którym startuje pojazd gracza. Można też wybrać HOF, który zarządzanie HOF instaluje na czas sesji.
 
 ## Model
 

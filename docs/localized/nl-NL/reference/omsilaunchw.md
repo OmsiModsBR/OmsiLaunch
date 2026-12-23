@@ -1,6 +1,6 @@
 # Referentie voor OmsiLaunchW.exe
 
-<!-- l10n: source=reference/omsilaunchw.md source-sha256=1d15bd724a02153b5a30cc0d591754f94a1b1d66e7cba64b62501ac037b54622 -->
+<!-- l10n: source=reference/omsilaunchw.md source-sha256=bb9e5fc72776ce859b32f15db73f329a3768beab83e8182ad07686ca3f5d5182 -->
 > Vertaling van de [oorspronkelijke Engelse pagina](../../../reference/omsilaunchw.md) voor OmsiLaunch 0.1.0-beta5. De Engelse pagina is normatief: bij verschillen gelden de Engelse pagina en de code.
 
 `OmsiLaunchW.exe` is de host van de OmsiLaunch-controller voor het Windows-subsysteem (GUI). Het accepteert dezelfde opdrachtregel als `OmsiLaunch.exe` en voert dezelfde controllercode uit (`OmsiLaunch.Controller.dll`). Het enige verschil is de manier van rapporteren: er is geen consolevenster, fouten worden als berichtvensters getoond en een actieve sessie is alleen zichtbaar via het bijbehorende [systeemvakpictogram](windows-tray.md).
@@ -122,7 +122,7 @@ Code: OL_E_<CODE>
 See .omsilaunch\diagnostics for details.
 ```
 
-`<message>` is het foutbericht, of bij een sessiefout het bericht van de laatste diagnose met `OL_E_`. Bekende beperking: bij een fout die door de plugin wordt gemeld, is het bericht de onbewerkte foutpayload van de plugin (bijvoorbeeld `{"name":"world.failed",...}`); de regel `Code:` is correct (zie [bekende beperkingen](known-limitations.md)). Het dialoogvenster is modaal en het proces sluit af nadat het is gesloten. Runtimebewijs: argumentfout, geen actieve sessie en een fout vóór de gameplay (runtimeafsluiting `T04`).
+`<message>` is het foutbericht, of bij een sessiefout het bericht van de laatste diagnose met `OL_E_`. Een fout die door de plugin wordt gemeld, wordt in één zin uitgelegd, met de waarden die de plugin heeft gestuurd. Ook een tweede start terwijl er een sessie actief is en elke onverwachte fout tonen dit dialoogvenster. Het dialoogvenster is modaal en het proces sluit af nadat het is gesloten. Runtimebewijs: argumentfout, geen actieve sessie en een fout vóór de gameplay (runtimeafsluiting `T04`).
 
 <a id="session-tray-and-exit"></a>
 ## Sessie, systeemvak en afsluiten

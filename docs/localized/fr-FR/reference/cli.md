@@ -1,6 +1,6 @@
 # Référence de la CLI
 
-<!-- l10n: source=reference/cli.md source-sha256=9315444199389116f1d99571c639b7f2ccfef86380f1842f90b3e032372b6cdb -->
+<!-- l10n: source=reference/cli.md source-sha256=d46ae86e215fc05972cb0f23c799f0e7ae19a48978c9fc585b4e4421a9ffce91 -->
 > Traduction de la [page originale en anglais](../../../reference/cli.md) d’OmsiLaunch 0.1.0-beta5. La page anglaise fait foi : en cas de divergence, la page anglaise et le code prévalent.
 
 Cette page est la référence complète et normative de la ligne de commande d'OmsiLaunch `0.1.0-beta5` : les trois exécutables, la grammaire des arguments, l'ordre de dispatch, chaque mot de commande, chaque route hiérarchique, chaque option, les enveloppes de sortie et le comportement en cas d'erreur de chaque commande. Elle est générée à partir de `tools\OmsiLaunch.Cli\Program.cs` (`CliProgram.RunAsync`, `OwnerSession.RunAsync`, `CliInput.Parse`, `CliInput.KnownFlags`, `CliInput.AcceptedNoEffectFlags`, `CliInput.CommandWordsAccepted`, `CliInput.HierarchicalRoutes`, `CliInput.BuildSpecAsync`, `CliEventWatch`), de `tools\OmsiLaunch.Cli\LaunchSpecJson.cs` et des deux shims natifs situés sous `tools\OmsiLaunch.Bootstrapper`. Les résultats de processus sont listés dans [codes de sortie](exit-codes.md) ; les codes d'erreur dans [erreurs](errors.md) ; des invocations commentées dans [exemples de CLI](cli-examples.md).
@@ -125,6 +125,8 @@ Chaque mot accepté en première position (`CliInput.CommandWordsAccepted`) :
 | `camera set` | `camera.set` | Write | Oui | Oui (scalaires de caméra, p. ex. `--field_of_view=`) | Aucune, non annulée | EXPERIMENTAL | Écriture et relecture du FOV validées. |
 | `camera lock` | `camera.lock` | Action | Oui | Oui (politique limitée à la session) | Aucune | EXPERIMENTAL | Nécessite `--family=<0..3>` (conducteur=0, passager=1, extérieur=2, carte=3), `--preset=<n>` facultatif (famille 0 ou 1). Nécessite un véhicule du joueur (par exemple une situation enregistrée). Validé à l'exécution dans la closure runtime (`CAM01`) ; la chaîne `RuntimeValidation` du registre indique toujours `STATICALLY_VALIDATED` (voir [capacités](capabilities.md)). |
 | `camera unlock` | `camera.unlock` | Action | Oui | Oui | Aucune | EXPERIMENTAL | Libère la politique définie par `camera lock` (`CAM01`). |
+| `camera driver get` | `camera.driver.read` | Read | Oui | Non | Aucune | EXPERIMENTAL | La caméra du conducteur en cours d'utilisation, ou celle que `--preset=<n>` sélectionne. Nécessite un véhicule du joueur. |
+| `camera driver set` | `camera.driver.set` | Write | Oui | Oui | Aucune, non annulée | EXPERIMENTAL | Au moins une option parmi `--heading`, `--pitch`, `--field_of_view`, `--position_x`, `--position_y`, `--position_z` ; `--preset=<n>` est facultatif. La commande de réinitialisation de la vue d'OMSI annule la modification. Validation à l'exécution en attente. |
 | `ui pause-state` | `ui.pause.state` | Read | Oui | Non | Aucune | EXPERIMENTAL | L'octet de pause d'OMSI et l'état du menu pause natif. |
 | `ui pause-take-over` | `ui.pause.take-over` | Action | Oui | Oui (masque le menu pause natif via la VCL ; OMSI reste en pause) | Aucune, non annulée | EXPERIMENTAL | Nécessite OMSI en pause avec le menu affiché. Pas encore observé dans une session réelle. |
 | `ui pause-restore` | `ui.pause.restore-native` | Action | Oui | Oui (affiche à nouveau le menu pause natif) | Aucune | EXPERIMENTAL | Rend la main au menu natif. |
@@ -151,6 +153,7 @@ Chaque mot accepté en première position (`CliInput.CommandWordsAccepted`) :
 | `timetable logs list` | `timetable.logs.read` | Read | Oui | Non | Aucune | STABLE_BETA | Idem. |
 | `timetable no-rv-numbers list` | `timetable.no-rv-numbers.list` | Read | Oui | Non | Aucune | EXPERIMENTAL | Numéros de véhicule qu'OMSI exclut de l'utilisation libre par l'IA (réservés par des services d'horaire ou des listes d'IA fixes). Paginé (`cursor`, `limit`, au plus 256 par page). |
 | `map tiles list` | `map.tiles.list` | Read | Oui | Non | Aucune | EXPERIMENTAL | Les tuiles de la carte : position dans la grille, index propre, fichier et état de chargement, nombre d'objets, de chemins et de splines. Paginé (`cursor`, `limit`, au plus 256 par page). |
+| `language get` | `language.read` | Read | Oui | Non | Aucune | EXPERIMENTAL | La langue de l'interface avec laquelle OMSI a démarré, par exemple `ENG`. |
 | `drivers list` | `drivers.read` | Read | Oui | Non | Aucune | EXPERIMENTAL | Enregistrements de conducteurs. |
 | `tickets get` | `tickets.read` | Read | Oui | Non | Aucune | EXPERIMENTAL | Enregistrements de jeux de billets. |
 | `hof get` | `vehicle.hofs.read` | Read | Oui | Non | Aucune | STABLE_BETA | Nécessite `--handle=`. |
@@ -189,12 +192,12 @@ Chaque option de `CliInput.KnownFlags`. La « phase » est *lancement* (façonne
 | `/quiet` | `/quiet` | désactivée | contrôle | STABLE_BETA | Supprime la sortie lisible en cas de succès. La sortie JSON (`/json`) et les erreurs sont toujours écrites ; le code de sortie est inchangé. |
 | `/silent` | `/silent` (également `--silent`) | désactivée | contrôle | EXPERIMENTAL | Délègue toute la ligne de commande à `OmsiLaunchW.exe` et renvoie `0` dès que le processus hôte a démarré. Le résultat de la session est signalé par `OmsiLaunchW.exe` (boîtes de message, icône de la zone de notification), `.omsilaunch\diagnostics` et le point de terminaison de contrôle local. La délégation et les boîtes de dialogue d'échec sont validées à l'exécution (closure runtime `T04`) ; voir [OmsiLaunchW.exe](omsilaunchw.md). |
 | `/serve` | `/serve` | — | contrôle | REMOVED | Supprimée dans 0.1.0-beta4 : rejetée avec `OL_E_INVALID_ARGUMENT` (code de sortie `2`). Le propriétaire de la session sert toujours le point de terminaison de contrôle local. |
-| `/verbose` | `/verbose` | désactivée | lancement | PARTIAL | `DiagnosticsSpec.Verbose`. Les valeurs sont transportées dans la spec ; leur effet se limite à la trace de l'hôte sous `.omsilaunch\diagnostics`. |
-| `/log` | `/log` | activée (`DiagnosticsSpec.Log` vaut `true` par défaut) | lancement | PARTIAL | `DiagnosticsSpec.Log`. Toujours activée en pratique. |
-| `/logall` | `/logall` | désactivée | lancement | PARTIAL | Définit ensemble `Verbose`, `ProcessTrace`, `PluginTrace` et `NativeTrace`. |
-| `/omsi-logall` | `/omsi-logall` | désactivée | lancement | PARTIAL | `DiagnosticsSpec.OmsiLogAll`. |
-| `/trace` | `/trace` | désactivée | lancement | PARTIAL | Alias de `/trace-process`. |
-| `/trace-process` | `/trace-process` | désactivée | lancement | PARTIAL | `DiagnosticsSpec.ProcessTrace`. |
+| `/verbose` | `/verbose` | désactivée | lancement | EXPERIMENTAL | `DiagnosticsSpec.Verbose`. Le plan et chaque opération runtime sont écrits dans la trace de l'hôte. |
+| `/log` | `/log` | activée (`DiagnosticsSpec.Log` vaut `true` par défaut) | lancement | EXPERIMENTAL | `DiagnosticsSpec.Log`. La trace de l'hôte est écrite sauf si la spec met `Log` à `false` ; cette option la réactive. |
+| `/logall` | `/logall` | désactivée | lancement | EXPERIMENTAL | Définit ensemble `Verbose`, `ProcessTrace`, `PluginTrace` et `NativeTrace`. |
+| `/omsi-logall` | `/omsi-logall` | désactivée | lancement | EXPERIMENTAL | `DiagnosticsSpec.OmsiLogAll`. OMSI démarre avec sa propre option `-logall`, qui rend son `logfile.txt` plus détaillé. |
+| `/trace` | `/trace` | désactivée | lancement | EXPERIMENTAL | Alias de `/trace-process`. |
+| `/trace-process` | `/trace-process` | désactivée | lancement | EXPERIMENTAL | `DiagnosticsSpec.ProcessTrace`. La ligne de commande, le répertoire, les noms des variables d'environnement, l'identifiant de processus et le code de sortie d'OMSI sont écrits dans la trace de l'hôte. |
 | `/trace-plugin` | `/trace-plugin` | désactivée | lancement | EXPERIMENTAL | `DiagnosticsSpec.PluginTrace` : le plugin signale chaque opération runtime (`plugin.trace.operation` : opération, résultat, code, durée) dans la trace de l'hôte de la session. |
 | `/trace-native` | `/trace-native` | désactivée | lancement | EXPERIMENTAL | `DiagnosticsSpec.NativeTrace` : la couche native signale chaque installation et suppression de hook (`native.trace`) dans la trace de l'hôte de la session. |
 
@@ -240,13 +243,13 @@ Ces options sont acceptées et transportées dans le `LaunchSpec`. La date, l'he
 <a id="player-vehicle"></a>
 ### Véhicule du joueur
 
-Acceptées et résolues par rapport à l'installation, mais non appliquées par le runtime : chaque champ défini est `UNAVAILABLE` et ajoute `OL_E_CAPABILITY_UNAVAILABLE` (plan NON EXÉCUTABLE, sortie `1`).
+Le véhicule du joueur d'une session `/new`, créé à l'entrypoint juste après le démarrage du monde. Les autres options nécessitent `/vehicle`. Avec `/saved` ou `/last`, le plan est NOT RUNNABLE (`OL_E_CAPABILITY_UNAVAILABLE`, sortie `1`). Validation à l'exécution en attente.
 
 | Option | Syntaxe et valeurs | Défaut | Phase | Stabilité | Comportement |
 |---|---|---|---|---|---|
-| `/vehicle` | `/vehicle:<identity>` (`Vehicles\...\*.bus`) | non définie | lancement | UNAVAILABLE | Résolue en premier (`OL_E_VEHICLE_NOT_FOUND` si inconnue). |
-| `/repaint` | `/repaint:<id>` | non définie | lancement | UNAVAILABLE | Résolue uniquement conjointement avec `/vehicle` (`OL_E_REPAINT_NOT_FOUND`). |
-| `/hof` | `/hof:<id>` | non définie | lancement | UNAVAILABLE | `OL_E_HOF_NOT_FOUND` si inconnue. |
+| `/vehicle` | `/vehicle:<identity>` (`Vehicles\...\*.bus`) | non définie | lancement | EXPERIMENTAL | Résolue en premier (`OL_E_VEHICLE_NOT_FOUND` si inconnue). |
+| `/repaint` | `/repaint:<id>` | non définie | lancement | EXPERIMENTAL | Résolue uniquement conjointement avec `/vehicle` (`OL_E_REPAINT_NOT_FOUND`). |
+| `/hof` | `/hof:<id>` | non définie | lancement | EXPERIMENTAL | Un HOF du dossier du véhicule lui-même : `OL_E_HOF_NOT_FOUND` s'il est inconnu, `OL_E_HOF_INVALID` s'il se trouve dans un autre dossier. |
 | `/hof-source` | `/hof-source:<collection\|directory\|vehicle\|file>:<value>` | aucune | lancement | STABLE_BETA | Une opération de session de [gestion des HOF](hof-management.md) : `HofSourceKind` et `Source`. Nécessite au moins un `/hof-target`. Remplace le `HofManagement` d'un `/spec` ; avec un préréglage de profil de session qui contient `hofs` : `OL_E_SESSION_PROFILE_OVERRIDE_CONFLICT`. Mal formée : sortie `2`. |
 | `/hof-target` | `/hof-target:<vehicle identity or folder>` (répétable) | aucune | lancement | STABLE_BETA | Un véhicule cible sous `Vehicles\`. Sans `/hof-source` : sortie `2`. |
 | `/hof-file` | `/hof-file:<name.hof>` (répétable) | tous les fichiers | lancement | STABLE_BETA | Restreint la source à ces noms de fichiers. Sans `/hof-source` : sortie `2`. |
@@ -255,8 +258,8 @@ Acceptées et résolues par rapport à l'installation, mais non appliquées par 
 | `/no-module` | `/no-module:<id>` (répétable) | aucune | lancement | EXPERIMENTAL | Garde un module hors de la session, y compris un module chargé par défaut, par sa carte ou par le fichier de paramètres (`LaunchSpec.Modules.Disable`). Avec un préréglage qui définit `enabled: true` pour lui : `OL_E_SESSION_PROFILE_OVERRIDE_CONFLICT`. Sans valeur : sortie `2`. |
 | `/module-setting` | `/module-setting:<module id>.<key>=<value>` (répétable) | aucune | lancement | EXPERIMENTAL | Définit un paramètre de module (`LaunchSpec.Modules.Settings`) ; l'emporte sur le fichier `/spec`, le fichier de paramètres et la valeur par défaut. Une clé que le préréglage sélectionné définit aussi : `OL_E_SESSION_PROFILE_OVERRIDE_CONFLICT`. Pas de la forme `<id>.<key>=<value>` : sortie `2`. Valeur invalide ou clé non déclarée : diagnostic de plan `OL_E_MODULE_SETTING_INVALID` (sortie `1`). |
 | `/<module flag>` | `/<flag>:<value>` ; `/<flag>` seule vaut `true` pour un paramètre booléen | aucune | lancement | EXPERIMENTAL | Une option qu'un module installé déclare pour l'un de ses paramètres (`flag` dans son manifeste ; listée par `/list:RuntimeModules`). Elle est résolue lorsqu'une session est planifiée et équivaut à `/module-setting:<id>.<key>=<value>`. Une option qu'aucun module installé ne déclare, ou utilisée en dehors d'un lancement : `Unknown argument`, sortie `2`. Une option déclarée par deux modules : `OL_E_MODULE_SETTING_INVALID`, sortie `2`. Une option de module ne remplace jamais une option intégrée. |
-| `/fleet` | `/fleet:<n>` | non définie | lancement | UNAVAILABLE | Numéro de flotte. |
-| `/registration` | `/registration:<text>` | non définie | lancement | UNAVAILABLE | Immatriculation. |
+| `/fleet` | `/fleet:<n>` | non définie | lancement | EXPERIMENTAL | Numéro de flotte. 64 caractères au maximum sur une ligne, sinon `OL_E_INVALID_ARGUMENT`. |
+| `/registration` | `/registration:<text>` | non définie | lancement | EXPERIMENTAL | Immatriculation. 64 caractères au maximum sur une ligne, sinon `OL_E_INVALID_ARGUMENT`. |
 | `/no-vehicle` | `/no-vehicle` | désactivée | lancement | STABLE_BETA | Efface tout véhicule du joueur provenant de la base (`/spec` ou profil). Sans effet indésirable. |
 
 <a id="configuration-overlays"></a>

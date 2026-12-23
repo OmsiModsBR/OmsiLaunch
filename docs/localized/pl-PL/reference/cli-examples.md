@@ -1,6 +1,6 @@
 # Przykłady CLI
 
-<!-- l10n: source=reference/cli-examples.md source-sha256=60938933a93f02e3feca44b0084b5f64065ed6cc082cd0c8525397b713e69714 -->
+<!-- l10n: source=reference/cli-examples.md source-sha256=dc18c14d0f1c84a221c169a4214a5058a080589b8470b78d653b884684f7c9de -->
 > Tłumaczenie [oryginalnej strony w języku angielskim](../../../reference/cli-examples.md) dla OmsiLaunch 0.1.0-beta5. Wiążąca jest strona angielska: w razie rozbieżności obowiązują strona angielska i kod.
 
 Minimalne, poprawne wywołania `OmsiLaunch.exe` dla OmsiLaunch `0.1.0-beta5`, każde z oczekiwanym kodem wyjścia procesu oraz informacją o tym, co jest zmieniane i przywracane. Każdy przykład jest uruchamiany z katalogu głównego instalacji OMSI (`<OMSI_PATH>`), o ile nie zaznaczono inaczej; składnię zdefiniowano w [dokumentacji CLI](cli.md), a kody wyjścia w [kodach wyjścia](exit-codes.md). Do każdego polecenia można dodać `--json`, aby otrzymać strukturalną kopertę (envelope).
@@ -63,13 +63,14 @@ Kod wyjścia `0`/`1` jak wyżej; `/validate` jest aliasem `/plan`. JSON to surow
 
 ```text
 OmsiLaunch.exe /new /map:maps\Grundorf\global.cfg /entrypoint-index:1 /date:2026-09-20 /plan
+OmsiLaunch.exe /new /map:maps\Grundorf\global.cfg /entrypoint-index:1 /vehicle:Vehicles\MAN_SD200\MAN_SD77.bus /plan
 ```
-Kod wyjścia `1`. `/date`, `/time`, `/year`, `/weather*` i flagi pojazdu gracza są akceptowane, ale nie są stosowane przez ten build; plan zawiera `OL_E_CAPABILITY_UNAVAILABLE` i jest niemożliwy do uruchomienia.
+Kod wyjścia `0` dla prawidłowego żądania. `/time`, `/year`, `/weather*` i pozostałe flagi pojazdu gracza są planowane tak samo. Z `/saved` lub `/last` data, godzina, rok lub pojazd gracza sprawiają, że plan jest niemożliwy do uruchomienia: kod wyjścia `1`, `OL_E_CAPABILITY_UNAVAILABLE`.
 
 ```text
 OmsiLaunch.exe /last /plan
 ```
-Kod wyjścia `1`. `LAST_MAP_STATE` jest niedostępne dla tego profilu (`OL_E_CAPABILITY_UNAVAILABLE`).
+Kod wyjścia `1`: `LAST_MAP_STATE` wymaga mapy (`/map`); bez niej plan zawiera `OL_E_MAP_NOT_FOUND`.
 
 <a id="starting-sessions-owner-mode"></a>
 ## Uruchamianie sesji (tryb właściciela)
@@ -117,7 +118,7 @@ Kod wyjścia `0` (`2` z `OL_E_ITX_PROFILE_REQUIRED`, jeśli pominięto profil; `
 ```text
 OmsiLaunch.exe /new /map:maps\Grundorf\global.cfg /entrypoint-index:1 /startup-timeout:300
 ```
-Kod wyjścia `0`. Czeka na `Running` do 300 s (+5 s) zamiast domyślnych 180 s. `/shutdown-timeout:60` jest akceptowane, ale w tym buildzie nie ma żadnego efektu.
+Kod wyjścia `0`. Czeka na `Running` do 300 s (+5 s) zamiast domyślnych 180 s. `/shutdown-timeout` ma znaczenie tylko z `/cooperative-shutdown`.
 
 <a id="predefined-session-profile"></a>
 ### Predefiniowany profil sesji
@@ -248,7 +249,14 @@ OmsiLaunch.exe camera set --field_of_view=50
 OmsiLaunch.exe camera lock --family=0 --preset=1
 OmsiLaunch.exe camera unlock
 ```
-Kod wyjścia `0` (`2`, gdy dla `camera lock` brakuje `--family`). Zmienia stan kamery na czas sesji. `camera lock` wymaga PlayerVehicle (na przykład sesji `/saved`); w sesji `/new` bez pojazdu gracza kończy się błędem (`OL_E_RUNTIME_PLAYER_VEHICLE_UNAVAILABLE` w `Values.detail`). Blokada i odblokowanie zostały zweryfikowane w runtime z zapisaną sytuacją (rodziny 0, 2 i 1 z odczytem zwrotnym kamery). Nie jest cofane przy zatrzymaniu; zasada blokady kończy się wraz z sesją.
+Kod wyjścia `0` (`2`, gdy dla `camera lock` brakuje `--family`). Zmienia stan kamery na czas sesji. `camera lock` wymaga pojazdu gracza (sesja `/saved` albo `/new` z `/vehicle`); bez niego kończy się błędem (`OL_E_RUNTIME_PLAYER_VEHICLE_UNAVAILABLE` w `Values.detail`). Blokada i odblokowanie zostały zweryfikowane w runtime z zapisaną sytuacją (rodziny 0, 2 i 1 z odczytem zwrotnym kamery). Nie jest cofane przy zatrzymaniu; zasada blokady kończy się wraz z sesją.
+
+```text
+OmsiLaunch.exe camera driver get
+OmsiLaunch.exe camera driver set --field_of_view=60 --pitch=-5
+OmsiLaunch.exe language get
+```
+Kod wyjścia `0`. Pierwsze dwa odczytują i zmieniają używaną kamerę kierowcy (`--preset=<n>` wybiera inną) i wymagają pojazdu gracza; ostatnie odczytuje język, z którym uruchomiono OMSI. Zmiany nie są cofane przy zatrzymaniu.
 
 ```text
 OmsiLaunch.exe scripts variable set --handle=rv-000001 --name=Refresh_Strings --value=1

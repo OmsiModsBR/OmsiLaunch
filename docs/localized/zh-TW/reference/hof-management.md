@@ -1,13 +1,13 @@
 # HOF 管理
 
-<!-- l10n: source=reference/hof-management.md source-sha256=3127b5f644162d8ac6258531f4b9dd03f4a2985d047eca1609b10fade5432462 -->
+<!-- l10n: source=reference/hof-management.md source-sha256=d787d539ed85ec7d506b28d8f57ff36208380c1d0a8558fd73b28eb7575c33a4 -->
 > 本頁為 OmsiLaunch 0.1.0-beta5 [英文原始頁面](../../../reference/hof-management.md) 的翻譯。英文頁面為規範版本：若有出入，以英文頁面與程式碼為準。
 
 OMSI 會從每輛車輛的資料夾讀取 HOF 檔案（`*.hof`：車輛的 IBIS／目的地顯示器所顯示的目的地、路線編號與站點清單）。HOF 管理會將 HOF 檔案複製到車輛資料夾中，**僅在單一工作階段期間有效**：地圖或附加元件可以隨附其路線所需的 HOF，使用者也可以將某一輛車輛的 HOF 重複用於其他車輛，而不會永久變更任何車輛。本頁是規範性參考，涵蓋由 `src/OmsiLaunch.Core/HofPlanner.cs` 中的 `HofPlanner` 所實作的內容、[LaunchSpec](launchspec.md) 的 `HofManagement` 欄位、`/hof-source`、`/hof-target`、`/hof-file` 與 `/hof-mode` 等 [CLI](cli.md) 旗標，以及[工作階段設定檔](session-profiles.md)的 `hofs` 區塊。
 
 穩定性：規劃、衝突規則、路徑限制與交易式還原為 `STABLE_BETA`（離線關卡 `hof.plan-sources-and-modes`、`hof.plan-rejects-unsafe-input`、`hof.transaction-exact-restore`、`hof.recovery-after-crash`、`session-profiles.hofs`）。已於執行階段驗證：具備精確還原的鏡像工作階段，以及透過 `/recover` 進行的當機復原（請見[執行階段驗證狀態](../status/runtime-validation-status.md)）。
 
-HOF 管理與 `PlayerVehicle.Hof` / `/hof:<id>` 不同；後者用於在啟動時選取玩家車輛的 HOF，在此組建中為 `UNAVAILABLE`。
+HOF 管理與 `PlayerVehicle.Hof` / `/hof:<id>` 不同；後者從車輛自身資料夾中的 HOF 裡選擇玩家車輛啟動時使用的那一個。HOF 管理為工作階段安裝的 HOF 也可以選擇。
 
 <a id="model"></a>
 ## 模型

@@ -1,13 +1,13 @@
 # HOF-Verwaltung
 
-<!-- l10n: source=reference/hof-management.md source-sha256=3127b5f644162d8ac6258531f4b9dd03f4a2985d047eca1609b10fade5432462 -->
+<!-- l10n: source=reference/hof-management.md source-sha256=d787d539ed85ec7d506b28d8f57ff36208380c1d0a8558fd73b28eb7575c33a4 -->
 > Übersetzung der [englischen Originalseite](../../../reference/hof-management.md) für OmsiLaunch 0.1.0-beta5. Maßgeblich ist die englische Seite: Bei Abweichungen gelten die englische Seite und der Code.
 
 OMSI liest die HOF-Dateien (`*.hof`: Ziele, Liniennummern und Haltestellenlisten, die das IBIS bzw. die Zielanzeige des Fahrzeugs anzeigt) aus dem Ordner jedes Fahrzeugs. Die HOF-Verwaltung kopiert HOF-Dateien **für die Dauer einer Sitzung** in Fahrzeugordner: Eine Karte oder ein Add-on kann die HOFs mitliefern, die ihre Linien benötigen, und ein Anwender kann die HOFs eines Fahrzeugs für andere Fahrzeuge wiederverwenden, ohne ein Fahrzeug dauerhaft zu verändern. Diese Seite ist die normative Referenz, wie sie durch `HofPlanner` in `src/OmsiLaunch.Core/HofPlanner.cs`, das Feld `HofManagement` der [LaunchSpec](launchspec.md), die [CLI](cli.md)-Flags `/hof-source`, `/hof-target`, `/hof-file` und `/hof-mode` sowie den `hofs`-Block der [Sitzungsprofile](session-profiles.md) implementiert wird.
 
 Stabilität: `STABLE_BETA` für Planung, Konfliktregeln, Eingrenzung und transaktionale Wiederherstellung (Offline-Gates `hof.plan-sources-and-modes`, `hof.plan-rejects-unsafe-input`, `hof.transaction-exact-restore`, `hof.recovery-after-crash`, `session-profiles.hofs`). Zur Laufzeit validiert: eine Spiegelungssitzung mit exakter Wiederherstellung und Absturz-Recovery über `/recover` (siehe [Status der Runtime-Validierung](../status/runtime-validation-status.md)).
 
-Die HOF-Verwaltung ist nicht dasselbe wie `PlayerVehicle.Hof` / `/hof:<id>`; dieses wählt beim Start den HOF des Spielerfahrzeugs aus und ist in diesem Build `UNAVAILABLE`.
+Die HOF-Verwaltung ist nicht dasselbe wie `PlayerVehicle.Hof` / `/hof:<id>`; dies wählt unter den HOFs im eigenen Ordner des Fahrzeugs denjenigen aus, mit dem das Spielerfahrzeug startet. Auch ein HOF, den die HOF-Verwaltung für die Sitzung installiert, kann ausgewählt werden.
 
 <a id="model"></a>
 ## Modell

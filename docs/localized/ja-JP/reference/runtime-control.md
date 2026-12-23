@@ -1,6 +1,6 @@
 # ランタイム制御
 
-<!-- l10n: source=reference/runtime-control.md source-sha256=b79a9850e602d765b5b38aa36000259df855a06801f97d18558f1cf962b396d5 -->
+<!-- l10n: source=reference/runtime-control.md source-sha256=e8b256f68150462c808334ff3c5d59833f123a36212f93c3b0713654e1bb4c99 -->
 > このページは OmsiLaunch 0.1.0-beta5 の[英語版の原文ページ](../../../reference/runtime-control.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
 
 ランタイム制御とは、OmsiLaunch が実行中の OMSI セッション内で実行する読み取り・書き込み・アクション操作の集合です。このページでは、ランタイム制御に到達する 3 つの方法（オーナー API、CLI クライアント、ローカルコントロールプレーン）、要求が呼び出し元からプラグインへ届き、戻ってくるまでの流れ、ハンドルと要求 ID の仕組み、適用されるタイムアウト、意図的にジャーナルに記録しないもの、引数と結果の規約を、ファミリーごとの実例とともに説明します。引数、結果キー、エラーを含む操作の一覧そのものは[ケイパビリティ](capabilities.md)にあります。ソース: `OmsiLaunchService.ExecuteRuntimeAsync`、`CurrentRuntimeCommandStore`（`src/OmsiLaunch.Process/RuntimeDeployment.cs`）、`CurrentRuntimeCommandMailbox` と `CurrentRuntimeControl`（`src/OmsiLaunch.Plugin/CurrentRuntimeControl.cs`）、`LocalControlPlane` と `CliInput`（`tools/OmsiLaunch.Cli/`）。
@@ -52,7 +52,9 @@ CLI クライアントとコントロールプレーンは、オーナーに接�
 | `hb-` | Human | `humans.list` | `hb-` + 10 進数 6 桁 |
 | `d3dtex-` | D3D テクスチャ | `d3d.texture.create` | `d3dtex-<sessionId N>-<16 hex digits>` |
 
-ハンドルは不透明でセッション単位です。プラグインが発行し、アドレスを決してエンコードせず、別のセッションでは意味を持ちません。ハンドルを解決するとき、プラグインは対応するアドレスがまだ OMSI の有効なコレクション内にあること（最後のリスト読み取り時点。`road-vehicles.list` と `humans.list` がビューを更新します）を確認し、オブジェクトのフィンガープリント（Delphi の VMT と車両定義ポインター、または人物のモデルインデックス）を読み直します。不一致は、ネイティブオブジェクトが破棄されそのアドレスが再利用されたことを意味し、`OL_E_RUNTIME_OBJECT_HANDLE_STALE` になります。同じ有効なオブジェクトに対しては、リスト読み取りを繰り返しても同じトークンが返されます。残る死角: 2 回のリスト読み取りの間に、同じクラス・同じ定義のオブジェクトが同じアドレスに再作成された場合は区別できません。D3D ハンドルはネイティブブリッジが検証します。不明なハンドルや別セッションのハンドルは `OL_E_D3D_STALE_RESOURCE_HANDLE`、解放済みのハンドルは `OL_E_D3D_RESOURCE_RELEASED` となり、デバイスの世代が変わるとテクスチャは `STALE` になります。
+ハンドルは不透明でセッション単位です。プラグインが発行し、アドレスを決してエンコードせず、別のセッションでは意味を持ちません。ハンドルを解決するとき、プラグインは対応するアドレスがまだ OMSI の有効なコレクション内にあること（最後のリスト読み取り時点。`road-vehicles.list` と `humans.list` がビューを更新します）を確認し、オブジェクトのフィンガープリント（Delphi の VMT と車両定義ポインター、または人物のモデルインデックス）を読み直します。不一致は、ネイティブオブジェクトが破棄されそのアドレスが再利用されたことを意味し、`OL_E_RUNTIME_OBJECT_HANDLE_STALE` になります。同じ有効なオブジェクトに対しては、リスト読み取りを繰り返しても同じトークンが返されます。同じアドレスに再作成されたオブジェクトは、OMSI 自身のインスタンス番号（`IDCode`）で区別されます。D3D ハンドルはネイティブブリッジが検証します。不明なハンドルや別セッションのハンドルは `OL_E_D3D_STALE_RESOURCE_HANDLE`、解放済みのハンドルは `OL_E_D3D_RESOURCE_RELEASED` となり、デバイスの世代が変わるとテクスチャは `STALE` になります。
+
+クライアントがハンドルを保持している間、イベント `entity.removed`（`kind`、`count`、`handles`）が、オブジェクトがワールドから消えたハンドルを 1 秒に 1 回報告します。
 
 ハンドルはネイティブアドレスではありません。解析したり、数値として比較したり、セッションをまたいで永続化したり、別のセッションに渡したりしてはいけません。発行したセッションでのみ有効な不透明な文字列として扱ってください。
 
@@ -117,6 +119,7 @@ else Console.WriteLine(result.Values!["value"]);
 | 天候 | `OmsiLaunch.exe weather get` と `OmsiLaunch.exe weather actual get` | 現在の天候状態と actual/ICAO の天候状態を読み取ります。`OmsiLaunch.exe weather set --wind_speed=5` は手動の天候（OMSI のソースレコード。ライブ METAR は停止します）を設定し、`OmsiLaunch.exe weather metar set --icao=EDDF` はライブ METAR 天候に切り替えます。どちらもランタイム検証されるまで EXPERIMENTAL です。 |
 | マップ | `OmsiLaunch.exe map get` | マップの識別情報、名前、説明、タイル数、年の範囲、通行方向。 |
 | カメラ | `OmsiLaunch.exe camera set --field_of_view=50` の後に `OmsiLaunch.exe camera lock --family=0 --preset=1` と `OmsiLaunch.exe camera unlock` | FOV を書き込み、運転士ファミリーをプリセット 1 で固定し（プレイヤー車両が必要です。例: 保存済みシチュエーション）、ポリシーを解除します。 |
+| カメラ | `OmsiLaunch.exe camera driver get`, `OmsiLaunch.exe camera driver set --field_of_view=60` | プレイヤー車両の運転席カメラを読み取り、変更します。|
 | 車両 | `OmsiLaunch.exe vehicles summary`、`OmsiLaunch.exe vehicles list`、`OmsiLaunch.exe vehicles get --handle=rv-000001` | 件数、ハンドル、1 台のスナップショット。 |
 | スポーン | `OmsiLaunch.exe vehicles spawn --model=Vehicles\MAN_SD200\MAN_SD77.bus` | AI の RoadVehicle を 1 台作成し（タイムアウト 30 s）、`created_handle` を返します。`OmsiLaunch.exe vehicles place-random --group=1` は `PlaceRandomBus` を呼び出します。 |
 | プレイヤー | `OmsiLaunch.exe player get` | ヘッドレス開始では `present=false`、それ以外ではプレイヤーのスナップショット。 |

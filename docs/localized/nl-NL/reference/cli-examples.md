@@ -1,6 +1,6 @@
 # CLI-voorbeelden
 
-<!-- l10n: source=reference/cli-examples.md source-sha256=60938933a93f02e3feca44b0084b5f64065ed6cc082cd0c8525397b713e69714 -->
+<!-- l10n: source=reference/cli-examples.md source-sha256=dc18c14d0f1c84a221c169a4214a5058a080589b8470b78d653b884684f7c9de -->
 > Vertaling van de [oorspronkelijke Engelse pagina](../../../reference/cli-examples.md) voor OmsiLaunch 0.1.0-beta5. De Engelse pagina is normatief: bij verschillen gelden de Engelse pagina en de code.
 
 Minimale, correcte aanroepen van `OmsiLaunch.exe` voor OmsiLaunch `0.1.0-beta5`, elk met de verwachte exitcode van het proces en een opmerking over wat wordt gewijzigd en hersteld. Elk voorbeeld wordt uitgevoerd vanuit de OMSI-installatiemap (`<OMSI_PATH>`), tenzij anders vermeld; de syntaxis is gedefinieerd in de [CLI-referentie](cli.md) en de exitcodes in [exitcodes](exit-codes.md). Aan elke opdracht kan `--json` worden toegevoegd om de gestructureerde envelope te krijgen.
@@ -63,13 +63,14 @@ Exit `0`/`1` zoals hierboven; `/validate` is een alias van `/plan`. De JSON is h
 
 ```text
 OmsiLaunch.exe /new /map:maps\Grundorf\global.cfg /entrypoint-index:1 /date:2026-09-20 /plan
+OmsiLaunch.exe /new /map:maps\Grundorf\global.cfg /entrypoint-index:1 /vehicle:Vehicles\MAN_SD200\MAN_SD77.bus /plan
 ```
-Exit `1`. `/date`, `/time`, `/year`, `/weather*` en vlaggen voor het spelersvoertuig worden geaccepteerd, maar niet toegepast door deze build; het plan bevat `OL_E_CAPABILITY_UNAVAILABLE` en is niet uitvoerbaar.
+Exit `0` bij een geldige aanvraag. `/time`, `/year`, `/weather*` en de overige vlaggen voor het spelersvoertuig worden op dezelfde manier gepland. Met `/saved` of `/last` maakt een datum, tijd, jaar of spelersvoertuig het plan niet uitvoerbaar: exit `1`, `OL_E_CAPABILITY_UNAVAILABLE`.
 
 ```text
 OmsiLaunch.exe /last /plan
 ```
-Exit `1`. `LAST_MAP_STATE` is niet beschikbaar voor dit profiel (`OL_E_CAPABILITY_UNAVAILABLE`).
+Exit `1`: `LAST_MAP_STATE` heeft de kaart nodig (`/map`); zonder kaart bevat het plan `OL_E_MAP_NOT_FOUND`.
 
 <a id="starting-sessions-owner-mode"></a>
 ## Sessies starten (eigenaarmodus)
@@ -117,7 +118,7 @@ Exit `0` (`2` met `OL_E_ITX_PROFILE_REQUIRED` als het profiel ontbreekt; `1` voo
 ```text
 OmsiLaunch.exe /new /map:maps\Grundorf\global.cfg /entrypoint-index:1 /startup-timeout:300
 ```
-Exit `0`. Wacht maximaal 300 s (+5 s) op `Running` in plaats van de standaard 180 s. `/shutdown-timeout:60` wordt geaccepteerd, maar heeft in deze build geen effect.
+Exit `0`. Wacht maximaal 300 s (+5 s) op `Running` in plaats van de standaard 180 s. `/shutdown-timeout` heeft alleen effect met `/cooperative-shutdown`.
 
 <a id="predefined-session-profile"></a>
 ### Vooraf gedefinieerd sessieprofiel
@@ -248,7 +249,14 @@ OmsiLaunch.exe camera set --field_of_view=50
 OmsiLaunch.exe camera lock --family=0 --preset=1
 OmsiLaunch.exe camera unlock
 ```
-Exit `0` (`2` als `--family` ontbreekt bij `camera lock`). Wijzigt de cameratoestand voor de sessie. `camera lock` heeft een PlayerVehicle nodig (bijvoorbeeld een `/saved`-sessie); in een headless `/new`-sessie mislukt de opdracht (`OL_E_RUNTIME_PLAYER_VEHICLE_UNAVAILABLE` in `Values.detail`). Vergrendelen en ontgrendelen zijn runtime-gevalideerd met een opgeslagen situatie (families 0, 2 en 1, met teruglezen van de camera). Wordt bij de stop niet teruggedraaid; het vergrendelingsbeleid eindigt met de sessie.
+Exit `0` (`2` als `--family` ontbreekt bij `camera lock`). Wijzigt de cameratoestand voor de sessie. `camera lock` vereist een spelersvoertuig (een `/saved`-sessie, of `/new` met `/vehicle`); zonder mislukt het commando (`OL_E_RUNTIME_PLAYER_VEHICLE_UNAVAILABLE` in `Values.detail`). Vergrendelen en ontgrendelen zijn runtime-gevalideerd met een opgeslagen situatie (families 0, 2 en 1, met teruglezen van de camera). Wordt bij de stop niet teruggedraaid; het vergrendelingsbeleid eindigt met de sessie.
+
+```text
+OmsiLaunch.exe camera driver get
+OmsiLaunch.exe camera driver set --field_of_view=60 --pitch=-5
+OmsiLaunch.exe language get
+```
+Exit `0`. De eerste twee lezen en wijzigen de bestuurderscamera die in gebruik is (`--preset=<n>` kiest een andere) en vereisen een spelersvoertuig; de laatste leest de taal waarmee OMSI is gestart. Wordt bij het stoppen niet teruggedraaid.
 
 ```text
 OmsiLaunch.exe scripts variable set --handle=rv-000001 --name=Refresh_Strings --value=1

@@ -1,6 +1,6 @@
 # 功能
 
-<!-- l10n: source=reference/capabilities.md source-sha256=3d87b1b2cc9a24ba71ed9087aac558a5deddd752a1b833acb243f7905882b130 -->
+<!-- l10n: source=reference/capabilities.md source-sha256=f8c3d8f6198b649e43c907537c0e757ee372716dd02ad76d66fddb168f6e702a -->
 > 本頁為 OmsiLaunch 0.1.0-beta5 [英文原始頁面](../../../reference/capabilities.md) 的翻譯。英文頁面為規範版本：若有出入，以英文頁面與程式碼為準。
 
 本頁記載 OmsiLaunch 能做什麼。其來源是標準功能目錄 `PublicCapabilityRegistry`（`src/OmsiLaunch.Api/PublicCapabilityRegistry.cs`）：每項功能、每個公開執行階段操作（含其參數、CLI 路由與原生功能），以及每項功能的一個證據狀態，都只在該處宣告一次。執行階段操作集合、參數驗證、CLI 命令路由、外掛程式的各操作原生閘門、`GetCapabilitiesAsync`，以及下方的[功能目錄表](#capability-catalog)，皆由它衍生。對每個執行階段操作，本頁列出參數、結果鍵與錯誤。如何叫用操作（CLI 路由、API 封套、逾時、handle）請見[執行階段控制](runtime-control.md)；各工作階段的證據請見[執行階段驗證狀態](../status/runtime-validation-status.md)。
@@ -79,14 +79,14 @@
 | `world.explicit-time` | `PublicExperimental` | Action | 否 |  | `world.start-date-time` | RUNTIME_VALIDATION_REQUIRED | `/time:<hh:mm>` | Beta 4：在 NewSituation 之前寫入 OMSI 的起始時鐘（靜態分析）；執行階段驗證待完成。 |
 | `world.explicit-year` | `PublicExperimental` | Action | 否 |  | `world.start-date-time` | RUNTIME_VALIDATION_REQUIRED | `/year:<n>` | Beta 4：在 NewSituation 之前寫入 OMSI 的起始時鐘（靜態分析）；執行階段驗證待完成。 |
 | `world.weather` | `PublicExperimental` | Action | 否 |  | `world.start-weather` | RUNTIME_VALIDATION_REQUIRED | `/weather:<preset>`, `/weather-icao:<code>`, `/weather-real` | Beta 4（BI-003）：世界啟動後立即透過 OMSI 自己的 loadWeather 或其 METAR 旗標套用；它會覆寫已儲存情境的天氣。已靜態收尾；執行階段驗證待完成。 |
-| `player-vehicle.model` | `Unsupported` | Action | 否 |  |  | UNAVAILABLE | `/vehicle:<identity>` | BI-007；為診斷而解析，不套用。 |
-| `player-vehicle.repaint` | `Unsupported` | Action | 否 |  |  | UNAVAILABLE | `/repaint:<id>` | BI-007. |
-| `player-vehicle.hof` | `Unsupported` | Action | 否 |  |  | UNAVAILABLE | `/hof:<id>` | BI-007. |
-| `player-vehicle.fleet-number` | `Unsupported` | Action | 否 |  |  | UNAVAILABLE | `/fleet:<n>` | BI-007. |
-| `player-vehicle.registration` | `Unsupported` | Action | 否 |  |  | UNAVAILABLE | `/registration:<r>` | BI-007. |
+| `player-vehicle.model` | `PublicExperimental` | Action | 否 |  | `player-vehicle.create` | RUNTIME_VALIDATION_REQUIRED | `/vehicle:<identity>` | Beta 5：依照 OMSI 車輛對話方塊的方式建立，位於所選 entrypoint，在世界啟動後幾個 UI 週期進行。僅 NEW_MAP（已儲存情境自帶車輛）。已透過靜態分析完成；執行階段驗證待完成。 |
+| `player-vehicle.repaint` | `PublicExperimental` | Action | 否 |  | `player-vehicle.create` | RUNTIME_VALIDATION_REQUIRED | `/repaint:<id>` | Beta 5：與 OMSI 的對話方塊一樣，依塗裝名稱比對。執行階段驗證待完成。 |
+| `player-vehicle.hof` | `PublicExperimental` | Action | 否 |  | `player-vehicle.create` | RUNTIME_VALIDATION_REQUIRED | `/hof:<id>` | Beta 5：依車輛資料夾中 HOF 自身的名稱比對。執行階段驗證待完成。 |
+| `player-vehicle.fleet-number` | `PublicExperimental` | Action | 否 |  | `player-vehicle.create` | RUNTIME_VALIDATION_REQUIRED | `/fleet:<n>` | Beta 5：OMSI 的指令碼字串 'number'。執行階段驗證待完成。 |
+| `player-vehicle.registration` | `PublicExperimental` | Action | 否 |  | `player-vehicle.create` | RUNTIME_VALIDATION_REQUIRED | `/registration:<r>` | Beta 5：OMSI 的指令碼字串 'ident'。執行階段驗證待完成。 |
 | `player.read` | `PublicStableBeta` | Read | Running | `player-vehicle.read` | `player.read` | RUNTIME_VALIDATED | `player get` | 無介面啟動時為 present=false；搭配已儲存情境時為完整快照。 |
 | `trip.read` | `PublicExperimental` | Read | Running | `trip.read`, `trip.stops.list` (paged) | `trip.read` | RUNTIME_VALIDATION_REQUIRED | `player trip get`, `player trip stops list` | Beta 5：唯讀，已靜態確認；尚未在真實工作階段中觀察到任何值。 |
-| `player.assign-headless` | `Unsupported` | Action | Running |  |  | UNAVAILABLE |  | BI-007：原生指派序列已靜態收尾（research/reports/beta4-static/entrypoint-last-player-vehicle.md 第 3 節），但在執行階段驗證之前不實作；預計於後續 Beta 提供。 |
+| `player.assign-headless` | `Unsupported` | Action | Running |  |  | UNAVAILABLE |  | 玩家的車輛在啟動時選擇（player-vehicle.model）。接管地圖上已有的車輛沒有安全的原生呼叫序列。 |
 | `configuration.options.semantic` | `PublicStableBeta` | Write | 否 |  |  | RUNTIME_VALIDATED | `/set:<key>=<value>` | RV-005. |
 | `input.keyboard` | `PublicExperimental` | Write | 否 |  |  | STATICALLY_VALIDATED |  | Beta 4：交易式 overlay，離線驗證。 |
 | `input.controller` | `PublicExperimental` | Write | 否 |  |  | STATICALLY_VALIDATED |  | Beta 4：交易式 overlay，離線驗證。 |
@@ -105,15 +105,17 @@
 | `content.hof` | `PublicStableBeta` | Read | 否 |  |  | STATICALLY_VALIDATED |  |  |
 | `time.read` | `PublicStableBeta` | Read | Running | `time.read` | `time.read` | RUNTIME_VALIDATED | `time get` |  |
 | `time.set` | `PublicExperimental` | Write | Running | `time.set` (omsi-state) | `time.set` | RUNTIME_VALIDATED | `time set` |  |
-| `calendar.set-actual-date-time` | `Unsupported` | Write | Running |  |  | UNAVAILABLE |  | BI-002 已靜態收尾：SetActualDateTime 只會把電腦時鐘複製到起始時鐘；起始日期請使用 world.explicit-date。已被取代：原生 ABI 與後置條件尚未收尾。 |
+| `calendar.set-actual-date-time` | `Unsupported` | Write | Running |  |  | UNAVAILABLE |  | OMSI 自身的日期常式只會把電腦時鐘複製到啟動時鐘，因此沒有可以提供的執行中日曆寫入；啟動日期使用 world.explicit-date。 |
+| `language.read` | `PublicExperimental` | Read | Running | `language.read` |  | RUNTIME_VALIDATION_REQUIRED | `language get` | Beta 5：OMSI 啟動時的 options.cfg（包括工作階段自身的覆疊），例如 ENG、DEU、FRA 或 PTB；檔案未註明時為空。|
 | `weather.read` | `PublicStableBeta` | Read | Running | `weather.read` | `weather.read` | RUNTIME_VALIDATED | `weather get` |  |
 | `weather.set` | `PublicExperimental` | Write | Running | `weather.set` (omsi-state), `weather.metar.set` (omsi-state) | `weather.set`, `weather.metar.set` | RUNTIME_VALIDATION_REQUIRED | `weather set` | Beta 4：寫入 actWeather（Weather+0x08），即 OMSI 天氣更新週期所推導的記錄；已靜態收尾。衍生值（濕度、光線係數、實際風）保持唯讀（OL_E_RUNTIME_SETTING_NOT_PERSISTENT）。執行階段驗證待完成。 |
 | `weather.actual.read` | `PublicExperimental` | Read | Running | `weather.actual.read` | `weather.actual.read` | RUNTIME_VALIDATED | `weather actual get` |  |
 | `map.read` | `PublicStableBeta` | Read | Running | `map.read`, `map.tiles.list`（分頁） | `map.read` | RUNTIME_VALIDATED | `map get` |  |
 | `camera.read` | `PublicStableBeta` | Read | Running | `camera.read` | `camera.read` | RUNTIME_VALIDATED | `camera get` |  |
 | `camera.set` | `PublicExperimental` | Write | Running | `camera.set` (omsi-state) | `camera.set` | RUNTIME_VALIDATED | `camera set` |  |
+| `camera.driver` | `PublicExperimental` | Write | Running | `camera.driver.read`, `camera.driver.set` (omsi-state) | `camera.driver` | RUNTIME_VALIDATION_REQUIRED | `camera driver get [--preset=<n>]`, `camera driver set [--preset=<n>] --field_of_view=<degrees>` | Beta 5：寫入 OMSI 每個影格複製到駕駛視角的攝影機預設，與 OMSI 自身的滑鼠環視和縮放相同；OMSI 的重設視角命令會復原變更。需要玩家車輛。已透過靜態分析完成；執行階段驗證待完成。|
 | `camera.lock` | `PublicExperimental` | Action | Running | `camera.lock` (session-policy), `camera.unlock` (session-policy) | `camera.lock` | RUNTIME_VALIDATED | `camera lock --family=<0..3> [--preset=<n>]` | 需要 PlayerVehicle（已儲存情境會提供一個）；無介面 NEW_MAP 上為 OL_E_RUNTIME_PLAYER_VEHICLE_UNAVAILABLE。 |
-| `ui.pause` | `PublicExperimental` | Action | Running | `ui.pause.state`, `ui.pause.take-over` (omsi-state), `ui.pause.restore-native` (omsi-state), `ui.pause.action` (omsi-state) | `ui.pause-menu.replace` | RUNTIME_VALIDATION_REQUIRED | `ui pause-state`, `ui pause-take-over`, `ui pause-restore`, `ui pause-action --action=<resume|new-game|save|options|quit>` | Beta 5：已靜態驗證的設計（研究文件 beta4-static pause-menu-and-input.md）；原生呼叫尚未在真實工作階段中觀察到。 |
+| `ui.pause` | `PublicExperimental` | Action | Running | `ui.pause.state`, `ui.pause.take-over` (omsi-state), `ui.pause.restore-native` (omsi-state), `ui.pause.action` (omsi-state) | `ui.pause-menu.replace` | RUNTIME_VALIDATION_REQUIRED | `ui pause-state`, `ui pause-take-over`, `ui pause-restore`, `ui pause-action --action=<resume|new-game|save|options|quit>` | Beta 5：已靜態驗證的設計；原生呼叫尚未在真實工作階段中觀察到。 |
 | `vehicles.list` | `PublicStableBeta` | Read | Running | `road-vehicles.list`（分頁） | `vehicles.list` | RUNTIME_VALIDATED | `vehicles list` |  |
 | `vehicles.get` | `PublicStableBeta` | Read | Running | `road-vehicle.read` | `vehicles.get` | RUNTIME_VALIDATED | `vehicles get` | 自然移除後的失效偵測（RV-002）沒有安全的執行階段產生方式，改以離線驗證。 |
 | `vehicles.summary` | `PublicStableBeta` | Read | Running | `road-vehicles.read` | `vehicles.summary` | RUNTIME_VALIDATED | `vehicles summary` |  |
@@ -187,14 +189,17 @@ cursor 是穩定的索引鍵，而非位置。對於記錄陣列（時刻表、�
 | 操作 | 種類 | 參數 | 結果鍵 | 錯誤 |
 | --- | --- | --- | --- | --- |
 | `map.read` | Read | 無 | `loaded`、`loaded_tiles`、`left_hand_traffic`、`name`、`filename`、`friendly_name`、`description`、`max_speed`、`year_start`、`year_end` | |
+| `language.read` | Read | 無 | `language` | |
 
 <a id="camera"></a>
 ### 攝影機
 
 | 操作 | 種類 | 參數 | 結果鍵 | 錯誤 |
 | --- | --- | --- | --- | --- |
-| `camera.read` | Read | 無 | `family`（0 駕駛員、1 乘客、2 外部、3 地圖）、`name`、`field_of_view`、`normal_field_of_view`、`distance` | |
+| `camera.read` | Read | 無 | `family`（0 駕駛員、1 乘客、2 外部、3 地圖）、`name`、`field_of_view`、`normal_field_of_view`、`distance`, `active_family` | |
 | `camera.set` | Write | 選用 `family`（0..3）、`field_of_view`（10..170）；至少一項 | `camera.read` 的鍵 | `OL_E_RUNTIME_ARGUMENT_REQUIRED`、`OL_E_RUNTIME_VALUE_OUT_OF_RANGE` |
+| `camera.driver.read` | Read | 選用 `preset`（預設：使用中的預設） | `preset`, `active_preset`, `preset_count`, `in_view`, `heading`, `pitch`, `field_of_view`, `position_x`, `position_y`, `position_z`, `distance`, `normal_*` | `OL_E_RUNTIME_PLAYER_VEHICLE_UNAVAILABLE`, `OL_E_RUNTIME_DRIVER_CAMERA_UNAVAILABLE`, `OL_E_RUNTIME_VALUE_OUT_OF_RANGE` |
+| `camera.driver.set` | Write | 選用 `preset`；至少需要 `heading`（±360）、`pitch`（±90）、`field_of_view`（10..170）、`position_x`、`position_y`、`position_z`（±100）其中之一 | `camera.driver.read` 的鍵 | `OL_E_RUNTIME_ARGUMENT_REQUIRED`, `OL_E_RUNTIME_VALUE_OUT_OF_RANGE`, `OL_E_RUNTIME_VALUE_INVALID` |
 | `camera.lock` | Action | 必要 `family`（0..3）；選用 `preset`（0..255，僅限 family 0 或 1） | `locked`（`true`）、`family`、`preset`、`head_look`（`preserved`）、`field_of_view`（`preserved`） | `OL_E_RUNTIME_ARGUMENT_REQUIRED`、`OL_E_RUNTIME_VALUE_OUT_OF_RANGE`、`OL_E_CAMERA_PRESET_FAMILY_UNSUPPORTED`、`OL_E_RUNTIME_PLAYER_VEHICLE_UNAVAILABLE`。此原則每 100 ms 重新套用一次，直到 `camera.unlock`；重新套用失敗時，每種不同錯誤只會發出一次 `camera.lock.degraded` 事件。 |
 | `camera.unlock` | Action | 無 | `locked`（`false`） | |
 
@@ -304,4 +309,4 @@ D3D 操作失敗時會回傳 `detail` 與 `native_status` 值。`D3DRuntimeApi` 
 
 - Handle 以工作階段為範圍，其物件消失後會回報為 `OL_E_RUNTIME_OBJECT_HANDLE_STALE`。車輛 handle 綁定其 VMT、其定義與 OMSI 的 `IDCode`（每個地圖物件在建構時取得、處理程序內唯一且絕不重複使用的編號），因此在相同位址重新建立的物件一定能被區分。人物是在整個地圖工作階段中存活的集區槽位：當人物消失（`RenderMe` 為 0）或該槽位被再次生成（新的目標站或發車）時，人物 handle 便不再解析。
 - 結果受限於 64 KiB 信箱；每個清單都是分頁的（請參閱[分頁](#pagination)）。
-- 不支援跨圖塊（tile）移動車輛、行事曆寫入，也不支援無頭模式下的 PlayerVehicle 指派。字串變數寫入、指令碼觸發與天氣寫入為 `EXPERIMENTAL`（執行階段驗證待完成）。請參閱[已知限制](known-limitations.md)。
+- 沒有跨圖磚的車輛遷移，沒有日曆寫入，也不能接管地圖上已有的車輛。字串變數寫入、指令碼觸發與天氣寫入為 `EXPERIMENTAL`（執行階段驗證待完成）。請參閱[已知限制](known-limitations.md)。

@@ -1,6 +1,6 @@
 # LaunchSpec 參考
 
-<!-- l10n: source=reference/launchspec.md source-sha256=fc6d2fffb75e37ffbd49ece3a88aa84e08c55696a149f74e35f98b492b79caef -->
+<!-- l10n: source=reference/launchspec.md source-sha256=302ffd4209fb5c47a540dfe9f52e017e5f835b75f1be5347f6cfc1870aac0d28 -->
 > 本頁為 OmsiLaunch 0.1.0-beta5 [英文原始頁面](../../../reference/launchspec.md) 的翻譯。英文頁面為規範版本：若有出入，以英文頁面與程式碼為準。
 
 本頁是 `LaunchSpec` 的規範性參考。`LaunchSpec` 是描述單一 OmsiLaunch 工作階段的請求記錄，本頁涵蓋：其 C# 結構（`OmsiLaunch.Api`）、由 CLI 載入的 JSON 檔案形式（`/spec:<path>`、`tools/OmsiLaunch.Cli/LaunchSpecJson.cs`）、每個屬性的型別、預設值、驗證規則與目前效果、使計畫不可執行的驗證規則，以及 CLI 旗標、spec 檔案與工作階段設定檔之間的優先順序。本頁只記載目前程式碼實際的行為。
@@ -106,7 +106,7 @@
 | `World` | `WorldSpec` 物件 | 是 | 無 | 是 | `STABLE_BETA` |
 | `Date` | `DateSpec` 物件 | 是 | 無 | 是，僅限 NEW_MAP（請見 [`DateSpec`](#datespec-timespec-yearspec)） | `EXPERIMENTAL` |
 | `Time` | `TimeSpec` 物件 | 是 | 無 | 是，僅限 NEW_MAP | `EXPERIMENTAL` |
-| `PlayerVehicle` | `OptionalValue<PlayerVehicleSpec>` | 否 | `Unset` | 為診斷訊息而解析；設定任何欄位皆不可執行 | `PARTIAL` |
+| `PlayerVehicle` | `OptionalValue<PlayerVehicleSpec>` | 否 | `Unset` | 是，僅 NEW_MAP；在世界啟動後建立 | `EXPERIMENTAL` |
 | `Environment` | `EnvironmentSpec` 物件 | 是 | 無 | 是（語意 `options.cfg` overlay（暫時覆蓋）） | `STABLE_BETA` |
 | `Behavior` | `LaunchBehaviorSpec` 物件 | 是 | 無 | 部分（見該記錄） | `STABLE_BETA` / `PARTIAL` |
 | `Year` | `YearSpec` 物件或 null | 否 | `null` → `EffectiveYear` = 模式 `Unset` | 是，僅限 NEW_MAP | `EXPERIMENTAL` |
@@ -160,14 +160,14 @@
 
 | 屬性 | 型別 | 預設值 | 有效值 | 使用情形 | 穩定性 |
 | --- | --- | --- | --- | --- | --- |
-| `Model` | `OptionalValue<string>` | `Unset` | 已安裝的 `Vehicles\...\<file>.bus` 識別碼，否則為 `OL_E_VEHICLE_NOT_FOUND`。 | 解析至 `ResolvedContent`；接著 `player-vehicle.model` 不支援 → `OL_E_CAPABILITY_UNAVAILABLE` | `PARTIAL` |
-| `Repaint` | `OptionalValue<string>` | `Unset` | `Model` 的塗裝（repaint）識別碼（`<cti>#item:<n>`），否則為 `OL_E_REPAINT_NOT_FOUND`；僅在設定 `Model` 時檢查。 | 同上 | `PARTIAL` |
-| `Hof` | `OptionalValue<string>` | `Unset` | 已安裝的 `Vehicles\...\<file>.hof`，否則為 `OL_E_HOF_NOT_FOUND`。 | 同上 | `PARTIAL` |
-| `FleetNumber` | `OptionalValue<string>` | `Unset` | 任何字串。 | `OL_E_CAPABILITY_UNAVAILABLE` | `PARTIAL` |
-| `Registration` | `OptionalValue<string>` | `Unset` | 任何字串。 | `OL_E_CAPABILITY_UNAVAILABLE` | `PARTIAL` |
-| `Enabled` | bool（唯讀） | 計算得出 | 設定 `Model` 時為 `true`。交接資料以 `PlayerVehicleEnabled` 攜帶的是 `PlayerVehicle.IsSet`。 | 衍生 | `PARTIAL` |
+| `Model` | `OptionalValue<string>` | `Unset` | 已安裝的 `Vehicles\...\<file>.bus` 識別碼，否則為 `OL_E_VEHICLE_NOT_FOUND`。 | `StartupHandoff.PlayerVehicle` | `EXPERIMENTAL` |
+| `Repaint` | `OptionalValue<string>` | `Unset` | `Model` 的塗裝（repaint）識別碼（`<cti>#item:<n>`），否則為 `OL_E_REPAINT_NOT_FOUND`；僅在設定 `Model` 時檢查。 | `StartupHandoff.PlayerVehicle` | `EXPERIMENTAL` |
+| `Hof` | `OptionalValue<string>` | `Unset` | 車輛自身資料夾中已安裝的 `Vehicles\...\<file>.hof`，否則為 `OL_E_HOF_NOT_FOUND` 或 `OL_E_HOF_INVALID`。 | `StartupHandoff.PlayerVehicle` | `EXPERIMENTAL` |
+| `FleetNumber` | `OptionalValue<string>` | `Unset` | 單行最多 64 個字元，否則為 `OL_E_INVALID_ARGUMENT`。 | `StartupHandoff.PlayerVehicle` | `EXPERIMENTAL` |
+| `Registration` | `OptionalValue<string>` | `Unset` | 單行最多 64 個字元，否則為 `OL_E_INVALID_ARGUMENT`。 | `StartupHandoff.PlayerVehicle` | `EXPERIMENTAL` |
+| `Enabled` | bool（唯讀） | 計算得出 | 設定 `Model` 時為 `true`。交接資料以 `PlayerVehicleEnabled` 攜帶的是 `PlayerVehicle.IsSet`。 | 衍生 | `EXPERIMENTAL` |
 
-`Presence` 為 1 且所有欄位皆未設定的 `PlayerVehicle` 會被接受，且沒有任何效果。在此組建中，設定任何欄位都會使計畫不可執行（`UNAVAILABLE`）。
+`Presence` 為 1 且所有欄位皆未設定的 `PlayerVehicle` 會被接受，且沒有任何效果。其他每個欄位都需要 `Model`（`OL_E_INVALID_ARGUMENT`）；在 `NewMap` 以外，計畫不可執行（`OL_E_CAPABILITY_UNAVAILABLE`）。
 
 ### `EnvironmentSpec`
 
@@ -234,10 +234,10 @@
 
 | 屬性 | 型別 | 預設值 | 使用情形 | 穩定性 |
 | --- | --- | --- | --- | --- |
-| `Log` | bool | `true` | `src/` 中沒有取用端。主機追蹤記錄 `<root>\.omsilaunch\diagnostics\<sessionId>-host.log` 一律會寫入。 | `PARTIAL`（會攜帶，目前無效果） |
-| `Verbose` | bool | `false` | 沒有取用端。 | `PARTIAL` |
-| `OmsiLogAll` | bool | `false` | 沒有取用端。 | `PARTIAL` |
-| `ProcessTrace` | bool | `false` | 沒有取用端。 | `PARTIAL` |
+| `Log` | bool | `true` | 設為 `false` 時，工作階段不寫入主機追蹤（`<root>\.omsilaunch\diagnostics\<sessionId>-host.log`）。 | `EXPERIMENTAL` |
+| `Verbose` | bool | `false` | 計畫和每個執行階段作業都會寫入主機追蹤。 | `EXPERIMENTAL` |
+| `OmsiLogAll` | bool | `false` | OMSI 以其自身的參數 `-logall` 啟動，使其 `logfile.txt` 更詳細。 | `EXPERIMENTAL` |
+| `ProcessTrace` | bool | `false` | OMSI 的命令列、目錄、環境變數名稱、處理程序 ID 和結束代碼會寫入主機追蹤。 | `EXPERIMENTAL` |
 | `PluginTrace` | bool | `false` | 啟動交接旗標：外掛程式會為每個執行階段操作寫入 `plugin.trace.operation` 事件（操作、結果、代碼、以微秒計的耗時）；它們會經由遙測環狀緩衝區抵達 `<root>\.omsilaunch\diagnostics\<sessionId>-host.log`。 | `EXPERIMENTAL` |
 | `NativeTrace` | bool | `false` | 啟動交接旗標：原生層會將每次 hook 的安裝與移除（`native.trace`：邊界、擁有者、目標、結果）回報到同一份主機追蹤中。 | `EXPERIMENTAL` |
 
@@ -316,8 +316,8 @@ CLI 旗標 `/log`、`/logall`、`/omsi-logall`、`/verbose`、`/trace`、`/trace
 | `OL_E_UNSUPPORTED_OPERATING_SYSTEM` | 不是在 x64 作業系統上以 x64 主機處理程序執行的 Windows 10 以上版本（`runtime.current-windows-x64`） | `SessionPlanner` |
 | `OL_E_INSTALLATION_NOT_WRITABLE` | 根目錄不存在、設有唯讀屬性，或沒有 `plugins\` 子目錄（`transaction.exact-restore`） | `SessionPlanner` |
 | `OL_E_UNSUPPORTED_BUILD` | 不是 OMSI 2 安裝：`Omsi.exe` 不存在、不是 32 位元 x86 PE 映像、不是 OMSI 2（2.x）版本，或沒有 `maps\` / `Vehicles\` 目錄（`omsi.omsi2`）。雜湊不是判斷條件。 | `SessionPlanner` |
-| `OL_E_CAPABILITY_UNAVAILABLE` | 設定了 `EntrypointIdentity`；`SavedSituation` 搭配不是 `Unset` 的 `Date`/`Time`/`Year` 模式；`Weather` 模式不是 `Unset`；設定了任何 `PlayerVehicle` 欄位 | `SessionPlanner` |
-| `OL_E_VEHICLE_NOT_FOUND`, `OL_E_REPAINT_NOT_FOUND`, `OL_E_HOF_NOT_FOUND` | `PlayerVehicle.Model` / `Repaint` / `Hof` 未安裝（另外也會有 `OL_E_CAPABILITY_UNAVAILABLE`） | `SessionPlanner` |
+| `OL_E_CAPABILITY_UNAVAILABLE` | 在 `NewMap` 以外，`Date`/`Time`/`Year` 的模式不是 `Unset`，或設定了任何 `PlayerVehicle` 欄位 | `SessionPlanner` |
+| `OL_E_VEHICLE_NOT_FOUND`, `OL_E_REPAINT_NOT_FOUND`, `OL_E_HOF_NOT_FOUND` | `PlayerVehicle.Model` / `Repaint` / `Hof` 未安裝 | `SessionPlanner` |
 | `OL_E_UNKNOWN_SETTING`, `OL_E_SETTING_NOT_WRITABLE` | `Environment` 鍵不在目錄中／不可寫入 | `SessionPlanner` |
 | `OL_E_SESSION_PRESENTATION_INVALID` | 建立啟動畫面／ITX 計畫時擲回例外；訊息中帶有 `OL_E_SPLASH_ASSET_DIRECTORY_MISSING`、`OL_E_SPLASH_ASSET_MISSING`、`OL_E_SPLASH_FORMAT_UNSUPPORTED`、`OL_E_ITX_PROFILE_REQUIRED`、`OL_E_ITX_PROFILE_MISSING`、`OL_E_ITX_PROFILE_INVALID` 或 `OL_E_ITX_TARGET_OUTSIDE_TEXTURE_PATH` | `SessionPlanner` |
 | `OL_E_RUNTIME_ARTIFACT_MISSING` | 無法載入外掛程式封閉集合參考（`OmsiLaunchRuntimePaths`）或發行資訊清單（manifest）（訊息可能帶有 `OL_E_RELEASE_MANIFEST_INVALID`） | `OmsiLaunchService.PlanSessionAsync` |
@@ -360,6 +360,4 @@ CLI 旗標 `/log`、`/logall`、`/omsi-logall`、`/verbose`、`/trace`、`/trace
 
 | 欄位 | 目前效果 | 穩定性 |
 | --- | --- | --- |
-| `Diagnostics.Log`、`Verbose`、`OmsiLogAll`、`ProcessTrace` | 無（主機追蹤記錄一律寫入） | `PARTIAL` |
-| `PlayerVehicle.*`（設定任何欄位） | 為診斷訊息解析內容，計畫不可執行（`UNAVAILABLE`） | `PARTIAL` |
 | `SessionProfile` | 僅供來源追溯的診斷訊息 | `STABLE_BETA` |

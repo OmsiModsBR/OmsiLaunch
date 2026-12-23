@@ -1,6 +1,6 @@
 # 运行时模块
 
-<!-- l10n: source=reference/runtime-modules.md source-sha256=aaf75fcde73d063dd4c11b2a3d6363bdf9d09ee9beb92ee7ae0a49504a03fb29 -->
+<!-- l10n: source=reference/runtime-modules.md source-sha256=83e127346e93dbd7363c3f370b378674b8ff54040bcb2af7e44db19c0884b69b -->
 > 本页是 OmsiLaunch 0.1.0-beta5 [英文原始页面](../../../reference/runtime-modules.md) 的译文。英文页面为规范文本：如有出入，以英文页面和代码为准。
 
 运行时模块（runtime module）为受管理的 OMSI 会话增加行为：这是一项随会话运行的功能（例如某张地图的 HUD，或加载优化），但不会成为 OmsiLaunch 自身的一部分。桥接层加载模块，只提供模块所声明的内容，并在会话结束或模块失败时移除模块持有的一切。本页是运行时模块的规范性参考，对应 `src/OmsiLaunch.Runtime.Modules`（清单、设置、资格判定、生命周期宿主）、规划器、控制器的会话程序（`ModuleSessionPrograms`、`ModuleSessionProcess`）、插件的模块环境，以及 [CLI](cli.md) 中与模块相关的参数。
@@ -82,7 +82,7 @@
 
 清单所列的每个文件都必须存在且不得经由联接点（junction）或符号链接到达，作者固定的每个文件都必须具有其固定的 SHA-256；否则模块会被拒绝，错误码为 `OL_E_MODULE_INTEGRITY`。这可以发现已损坏或只更新了一半的模块。这不是信任决策：不会对照任何列表、签名或发布者来检查模块。
 
-自协议 3 起，固定项为可选，因此作者无需手工维护哈希，并且计划始终会获取一个**快照**：对清单所列的每个文件及其内容计算的一个 SHA-256，记录在计划中（`PlannedModule.SnapshotSha256`），并通过启动交接（线路版本 8）传给插件。快照保证计划所评估的文件就是实际运行的文件：只有当模块的 `module.json` 具有计划所评估的 SHA-256 且其文件内容仍与快照一致时，插件才会加载该模块；并且在会话程序、原生组件或辅助程序启动之前，控制器和桥接层会再次比对快照。规划之后文件发生变化的模块不会被加载（`OL_E_MODULE_INTEGRITY`，“模块的文件在规划之后发生了变化”）。快照涵盖每一个模块，无论是否固定；固定项则额外让模块的发布者在发现已损坏或只更新了一半的副本时立即察觉。
+自协议 3 起，固定项为可选，因此作者无需手工维护哈希，并且计划始终会获取一个**快照**：对清单所列的每个文件及其内容计算的一个 SHA-256，记录在计划中（`PlannedModule.SnapshotSha256`），并通过启动交接（线路版本 9）传给插件。快照保证计划所评估的文件就是实际运行的文件：只有当模块的 `module.json` 具有计划所评估的 SHA-256 且其文件内容仍与快照一致时，插件才会加载该模块；并且在会话程序、原生组件或辅助程序启动之前，控制器和桥接层会再次比对快照。规划之后文件发生变化的模块不会被加载（`OL_E_MODULE_INTEGRITY`，“模块的文件在规划之后发生了变化”）。快照涵盖每一个模块，无论是否固定；固定项则额外让模块的发布者在发现已损坏或只更新了一半的副本时立即察觉。
 
 在模块代码启动之处会重复该检查：插件只有在模块的 `module.json` 仍具有计划所评估的 SHA-256 且每个固定项和快照仍然成立时才会加载该模块，而控制器只有在验证了会话程序的固定项和快照之后才会启动该程序。
 
@@ -244,7 +244,7 @@ monitor=false
 | --- | --- | --- |
 | 1. 发现 | 控制器 | 读取 `plugins\OmsiLaunch.Modules\*`：清单和完整性（`ListRuntimeModulesAsync`、`/list:RuntimeModules`）。 |
 | 2. 资格判定 | 控制器，规划时 | 对[加入会话](#choosing-modules-for-a-session)的模块进行评估：可用性、桥接协议、能力、内容绑定、插件冲突、设置。结果为 `SessionPlan.PlannedModules`。 |
-| 3. 准备 | 控制器，启动时 | 启动并等待模块的[会话程序](#session-programs)。然后符合资格的模块通过启动交接（版本 6）传递给插件：它们的目录、每个已评估 `module.json` 的 SHA-256，以及它们的有效设置。 |
+| 3. 准备 | 控制器，启动时 | 启动并等待模块的[会话程序](#session-programs)。然后符合资格的模块通过启动交接（版本 9）传递给插件：它们的目录、每个已评估 `module.json` 的 SHA-256，以及它们的有效设置。 |
 | 4. 装配 | 插件，世界启动之前 | 每个模块被重新验证并加载（托管组件位于其自己的加载上下文中）。其原生组件（如果有）先被加载并启动，然后调用 `Arm(context)`。 |
 | 5. 游戏就绪 | 插件 | 在 `gameplay.entered` 之后，如果某个已加载的模块声明了 `bridge.hooks.d3d9`，桥接层会开始观察 Direct3D 设备（`d3d.ready`）；然后调用原生组件的 `gameplay_ready` 和 `GameplayReady()`。对于 NEW_MAP 会话，会再次核对所绑定的地图与启动时加载的地图是否一致。 |
 | 6. 运行时 | 插件 | 操作 `module.<id>.<operation>` 到达 `Execute`。带有 `tick_ms` 的模块会收到 tick（参见 [tick](#tick)）；带有 `runtime_operations` 的模块会在进程内运行这些操作（参见[进程内操作](#operations-in-process)）。 |
@@ -346,9 +346,9 @@ OmsiLaunch.exe /runtime:module.null-test.ping /runtime-arg:text=hello
 <a id="community-content"></a>
 ## 社区内容
 
-`content_inputs` 声明模块所读取的内容，其作者在构建模块时无法得知这些内容，因为它们是社区在模块之后为某张地图制作的。没有可固定的 SHA-256；桥接层只负责定位它，并检查读取它是否安全。目前唯一的种类是 `realmap-package`：地图的 `openomsi-realmap` 文件夹，即 `<OMSI root>\maps\<folder>\openomsi-realmap`，由 openOMSI 地图包工具写出。
+`content_inputs` 声明模块所读取的内容，其作者在构建模块时无法得知这些内容，因为它们是社区在模块之后为某张地图制作的。没有可固定的 SHA-256；桥接层只负责定位它，并检查读取它是否安全。共有两种，都是由 openOMSI 地图包工具写入的地图文件夹（`<OMSI root>\maps\<folder>`）：`realmap-package` 是 `openomsi-realmap`，`pausemenu-package` 是 `openomsi-pausemenu`。
 
-`IRuntimeModuleContext.Content.LocateRealmapPackage("maps\\<folder>\\global.cfg")` 会回答该地图是否有包（没有包不是错误），并在有包时给出其目录、文件数、总大小和一个 `Fingerprint`。指纹是针对每个文件的相对路径、大小和写入时间的变更检测器：请把它用作缓存键；它绝不是完整性检查或信任决策。该包必须位于安装目录之内，其任何部分都不得是重解析点，并且有界（50,000 个文件，4 GiB）；否则回答为 `OL_E_MODULE_CONTENT_INPUT_INVALID`。未声明该种类的模块会得到 `OL_E_MODULE_CONTENT_INPUT_UNDECLARED`。该包是第三方制作的数据：请在托管代码中读取，将每个值都视为不受信任，并按资源降级。当会话的地图没有包时，`required: true` 的输入会使计划拒绝该模块（`OL_E_MODULE_CONTENT_BINDING`）。
+`IRuntimeModuleContext.Content.LocateRealmapPackage("maps\\<folder>\\global.cfg")` 会回答该地图是否有包（没有包不是错误），并在有包时给出其目录、文件数、总大小和一个 `Fingerprint`。指纹是针对每个文件的相对路径、大小和写入时间的变更检测器：请把它用作缓存键；它绝不是完整性检查或信任决策。该包必须位于安装目录之内，其任何部分都不得是重解析点，并且有界（50,000 个文件，4 GiB）；否则回答为 `OL_E_MODULE_CONTENT_INPUT_INVALID`。未声明该种类的模块会得到 `OL_E_MODULE_CONTENT_INPUT_UNDECLARED`。该包是第三方制作的数据：请在托管代码中读取，将每个值都视为不受信任，并按资源降级。当会话的地图没有包时，`required: true` 的输入会使计划拒绝该模块（`OL_E_MODULE_CONTENT_BINDING`）。`LocatePausemenuPackage` 对 `pausemenu-package` 执行同样的操作。
 
 <a id="input-capture"></a>
 ## 输入捕获
@@ -383,5 +383,6 @@ OmsiLaunch.exe /runtime:module.null-test.ping /runtime-arg:text=hello
 - 暂停菜单接管（`ui.pause.*`）和输入捕获经过静态设计并在离线状态下验证；它们尚未在真实的 OMSI 会话中观察到，并且 `ui.pause-menu.replace` 仅在已知代码标识上解析（其某些字段没有与构建无关的推导方式）。
 - 进程内的内容绑定检查使用启动所请求的地图（NEW_MAP）；对于已保存情景，绑定在规划时对照该情景的地图进行检查。
 - 设备钩子是虚表（vtable）钩子，而设备的原始方法会在游戏开始后不久回到它的虚表中（在回归安装实例上观察到，大约在 OMSI 第一次重置设备时）。只要某个方法恰好保存着钩子所替换的内容，桥接层就会按从最早到最新的顺序重新写入它的设备钩子：在产品的 `Reset` 钩子看到的每次设备重置之后，以及在定期设备检查时（每 250 毫秒）。每一次都会报告为 `d3d.hooks.restored`；在此之前绕行不会被调用，最多持续几帧。这已离线验证，仍需在真实的 OMSI 会话中观察。保存着其他任何内容的方法属于另一个组件，绝不会被覆盖：此时钩子会停止被调用且无法移除；清理会报告 `OL_E_MODULE_CLEANUP_INCOMPLETE`，且组件保持加载。已被注册表之外的其他方挂钩的设备方法会被拒绝（4）；拒绝事件会指明拥有该方法的模块。
+- 当某个活动插件或 OMSI 文件夹中的 `d3d9.dll` 提到模块挂钩的 Direct3D 函数时，计划会发出警告（`OL_W_MODULE_HOOK_SHARED`）。依据只是文件中的名称，因此该警告并不能证明存在冲突。
 - 模块在 OMSI 正常退出时停止；会话停止会终止 OMSI，因此会话内的模块清理只会通过失败策略发生。
 - 通知在托盘存在之后、OMSI 启动之后才显示；会话程序对在此之前必须说明的任何内容，使用其自己的窗口。

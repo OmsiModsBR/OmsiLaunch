@@ -1,13 +1,13 @@
 # HOF 管理
 
-<!-- l10n: source=reference/hof-management.md source-sha256=3127b5f644162d8ac6258531f4b9dd03f4a2985d047eca1609b10fade5432462 -->
+<!-- l10n: source=reference/hof-management.md source-sha256=d787d539ed85ec7d506b28d8f57ff36208380c1d0a8558fd73b28eb7575c33a4 -->
 > このページは OmsiLaunch 0.1.0-beta5 の[英語版の原文ページ](../../../reference/hof-management.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
 
 OMSI は、各車両のフォルダーから HOF ファイル（`*.hof`: 車両の IBIS／行先表示器に表示される行先、系統番号、停留所リスト）を読み込みます。HOF 管理は、HOF ファイルを **1 つのセッションの期間中だけ** 車両フォルダーにコピーします。これにより、マップやアドオンはその路線に必要な HOF を同梱でき、ユーザーはある車両の HOF を他の車両で再利用できます。どの車両も恒久的には変更されません。このページは規範的なリファレンスであり、`src/OmsiLaunch.Core/HofPlanner.cs` の `HofPlanner`、[LaunchSpec](launchspec.md) の `HofManagement` フィールド、[CLI](cli.md) の `/hof-source`、`/hof-target`、`/hof-file`、`/hof-mode` フラグ、および[セッションプロファイル](session-profiles.md)の `hofs` ブロックによる実装に対応しています。
 
 安定性: プランニング、競合ルール、閉じ込め（confinement）、およびトランザクションによる復元は `STABLE_BETA` です（オフラインゲート `hof.plan-sources-and-modes`、`hof.plan-rejects-unsafe-input`、`hof.transaction-exact-restore`、`hof.recovery-after-crash`、`session-profiles.hofs`）。ランタイム検証済み: ミラーセッションの正確な復元と、`/recover` によるクラッシュ後のリカバリ（[ランタイム検証の状況](../status/runtime-validation-status.md)を参照してください）。
 
-HOF 管理は `PlayerVehicle.Hof` / `/hof:<id>` とは別のものです。後者は開始時にプレイヤー車両の HOF を選択するもので、このビルドでは `UNAVAILABLE` です。
+HOF 管理は `PlayerVehicle.Hof` / `/hof:<id>` とは別のものです。後者は、車両自身のフォルダーにある HOF の中から、プレイヤー車両が開始時に使うものを選びます。HOF 管理がセッション用にインストールする HOF も選べます。
 
 <a id="model"></a>
 ## モデル

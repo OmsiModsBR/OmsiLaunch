@@ -1,6 +1,6 @@
 # 第一個工作階段
 
-<!-- l10n: source=getting-started/first-session.md source-sha256=7abd8f48740053c4a87e79be54714c403f5c4197a616b6dcb8b2715cd8954b0f -->
+<!-- l10n: source=getting-started/first-session.md source-sha256=791d303229da21489b25610c2ecffb79f5f47125053d5284481c0b203e7d0b4a -->
 > 本頁為 OmsiLaunch 0.1.0-beta5 [英文原始頁面](../../../getting-started/first-session.md) 的翻譯。英文頁面為規範版本：若有出入，以英文頁面與程式碼為準。
 
 本頁逐步說明如何以 OmsiLaunch `0.1.0-beta5` 執行第一個受管理的 OMSI 工作階段：在不啟動 OMSI 的情況下規劃、以明確旗標啟動、以預先定義的工作階段設定檔啟動、控制與停止工作階段，以及事後查找診斷資訊。本頁假設套件已依[安裝](installation.md)的說明完成安裝。每個旗標的規範都在 [CLI 參考](../reference/cli.md)中；更多呼叫範例請參閱 [CLI 範例](../reference/cli-examples.md)。
@@ -51,7 +51,7 @@ OmsiLaunch.exe /new /map:maps\Grundorf\global.cfg /entrypoint-index:1
 - `/observe-seconds:30` 在 `Running` 之後 30 s 自動停止（適合冒煙測試）；
 - `--json` 取得結構化輸出。
 
-要求日期、時間、年份、天氣或玩家車輛的旗標（`/date`、`/time`、`/year`、`/weather*`、`/vehicle`……）會被接受，但此組建無法套用：計畫會變成 `NOT RUNNABLE` 並帶有 `OL_E_CAPABILITY_UNAVAILABLE`。請勿使用這些旗標。
+`/date`、`/time`、`/year` 和玩家車輛（`/vehicle` 及其相關旗標）只適用於 `/new` 工作階段；與 `/saved` 或 `/last` 一起使用時，計畫會因 `OL_E_CAPABILITY_UNAVAILABLE` 變為 `NOT RUNNABLE`。`/weather*` 適用於任何啟動方式。以上功能皆尚未在真實的 OMSI 工作階段中驗證。
 
 <a id="3-start-with-a-predefined-session-profile"></a>
 ## 3. 以預先定義的工作階段設定檔啟動

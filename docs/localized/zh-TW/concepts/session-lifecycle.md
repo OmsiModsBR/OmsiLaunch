@@ -1,6 +1,6 @@
 # 工作階段生命週期
 
-<!-- l10n: source=concepts/session-lifecycle.md source-sha256=194e5c6b6e898198afc88c5a22d907ae619dcef4d88ed7f5b658adb2cdd11093 -->
+<!-- l10n: source=concepts/session-lifecycle.md source-sha256=af3d4b6762e6c0935759de01c23842ee5ce90727d4683a4fb8868df114503c65 -->
 > 本頁為 OmsiLaunch 0.1.0-beta5 [英文原始頁面](../../../concepts/session-lifecycle.md) 的翻譯。英文頁面為規範版本：若有出入，以英文頁面與程式碼為準。
 
 本頁說明 OmsiLaunch 工作階段如何在 `SessionState` 中從 `Created` 前進到 `Completed` 或 `Failed`：每個狀態由哪個元件設定、哪些外掛程式遙測事件驅動狀態轉換、啟動逾時如何運作、停止代表什麼（強制終止）、`WaitForAsync` 回傳什麼、哪些狀態是終止狀態、哪些狀態從未或幾乎無法觀察到，以及 CLI 擁有者提供哪些保證。本頁內容全部取自 `OmsiLaunchService.StartAsync`、`SuperviseAsync` 與 `ApplyTelemetry`（`src/OmsiLaunch.Core/OmsiLaunchService.cs`）、`PluginRuntime`（`src/OmsiLaunch.Plugin/PluginRuntime.cs`）以及 `OwnerSession`（`tools/OmsiLaunch.Cli/Program.cs`）。
@@ -97,7 +97,7 @@ SuperviseAsync ─ background task ───────────────
 | --- | --- | --- |
 | `plugin.started`（`session_id`） | `PluginRuntime.Start`，於讀取有效交接資料後 | `Move(PluginBootstrap)`；`PluginStarted = true` |
 | `plugin.handoff.invalid` | `PluginRuntime.Start`：沒有 `OMSILAUNCH_HANDOFF_NAME`，或交接資料無法讀取或無法驗證 | `Fail(OL_E_PLUGIN_PROTOCOL_MISMATCH)` |
-| `plugin.request.unsupported` | `PluginRuntime.Start`：交接資料要求 NEW_MAP/SAVED_SITUATION 以外的世界模式、非 headless 啟動、玩家車輛、日期／時間模式，或空的情境識別 | `Fail(OL_E_CAPABILITY_UNAVAILABLE)` |
+| `plugin.request.unsupported` | `PluginRuntime.Start`：交接要求了未知的世界模式、非 headless 啟動、NEW_MAP 以外的啟動日期、啟動時間或玩家車輛，或缺少地圖或情境的世界 | `Fail(OL_E_CAPABILITY_UNAVAILABLE)` |
 | `plugin.build.invalid` | `PluginRuntime.Start`：處理程序內組建驗證失敗 | `Fail(OL_E_BUILD_VALIDATION_FAILED)` |
 | `plugin.build.validated` | `PluginRuntime.Start` | 僅記錄 |
 | `headless.arm.failed` | `PluginRuntime.Start`：無法設置（arm）原生 headless 啟動 hook | `Fail(OL_E_HEADLESS_ARM_FAILED)` |
@@ -106,16 +106,18 @@ SuperviseAsync ─ background task ───────────────
 | `world.starting`（`map`、`presented_index`、`entrypoint_identity`） | `PluginRuntime.ConsumePendingWorld`（NEW_MAP） | `Move(StartingWorld)` |
 | `world.waiting-native-ready`（`native_status` 3 或 4） | NEW_MAP：OMSI 尚未就緒；在下一次 UI 計時器觸發時重試啟動 | 僅記錄 |
 | `world.loaded`、`world.entrypoint.selected`（`presented_index`、`raw_index`、`presented_label`、`raw_label`） | NEW_MAP 成功路徑 | 僅記錄 |
-| `world.failed`（`native_status`） | NEW_MAP：原生啟動回傳失敗 | `Fail(OL_E_WORLD_START_FAILED)` |
+| `world.player-vehicle.creating`, `world.player-vehicle.created` (`model`, `repaint`, `hof`, `parts`) | 帶玩家車輛的 NEW_MAP，位於 `world.loaded` 與 `gameplay.entered` 之間 | 僅記錄 |
+| `world.failed` (`code`, `native_status`) | 世界啟動、啟動天氣或玩家車輛失敗 | `Fail(<code> ?? OL_E_WORLD_START_FAILED)` |
 | `world.situation.starting`、`world.situation.loaded`（`situation`） | SAVED_SITUATION 路徑 | 僅記錄（不改變狀態） |
 | `world.situation.failed`（`native_status`、`situation`） | SAVED_SITUATION：原生啟動回傳失敗 | `Fail(OL_E_SITUATION_LOAD_FAILED)` |
 | `gameplay.entered`（NEW_MAP：進入點選取欄位或 `entrypoint_diagnostics = unavailable`；SAVED_SITUATION：`situation`） | 世界啟動結束時 | `Move(Running)` |
 | `d3d.ready`、`d3d.lost`、`d3d.resetting`、`d3d.restored`、`d3d.stopped`（`state`、`generation`、`execution_thread_id`、`live_textures`） | `CurrentRuntimeControl.PollLifecycle`，在任何 `d3d.*` 操作啟用探測之後 | 僅記錄 |
 | `d3d.hooks.restored`（`hooks`、`total`） | `CurrentRuntimeControl.PollLifecycle`，當裝置的方法表取回原始方法之後，橋接層重新寫入了 Direct3D 裝置方法上的 hook 時（前五次立即回報，之後最多每十秒回報一次） | 僅記錄 |
 | `camera.lock.degraded`（`code`） | `CurrentRuntimeControl.PollLifecycle`，當重新套用作用中的 `camera.lock` 擲回例外時（每種不同錯誤只回報一次） | 僅記錄 |
+| `entity.removed` (`kind`, `count`, `handles`) | `CurrentRuntimeControl.PollLifecycle`，每秒一次：用戶端持有其控制代碼的物件已離開世界 | 僅記錄 |
 | 無效的 JSON | 任何來源 | `Fail(OL_E_PLUGIN_PROTOCOL_MISMATCH)` |
 
-注意事項：槽位只保存一個樣本，因此在同一次 100 ms 主機輪詢內發出的多個事件可能遺失（外掛程式在 `gameplay.entered` 之後 2 s 內會抑制生命週期事件，且絕不在發布 `gameplay.entered` 的同一次觸發中發布 D3D 事件，因此不會錯過 `Running` 邊界）。`RuntimeEvents` 保留最近的 256 個事件；較舊的會被捨棄。它不是無遺失的記錄。請透過 `GetStatusAsync`、控制平面上的 `session.events`，或 CLI 上的 `events read|watch` 讀取事件。
+注意事項：事件依序抵達主機，落後的主機會收到 `telemetry.lost`，其中包含遺失事件的數量。`RuntimeEvents` 保留最近的 256 個事件；較舊的會被捨棄。它不是無遺失的記錄。請透過 `GetStatusAsync`、控制平面上的 `session.events`，或 CLI 上的 `events read|watch` 讀取事件。
 
 <a id="startup-timeout"></a>
 ## 啟動逾時
@@ -129,7 +131,7 @@ SuperviseAsync ─ background task ───────────────
 | `Running` 之後 | 不套用逾時；工作階段持續到 OMSI 結束或收到停止要求為止。 |
 | CLI 擁有者 | 等待 `StartupTimeoutSeconds + 5` 秒以進入 `Running`；失敗時輸出狀態，在 `OmsiLaunchW.exe` 下顯示含最後一個 `OL_E_` 診斷訊息的對話方塊（後備錯誤碼 `OL_E_SESSION_START_FAILED`），並在 `CloseAsync` 之後以 1 結束。 |
 
-`ShutdownTimeoutSeconds` 會隨 spec 傳遞但不會被使用：沒有關閉等待。
+`ShutdownTimeoutSeconds` 僅在使用 `Behavior.CooperativeShutdown` 時適用（見下文）。
 
 <a id="stop-semantics"></a>
 ## 停止語意
@@ -142,7 +144,7 @@ SuperviseAsync ─ background task ───────────────
 | 2 | 在 100 ms 內，監督程式離開其迴圈並呼叫 `TerminateProcess(Omsi.exe, 1)`。這是強制終止：OMSI 的關閉常式不會執行，OMSI 不會重寫 `options.cfg`，也不會出現儲存對話方塊。這是刻意的設計，使 OMSI 無法覆寫交易即將還原的檔案。 |
 | 3 | 監督程式等待處理程序結束、記錄 `ProcessExited`、精確還原每個工作階段擁有的檔案（包括 OMSI 在工作階段期間寫入的 `closecheck` 標記，它會成為 `restore.session-artifact-removed` 附註）、移除日誌與備份、處置 runtime 儲存區（之後的 `ExecuteRuntimeAsync` 呼叫會擲回 `OL_E_RUNTIME_CHANNEL_CLOSED` 或 `OL_E_SESSION_NOT_RUNNING`）、釋放租用，並進入 `Completed`。 |
 | 自然結束 | 若 OMSI 在 `Running` 之後自行結束（使用者關閉 OMSI），會執行相同路徑但不進行終止，工作階段正常完成。若在 `Running` 之前結束，則為 `OL_E_PROCESS_EXITED_EARLY`。 |
-| 協作式關閉 | 未實作。傳送 `WM_CLOSE` 並等待 `ShutdownTimeoutSeconds` 未實作（產品決策；在執行階段收尾輪次中，OMSI 忽略了送往其主視窗的 `WM_CLOSE`，`L05b`）（[執行階段驗證狀態](../status/runtime-validation-status.md)）。 |
+| 協作式關閉 | 選用且為實驗性（`Behavior.CooperativeShutdown`、`/cooperative-shutdown`）：步驟 2 先要求 OMSI 透過其自身的結束常式結束，僅當它在 `ShutdownTimeoutSeconds` 後仍在執行時才將其終止。 |
 | 執行階段端狀態 | 透過執行階段操作變更的任何內容（時鐘、攝影機、生成的車輛、腳本變數、D3D 材質）都是處理程序內狀態，會隨處理程序消失；絕不會被還原或保存。 |
 
 <a id="waitforasync-semantics"></a>

@@ -1,6 +1,6 @@
 # 常駐プラグイン
 
-<!-- l10n: source=concepts/permanent-plugin.md source-sha256=a69d85f83fe085169568ba28d16fe3df39302a339b4ce15a32a57db25549bb65 -->
+<!-- l10n: source=concepts/permanent-plugin.md source-sha256=e6cd4213df5b371175aaf66a617b617bce549132fa2391c874f6eb6df636dab3 -->
 > このページは OmsiLaunch 0.1.0-beta5 の[英語版の原文ページ](../../../concepts/permanent-plugin.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
 
 OmsiLaunch は、製品の一部として `plugins\OmsiLaunch.*` 以下に一度だけインストールされるプラグインを通じて、OMSI プロセスの内部から OMSI を制御します。このプラグインがセッションによってステージング、コピー、スナップショット取得、復元、削除されることは決してありません。このページでは、クロージャーに何が含まれるか、OMSI がそれをどのように読み込むか、ホストが毎回の開始前にそれをどのように検証するか、ホストとプラグインがどのように通信するか（ハンドオフ、テレメトリ、ランタイムメールボックス）、そして OmsiLaunch を介さずに OMSI が起動された場合にプラグインが何をするかを説明します。出典: `src/OmsiLaunch.Process/RuntimeDeployment.cs`（`RuntimeArtifactSet`、`ReleaseManifest`、3 つの共有メモリストア）、`src/OmsiLaunch.Plugin/CurrentDnneAdapter.cs`、`src/OmsiLaunch.Plugin/PluginRuntime.cs`、`src/OmsiLaunch.Plugin/OmsiLaunch.Plugin.opl`、`src/OmsiLaunch.Api/StartupHandoff.cs`、`src/OmsiLaunch.Api/RuntimeControlProtocol.cs`。
@@ -68,9 +68,9 @@ OmsiLaunch は、製品の一部として `plugins\OmsiLaunch.*` 以下に一度
 <a id="the-startup-handoff"></a>
 ## 起動ハンドオフ
 
-メモリマップされた、読み取り専用の固定レイアウトのレコードです（`StartupHandoffWire`、マジック `OLSH`、バージョン 4。バージョン 3 もリーダーは引き続き受け入れます）。64 バイトのヘッダーには、マジック、バージョン、ヘッダーサイズ、全体サイズ、セッション GUID、ペイロードサイズ、ペイロードの SHA-256 が含まれます。ペイロードには、`BuildProfileId`、`MapIdentity`、`EntrypointIdentity`、`SituationIdentity`（長さプレフィックス付き UTF-8）、`PresentedEntrypointIndex`、`WorldMode`、フラグ（`HeadlessStart`、`PlayerVehicleEnabled`）、`DateMode`、`TimeMode` が含まれます。プラグインはペイロードのハッシュを再計算し、不一致があれば拒否します（`plugin.handoff.invalid`、ホスト側のエラーは `OL_E_PLUGIN_PROTOCOL_MISMATCH`）。1 MiB を超えるマッピングやサイズに矛盾のあるマッピングも同様に拒否されます。
+メモリマップされた読み取り専用レコード（`StartupHandoffWire`、マジック `OLSH`、バージョン 9。リーダーはバージョン 3 から 9 を受け付けます）。64 バイトのヘッダーには、マジック、バージョン、ヘッダーサイズ、全体サイズ、セッション GUID、ペイロードサイズ、ペイロードの SHA-256 が含まれます。ペイロードには、ビルドプロファイル、起動するワールド（モード、マップ、entrypoint、シチュエーション）、フラグ、開始時の日付・時刻・天候・プレイヤー車両、および予定されたモジュールとその設定・ファイルスナップショットが含まれます。プラグインはペイロードのハッシュを再計算し、不一致があれば拒否します（`plugin.handoff.invalid`、ホスト側のエラーは `OL_E_PLUGIN_PROTOCOL_MISMATCH`）。1 MiB を超えるマッピングやサイズに矛盾のあるマッピングも同様に拒否されます。
 
-プラグインがハンドオフを受け入れるのは、`WorldMode` が `NewMap` または `SavedSituation` であり、`HeadlessStart` がセットされ、`PlayerVehicleEnabled` がクリアされ、日付と時刻のモードがどちらも `Unset` であり、保存済みシチュエーションの場合はその `.osn` が指定されているときだけです。それ以外はすべて `plugin.request.unsupported`（ホスト側のエラーは `OL_E_CAPABILITY_UNAVAILABLE`）になります。ホストは常に `HeadlessStart` をセットします。
+プラグインがハンドオフを受け付けるのは、`WorldMode` が `NewMap`、`SavedSituation`、`LastMapState` のいずれかで、`HeadlessStart` が設定され、保存済みシチュエーションではその `.osn` が、最後の状態ではそのマップが指定されている場合だけです。開始日付、開始時刻、プレイヤー車両は `NewMap` でのみ受け付けます。それ以外はすべて `plugin.request.unsupported`（ホスト側のエラーは `OL_E_CAPABILITY_UNAVAILABLE`）になります。ホストは常に `HeadlessStart` をセットします。
 
 <a id="telemetry-slot"></a>
 ## テレメトリスロット

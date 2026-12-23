@@ -1,6 +1,6 @@
 # Возможности
 
-<!-- l10n: source=reference/capabilities.md source-sha256=3d87b1b2cc9a24ba71ed9087aac558a5deddd752a1b833acb243f7905882b130 -->
+<!-- l10n: source=reference/capabilities.md source-sha256=f8c3d8f6198b649e43c907537c0e757ee372716dd02ad76d66fddb168f6e702a -->
 > Перевод [исходной страницы на английском языке](../../../reference/capabilities.md) для OmsiLaunch 0.1.0-beta5. Нормативной является английская страница: при расхождениях приоритет имеют английская страница и код.
 
 На этой странице описано, что умеет OmsiLaunch. Её источник — канонический каталог возможностей `PublicCapabilityRegistry` (`src/OmsiLaunch.Api/PublicCapabilityRegistry.cs`): там один раз объявлены каждая возможность, каждая публичная runtime-операция с её аргументами, маршрутами CLI и нативной возможностью, а также одно состояние подтверждения для каждой возможности. Набор runtime-операций, проверка аргументов, маршруты команд CLI, нативная проверка каждой операции в плагине, `GetCapabilitiesAsync` и [таблица каталога](#capability-catalog) ниже выводятся из него. Для каждой runtime-операции на странице указаны аргументы, ключи результата и ошибки. Как вызывать операцию (маршруты CLI, конверт API, тайм-ауты, handle), описано в разделе [runtime-управление](runtime-control.md); подтверждения по сеансам приведены на странице [статус проверки в runtime](../status/runtime-validation-status.md).
@@ -79,14 +79,14 @@
 | `world.explicit-time` | `PublicExperimental` | Action | no |  | `world.start-date-time` | RUNTIME_VALIDATION_REQUIRED | `/time:<hh:mm>` | Beta 4: записывается в стартовые часы OMSI перед NewSituation (статический анализ); проверка в runtime ожидается. |
 | `world.explicit-year` | `PublicExperimental` | Action | no |  | `world.start-date-time` | RUNTIME_VALIDATION_REQUIRED | `/year:<n>` | Beta 4: записывается в стартовые часы OMSI перед NewSituation (статический анализ); проверка в runtime ожидается. |
 | `world.weather` | `PublicExperimental` | Action | no |  | `world.start-weather` | RUNTIME_VALIDATION_REQUIRED | `/weather:<preset>`, `/weather-icao:<code>`, `/weather-real` | Beta 4 (BI-003): применяется сразу после запуска мира через собственный loadWeather OMSI или её флаги METAR; переопределяет погоду сохранённой ситуации. Закрыто статически; проверка в runtime ожидается. |
-| `player-vehicle.model` | `Unsupported` | Action | no |  |  | UNAVAILABLE | `/vehicle:<identity>` | BI-007; разрешается для диагностики, но не применяется. |
-| `player-vehicle.repaint` | `Unsupported` | Action | no |  |  | UNAVAILABLE | `/repaint:<id>` | BI-007. |
-| `player-vehicle.hof` | `Unsupported` | Action | no |  |  | UNAVAILABLE | `/hof:<id>` | BI-007. |
-| `player-vehicle.fleet-number` | `Unsupported` | Action | no |  |  | UNAVAILABLE | `/fleet:<n>` | BI-007. |
-| `player-vehicle.registration` | `Unsupported` | Action | no |  |  | UNAVAILABLE | `/registration:<r>` | BI-007. |
+| `player-vehicle.model` | `PublicExperimental` | Action | no |  | `player-vehicle.create` | RUNTIME_VALIDATION_REQUIRED | `/vehicle:<identity>` | Beta 5: создаётся так же, как это делает собственный диалог транспорта OMSI, в выбранном entrypoint, через несколько тактов интерфейса после запуска мира. Только NEW_MAP (сохранённая ситуация содержит своё транспортное средство). Закрыто статически; runtime-проверка ещё не выполнена. |
+| `player-vehicle.repaint` | `PublicExperimental` | Action | no |  | `player-vehicle.create` | RUNTIME_VALIDATION_REQUIRED | `/repaint:<id>` | Beta 5: сопоставляется по имени окраски, как в диалоге OMSI. Runtime-проверка ещё не выполнена. |
+| `player-vehicle.hof` | `PublicExperimental` | Action | no |  | `player-vehicle.create` | RUNTIME_VALIDATION_REQUIRED | `/hof:<id>` | Beta 5: сопоставляется по собственному имени HOF в каталоге транспортного средства. Runtime-проверка ещё не выполнена. |
+| `player-vehicle.fleet-number` | `PublicExperimental` | Action | no |  | `player-vehicle.create` | RUNTIME_VALIDATION_REQUIRED | `/fleet:<n>` | Beta 5: строка скрипта OMSI 'number'. Runtime-проверка ещё не выполнена. |
+| `player-vehicle.registration` | `PublicExperimental` | Action | no |  | `player-vehicle.create` | RUNTIME_VALIDATION_REQUIRED | `/registration:<r>` | Beta 5: строка скрипта OMSI 'ident'. Runtime-проверка ещё не выполнена. |
 | `player.read` | `PublicStableBeta` | Read | Running | `player-vehicle.read` | `player.read` | RUNTIME_VALIDATED | `player get` | present=false при headless-запуске; полный снимок с сохранённой ситуацией. |
 | `trip.read` | `PublicExperimental` | Read | Running | `trip.read`, `trip.stops.list` (paged) | `trip.read` | RUNTIME_VALIDATION_REQUIRED | `player trip get`, `player trip stops list` | Beta 5: только чтение, закрыто статически; в реальном сеансе ещё не наблюдалось ни одного значения. |
-| `player.assign-headless` | `Unsupported` | Action | Running |  |  | UNAVAILABLE |  | BI-007: нативная последовательность назначения закрыта статически (research/reports/beta4-static/entrypoint-last-player-vehicle.md, раздел 3), но не реализована до проверки в runtime; запланирована на одну из следующих бета-версий. |
+| `player.assign-headless` | `Unsupported` | Action | Running |  |  | UNAVAILABLE |  | Транспортное средство игрока выбирается при запуске (player-vehicle.model). Для захвата транспортного средства, уже находящегося на карте, нет безопасной нативной последовательности. |
 | `configuration.options.semantic` | `PublicStableBeta` | Write | no |  |  | RUNTIME_VALIDATED | `/set:<key>=<value>` | RV-005. |
 | `input.keyboard` | `PublicExperimental` | Write | no |  |  | STATICALLY_VALIDATED |  | Beta 4: транзакционный overlay, проверено офлайн. |
 | `input.controller` | `PublicExperimental` | Write | no |  |  | STATICALLY_VALIDATED |  | Beta 4: транзакционный overlay, проверено офлайн. |
@@ -105,15 +105,17 @@
 | `content.hof` | `PublicStableBeta` | Read | no |  |  | STATICALLY_VALIDATED |  |  |
 | `time.read` | `PublicStableBeta` | Read | Running | `time.read` | `time.read` | RUNTIME_VALIDATED | `time get` |  |
 | `time.set` | `PublicExperimental` | Write | Running | `time.set` (omsi-state) | `time.set` | RUNTIME_VALIDATED | `time set` |  |
-| `calendar.set-actual-date-time` | `Unsupported` | Write | Running |  |  | UNAVAILABLE |  | BI-002 закрыто статически: SetActualDateTime лишь копирует часы ПК в стартовые часы; даты запуска используют world.explicit-date. Заменено: нативный ABI и постусловия не закрыты. |
+| `calendar.set-actual-date-time` | `Unsupported` | Write | Running |  |  | UNAVAILABLE |  | Собственная процедура даты OMSI лишь копирует часы ПК в часы запуска, поэтому записи в текущий календарь, которую можно было бы предоставить, нет; даты запуска используют world.explicit-date. |
+| `language.read` | `PublicExperimental` | Read | Running | `language.read` |  | RUNTIME_VALIDATION_REQUIRED | `language get` | Beta 5: options.cfg в том виде, в каком он есть при запуске OMSI (включая наложение самого сеанса), например ENG, DEU, FRA или PTB; пусто, если в файле это не указано. |
 | `weather.read` | `PublicStableBeta` | Read | Running | `weather.read` | `weather.read` | RUNTIME_VALIDATED | `weather get` |  |
 | `weather.set` | `PublicExperimental` | Write | Running | `weather.set` (omsi-state), `weather.metar.set` (omsi-state) | `weather.set`, `weather.metar.set` | RUNTIME_VALIDATION_REQUIRED | `weather set` | Beta 4: записывает actWeather (Weather+0x08) — запись, из которой OMSI выводит значения на такте погоды; закрыто статически. Производные значения (влажность, коэффициенты освещённости, фактический ветер) остаются только для чтения (OL_E_RUNTIME_SETTING_NOT_PERSISTENT). Проверка в runtime ожидается. |
 | `weather.actual.read` | `PublicExperimental` | Read | Running | `weather.actual.read` | `weather.actual.read` | RUNTIME_VALIDATED | `weather actual get` |  |
 | `map.read` | `PublicStableBeta` | Read | Running | `map.read`, `map.tiles.list` (paged) | `map.read` | RUNTIME_VALIDATED | `map get` |  |
 | `camera.read` | `PublicStableBeta` | Read | Running | `camera.read` | `camera.read` | RUNTIME_VALIDATED | `camera get` |  |
 | `camera.set` | `PublicExperimental` | Write | Running | `camera.set` (omsi-state) | `camera.set` | RUNTIME_VALIDATED | `camera set` |  |
+| `camera.driver` | `PublicExperimental` | Write | Running | `camera.driver.read`, `camera.driver.set` (omsi-state) | `camera.driver` | RUNTIME_VALIDATION_REQUIRED | `camera driver get [--preset=<n>]`, `camera driver set [--preset=<n>] --field_of_view=<degrees>` | Beta 5: записывает предустановку камеры, которую OMSI каждый кадр копирует в вид водителя, как это делают его собственные обзор мышью и зум; команда сброса вида в OMSI отменяет изменение. Требует транспортного средства игрока. Закрыто статически; runtime-проверка ещё не выполнена. |
 | `camera.lock` | `PublicExperimental` | Action | Running | `camera.lock` (session-policy), `camera.unlock` (session-policy) | `camera.lock` | RUNTIME_VALIDATED | `camera lock --family=<0..3> [--preset=<n>]` | Требуется PlayerVehicle (его даёт сохранённая ситуация); при headless NEW_MAP — OL_E_RUNTIME_PLAYER_VEHICLE_UNAVAILABLE. |
-| `ui.pause` | `PublicExperimental` | Action | Running | `ui.pause.state`, `ui.pause.take-over` (omsi-state), `ui.pause.restore-native` (omsi-state), `ui.pause.action` (omsi-state) | `ui.pause-menu.replace` | RUNTIME_VALIDATION_REQUIRED | `ui pause-state`, `ui pause-take-over`, `ui pause-restore`, `ui pause-action --action=<resume|new-game|save|options|quit>` | Beta 5: статически проверенный дизайн (research beta4-static pause-menu-and-input.md); нативные вызовы в реальном сеансе пока не наблюдались. |
+| `ui.pause` | `PublicExperimental` | Action | Running | `ui.pause.state`, `ui.pause.take-over` (omsi-state), `ui.pause.restore-native` (omsi-state), `ui.pause.action` (omsi-state) | `ui.pause-menu.replace` | RUNTIME_VALIDATION_REQUIRED | `ui pause-state`, `ui pause-take-over`, `ui pause-restore`, `ui pause-action --action=<resume|new-game|save|options|quit>` | Beta 5: статически проверенный дизайн; нативные вызовы в реальном сеансе пока не наблюдались. |
 | `vehicles.list` | `PublicStableBeta` | Read | Running | `road-vehicles.list` (paged) | `vehicles.list` | RUNTIME_VALIDATED | `vehicles list` |  |
 | `vehicles.get` | `PublicStableBeta` | Read | Running | `road-vehicle.read` | `vehicles.get` | RUNTIME_VALIDATED | `vehicles get` | Для обнаружения устаревшего handle после естественного удаления (RV-002) нет безопасного способа воспроизвести в runtime; проверено офлайн-тестами. |
 | `vehicles.summary` | `PublicStableBeta` | Read | Running | `road-vehicles.read` | `vehicles.summary` | RUNTIME_VALIDATED | `vehicles summary` |  |
@@ -187,14 +189,17 @@
 | Операция | Вид | Аргументы | Ключи результата | Ошибки |
 | --- | --- | --- | --- | --- |
 | `map.read` | Read | нет | `loaded`, `loaded_tiles`, `left_hand_traffic`, `name`, `filename`, `friendly_name`, `description`, `max_speed`, `year_start`, `year_end` | |
+| `language.read` | Read | нет | `language` | |
 
 <a id="camera"></a>
 ### Камера
 
 | Операция | Вид | Аргументы | Ключи результата | Ошибки |
 | --- | --- | --- | --- | --- |
-| `camera.read` | Read | нет | `family` (0 — водитель, 1 — пассажир, 2 — внешняя, 3 — карта), `name`, `field_of_view`, `normal_field_of_view`, `distance` | |
+| `camera.read` | Read | нет | `family` (0 — водитель, 1 — пассажир, 2 — внешняя, 3 — карта), `name`, `field_of_view`, `normal_field_of_view`, `distance`, `active_family` | |
 | `camera.set` | Write | необязательные `family` (0..3), `field_of_view` (10..170); хотя бы один | ключи `camera.read` | `OL_E_RUNTIME_ARGUMENT_REQUIRED`, `OL_E_RUNTIME_VALUE_OUT_OF_RANGE` |
+| `camera.driver.read` | Read | необязательный `preset` (по умолчанию: используемый) | `preset`, `active_preset`, `preset_count`, `in_view`, `heading`, `pitch`, `field_of_view`, `position_x`, `position_y`, `position_z`, `distance`, `normal_*` | `OL_E_RUNTIME_PLAYER_VEHICLE_UNAVAILABLE`, `OL_E_RUNTIME_DRIVER_CAMERA_UNAVAILABLE`, `OL_E_RUNTIME_VALUE_OUT_OF_RANGE` |
+| `camera.driver.set` | Write | необязательный `preset`; хотя бы один из `heading` (±360), `pitch` (±90), `field_of_view` (10..170), `position_x`, `position_y`, `position_z` (±100) | ключи `camera.driver.read` | `OL_E_RUNTIME_ARGUMENT_REQUIRED`, `OL_E_RUNTIME_VALUE_OUT_OF_RANGE`, `OL_E_RUNTIME_VALUE_INVALID` |
 | `camera.lock` | Action | обязательный `family` (0..3); необязательный `preset` (0..255, только с семейством 0 или 1) | `locked` (`true`), `family`, `preset`, `head_look` (`preserved`), `field_of_view` (`preserved`) | `OL_E_RUNTIME_ARGUMENT_REQUIRED`, `OL_E_RUNTIME_VALUE_OUT_OF_RANGE`, `OL_E_CAMERA_PRESET_FAMILY_UNSUPPORTED`, `OL_E_RUNTIME_PLAYER_VEHICLE_UNAVAILABLE`. Политика применяется повторно каждые 100 ms до вызова `camera.unlock`; неудачное повторное применение порождает событие `camera.lock.degraded` один раз для каждой отличающейся ошибки. |
 | `camera.unlock` | Action | нет | `locked` (`false`) | |
 
@@ -305,4 +310,4 @@
 
 - Handle действуют в рамках сеанса и сообщаются как `OL_E_RUNTIME_OBJECT_HANDLE_STALE`, как только их объект исчез. Handle транспортного средства привязан к его VMT, его определению и `IDCode` OMSI (уникальному в процессе числу, которое получает каждый объект карты при создании и которое никогда не используется повторно), поэтому объект, пересозданный по тому же адресу, всегда отличается. Объекты Human — это пулованные слоты, существующие в течение всего сеанса карты: handle человека перестаёт разрешаться, когда человек исчезает (`RenderMe` 0) или слот создаётся снова (новая целевая остановка или отправление).
 - Результаты ограничены почтовым ящиком размером 64 KiB; каждый список выдаётся постранично (см. [постраничный вывод](#pagination)).
-- Нет перемещения транспортных средств между тайлами, нет записи календаря, нет назначения PlayerVehicle при headless-запуске. Запись строковых переменных, script triggers и запись погоды — `EXPERIMENTAL` (проверка в runtime ожидается). См. [известные ограничения](known-limitations.md).
+- Нет перемещения транспортных средств между тайлами, нет записи в календарь и нет захвата транспортного средства, уже находящегося на карте. Запись строковых переменных, script triggers и запись погоды — `EXPERIMENTAL` (проверка в runtime ожидается). См. [известные ограничения](known-limitations.md).

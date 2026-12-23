@@ -1,6 +1,6 @@
 # ランタイム検証ステータス
 
-<!-- l10n: source=status/runtime-validation-status.md source-sha256=364859b3a355b8b8ef69b37d48496eb9c0b08a66eb00b35c2e6a63201a5c4411 -->
+<!-- l10n: source=status/runtime-validation-status.md source-sha256=afcccbccf1335395344c9e4c759079060574c6e89edd80ab12e716603ecfbec2 -->
 > このページは OmsiLaunch 0.1.0-beta5 の[英語版の原文ページ](../../../status/runtime-validation-status.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
 
 このページは、OmsiLaunch 0.1.0-beta5 の唯一のエビデンス表です。各行はケイパビリティまたは機能と、そのエビデンスの状態を示します。`RUNTIME_VALIDATED` の根拠として引用できるのは、`research/reports/OMSILAUNCH-RUNTIME-VALIDATION-MATRIX.md`（マトリクス ID RV-nnn、ブロッカー BI-nnn、および 2026-09-20 の実行表に記載されたセッション ID）、または Fable 後の Round A レポート `research/reports/OMSILAUNCH-RUNTIME-VALIDATION-ROUND-A-001.md`（RA-nnn）です。それ以外はすべてコードとオフラインテストスイートから導かれたものです。2026-09-21 の堅牢化ラウンド（`research/reports/OMSILAUNCH-SECURITY-ROBUSTNESS-REVIEW-001.md`、指摘事項 S-01 〜 S-34）では、復元、リカバリ、コントロールプレーン、境界の動作が変更されましたが、これらの変更にはオフラインのエビデンスしかありませんでした。2026-09-23 の最終ランタイムクロージャーラウンド（`research/reports/runtime-closure/FINAL-RUNTIME-VALIDATION-REPORT.md`、`F01`、`S05`、`T01` などのシナリオ ID、候補 2 および 3）では、承認済みのインストール環境上の実セッションでこれらを実行しました。このラウンドで昇格した行には、そのシナリオ ID とセッション ID を記載しています。したがって、`RUNTIME_VALIDATED` はこのレポートを引用することもできます。
@@ -36,7 +36,7 @@
 | `StartSessionAsync` での再プランニング、失効したプランに対する `OL_E_PLAN_NOT_RUNNABLE`（S-15） | RUNTIME_VALIDATED | ランタイムクロージャーラウンド（`research/reports/runtime-closure/FINAL-RUNTIME-VALIDATION-REPORT.md`）`R02`: プランニング後にマニフェスト記載のプラグインを退避させた状態で、`StartSessionAsync` はセッションが存在する前に `OL_E_PLAN_NOT_RUNNABLE: OL_E_PERMANENT_PLUGIN_MISSING` をスローしました（プラン `4797c9ce-6eb3-47b1-b09d-03562dd3bd44`、候補 2、BUG-01 の修正後） |
 | オーナーのライフサイクル: パイプによる停止、Ctrl+C、トレイからの停止、OMSI の終了、オーナーの強制終了、`/observe-seconds` | RUNTIME_VALIDATED | ランタイムクロージャーラウンド（`research/reports/runtime-closure/FINAL-RUNTIME-VALIDATION-REPORT.md`）: `/observe-seconds` 中のパイプによる停止 `L06` セッション `300a563e-7b0e-4f01-afbd-9e15df32c7e6`、Ctrl+C `L03` セッション `5e2aca54-bae2-4fc6-a106-93699e755bfc`（シグナルから 577 ms 後にオーナーが終了）、OMSI の強制終了 `L05a` セッション `d69658f9-16f6-43e9-8e36-682114b97e14`、OMSI メインウィンドウのクローズ `L05b` セッション `76b11ba4-8ddb-4611-9a1c-8be317cd0337`（OMSI は `WM_CLOSE` を無視するため、強制終了で終了）、トレイからの停止 `T01`/`T03` セッション `6d827c13-caf8-4221-832a-c91d26f130e0`、`7e6e805d-69c2-47a3-9fa3-4cdccbe3ccb8`、オーナーの強制終了 `S05`。すべての経路が正確な復元で終了しました。オーナーを直接強制終了した場合、`Omsi.exe` は実行を続けます（設計どおり）。リカバリは OMSI が終了するまで拒否されます（`S04`）。 |
 | コンソールのクローズまたはログオフ時の ProcessExit 4 s の猶予 | RUNTIME_VALIDATED（コンソールのクローズ） | ランタイムクロージャーラウンド（`research/reports/runtime-closure/FINAL-RUNTIME-VALIDATION-REPORT.md`）`L04` セッション `559d0f1d-7d5b-4b6b-b70c-0acb272d53db`: コンソールウィンドウを閉じました。復元は猶予時間内に完了し、セッションはジャーナルなしで `Completed` に到達しました。Windows はクローズの約 5 s 後にオーナーを終了させました（終了コード `0xC000013A`）。ログオフは検証していません。 |
-| 協調的な WM_CLOSE によるシャットダウン | UNAVAILABLE | 未実装（製品上の判断、S-11）。ランタイムクロージャー `L05b`: メインウィンドウへの `WM_CLOSE` から 30 s 以内に OMSI は閉じませんでした。`ShutdownTimeoutSeconds` は使用されません。 |
+| 協調シャットダウン（`/cooperative-shutdown`、S-11） | RUNTIME_VALIDATION_REQUIRED | OMSI 自身の終了ルーチンを実行し、`ShutdownTimeoutSeconds` の経過後に OMSI を強制終了します。オフラインゲートのみ。`WM_CLOSE` は使いません: その後 30 s 以内に OMSI は閉じませんでした（ランタイムクロージャ `L05b`）。|
 | インストールリースのセマンティクス（`Local\` セマフォ） | STATICALLY_VALIDATED | `lease.cross-thread-release`。制限は受容済みリスクとして文書化されています（S-18） |
 | OMSI ファイルへのパッチ適用時の CP1252 の保持（S-07） | RUNTIME_VALIDATED | ランタイムクロージャーラウンド（`research/reports/runtime-closure/FINAL-RUNTIME-VALIDATION-REPORT.md`）`C01` セッション `84a71235-d618-4917-9af4-c2a6025742f4`: アクセント付きの CP1252 の値（0x80 と 0x96 を含む）を持つ `options.cfg` に `/set` でパッチを適用しました。ライブのファイルは CP1252 のバイトを保持して `EF BF BD` を含まず、セッション後のファイルはバイト単位で同一でした |
 | リパースポイントをスキップするコンテンツ検出（S-23） | STATICALLY_VALIDATED | `discovery.*` テスト |
@@ -53,7 +53,7 @@
 | リリースパッケージの整合性: クリーンなステージング、`Native.x86` のビルドレシート（タイムスタンプではなく内容）、BOM なしのマニフェスト、ステージングしたクロージャーと再展開したアーカイブの完全性、インストーラーによるマニフェストのコピー（修正パス CP-01、Round A RA-007、補遺 F/G/H） | STATICALLY_VALIDATED、インストール環境で観測済み | `Test-PackagingPipeline.ps1`（整合した候補と 16 件のネガティブケース）、`runtime.release-manifest-bom`、`runtime.release-manifest-strict-parser`。ランタイムクロージャー: 承認済みのインストール環境にインストールされたパッケージはマニフェストと整合しており、すべてのセッションが `plugin.integrity.reference = manifest` でプランニングされました（候補台帳 `research/reports/runtime-closure/CANDIDATES.md`）。 |
 | `release-manifest.json` に対するプラグインクロージャーの完全性（S-09） | RUNTIME_VALIDATED | Round A セッション `47efd323-4ce1-400a-ac83-74893cf82f26`。インストール済みのリリースパッケージ上のランタイムクロージャーのセッション（例: `R01` セッション `878b5e3c-2f9d-46bf-a918-11bb2e227e55`、候補 3）は `plugin.integrity.reference = manifest` でプランニングされました。`R02` では、記載されたプラグインが欠落していると開始がブロックされることが示されました。 |
 | プロセス内のビルド検証（`plugin.build.invalid` -> `OL_E_BUILD_VALIDATION_FAILED`） | RUNTIME_VALIDATED | マトリクスのセッション。古いプラグインでの以前の `plugin.build.invalid` セッション 2 件 |
-| SHA-256 付きの Handoff v4 | RUNTIME_VALIDATED | 統合テスト `handoff.*`、すべてのセッション |
+| SHA-256 付きの起動ハンドオフ | RUNTIME_VALIDATED | 統合テスト `handoff.*`、すべてのセッション。バージョン 7 から 9 で追加されたフィールドはオフラインでのみ検証済みです |
 | OmsiLaunch なし（ハンドオフなし）ではプラグインが何もしないこと | RUNTIME_VALIDATED | ランタイムクロージャーラウンド（`research/reports/runtime-closure/FINAL-RUNTIME-VALIDATION-REPORT.md`）`P01`（通常の OMSI 起動、OmsiLaunch セッションなし、OMSI pid 35564）: プラグインクロージャーと .NET ホストは読み込まれましたが、`OmsiLaunch.Native.x86.dll` は読み込まれず、3 か所のネイティブパッチ箇所はパッチ未適用の `Omsi.exe` のバイトのままで、コントロールパイプ、ジャーナル、診断情報はいずれも現れませんでした |
 | DLL 検索ポリシー（`AssemblyDirectory | System32`）（S-24） | STATICALLY_VALIDATED | アセンブリ属性 |
 | Windows 10 以降の x64 の検出とその他のプラットフォームの拒否 | STATICALLY_VALIDATED | `CurrentWindowsX64Platform.Detect` |
@@ -81,10 +81,11 @@
 | --- | --- | --- |
 | `time.read`、`time.set` | RUNTIME_VALIDATED | セッション `e5454061`（書き込み、`SetTime`、読み戻し、復元） |
 | `weather.read`、`weather.actual.read` | RUNTIME_VALIDATED | セッション `e5454061` |
-| `weather.set` | UNAVAILABLE | `OL_E_RUNTIME_SETTING_NOT_PERSISTENT` で拒否されます。セッション `e5454061` と `5f641c8d` で永続性は FAIL、`50a1f1ec` で拒否は PASS |
+| `weather.set`, `weather.metar.set` | RUNTIME_VALIDATION_REQUIRED | OMSI の元の天候レコードに書き込みます。オフラインゲートのみ。以前の実装は保持されませんでした（セッション `e5454061`、`5f641c8d`）。|
 | `map.read` | RUNTIME_VALIDATED | Map のグローバルスロットの修正後、セッション `9dd62626-94c6-4cd7-bb6f-0288327696f4` で再検証しました: `loaded=true`、19 タイル、Grundorf の識別情報、ファイル名、説明、年の範囲が整合していました。 |
 | `camera.read`、`camera.set` | RUNTIME_VALIDATED | セッション `e5454061`（FOV の書き込み、読み戻し、復元） |
 | `camera.lock`、`camera.unlock` | RUNTIME_VALIDATED | ランタイムクロージャーラウンド（`research/reports/runtime-closure/FINAL-RUNTIME-VALIDATION-REPORT.md`）`CAM01` セッション `5dfd9b96-fa94-4060-85af-0c9d19823a73`: 保存済みシチュエーション `Linie 5` が PlayerVehicle（`rv-000001`）を提供しました。ファミリー 0、2、1 のロックはカメラの読み戻しで確認され、アンロックでポリシーが解除されました |
+| `camera.driver.read`, `camera.driver.set` | RUNTIME_VALIDATION_REQUIRED | 静的解析により完了。オフラインゲートのみ。|
 | `road-vehicles.read`、`road-vehicles.list`、`road-vehicle.read` | RUNTIME_VALIDATED | セッション `e5454061`、`5f641c8d` |
 | RoadVehicle のハンドルの有効期間と失効の検出（RV-002） | PARTIAL | 安全な削除を発生させる手段がありません。ランタイムクロージャーの 3 つの観測期間（`H01`、`H01b`、`H01c`、最大 180 s、時刻ジャンプあり）で、Grundorf の RoadVehicle と Human の数は増加するだけでした。オブジェクトを削除する公開操作はありません。失効の検出はオフラインのままです（S-19）。世代/ABA ルールは D3D テクスチャについてランタイム検証済みです（`H02`）。 |
 | `road-vehicles.spawn`（RV-003） | RUNTIME_VALIDATED | セッション `5f641c8d`: `2 -> 3`、`rv-000003` が解決されました |
@@ -96,11 +97,13 @@
 | `OL_E_RUNTIME_RESPONSE_TOO_LARGE` の代わりに上限付きリストを切り詰めること（ドキュメント監査 BUG-05） | RUNTIME_VALIDATED | パッケージ `9F8CC87B...`、保存済みシチュエーション `situations\Linie 5.osn`（Berlin-Spandau）でのドキュメント監査の再テスト: `timetable.track-entries.list` は 825 件中 137 件、`timetable.tour-entries.list` は 4747 件中 224 件を `truncated=true` とともに返しました（セッション `08df97b8-06cc-4faa-be8b-f49ca1538dce` とドキュメントキャプチャの再テスト）。修正前は、どちらも `OL_E_RUNTIME_RESPONSE_TOO_LARGE` で失敗していました（セッション `f51dcb59-a723-4570-b6c5-b61e628a7993`）。エビデンス: `research/reports/documentation-audit/runtime/`。 |
 | `drivers.read`、`tickets.read` | RUNTIME_VALIDATED | セッション `e5454061` |
 | `vehicle.variables.list`、`vehicle.variable.get`、`vehicle.variable.set` | RUNTIME_VALIDATED | `research/reports/OmsiHook-Parity-Wave-A-Closure-001.md` に Runtime-Proven として記録されたランタイムセッションでの `Refresh_Strings` 0 -> 1 -> 0（`OMSILAUNCH-AUTONOMOUS-BUILD-001.md` によれば 1,025 個の名前を列挙）。レポートにはセッション ID が記録されていません |
-| `vehicle.string-variables.list`、`vehicle.string-variable.get` | RUNTIME_VALIDATED（読み取りのみ） | セッション `e5454061`。書き込みは BI-004 により UNAVAILABLE |
+| `vehicle.string-variables.list`、`vehicle.string-variable.get` | RUNTIME_VALIDATED（読み取りのみ） | セッション `e5454061` |
+| `vehicle.string-variable.set`, `vehicle.trigger`, `vehicle.sound-trigger` | RUNTIME_VALIDATION_REQUIRED | 静的解析により完了。オフラインゲートのみ。|
 | `vehicle.constants.list`、`vehicle.constant.get`、`vehicle.curves.list`、`vehicle.curve.evaluate`、`vehicle.hofs.read` | RUNTIME_VALIDATED | セッション `e5454061` |
 | `d3d.status`、`d3d.texture.create`、`d3d.texture.describe`、`d3d.texture.update`、`d3d.texture.release`、解放済みハンドルの拒否 | RUNTIME_VALIDATED | マトリクスの「basic D3D texture lifecycle」。`runtime.d3d.*` のケイパビリティ注記（デバイススロットについてはセッション `4378899d`） |
 | D3D デバイスの消失/リセット/復元イベント、世代の無効化（RV-007） | RUNTIME_VALIDATED（resetting/restored） | ランタイムクロージャーラウンド（`research/reports/runtime-closure/FINAL-RUNTIME-VALIDATION-REPORT.md`）`D01` セッション `fc07946e-58dd-4ddc-af7e-10c7e61a899a`: 一時的なディスプレイモードの変更（テスト用の発生手段であり、公開されることはなく、合成的なリセット呼び出しも行いません）により、OMSI はデバイスを 2 回リセットしました。`d3d.resetting`/`d3d.restored` が発行され、サイクルごとに世代が進み、リセット中の要求は `OL_E_D3D_RESET_IN_PROGRESS` を受け取り、消失前のテクスチャは `OL_E_D3D_STALE_RESOURCE_HANDLE` で拒否され、新しいテクスチャは機能しました。OMSI は直接 `DEVICENOTRESET` に移行したため、独立した `lost` 遷移は発生しませんでした。1 回の試行では OMSI が `DSound.dll` でクラッシュしました（ディスプレイオーディオのエンドポイント変更。オーナーは正確に復元しました）。 |
 | `events.read` / `events watch` | RUNTIME_VALIDATED | すべてのセッション（テレメトリ駆動のライフサイクル） |
+| `ui.pause.*`, `language.read`, `entity.removed` | RUNTIME_VALIDATION_REQUIRED | 静的解析により完了。オフラインゲートのみ。|
 | `internal.road-vehicles.make-basic` | INTERNAL | 公開サーフェスからは到達できません |
 
 <a id="launch-features"></a>
@@ -112,17 +115,15 @@
 | セッションプロファイル（厳格なコンパイラー、競合、リパースポイントを含むパスの閉じ込め S-17） | RUNTIME_VALIDATED（プロファイルによる開始の範囲） | Round A RA-009、`Test-Beta3SessionProfile.ps1`、2026-09-22: 管理対象スプラッシュ、無効化された Internet Textures、`graphics.maxFPS=30` プリセット。`options.cfg` は復元され、フィクスチャは無傷で、ジャーナル/リース/プロセスは残りませんでした。 |
 | `/spec` の読み込み（1 MiB の上限、不明なプロパティの拒否、タイムアウトの遵守）（S-20） | STATICALLY_VALIDATED | `cli.*` テスト |
 | 管理対象スプラッシュ `PTB`/`ENG`/`DEU`/`FRA` | RUNTIME_VALIDATED | RV-006 |
-| Internet Textures の `Disabled`（プロセス内ダウンローダーの抑止） | STATICALLY_VALIDATED | `internet-textures.suppressed` テレメトリ経路。マトリクスでは引用されていません |
+| Internet Textures の `Disabled`（プロセス内ダウンローダーの抑止） | RUNTIME_VALIDATED | `0c5ae237-c587-47b4-a409-a55989e7e38b` (B03) |
 | Internet Textures の `.itx` ターゲットガード（Round A RA-011/RA-012、修正パス CP-05、補遺 E）: 正規化されたルート、正規化されたターゲット、相対パス、セグメント規則。ルートより下にある `texture` という名前のディレクトリセグメントのみが対象となります（`mytexture`、`texture_backup`、`texture2`、および絶対ルート内の `texture` は対象外）。トラバーサル、絶対パス、ルート相対パス、ジャンクションのターゲットは拒否されます。表記の違いは 1 つの正規化されたトランザクションパスに集約されます | STATICALLY_VALIDATED | `presentation.itx-target-root-normalization`、`presentation.itx-target-guard-rejections` |
 | Internet Textures の `Override` | RUNTIME_VALIDATED | ランタイムクロージャーラウンド（`research/reports/runtime-closure/FINAL-RUNTIME-VALIDATION-REPORT.md`）: `I01` セッション `6eac2dac-c7e9-49a1-acbf-2a5d59c1c0d3`: OMSI のダウンローダーが既存のターゲットと元々存在しなかったターゲットについてループバックサーバーに `HEAD` と `GET` を送信し、両方を書き込みました。正規の停止後、存在しなかったターゲットは削除され、既存のターゲットはバイト単位で正確に復元されました。`I02` セッション `a8f2b720-e41a-4e34-86bf-125bf519a5bd`: オーナーと OMSI を強制終了した後、`/recover` によって同じ結果になりました。 |
-| `/date`、`/time`、`/year`、天候フラグ、プレイヤー車両フラグ | UNAVAILABLE | プランナーはプランを実行不可としてマークします（`OL_E_CAPABILITY_UNAVAILABLE`）。プラグインは `Unset` 以外の日付/時刻モードを拒否します |
-| `/entrypoint:<identity>`（BI-001） | PARTIAL | プランは実行不可（プランのエビデンスは `PARTIAL`） |
-| `/last`（`LastMapState`、BI-006） | UNAVAILABLE | プランは実行不可。`.osn` へのフォールバックはありません |
-| `InputSpec` のキーボード/コントローラーのオーバーレイ（BI-005） | UNAVAILABLE | パーサーは存在しますが、適用されません |
-| ヘッドレスでの PlayerVehicle の割り当て（BI-007）、`SetActualDateTime`（BI-002）、ICAO 天候制御（BI-003）、文字列変数の書き込み（BI-004）、タイルをまたぐ再配置（BI-008） | UNAVAILABLE | 実装が完了するまでブロックされています |
+| `/date`、`/time`、`/year`、天候フラグ、プレイヤー車両フラグ、`/entrypoint:<identity>`、`/last` | RUNTIME_VALIDATION_REQUIRED | 静的解析により完了。オフラインゲートのみ。|
+| `InputSpec` のキーボード/コントローラーのオーバーレイ（BI-005） | STATICALLY_VALIDATED | ファイル全体がセッションの間だけ置き換えられ、復元されます（`input-documents.planned-as-overlays`） |
+| タイルをまたぐ車両の移動（BI-008）、すでにマップ上にある車両の引き継ぎ（BI-007） | UNAVAILABLE | 安全なネイティブ手順は知られていません |
 | `/list` による検出（`content.*`） | STATICALLY_VALIDATED、ランタイムで観測済み | `discovery.fixture`。ランタイムクロージャーでは、承認済みのインストール環境に対して `/list:situations` を使用しました（非 ASCII の `situations\Nur für Fortgeschrittene.osn` を含む識別子） |
-| `/quiet`、`/serve` | UNAVAILABLE | ACCEPTED_FOR_COMPATIBILITY / CURRENTLY_NO_EFFECT |
-| 診断フラグ（`/log`、`/logall`、`/omsi-logall`、`/verbose`、`/trace*`） | PARTIAL | `DiagnosticsSpec` で伝達されます。効果はホストトレースに限られます |
+| 診断フラグ（`/log`、`/logall`、`/omsi-logall`、`/verbose`、`/trace*`） | STATICALLY_VALIDATED | `session.diagnostics-switches` |
+| ランタイムモジュール、プロトコル 2 と 3 | RUNTIME_VALIDATION_REQUIRED | 静的解析により完了。オフラインゲートのみ。|
 
 <a id="windows-host-and-tray"></a>
 ## Windows ホストとトレイ
@@ -181,7 +182,7 @@
 
 1. RV-002 の RoadVehicle と Human の削除: 安全な削除を発生させる手段がありません（上の行は `PARTIAL`）。
 
-このラウンドの後に追加され、実際のセッションではまだ実行されていないもの: `trip.read` と `trip.stops.list`（上の行）、および Direct3D デバイスフックの書き直し（`d3d.hooks.restored`、ラウンド B の表）。
+そのラウンド以降に追加され、実際のセッションではまだ実行されていないもの: `trip.read`, `trip.stops.list`, `d3d.hooks.restored`, `weather.set`, `weather.metar.set`, `vehicle.string-variable.set`, `vehicle.trigger`, `vehicle.sound-trigger`, `ui.pause.*`, `camera.driver.*`, `language.read`, `entity.removed`, `/date`, `/time`, `/year`, `/weather*`, `/last`, `/entrypoint:<identity>`, `/vehicle`, `/cooperative-shutdown`; およびモジュールプロトコル 2 と 3。
 
 製品の外部から発生させることができないためオフラインのままとなる項目は、それぞれの行に記載されており、キューには含まれません: メールボックス応答の破損、サイズ超過の応答、イベント履歴の切り詰め、D3D の `lost` 遷移、ログオフ、シムの終了コード 100-106、フィンガープリント前の遅延リカバリ分岐。
 

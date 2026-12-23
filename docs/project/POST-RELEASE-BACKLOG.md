@@ -20,17 +20,15 @@ semantic operation closes before the release gate:
 
 Items recorded by the beta3 hardening round:
 
-- Cooperative OMSI shutdown (`WM_CLOSE` with a forced-termination fallback).
-  Today every stop path calls `TerminateProcess` so that OMSI cannot rewrite
-  restored files; switching to a cooperative close is a product decision that
-  requires runtime validation of the restore behaviour afterwards.
+- Making cooperative shutdown the default. It is implemented as an opt-in
+  (`/cooperative-shutdown`, OMSI's own exit routine with a forced-termination
+  fallback); the default changes only after runtime validation of the restore
+  behaviour that follows it.
 - Cross-logon installation lease. The named semaphore
   `Local\OmsiLaunch.Installation.<sha256(root)>` is per logon session; a
   second logon can start a competing owner. Accepted risk for beta3.
-- Per-instance unique ids for handle fingerprints. The current fingerprint
-  (VMT plus definition/model index) cannot distinguish an object of the same
-  class and model recreated at the same address between two list reads.
 - Native-speaker editorial review of the localized documentation. The
-  `0.1.0-beta3` translations under `docs/localized/` were produced and
-  mechanically validated against the canonical English pages; editorial review
-  was not required for Beta 3 and may be done incrementally after publication.
+  translations under `docs/localized/` are mechanically validated against the
+  canonical English pages; editorial review may be done incrementally.
+- Taking over a vehicle that is already on the map during a session. The player's
+  vehicle is chosen at start; no safe native sequence is known for a later change.

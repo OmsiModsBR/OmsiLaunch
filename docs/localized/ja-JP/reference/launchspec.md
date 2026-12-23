@@ -1,6 +1,6 @@
 # LaunchSpec リファレンス
 
-<!-- l10n: source=reference/launchspec.md source-sha256=fc6d2fffb75e37ffbd49ece3a88aa84e08c55696a149f74e35f98b492b79caef -->
+<!-- l10n: source=reference/launchspec.md source-sha256=302ffd4209fb5c47a540dfe9f52e017e5f835b75f1be5347f6cfc1870aac0d28 -->
 > このページは OmsiLaunch 0.1.0-beta5 の[英語版の原文ページ](../../../reference/launchspec.md)の翻訳です。規範となるのは英語版です。内容が異なる場合は、英語版のページとコードが優先されます。
 
 このページは、1 つの OmsiLaunch セッションを記述する要求レコードである `LaunchSpec` の規範的なリファレンスです。対象は、C# での形（`OmsiLaunch.Api`）、CLI が読み込む JSON ファイル形式（`/spec:<path>`、`tools/OmsiLaunch.Cli/LaunchSpecJson.cs`）、各プロパティの型・既定値・検証ルール・現在の効果、プランを実行不可にする検証ルール、そして CLI フラグ、spec ファイル、セッションプロファイルの間の優先順位です。記載しているのは現在のコードが実際に行うことだけです。
@@ -106,7 +106,7 @@
 | `World` | `WorldSpec` オブジェクト | はい | なし | はい | `STABLE_BETA` |
 | `Date` | `DateSpec` オブジェクト | はい | なし | はい。NEW_MAP のみ（[`DateSpec`](#datespec-timespec-yearspec)を参照） | `EXPERIMENTAL` |
 | `Time` | `TimeSpec` オブジェクト | はい | なし | はい。NEW_MAP のみ | `EXPERIMENTAL` |
-| `PlayerVehicle` | `OptionalValue<PlayerVehicleSpec>` | いいえ | `Unset` | 診断のために解決されます。いずれかのフィールドが設定されていると実行不可 | `PARTIAL` |
+| `PlayerVehicle` | `OptionalValue<PlayerVehicleSpec>` | いいえ | `Unset` | はい、NEW_MAP のみ。ワールドの開始後に作成 | `EXPERIMENTAL` |
 | `Environment` | `EnvironmentSpec` オブジェクト | はい | なし | はい（セマンティックな `options.cfg` オーバーレイ） | `STABLE_BETA` |
 | `Behavior` | `LaunchBehaviorSpec` オブジェクト | はい | なし | 一部（レコードを参照） | `STABLE_BETA` / `PARTIAL` |
 | `Year` | `YearSpec` オブジェクトまたは null | いいえ | `null` → `EffectiveYear` = モード `Unset` | はい。NEW_MAP のみ | `EXPERIMENTAL` |
@@ -160,14 +160,14 @@
 
 | プロパティ | 型 | 既定値 | 有効な値 | 使用 | 安定性 |
 | --- | --- | --- | --- | --- | --- |
-| `Model` | `OptionalValue<string>` | `Unset` | インストール済みの `Vehicles\...\<file>.bus` 識別子。そうでなければ `OL_E_VEHICLE_NOT_FOUND`。 | `ResolvedContent` に解決され、その後 `player-vehicle.model` が unsupported → `OL_E_CAPABILITY_UNAVAILABLE` | `PARTIAL` |
-| `Repaint` | `OptionalValue<string>` | `Unset` | `Model` のリペイント識別子（`<cti>#item:<n>`）。そうでなければ `OL_E_REPAINT_NOT_FOUND`。`Model` が設定されている場合にのみ検査されます。 | 同上 | `PARTIAL` |
-| `Hof` | `OptionalValue<string>` | `Unset` | インストール済みの `Vehicles\...\<file>.hof`。そうでなければ `OL_E_HOF_NOT_FOUND`。 | 同上 | `PARTIAL` |
-| `FleetNumber` | `OptionalValue<string>` | `Unset` | 任意の文字列。 | `OL_E_CAPABILITY_UNAVAILABLE` | `PARTIAL` |
-| `Registration` | `OptionalValue<string>` | `Unset` | 任意の文字列。 | `OL_E_CAPABILITY_UNAVAILABLE` | `PARTIAL` |
-| `Enabled` | bool（読み取り専用） | 算出 | `Model` が設定されていれば `true`。ハンドオフが `PlayerVehicleEnabled` として運ぶのは `PlayerVehicle.IsSet` です。 | 派生 | `PARTIAL` |
+| `Model` | `OptionalValue<string>` | `Unset` | インストール済みの `Vehicles\...\<file>.bus` 識別子。そうでなければ `OL_E_VEHICLE_NOT_FOUND`。 | `StartupHandoff.PlayerVehicle` | `EXPERIMENTAL` |
+| `Repaint` | `OptionalValue<string>` | `Unset` | `Model` のリペイント識別子（`<cti>#item:<n>`）。そうでなければ `OL_E_REPAINT_NOT_FOUND`。`Model` が設定されている場合にのみ検査されます。 | `StartupHandoff.PlayerVehicle` | `EXPERIMENTAL` |
+| `Hof` | `OptionalValue<string>` | `Unset` | 車両自身のフォルダーにあるインストール済みの `Vehicles\...\<file>.hof`。それ以外は `OL_E_HOF_NOT_FOUND` または `OL_E_HOF_INVALID`。 | `StartupHandoff.PlayerVehicle` | `EXPERIMENTAL` |
+| `FleetNumber` | `OptionalValue<string>` | `Unset` | 1 行で最大 64 文字。それ以外は `OL_E_INVALID_ARGUMENT`。 | `StartupHandoff.PlayerVehicle` | `EXPERIMENTAL` |
+| `Registration` | `OptionalValue<string>` | `Unset` | 1 行で最大 64 文字。それ以外は `OL_E_INVALID_ARGUMENT`。 | `StartupHandoff.PlayerVehicle` | `EXPERIMENTAL` |
+| `Enabled` | bool（読み取り専用） | 算出 | `Model` が設定されていれば `true`。ハンドオフが `PlayerVehicleEnabled` として運ぶのは `PlayerVehicle.IsSet` です。 | 派生 | `EXPERIMENTAL` |
 
-`Presence` が 1 で、すべてのフィールドが未設定の `PlayerVehicle` は受け付けられ、効果はありません。このビルドでは、いずれかのフィールドが設定されているとプランは実行不可になります（`STATICALLY_PARTIAL`）。
+`Presence` が 1 で、すべてのフィールドが未設定の `PlayerVehicle` は受け付けられ、効果はありません。他のフィールドにはすべて `Model` が必要です（`OL_E_INVALID_ARGUMENT`）。`NewMap` 以外ではプランは実行不可です（`OL_E_CAPABILITY_UNAVAILABLE`）。
 
 ### `EnvironmentSpec`
 
@@ -234,10 +234,10 @@
 
 | プロパティ | 型 | 既定値 | 使用 | 安定性 |
 | --- | --- | --- | --- | --- |
-| `Log` | bool | `true` | `src/` に使用箇所はありません。ホストトレース `<root>\.omsilaunch\diagnostics\<sessionId>-host.log` は常に書き込まれます。 | `PARTIAL`（保持されるが、現在は効果なし） |
-| `Verbose` | bool | `false` | 使用箇所なし。 | `PARTIAL` |
-| `OmsiLogAll` | bool | `false` | 使用箇所なし。 | `PARTIAL` |
-| `ProcessTrace` | bool | `false` | 使用箇所なし。 | `PARTIAL` |
+| `Log` | bool | `true` | `false` にすると、セッションはホストトレース（`<root>\.omsilaunch\diagnostics\<sessionId>-host.log`）を書き込みません。 | `EXPERIMENTAL` |
+| `Verbose` | bool | `false` | プランとすべてのランタイム操作がホストトレースに書き込まれます。 | `EXPERIMENTAL` |
+| `OmsiLogAll` | bool | `false` | OMSI は自身のスイッチ `-logall` 付きで開始し、`logfile.txt` がより詳細になります。 | `EXPERIMENTAL` |
+| `ProcessTrace` | bool | `false` | OMSI のコマンドライン、ディレクトリ、環境変数の名前、プロセス ID、終了コードがホストトレースに書き込まれます。 | `EXPERIMENTAL` |
 | `PluginTrace` | bool | `false` | スタートアップハンドオフのフラグ: プラグインはすべてのランタイム操作について `plugin.trace.operation` イベント（操作、結果、コード、マイクロ秒単位の所要時間）を書き出します。これらはテレメトリリングを通じて `<root>\.omsilaunch\diagnostics\<sessionId>-host.log` に届きます。 | `EXPERIMENTAL` |
 | `NativeTrace` | bool | `false` | スタートアップハンドオフのフラグ: ネイティブレイヤーはすべてのフックの設置と解除（`native.trace`: 境界、オーナー、ターゲット、結果）を同じホストトレースに報告します。 | `EXPERIMENTAL` |
 
@@ -316,8 +316,8 @@ CLI フラグ `/log`、`/logall`、`/omsi-logall`、`/verbose`、`/trace`、`/tr
 | `OL_E_UNSUPPORTED_OPERATING_SYSTEM` | 「x64 OS 上の Windows 10 以降で、x64 のホストプロセスとして動作している」という条件を満たさない（`runtime.current-windows-x64`） | `SessionPlanner` |
 | `OL_E_INSTALLATION_NOT_WRITABLE` | ルートディレクトリが存在しない、読み取り専用属性が設定されている、または `plugins\` サブディレクトリがない（`transaction.exact-restore`） | `SessionPlanner` |
 | `OL_E_UNSUPPORTED_BUILD` | OMSI 2 のインストール環境ではない: `Omsi.exe` が存在しない、32 ビット x86 の PE イメージではない、OMSI 2（2.x）のバージョンがない、または `maps\` / `Vehicles\` ディレクトリがない（`omsi.omsi2`）。ハッシュは基準ではありません。 | `SessionPlanner` |
-| `OL_E_CAPABILITY_UNAVAILABLE` | `EntrypointIdentity` が設定されている。`SavedSituation` で `Date`/`Time`/`Year` のモードが `Unset` でない。`Weather` のモードが `Unset` でない。`PlayerVehicle` のいずれかのフィールドが設定されている | `SessionPlanner` |
-| `OL_E_VEHICLE_NOT_FOUND`、`OL_E_REPAINT_NOT_FOUND`、`OL_E_HOF_NOT_FOUND` | `PlayerVehicle.Model` / `Repaint` / `Hof` がインストールされていない（`OL_E_CAPABILITY_UNAVAILABLE` に加えて） | `SessionPlanner` |
+| `OL_E_CAPABILITY_UNAVAILABLE` | `NewMap` 以外で、`Date`/`Time`/`Year` のモードが `Unset` でない、または `PlayerVehicle` のいずれかのフィールドが設定されている | `SessionPlanner` |
+| `OL_E_VEHICLE_NOT_FOUND`、`OL_E_REPAINT_NOT_FOUND`、`OL_E_HOF_NOT_FOUND` | `PlayerVehicle.Model` / `Repaint` / `Hof` がインストールされていない | `SessionPlanner` |
 | `OL_E_UNKNOWN_SETTING`、`OL_E_SETTING_NOT_WRITABLE` | カタログにない / 書き込み不可の `Environment` キー | `SessionPlanner` |
 | `OL_E_SESSION_PRESENTATION_INVALID` | スプラッシュ/ITX プランの構築中に例外が発生した。メッセージには `OL_E_SPLASH_ASSET_DIRECTORY_MISSING`、`OL_E_SPLASH_ASSET_MISSING`、`OL_E_SPLASH_FORMAT_UNSUPPORTED`、`OL_E_ITX_PROFILE_REQUIRED`、`OL_E_ITX_PROFILE_MISSING`、`OL_E_ITX_PROFILE_INVALID`、`OL_E_ITX_TARGET_OUTSIDE_TEXTURE_PATH` のいずれかが含まれる | `SessionPlanner` |
 | `OL_E_RUNTIME_ARTIFACT_MISSING` | プラグインクロージャーの参照（`OmsiLaunchRuntimePaths`）またはリリースマニフェストを読み込めない（メッセージに `OL_E_RELEASE_MANIFEST_INVALID` が含まれる場合がある） | `OmsiLaunchService.PlanSessionAsync` |
@@ -360,6 +360,4 @@ CLI フラグ `/log`、`/logall`、`/omsi-logall`、`/verbose`、`/trace`、`/tr
 
 | フィールド | 現在の効果 | 安定性 |
 | --- | --- | --- |
-| `Diagnostics.Log`、`Verbose`、`OmsiLogAll`、`ProcessTrace` | なし（ホストトレースは常に書き込まれます） | `PARTIAL` |
-| `PlayerVehicle.*`（いずれかのフィールドが設定） | 診断のためにコンテンツは解決されるが、プランは実行不可（`UNAVAILABLE`） | `PARTIAL` |
 | `SessionProfile` | 出自の診断のみ | `STABLE_BETA` |
